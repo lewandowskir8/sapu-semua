@@ -114,7 +114,7 @@ const PLACE={
 const ACT={
  toll:['Tol!',1,10,'Every rival pays the toll for one of your regions.'],
  saman:['Saman',3,3,'Fine one rival RM5.'],
- sapu:['Sapu Semua!',5,2,'Take a whole finished region from a rival. Your entire bank goes to them. Needs RM5 or more in your bank.'],
+ sapu:['Sapu Semua!',5,2,'Take a whole finished region from a rival.'],
  teh:['Teh Tarik',1,8,'Draw 3 cards.'],
  rempit:['Mat Rempit',3,4,'Steal one place. Finished regions are safe.'],
  bawang:['Makcik Bawang',3,3,"See a rival's hand. Take one card."],
@@ -146,8 +146,8 @@ const cardName=c=>c.t=='place'?PLACE[c.k][1]:c.t=='wild'?'Backpacker':c.t=='cash
 const full=(p,r)=>p.reg[r].length>=REG[r].size&&p.reg[r].some(c=>c.t=='place');
 const stars=p=>Object.keys(REG).reduce((s,r)=>s+(full(p,r)?REG[r].size:0),0);
 // win target chosen by the host: a number of stars, or a number of finished regions
-const RULE={k:'stars',n:8},LIMIT={stars:[4,16],regions:[2,6]};
-const okRule=r=>{const k=r&&LIMIT[r.k]?r.k:RULE.k,n=r&&Number.isInteger(r.n)?r.n:RULE.n;return{k,n:Math.min(LIMIT[k][1],Math.max(LIMIT[k][0],n))}};
+const RULE={k:'stars',n:8,ev:false},LIMIT={stars:[4,16],regions:[2,6]};
+const okRule=r=>{const k=r&&LIMIT[r.k]?r.k:RULE.k,n=r&&Number.isInteger(r.n)?r.n:RULE.n;return{k,n:Math.min(LIMIT[k][1],Math.max(LIMIT[k][0],n)),ev:!!(r&&r.ev)}};
 const ruleTxt=r=>r.n+(r.k=='stars'?' stars':' finished regions');
 const score=(s,p)=>s.rule&&s.rule.k=='regions'?Object.keys(REG).filter(r=>full(p,r)).length:stars(p);
 const sum=a=>a.reduce((s,c)=>s+c.v,0);
@@ -176,8 +176,8 @@ function nextTurn(s){
  if(s.turn==s.first){
   s.round++;
   if(s.round>LAST){const b=[...s.players].sort((a,b)=>score(s,b)-score(s,a)||stars(b)-stars(a)||sum(assets(b))-sum(assets(a)))[0];s.win=b.id;say(s,b,'is ahead at sunset and wins');return}
-  s.event=nextEvent(s);
-  say(s,null,EVENT[s.event][0]+'. '+EVENT[s.event][1],'event');
+  if(s.rule.ev){s.event=nextEvent(s);
+  say(s,null,EVENT[s.event][0]+'. '+EVENT[s.event][1],'event')}
  }
  startTurn(s);
 }
@@ -197,7 +197,7 @@ function legal(s,me,c){ // can this action card be played at all right now?
   case'rempit':return s.event!='jem'&&o.some(loose);case'swap':return s.event!='jem'&&o.some(loose)&&loose(me);
   case'bawang':return o.some(p=>p.hand?p.hand.length:p.hc);case'monyet':return o.some(p=>p.bank.length);
   case'gajah':return o.some(p=>Object.keys(REG).some(r=>full(p,r)));
-  case'sapu':return sum(me.bank)>=5&&o.some(p=>Object.keys(REG).some(r=>full(p,r)&&!full(me,r)));
+  case'sapu':return o.some(p=>Object.keys(REG).some(r=>full(p,r)&&!full(me,r)));
   case'pasar':return Object.keys(REG).some(r=>full(me,r)&&!me.mkt[r]);case'taknak':return false}
  return true;
 }
@@ -238,7 +238,7 @@ function act(s,pid,a){ // returns an error string, or nothing when the move is d
   if(k=='swap'){const m=whereReg(p,a.mine);if(!m||full(p,m))return'Pick one of your places';d.mine=a.mine}
   d.txt=k=='rempit'?'zooms in on '+to.name+"'s "+nm:k=='swap'?'wants to swap for '+to.name+"'s "+nm:'sends an elephant to '+to.name+"'s "+REG[r].n;
  }
- if(k=='sapu'){const r=whereReg(to,a.card);if(!r||!full(to,r))return'Pick a finished region';if(full(p,r))return'You already finished that region';d.r=r;d.txt='wants to sweep up all of '+to.name+"'s "+REG[r].n+' for RM'+sum(p.bank)}
+ if(k=='sapu'){const r=whereReg(to,a.card);if(!r||!full(to,r))return'Pick a finished region';if(full(p,r))return'You already finished that region';d.r=r;d.txt='wants to sweep up all of '+to.name+"'s "+REG[r].n}
  if(k=='bawang'){if(!to.hand.length)return'Their hand is empty';d.txt='gossips about '+to.name}
  if(k=='monyet'){if(!to.bank.length)return'Their bank is empty';d.txt='sets a monkey on '+to.name}
  if(['rempit','swap','bawang','monyet','gajah','sapu'].includes(k))w[to.id]={need:'ok'};
@@ -259,9 +259,9 @@ function settle(s,o){ // the target did not cancel
  if(k=='rempit')gain(p,pullReg(o,d.card));
  if(k=='swap'){const x=pullReg(o,d.card),y=pullReg(p,d.mine);gain(p,x);gain(o,y)}
  if(k=='gajah')o.hand.push(pullReg(o,d.card));
- if(k=='sapu'){ // the region and its night market move over, the sweeper's bank goes the other way
+ if(k=='sapu'){ // the region and its night market move over
   p.reg[d.r].push(...o.reg[d.r].splice(0));if(o.mkt[d.r]){p.mkt[d.r]=o.mkt[d.r];delete o.mkt[d.r]}
-  o.bank.push(...p.bank.splice(0));say(s,p,'sweeps up '+REG[d.r].n+' from '+o.name,'sapu')}
+  say(s,p,'sweeps up '+REG[d.r].n+' from '+o.name,'sapu')}
  if(k=='monyet'){const b=[...o.bank].sort((a,b)=>b.v-a.v)[0];p.bank.push(pull(o.bank,b.id));say(s,p,'gets RM'+b.v+' from '+o.name,'cash')}
  if(k=='bawang')w[src]={need:'pick',from:o.id};
 }
@@ -317,7 +317,7 @@ function bot(s,pid){ // one move for a computer player
  if(pl)return{t:'place',id:pl.id};
  if(c=h.find(c=>c.t=='wild')){const r=Object.keys(REG).filter(r=>need(r)>0&&p.reg[r].length).sort((a,b)=>need(a)-need(b)||REG[b].size-REG[a].size)[0];if(r)return{t:'place',id:c.id,r}}
  if(c=f('pasar'))return{t:'play',id:c.id,r:Object.keys(REG).find(r=>full(p,r)&&!p.mkt[r])};
- if(c=f('sapu')){const L=[];for(const x of o)for(const r in REG)if(full(x,r)&&!full(p,r))L.push([x,r,REG[r].size]);L.sort((a,b)=>b[2]-a[2]);if(sum(p.bank)<14||stars(p)+L[0][2]>=s.rule.n)return{t:'play',id:c.id,to:L[0][0].id,card:L[0][0].reg[L[0][1]][0].id}}
+ if(c=f('sapu')){const L=[];for(const x of o)for(const r in REG)if(full(x,r)&&!full(p,r))L.push([x,r,REG[r].size]);L.sort((a,b)=>b[2]-a[2]);return{t:'play',id:c.id,to:L[0][0].id,card:L[0][0].reg[L[0][1]][0].id}}
  if(c=f('gajah')){const t=o.find(x=>stars(x)>1),r=Object.keys(REG).find(r=>full(t,r));return{t:'play',id:c.id,to:t.id,card:t.reg[r][0].id}}
  if((c=f('teh'))&&h.length<8)return{t:'play',id:c.id};
  const loot=[];for(const x of o)for(const r in REG)if(!full(x,r))for(const q of x.reg[r])if(q.t=='place'&&need(r)>0)loot.push({x,q,n:need(r)});
@@ -438,12 +438,12 @@ const head=o=>okPic(PICS[o.id])?`<img src="${PICS[o.id]}" alt="" style="backgrou
 const badge=p=>V.rule.k=='stars'?`★ ${stars(p)}/${V.rule.n}`:`✓ ${score(V,p)}/${V.rule.n}`;
 const ruleBox=()=>{const r=NET.rule,[a,b]=LIMIT[r.k];return`<div class="rule"><span>First to</span><button class="b2" data-rule="-" aria-label="Lower target" ${r.n<=a?'disabled':''}>-</button><b>${r.n}</b><button class="b2" data-rule="+" aria-label="Higher target" ${r.n>=b?'disabled':''}>+</button><button class="b2 kd" data-rule="k" aria-label="Switch between stars and finished regions">${r.k=='stars'?'★ Stars':'✓ Regions'}</button></div>`};
 const TIMES=[0,10,15,20,30,45,60,90,120],timeTxt=l=>l?l/1000+'s':'Off';
-const timeBox=()=>{const i=TIMES.indexOf(NET.limit/1000);return`<div class="rule"><span>Timer</span><button class="b2" data-time="-1" aria-label="Shorter timer" ${i<1?'disabled':''}>-</button><b>${timeTxt(NET.limit)}</b><button class="b2" data-time="1" aria-label="Longer timer" ${i==TIMES.length-1?'disabled':''}>+</button><button class="b2 kd" data-time="0">${NET.limit?'Turn off':'Turn on'}</button></div>`},setBox=()=>ruleBox()+timeBox();
+const timeBox=()=>{const i=TIMES.indexOf(NET.limit/1000);return`<div class="rule"><span>Timer</span><button class="b2" data-time="-1" aria-label="Shorter timer" ${i<1?'disabled':''}>-</button><b>${timeTxt(NET.limit)}</b><button class="b2" data-time="1" aria-label="Longer timer" ${i==TIMES.length-1?'disabled':''}>+</button><button class="b2 kd" data-time="0">${NET.limit?'Turn off':'Turn on'}</button></div>`},evBox=()=>`<div class="rule"><span>Round events</span><b>${NET.rule.ev?'On':'Off'}</b><button class="b2 kd" data-rule="ev">${NET.rule.ev?'Turn off':'Turn on'}</button></div>`,setBox=()=>ruleBox()+timeBox()+evBox();
 const show=id=>['home','lobby','game'].forEach(x=>$(x).hidden=x!=id);
 
 function render(){
  if(!V)return;show('game');if(V.clock!=null&&V.at!==1){endAt=Date.now()+V.clock;V={...V,at:1}}const p=my(),c=cur(V),mine=c===p,w=V.pend&&V.pend.w[V.you],ev=EVENT[V.event];
- $('top').innerHTML=`<div><b>${ev[0]}</b><p>Round ${V.round} of ${LAST}. ${ev[1]}</p></div><button class="b2" data-do="mute">${mute?'Sound off':'Sound on'}</button><button class="b2" data-do="menu">Menu</button>`;
+ $('top').innerHTML=`<div>${V.rule.ev?`<b>${ev[0]}</b><p>Round ${V.round} of ${LAST}. ${ev[1]}</p>`:`<b>Round ${V.round}</b><p>of ${LAST}</p>`}</div><button class="b2" data-do="mute">${mute?'Sound off':'Sound on'}</button><button class="b2" data-do="menu">Menu</button>`;
 const last=V.log[V.log.length-1];
  $('opps').innerHTML=V.players.filter(o=>o!==p).map(o=>`<button class="opp ${o===c?'on':''}" data-opp="${o.id}"><div><span class="av">${head(o)}</span><b>${esc(o.name)}</b><small><span>${o.off?'away, ':''}${o.hc} cards</span> <span>RM${sum(o.bank)}</span></small><span class="st">${badge(o)}</span></div><div class="pips">${pips(o)}</div></button>`).join('');
  $('news').innerHTML=last?`${ART[last.k]&&last.k!='cash'?`<span class="th">${pic({k:last.k})}</span>`:''}<span>${line(last)}</span><button class="link" data-do="log">History</button>`:'<span>Game on.</span>';
@@ -536,9 +536,9 @@ function payGroups(p,to){
  return`<div class="pgs">${out.join('')}</div>`;
 }
 const whyNot=c=>({toll:V.event=='banjir'?'Toll roads closed this round.':'You have no places yet.',rempit:V.event=='jem'?'Blocked by the jam this round.':'Nothing to steal.',swap:V.event=='jem'?'Blocked by the jam this round.':'Nothing to swap.',
- bawang:'All rival hands are empty.',monyet:'All rival banks are empty.',gajah:'No rival has a finished region.',sapu:sum(my().bank)<5?'Needs RM5 in your bank.':'No finished region to take.',pasar:'No finished region.'})[c.k]||'No target.';
+ bawang:'All rival hands are empty.',monyet:'All rival banks are empty.',gajah:'No rival has a finished region.',sapu:'No finished region to take.',pasar:'No finished region.'})[c.k]||'No target.';
 const desc=c=>c.t=='place'?`${REG[c.r].n}. ${REG[c.r].size} places, ${REG[c.r].size} stars. Toll: ${REG[c.r].fee.map(f=>'RM'+f).join(', ')}.`:c.t=='wild'?'Counts as any place. Needs one real place to finish a region. Free to move.':c.t=='cash'?'Money.':ACT[c.k][3];
-const RULES=rule=>`<h2>How to play</h2><p><b>Goal:</b> first to ${ruleTxt(rule)}. The host can change this before the game. A finished region gives one star per place it needs. Night markets raise tolls but give no stars.</p><ul><li>Draw 2 cards at the start of your turn, or 5 if your hand is empty.</li><li>Make up to 3 moves, every turn: visit a place, play an action, or bank a money or action card.</li><li>Places and Backpackers can never go in the bank. They only go on the table.</li><li>Payments come from your bank or your places. No change is given. If you are broke, you pay what you have.</li><li>Places you pay go straight into the receiver's regions.</li><li>End your turn with at most 7 cards.</li><li>The host can set a timer, or turn it off. If time runs out, your turn ends or the game answers for you, and it never spends your Tak Nak! card.</li><li>When you run out of moves, your turn ends by itself after 3 seconds. Opening a card pauses the countdown.</li><li>Every round after the first brings new conditions, such as a flood that closes the toll roads. Each one comes up once before any repeats.</li><li>If nobody reaches the target by the end of round ${LAST}, whoever is closest wins.</li></ul><h3>Action cards</h3><ul>${Object.values(ACT).map(a=>`<li><b>${a[0]}</b> ${a[3]}</li>`).join('')}</ul>`;
+const RULES=rule=>`<h2>How to play</h2><p><b>Goal:</b> first to ${ruleTxt(rule)}. The host can change this before the game. A finished region gives one star per place it needs. Night markets raise tolls but give no stars.</p><ul><li>Draw 2 cards at the start of your turn, or 5 if your hand is empty.</li><li>Make up to 3 moves, every turn: visit a place, play an action, or bank a money or action card.</li><li>Places and Backpackers can never go in the bank. They only go on the table.</li><li>Payments come from your bank or your places. No change is given. If you are broke, you pay what you have.</li><li>Places you pay go straight into the receiver's regions.</li><li>End your turn with at most 7 cards.</li><li>The host can set a timer, or turn it off. If time runs out, your turn ends or the game answers for you, and it never spends your Tak Nak! card.</li><li>When you run out of moves, your turn ends by itself after 3 seconds. Opening a card pauses the countdown.</li>${rule.ev?`<li>Every round after the first brings new conditions, such as a flood that closes the toll roads. Each one comes up once before any repeats.</li>`:''}<li>If nobody reaches the target by the end of round ${LAST}, whoever is closest wins.</li></ul><h3>Action cards</h3><ul>${Object.values(ACT).map(a=>`<li><b>${a[0]}</b> ${a[3]}</li>`).join('')}</ul>`;
 
 function reSet(q){ // redraw the settings wherever they are showing
  $('ruleHome').innerHTML=setBox();const at=info=='win'?'sheet':$('lobby').hidden?'ruleHome':'lobby';if(at=='sheet')sheet();else if(at=='lobby'&&NET.host)NET.lobby();const f=document.querySelector(`#${at} ${q}`);if(f)f.focus()}
@@ -546,7 +546,7 @@ function send(a){if(NET.host)NET.apply(V.you,a);else NET.send({t:'do',a})}
 document.addEventListener('click',e=>{
  if(e.target==$('veil')&&(!sel||sel.k!='w')&&info!='win'){sel=info=null;if(V)sheet();else $('veil').hidden=true;return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.rule){const r={...NET.rule};if(d.rule=='k'){r.k=r.k=='stars'?'regions':'stars';r.n=r.k=='stars'?8:3}else r.n+=d.rule=='+'?1:-1;NET.rule=okRule(r);store.set('rule',NET.rule);
+ if(d.rule){const r={...NET.rule};if(d.rule=='ev')r.ev=!r.ev;else if(d.rule=='k'){r.k=r.k=='stars'?'regions':'stars';r.n=r.k=='stars'?8:3}else r.n+=d.rule=='+'?1:-1;NET.rule=okRule(r);store.set('rule',NET.rule);
   reSet(`[data-rule="${d.rule}"]`)}
  if(d.time!=null){const i=TIMES.indexOf(NET.limit/1000),n=d.time=='0'?(NET.limit?0:30):TIMES[Math.max(0,Math.min(TIMES.length-1,i+ +d.time))];NET.limit=n*1000;store.set('clock',n);reSet(`[data-time="${d.time}"]`)}
  else if(d.card){sel={id:d.card};sheet()}
@@ -658,7 +658,7 @@ const mk=()=>[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0
 const addBot=()=>{const used=NET.seats.map(s=>s.ava),a=[1,2,3,5,6,4,0].find(i=>!used.includes(i))??1;let n=0;while(NET.seats.some(s=>s.id=='p'+n))n++;NET.seats.push({id:'p'+n,name:AVN[a]+' bot',ava:a,bot:true})};
 function lobbyView(L,host){
  show('lobby');const link=location.protocol.startsWith('http')?location.origin+location.pathname+'#'+L.code:'';
- $('lobby').innerHTML=`<div><h2>${host?'Your room is open':'You are in'}</h2><div class="code">${esc(L.code)}</div>${host&&link?'<button class="b2" id="copy">Copy invite link</button>':''}${L.seats.map(s=>`<div class="seat"><span class="av">${head(s)}</span><b>${esc(s.name)}</b>${host&&s.id!='p0'?`<button class="b2" data-kick="${esc(s.id)}">Remove</button>`:''}</div>`).join('')}${host?setBox():`<p>First to ${ruleTxt(okRule(L.rule))} wins. Timer: ${timeTxt(L.limit|0).toLowerCase()}.</p>`}${host?`<div class="row"><button class="teal" id="addbot" ${L.seats.length>4?'disabled':''}>Add a bot</button><button id="start" style="flex:1" ${L.seats.length<2?'disabled':''}>${L.seats.length<2?'Waiting for friends':'Start the trip'}</button></div><p>Keep this page open.</p>`:'<p>Waiting for the host to start.</p>'}<button class="link" data-do="quit">Leave room</button></div>`;
+ $('lobby').innerHTML=`<div><h2>${host?'Your room is open':'You are in'}</h2><div class="code">${esc(L.code)}</div>${host&&link?'<button class="b2" id="copy">Copy invite link</button>':''}${L.seats.map(s=>`<div class="seat"><span class="av">${head(s)}</span><b>${esc(s.name)}</b>${host&&s.id!='p0'?`<button class="b2" data-kick="${esc(s.id)}">Remove</button>`:''}</div>`).join('')}${host?setBox():`<p>First to ${ruleTxt(okRule(L.rule))} wins. Timer: ${timeTxt(L.limit|0).toLowerCase()}. Round events: ${okRule(L.rule).ev?'on':'off'}.</p>`}${host?`<div class="row"><button class="teal" id="addbot" ${L.seats.length>4?'disabled':''}>Add a bot</button><button id="start" style="flex:1" ${L.seats.length<2?'disabled':''}>${L.seats.length<2?'Waiting for friends':'Start the trip'}</button></div><p>Keep this page open.</p>`:'<p>Waiting for the host to start.</p>'}<button class="link" data-do="quit">Leave room</button></div>`;
  if(!host)return;
  if($('copy'))$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copy').textContent='Link copied'}catch{$('copy').textContent=link}};
  $('addbot').onclick=()=>{addBot();NET.lobby()};$('start').onclick=()=>NET.start();
