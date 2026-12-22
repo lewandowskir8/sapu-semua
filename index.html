@@ -117,7 +117,7 @@ const ACT={
  saman:['Saman',3,3,'Fine one rival RM5.'],
  sapu:['Sapu Semua!',5,2,'Take a whole finished region from a rival.'],
  teh:['Teh Tarik',1,8,'Draw 3 cards.'],
- rempit:['Mat Rempit',3,4,'Steal one place. Finished regions are safe.'],
+ rempit:['Cilok',3,4,'Steal one place. Finished regions are safe.'],
  bawang:['Makcik Bawang',3,3,"See a rival's hand. Take one card."],
  swap:['Tukar Tempat',3,3,'Swap one place with a rival. Finished regions are safe.'],
  monyet:['Monyet',2,3,"Take the biggest card in a rival's bank."],
@@ -130,7 +130,7 @@ const EVENT={
  cuti:['School holidays','Tolls are RM2 higher this round.'],
  banjir:['Flash flood','Roads closed. No Tol! cards this round.'],
  durian:['Durian season','Draw 3 cards at the start of your turn.'],
- jem:['Massive jam','Nobody gets through. No Mat Rempit or Tukar Tempat this round.'],
+ jem:['Massive jam','Nobody gets through. No Cilok or Tukar Tempat this round.'],
  gaji:['Payday','Everyone has cash. Saman collects RM2 more this round.']
 };
 const MOVES=3,HAND=7,LAST=20;
@@ -240,7 +240,7 @@ function act(s,pid,a){ // returns an error string, or nothing when the move is d
   if((k=='gajah')!=full(to,r))return k=='gajah'?'Region is not finished':'Finished regions are safe';
   d.card=a.card;const nm=cardName(to.reg[r].find(x=>x.id==a.card));
   if(k=='swap'){const m=whereReg(p,a.mine);if(!m||full(p,m))return'Pick one of your places';d.mine=a.mine}
-  d.txt=k=='rempit'?'zooms in on '+to.name+"'s "+nm:k=='swap'?'wants to swap for '+to.name+"'s "+nm:'sends an elephant to '+to.name+"'s "+REG[r].n;
+  d.txt=k=='rempit'?'ciloks '+to.name+"'s "+nm:k=='swap'?'wants to swap for '+to.name+"'s "+nm:'sends an elephant to '+to.name+"'s "+REG[r].n;
  }
  if(k=='sapu'){const r=whereReg(to,a.card);if(!r||!full(to,r))return'Pick a finished region';if(full(p,r))return'You already finished that region';d.r=r;d.txt='wants to sweep up all of '+to.name+"'s "+REG[r].n}
  if(k=='bawang'){if(!to.hand.length)return'Their hand is empty';d.txt='gossips about '+to.name}
