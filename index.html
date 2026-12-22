@@ -3,7 +3,7 @@
 <title>Sapu Semua</title>
 <meta name="claude:search" content="Sapu Semua is an original Malaysian road-trip card game for 2 to 5 players. Players collect cute illustrated places, charge tolls, and send monkeys, elephants and gossiping onions at rivals; first to the star target wins. Play against bots, or host an online room with a code when the page is self-hosted. Bright turquoise table with hand-drawn animal characters. Also: set collection card game, party game, multiplayer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;800&display=swap">
 <style>
 :root{color-scheme:light;--sea:#12a5a0;--deep:#0b7f80;--ink:#33223b;--red:#d92f4b;--sun:#ffcf3f;--cream:#fff8ea;--soft:#6d5c74}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
@@ -20,7 +20,7 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 </style></head><body>
 <style>
 #home{min-height:100%;display:flex;flex-direction:column;background:var(--cream)}
-#poster{height:clamp(250px,48vh,460px);flex:none}#poster svg{width:100%;height:100%}
+#poster{height:min(64vw,440px);flex:none;background:#ffc800}#poster img{width:100%;height:100%}
 #menu{max-width:760px;width:100%;margin:-30px auto 0;padding:0 16px 32px;position:relative}
 #menu h1{font-weight:800;font-size:clamp(46px,9vw,68px);line-height:.95;color:var(--red);text-align:center;text-shadow:0 4px 0 #fff,3px 0 0 #fff,-3px 0 0 #fff,0 -3px 0 #fff}
 #menu>p{text-align:center;margin:10px auto 18px;max-width:46ch}
@@ -33,7 +33,7 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 .seat{display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);border-radius:16px;padding:8px 12px}.seat b{flex:1;font-size:18px;overflow-wrap:anywhere}.av{width:42px;height:42px;border-radius:50%;overflow:hidden;flex:none}
 </style>
 <main id="home">
- <div id="poster"></div>
+ <div id="poster"><img src="img/poster.webp" alt="A tapir in a batik shirt lounging on coins while a monkey, cat, elephant and onion auntie fight over property"></div>
  <div id="menu"><h1>Sapu Semua</h1><p>Road-trip around Malaysia, grab everything, and leave your friends broke.</p>
   <div class="who"><div class="avs" id="avs"></div><input id="nick" maxlength="14" placeholder="Your nickname" aria-label="Your nickname" autocomplete="off"></div>
   <div class="go">
@@ -62,10 +62,12 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 .lb{position:relative;display:flex;justify-content:space-between;align-items:center;gap:3px;border-radius:9px;padding:4px 7px 2px;font-size:14px;line-height:1.15;border:2px solid #fff;text-align:left}.lb b{font-size:17px;line-height:1.1}.pile.f .lb,.pile.f .fan>span{border-color:var(--sun)}
 .backs{display:inline-flex}.backs i{width:17px;height:25px;border-radius:4px;border:2px solid #fff;background:repeating-linear-gradient(45deg,#d92f4b 0 3px,#f0667d 3px 6px);margin-left:-9px;box-shadow:0 1px 2px #0004}.backs i:first-child{margin-left:0}
 #foot{background:var(--deep);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}#bar{display:flex;align-items:center;gap:10px;padding:0 12px 6px}#bar>div{flex:1;line-height:1.2}#bar b{font-size:17px}#bar small{font-size:14px;display:block}
-#hand{display:flex;gap:8px;overflow-x:auto;padding:4px 12px 6px;font-size:10px}#hand>:first-child{margin-left:auto}#hand>:last-child{margin-right:auto}
+#hand{display:flex;gap:8px;overflow-x:auto;padding:4px 12px 6px;font-size:11px}#hand>:first-child{margin-left:auto}#hand>:last-child{margin-right:auto}
 .card{font-size:inherit;flex:none;width:10.4em;height:15em;background:#fff;color:var(--ink);border-radius:1.2em;padding:.5em;position:relative;text-align:left;box-shadow:0 .25em 0 #0003;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;font-weight:700}
 .card svg,.card img{width:100%;height:7.6em;flex:none;border-radius:.8em}.card .v{position:absolute;top:.1em;left:.1em;background:var(--sun);border-radius:.9em;padding:.15em .6em 0;font-size:1.3em;font-weight:800;line-height:1.35}
 .card .nm{display:block;font-size:1.3em;line-height:1.08;margin-top:.35em}.card .tag{position:absolute;left:.5em;right:.5em;bottom:.5em;color:#fff;border-radius:.6em;padding:.25em .5em .1em;font-size:1em;line-height:1.3;min-height:1.6em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk{overflow:hidden;font-family:Archivo,Arial,sans-serif}.tk img,.tk svg{height:6.9em}.tk .nm{font-size:1.2em;font-weight:800;text-transform:uppercase;line-height:1.08;letter-spacing:-.01em;margin-top:.45em}.tk .v{background:#fff;border-radius:.3em;font-size:1.1em;padding:.1em .4em;top:.85em;left:.85em}
+.stub{position:absolute;left:0;right:0;bottom:0;height:3.9em;color:#fff;border-top:.2em dashed #fff;padding:.55em .8em 0;display:grid;align-content:start;gap:.15em;line-height:1.2;font-weight:700}.stub>span:first-child{font-size:1.1em;white-space:nowrap;text-transform:uppercase}.stub b{font-family:inherit;font-weight:800}.stub .tl{font-size:1.1em;font-weight:500}.tl b{text-decoration:underline;text-underline-offset:.15em}.stub::before,.stub::after{content:'';position:absolute;top:-.65em;width:1.1em;height:1.1em;border-radius:50%;background:#3a4a52}.stub::before{left:-.6em}.stub::after{right:-.6em}
 .card.pick{outline:4px solid var(--red);transform:translateY(-6px)}.card.new{animation:pop .45s backwards}@keyframes pop{from{transform:translateY(60px) rotate(8deg);opacity:0}}
 #veil{position:fixed;inset:0;background:#22152acc;display:grid;place-items:end center;z-index:5}#sheet{background:var(--cream);width:100%;max-width:640px;max-height:88%;overflow-y:auto;border-radius:26px 26px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:14px;animation:up .2s}@keyframes up{from{transform:translateY(40px)}}
 .big{display:flex;gap:16px;align-items:flex-start}.big .card{font-size:clamp(12px,3.8vw,16px)}.big>div:last-child{flex:1;display:grid;gap:10px}.grid{display:flex;flex-wrap:wrap;gap:10px;font-size:9.5px}.opts{display:grid;gap:8px}.opts button{display:flex;gap:10px;align-items:center;text-align:left}.opts .av{width:36px;height:36px}
@@ -86,13 +88,13 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 // ===== Rules engine. The host runs it; everyone else only sends moves. =====
 const REG={
  kl:{n:'Kuala Lumpur',sh:'KL',c:'#d92f4b',size:4,fee:[1,2,4,7]},
- pg:{n:'Penang',c:'#e8762c',size:3,fee:[1,3,5]},
+ pg:{n:'Penang',c:'#c75c14',size:3,fee:[1,3,5]},
  mk:{n:'Melaka',c:'#a8324f',size:3,fee:[1,3,5]},
  pk:{n:'Perak',c:'#8a6a3d',size:3,fee:[1,2,5]},
- is:{n:'Islands',c:'#0e8fb8',size:3,fee:[1,3,6]},
+ is:{n:'Islands',c:'#0b7ba0',size:3,fee:[1,3,6]},
  sb:{n:'Sabah',c:'#4a63c9',size:3,fee:[1,3,6]},
  sw:{n:'Sarawak',c:'#7b4bb0',size:2,fee:[2,4]},
- hl:{n:'Highlands',c:'#3a9150',size:2,fee:[2,4]}
+ hl:{n:'Highlands',c:'#2f8044',size:2,fee:[2,4]}
 };
 const PLACE={
  klcc:['kl','Twin Towers',4],kltower:['kl','KL Tower',3],batu:['kl','Batu Caves',3],merdeka:['kl','Dataran Merdeka',3],
@@ -404,12 +406,6 @@ const INAPP=!!window.claude||/claude/.test(location.hostname);
 let me=store.get('me')||{name:'',ava:Math.random()*7|0,token:Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)};
 let V=null,seen=0,had=new Set(),sel=null,picks=new Set(),info=null,mute=!!store.get('mute'),shownWin=false;
 $('home').insertAdjacentHTML('beforebegin',DEFS);
-$('poster').innerHTML=`<svg viewBox="-300 0 1400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1fb3ba"/><stop offset=".75" stop-color="#ffe3a0"/></linearGradient></defs>
-${R(-300,0,1400,400,'url(#dusk)')+C(400,170,74,'#fff3c4')+cloud(120,70,3)+cloud(690,60,3.4)+cloud(520,110,2)+G(170,285,2.5,S.kinabalu(0,0))+G(640,290,2,S.kinabalu(0,0)).replaceAll('#6f82c4','#5fb98a').replaceAll('#5568ad','#48a076').replaceAll('#eef1ff','#7fcf9f')
-+S.tower(318,290,2.5)+S.tower(388,290,2.5)+R(336,190,34,9,'#9db2c7',2)+S.kltower(500,290,2.6)+[-804,0,804].map(x=>G(x,285,6.7,trees(0,'#3aa06a'))).join('')+palm(-120,335,3.4)+palm(890,335,3.8)+palm(960,332,2.8)+[0,1,2,3].map(i=>G(28+i*42,330,2.200,S.shop(0,0,['#ffd35c','#ff9fb0','#6fc7c2','#8fb6ee'][i],'#fff',i%2))).join('')
-+R(-300,326,1400,80,'#12a5a0')+L('M20 350q14-10 28 0t28 0M250 344q14-10 28 0t28 0M560 350q14-10 28 0t28 0M700 372q14-10 28 0t28 0','#0b7f80',4)+S.boat(660,345,2.600)+S.turtle(250,362,1.500)
-+S.monkey(505,322,2.100)+S.cat(330,318,2.100)+S.tapir(418,312,2.900,L('M-11 4L-20-5M11 4L20-5','#35313f',5)+`<g transform="rotate(-14 -24 -14)">${R(-30,-24,12,17,'#fff',2)+R(-28.500,-22.500,9,8,'#e8344e',1)}</g><g transform="rotate(14 24 -14)">${R(18,-24,12,17,'#fff',2)+R(19.500,-22.500,9,8,'#ffcf3f',1)}</g>`)}</svg>`;
-
 document.addEventListener('error',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){PHOTO.delete(k);e.target.outerHTML=paint({k})}},true);
 const keep=[];setTimeout(()=>PHOTO.forEach(k=>{const i=new Image();i.src=`img/${k}.webp`;keep.push(i)}),400); // load ahead so cards never pop in
 // --- sound: tiny synth notes, off with the speaker button
@@ -417,7 +413,10 @@ let ac;const beep=(...ns)=>{if(mute)return;try{ac=ac||new AudioContext();ns.forE
 
 // --- pieces
 const tag=c=>c.t=='place'?[REG[c.r].n,REG[c.r].c]:c.t=='wild'?['Any region','#0b7f80']:c.t=='cash'?['Money',CASH[c.v]]:c.k=='taknak'?['Defence','#d92f4b']:['Action','#6d4a86'];
-const card=(c,at='',cls='',own)=>{let[t,k]=tag(c);if(own&&c.t=='place')t+=` ${own.reg[c.r].length}/${REG[c.r].size}`;return`<button class="card ${cls}" ${at}>${pic(c)}<span class="v">${c.v}</span><span class="nm">${cardName(c)}</span><span class="tag" style="background:${k}">${t}</span></button>`};
+const card=(c,at='',cls='',own)=>{const[t,k]=tag(c);
+ if(c.t!='place')return`<button class="card ${cls}" ${at}>${pic(c)}<span class="v">${c.v}</span><span class="nm">${cardName(c)}</span><span class="tag" style="background:${k}">${t}</span></button>`;
+ // place cards look like a plain bus ticket: photo, name, tear line, coloured stub with the tolls
+ const n=own?own.reg[c.r].length:0;return`<button class="card tk ${cls}" ${at}>${pic(c)}<span class="v">RM${c.v}</span><span class="nm">${cardName(c)}</span><span class="stub" style="background:${k}"><span>${REG[c.r].sh&&own?REG[c.r].sh:t}${own?` <b>${n}/${REG[c.r].size}</b>`:''}</span><span class="tl">RM ${REG[c.r].fee.map((f,i)=>i+1==n?`<b>${f}</b>`:f).join(' · ')}</span></span></button>`};
 const pips=p=>Object.keys(REG).filter(r=>p.reg[r].length).map(r=>`<span class="pip ${full(p,r)?'f':''}" title="${REG[r].n}">${[...Array(Math.max(REG[r].size,p.reg[r].length))].map((_,i)=>`<i ${i<p.reg[r].length?`style="background:${REG[r].c}"`:''}></i>`).join('')}</span>`).join('');
 const my=()=>P_(V,V.you),nm=p=>p?(p.id==V.you?'You':esc(p.name)):'';
 const line=l=>{const p=V.players.find(p=>p.id==l.p);return(p?`<b>${esc(p.name)}</b> `:'')+esc(l.txt)};
@@ -672,6 +671,6 @@ $('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{
 $('code').onkeydown=e=>{if(e.key=='Enter')$('join').click()};
 const old=store.get('save');if(old&&old.G){$('resume').hidden=false;$('resume').onclick=()=>{NET.host=true;Object.assign(NET,old);me.name=old.seats[0].name;for(const p of NET.G.players)if(!p.bot&&p.id!='p0')p.off=true;seen=NET.G.seq;NET.due=Date.now()+CLOCK;NET.push();if(NET.code&&!INAPP)NET.open().catch(()=>{})}}
 if(INAPP){$('host').disabled=$('join').disabled=$('code').disabled=true;$('netmsg').textContent='Online rooms work once this game is on its own web address. Bots work here now.'}
-else{const h=location.hash.slice(1).toUpperCase()||store.get('seat')||'';if(/^[A-Z]{5}$/.test(h)){$('code').value=h;$('netmsg').textContent='Room '+h+' is ready to join. Pick a name and press Join.'}}
+else{const h=location.hash.slice(1).toUpperCase()||store.get('seat')||'';if(/^[A-Z]{5}$/.test(h)){$('code').value=h;}}
 }
 </script></body></html>
