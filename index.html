@@ -83,6 +83,7 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 .cns{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.cn{display:flex;align-items:center;gap:6px;background:#fff;border-radius:10px;padding:6px 10px;font-size:14px}.cn i{width:10px;height:18px;border-radius:3px;flex:none}.cn span{flex:1;line-height:1.15}.cn b{font-size:20px;line-height:1}.cn.z{opacity:.55}
 .opts .sm{color:inherit;opacity:.92}
 .why{background:#ffe9a8;border-radius:14px;padding:10px 14px}ul{margin:0;padding-left:20px;display:grid;gap:6px}#log{display:grid;gap:4px;font-size:15px}
+#low{position:fixed;inset:0;z-index:6;pointer-events:none;transition:opacity .25s linear}#low i{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 52%,#e0102e66 80%,#c4001fe6 100%);animation:beat .5s infinite alternate ease-in-out}@keyframes beat{from{opacity:.6}}
 #clock{position:fixed;top:0;left:0;height:6px;background:var(--sun);z-index:8;transition:width .25s linear}#clock.low{background:#ff5a6e}.sec{display:inline-block;min-width:2.2em;font-variant-numeric:tabular-nums}
 #toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;background:#fff;color:var(--ink);border-radius:22px;padding:12px;width:min(270px,76vw);text-align:center;box-shadow:0 10px 0 #0003;animation:bam .3s}#toast svg,#toast img{border-radius:14px;width:100%;aspect-ratio:4/3}#toast b{display:block;font-size:19px;line-height:1.15;margin-top:8px}@keyframes bam{from{transform:translate(-50%,-50%) scale(.5) rotate(-8deg)}}
 @media(min-width:900px){#hand{font-size:12.5px}#game{grid-template-columns:minmax(0,1fr)}#opps,#mid,#top,#bar{padding-inline:max(16px,calc(50vw - 600px))}#mine{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.slot{height:76px}#veil{place-items:center}#sheet{border-radius:26px}.grid{font-size:11px}}
@@ -90,7 +91,7 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 @media(max-height:700px){#hand{font-size:8.5px}}
 </style>
 <section id="game" hidden><header id="top"></header><div id="opps"></div><div id="mid"><div id="strip"><div id="piles"></div><div id="news" role="status"></div></div><div id="mine"></div></div><footer id="foot"><div id="bar"></div><div id="hand"></div></footer></section>
-<div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="toast" hidden></div><div id="clock" hidden></div>
+<div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="toast" hidden></div><div id="clock" hidden></div><div id="low" hidden aria-hidden="true"><i></i></div>
 <script>
 {
 // ===== Rules engine. The host runs it; everyone else only sends moves. =====
@@ -512,7 +513,9 @@ function targets(c){ // what the player may choose for an action card: [html, mo
 }
 // out of moves: the turn ends by itself after 3 seconds. Opening any card or menu pauses it.
 let endAt=0;
-function secs(){const on=V&&!V.win&&V.clock!=null,ms=Math.max(0,endAt-Date.now()),s=Math.ceil(ms/1000);$('clock').hidden=!on;if(!on)return;
+function secs(){const on=V&&!V.win&&V.clock!=null,ms=Math.max(0,endAt-Date.now()),s=Math.ceil(ms/1000);$('clock').hidden=!on;
+ const mineToAct=on&&(V.pend?!!V.pend.w[V.you]:cur(V).id==V.you&&V.left>0),hot=mineToAct&&ms<=5000;$('low').hidden=!hot;if(hot)$('low').style.opacity=Math.min(1,.35+(5000-ms)/5000*.65); // red edges in the last 5 seconds
+ if(!on)return;
  $('clock').style.width=Math.min(100,ms/V.lim*100)+'%';$('clock').className=s<=5?'low':'';document.querySelectorAll('.sec').forEach(x=>x.textContent=s+'s')}
 setInterval(secs,250);
 let ae=0;const cd=n=>{const c=$('cd');if(c)c.textContent=n?' Ending turn in '+n:''};
