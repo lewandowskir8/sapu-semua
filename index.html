@@ -140,7 +140,7 @@ const MOVES=3,HAND=7,LAST=20;
 const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function makeDeck(){ // always the same cards
  let n=0;const d=[],add=(o,q)=>{while(q--)d.push({id:'c'+n++,...o})};
- for(const k in PLACE)add({t:'place',k,r:PLACE[k][0],v:PLACE[k][2]},2);
+ for(const k in PLACE)add({t:'place',k,r:PLACE[k][0],v:PLACE[k][2]},1);
  add({t:'wild',k:'wild',v:2},2);for(const k in DUO)add({t:'wild',k,v:2},2);
  for(const [v,q] of [[1,5],[2,5],[3,4],[5,3],[10,1]])add({t:'cash',k:'cash',v},q);
  for(const k in ACT)add({t:'act',k,v:ACT[k][1]},ACT[k][2]);
@@ -155,7 +155,7 @@ const fits=c=>DUO[c.k]||Object.keys(REG),room=(p,c)=>fits(c).filter(r=>p.reg[r].
 const wildFor=(p,c)=>{const a=room(p,c);return a.length?a:fits(c)}; // all its regions full: it may go down as a spare
 const stars=p=>Object.keys(REG).reduce((s,r)=>s+(full(p,r)?REG[r].size:0),0);
 // win target chosen by the host: a number of stars, or a number of finished regions
-const RULE={k:'stars',n:8,ev:false},LIMIT={stars:[4,16],regions:[2,6]};
+const RULE={k:'stars',n:8,ev:false},LIMIT={stars:[4,12],regions:[2,4]};
 const okRule=r=>{const k=r&&LIMIT[r.k]?r.k:RULE.k,n=r&&Number.isInteger(r.n)?r.n:RULE.n;return{k,n:Math.min(LIMIT[k][1],Math.max(LIMIT[k][0],n)),ev:!!(r&&r.ev)}};
 const ruleTxt=r=>r.n+(r.k=='stars'?' stars':' finished regions');
 const score=(s,p)=>s.rule&&s.rule.k=='regions'?Object.keys(REG).filter(r=>full(p,r)).length:stars(p);
