@@ -124,7 +124,7 @@ const ACT={
  bawang:['Makcik Bawang',3,3,"See a rival's hand. Take one card."],
  swap:['Tukar Tempat',3,3,'Swap one place with a rival. Finished regions are safe.'],
  monyet:['Monyet',2,3,"Take the biggest card in a rival's bank."],
- gajah:['Gajah',4,3,"Break a rival's finished region. One place and any spares go back to their hand."],
+ gajah:['Gajah',4,3,"Break a rival's finished region. One place and any spares go to the used pile."],
  pasar:['Pasar Malam',3,3,'+RM3 toll on a finished region.'],
  taknak:['Tak Nak!',4,6,'Cancel an action against you.']
 };
@@ -262,8 +262,8 @@ function settle(s,o){ // the target did not cancel
  const {k,d,src,w}=s.pend,p=P_(s,src);delete w[o.id];
  if(k=='rempit')gain(p,pullReg(o,d.card));
  if(k=='swap'){const x=pullReg(o,d.card),y=pullReg(p,d.mine);gain(p,x);gain(o,y)}
- if(k=='gajah'){ // the chosen place goes back to hand, and so does every spare, so the region always breaks
-  const r=whereReg(o,d.card);o.hand.push(pullReg(o,d.card));while(o.reg[r].length>=REG[r].size)o.hand.push(o.reg[r].pop())}
+ if(k=='gajah'){ // the chosen place goes to the used pile, and so does every spare, so the region always breaks
+  const r=whereReg(o,d.card);s.disc.push(pullReg(o,d.card));while(o.reg[r].length>=REG[r].size)s.disc.push(o.reg[r].pop())}
  if(k=='sapu'){ // the region and its night market move over
   p.reg[d.r].push(...o.reg[d.r].splice(0));if(o.mkt[d.r]){p.mkt[d.r]=o.mkt[d.r];delete o.mkt[d.r]}
   say(s,p,'sweeps up '+REG[d.r].n+' from '+o.name,'sapu')}
