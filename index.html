@@ -43,7 +43,7 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 #game{height:100%;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;color:#fff;background:var(--sea);overflow:hidden}
 #top{display:flex;gap:10px;align-items:center;background:var(--deep);padding:6px 12px}#top>div{flex:1;line-height:1.2}#top b{font-size:17px}#top p{font-size:13px}#top button{min-height:44px;padding:4px 12px;font-size:15px}
 .st{background:var(--sun);border-radius:10px;padding:1px 8px;font:800 17px 'Baloo 2',sans-serif;color:var(--ink);flex:none}
-#ruleHome{display:grid;gap:8px}.rule{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--cream);color:var(--ink);border-radius:14px;padding:8px 10px}.rule b{font-size:24px;min-width:1.3em;text-align:center;line-height:1}.rule button{min-width:44px;padding:4px 12px}.rule .kd{flex:1;min-width:84px;padding:4px 8px;font-size:15px;white-space:nowrap}
+#ruleHome{display:grid;gap:8px}.acs{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}.ac{background:#fff;border-radius:14px;padding:6px;font:700 15px/1.1 'Baloo 2',sans-serif;text-align:center;display:grid;gap:5px}.ac img,.ac svg{width:100%;aspect-ratio:16/9;border-radius:9px}.ac>div{display:flex;justify-content:space-between;align-items:center}.rule .ac>div button{width:44px;min-width:44px;padding:0;background:var(--cream)}.rule .ac b{font-size:22px}.none0 img,.none0 svg{filter:grayscale(1);opacity:.4}.rule{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--cream);color:var(--ink);border-radius:14px;padding:8px 10px}.rule b{font-size:24px;min-width:1.3em;text-align:center;line-height:1}.rule button{min-width:44px;padding:4px 12px}.rule .kd{flex:1;min-width:84px;padding:4px 8px;font-size:15px;white-space:nowrap}
 .pips{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:12px}.pip{display:flex;gap:1px;padding:2px;border-radius:4px;background:#efe7dc}.pip.f{background:var(--sun)}.pip i{width:6px;height:9px;border-radius:2px;background:#d6cabb}
 #opps{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 6px}
 .opp{flex:1 0 168px;max-width:400px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:#ffffff;color:var(--ink);border-radius:16px;padding:7px 9px;text-align:left;box-shadow:none;border:3px solid transparent;font-weight:600;min-height:0}.opp.on{border-color:var(--sun)}
@@ -135,20 +135,23 @@ const EVENT={
 };
 const MOVES=3,HAND=7,LAST=20;
 const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-function makeDeck(){
+// the host shares out a fixed number of slots between the action cards and wildcards, so the deck never grows past 117
+const PICKS=[...Object.keys(ACT),'wild'],STOCK=Object.fromEntries(PICKS.map(k=>[k,k=='wild'?5:ACT[k][2]])),SLOTS=Object.values(STOCK).reduce((a,b)=>a+b),MOST=15;
+const okCnt=c=>{const m=Object.fromEntries(PICKS.map(k=>[k,c&&Number.isInteger(c[k])&&c[k]>=0&&c[k]<=MOST?c[k]:STOCK[k]]));return PICKS.reduce((a,k)=>a+m[k],0)>SLOTS?{...STOCK}:m};
+function makeDeck(cnt=STOCK){
  let n=0;const d=[],add=(o,q)=>{while(q--)d.push({id:'c'+n++,...o})};
  for(const k in PLACE)add({t:'place',k,r:PLACE[k][0],v:PLACE[k][2]},2);
- add({t:'wild',k:'wild',v:2},5);
+ add({t:'wild',k:'wild',v:2},cnt.wild);
  for(const [v,q] of [[1,5],[2,5],[3,4],[5,3],[10,1]])add({t:'cash',k:'cash',v},q);
- for(const k in ACT)add({t:'act',k,v:ACT[k][1]},ACT[k][2]);
+ for(const k in ACT)add({t:'act',k,v:ACT[k][1]},cnt[k]);
  return shuffle(d);
 }
-const cardName=c=>c.t=='place'?PLACE[c.k][1]:c.t=='wild'?'Backpacker':c.t=='cash'?'RM'+c.v:ACT[c.k][0];
+const cardName=c=>c.t=='place'?PLACE[c.k][1]:c.t=='wild'?'Wildcard':c.t=='cash'?'RM'+c.v:ACT[c.k][0];
 const full=(p,r)=>p.reg[r].length>=REG[r].size&&p.reg[r].some(c=>c.t=='place');
 const stars=p=>Object.keys(REG).reduce((s,r)=>s+(full(p,r)?REG[r].size:0),0);
 // win target chosen by the host: a number of stars, or a number of finished regions
 const RULE={k:'stars',n:8,ev:false},LIMIT={stars:[4,16],regions:[2,6]};
-const okRule=r=>{const k=r&&LIMIT[r.k]?r.k:RULE.k,n=r&&Number.isInteger(r.n)?r.n:RULE.n;return{k,n:Math.min(LIMIT[k][1],Math.max(LIMIT[k][0],n)),ev:!!(r&&r.ev)}};
+const okRule=r=>{const k=r&&LIMIT[r.k]?r.k:RULE.k,n=r&&Number.isInteger(r.n)?r.n:RULE.n;return{k,n:Math.min(LIMIT[k][1],Math.max(LIMIT[k][0],n)),ev:!!(r&&r.ev),cnt:okCnt(r&&r.cnt)}};
 const ruleTxt=r=>r.n+(r.k=='stars'?' stars':' finished regions');
 const score=(s,p)=>s.rule&&s.rule.k=='regions'?Object.keys(REG).filter(r=>full(p,r)).length:stars(p);
 const sum=a=>a.reduce((s,c)=>s+c.v,0);
@@ -158,8 +161,8 @@ const P_=(s,id)=>s.players.find(p=>p.id==id);
 const cur=s=>s.players[s.turn];
 function newGame(list,rule){
  const s={rule:okRule(rule),players:list.map(p=>({id:p.id,name:p.name,ava:p.ava,bot:!!p.bot,off:!!p.off,hand:[],bank:[],mkt:{},reg:Object.fromEntries(Object.keys(REG).map(r=>[r,[]]))})),
-  deck:makeDeck(),disc:[],turn:Math.random()*list.length|0,first:0,round:1,event:'cerah',left:0,evd:shuffle(Object.keys(EVENT).filter(k=>k!='cerah')),pend:null,log:[],seq:0,win:null};
- s.first=s.turn;for(const p of s.players)draw(s,p,p===cur(s)?3:5); // going first is an edge, so start two cards down
+  deck:null,disc:[],turn:Math.random()*list.length|0,first:0,round:1,event:'cerah',left:0,evd:shuffle(Object.keys(EVENT).filter(k=>k!='cerah')),pend:null,log:[],seq:0,win:null};
+ s.deck=makeDeck(s.rule.cnt);s.first=s.turn;for(const p of s.players)draw(s,p,p===cur(s)?3:5); // going first is an edge, so start two cards down
  startTurn(s);return s;
 }
 function draw(s,p,n){while(n--){if(!s.deck.length){s.deck=shuffle(s.disc);s.disc=[]}if(!s.deck.length)return;p.hand.push(s.deck.pop())}}
@@ -213,7 +216,7 @@ function act(s,pid,a){ // returns an error string, or nothing when the move is d
  }
  if(a.t=='move'){
   const from=whereReg(p,a.id);if(!from||!REG[a.r]||from==a.r)return'Cannot move that';
-  if(p.reg[from].find(c=>c.id==a.id).t!='wild')return'Only backpackers move';
+  if(p.reg[from].find(c=>c.id==a.id).t!='wild')return'Only wildcards move';
   if(p.reg[a.r].length>=REG[a.r].size)return'Region is full';
   p.reg[a.r].push(pull(p.reg[from],a.id));tidy(s);return;
  }
@@ -223,7 +226,7 @@ function act(s,pid,a){ // returns an error string, or nothing when the move is d
  if(a.t=='place'){
   const r=c.t=='wild'?a.r:c.r;if(!['place','wild'].includes(c.t)||!REG[r])return'Cannot place that';
   if(p.reg[r].length>=REG[r].size)return'Region is full';
-  p.reg[r].push(pull(p.hand,c.id));s.left--;say(s,p,(c.t=='wild'?'sends a Backpacker to ':'visits '+cardName(c)+', ')+REG[r].n,c.k);tidy(s);return;
+  p.reg[r].push(pull(p.hand,c.id));s.left--;say(s,p,(c.t=='wild'?'plays a Wildcard in ':'visits '+cardName(c)+', ')+REG[r].n,c.k);tidy(s);return;
  }
  if(a.t!='play'||c.t!='act')return'Cannot play that';
  if(!legal(s,p,c))return'No valid target';
@@ -470,8 +473,10 @@ let PICS={};const okPic=x=>typeof x=='string'&&x.length<30000&&/^data:image\/(we
 const head=o=>okPic(PICS[o.id])?`<img src="${PICS[o.id]}" alt="" style="background:${AVC[(o.ava|0)%7]}">`:ava(o.ava);
 const badge=p=>V.rule.k=='stars'?`★ ${stars(p)}/${V.rule.n}`:`✓ ${score(V,p)}/${V.rule.n}`;
 const ruleBox=()=>{const r=NET.rule,[a,b]=LIMIT[r.k];return`<div class="rule"><span>First to</span><button class="b2" data-rule="-" aria-label="Lower target" ${r.n<=a?'disabled':''}>-</button><b>${r.n}</b><button class="b2" data-rule="+" aria-label="Higher target" ${r.n>=b?'disabled':''}>+</button><button class="b2 kd" data-rule="k" aria-label="Switch between stars and finished regions">${r.k=='stars'?'★ Stars':'✓ Regions'}</button></div>`};
-const TIMES=[0,10,15,20,30,45,60,90,120],timeTxt=l=>l?l/1000+'s':'Off';
-const timeBox=()=>{const i=TIMES.indexOf(NET.limit/1000);return`<div class="rule"><span>Timer</span><button class="b2" data-time="-1" aria-label="Shorter timer" ${i<1?'disabled':''}>-</button><b>${timeTxt(NET.limit)}</b><button class="b2" data-time="1" aria-label="Longer timer" ${i==TIMES.length-1?'disabled':''}>+</button><button class="b2 kd" data-time="0">${NET.limit?'Turn off':'Turn on'}</button></div>`},evBox=()=>`<div class="rule"><span>Round events</span><b>${NET.rule.ev?'On':'Off'}</b><button class="b2 kd" data-rule="ev">${NET.rule.ev?'Turn off':'Turn on'}</button></div>`,setBox=()=>ruleBox()+timeBox()+evBox();
+let picking=false;const TIMES=[0,10,15,20,30,45,60,90,120],timeTxt=l=>l?l/1000+'s':'Off';
+const timeBox=()=>{const i=TIMES.indexOf(NET.limit/1000);return`<div class="rule"><span>Timer</span><button class="b2" data-time="-1" aria-label="Shorter timer" ${i<1?'disabled':''}>-</button><b>${timeTxt(NET.limit)}</b><button class="b2" data-time="1" aria-label="Longer timer" ${i==TIMES.length-1?'disabled':''}>+</button><button class="b2 kd" data-time="0">${NET.limit?'Turn off':'Turn on'}</button></div>`},evBox=()=>`<div class="rule"><span>Round events</span><b>${NET.rule.ev?'On':'Off'}</b><button class="b2 kd" data-rule="ev">${NET.rule.ev?'Turn off':'Turn on'}</button></div>`,pickName=k=>k=='wild'?'Wildcard':ACT[k][0],
+ used=()=>PICKS.reduce((a,k)=>a+NET.rule.cnt[k],0),
+ cardBox=()=>{const c=NET.rule.cnt,n=used();return`<div class="rule"><span>Action cards</span><b class="tot">${n}/${SLOTS}</b><button class="b2 kd" data-ac="open" aria-expanded="${picking}">${picking?'Done':'Change'}</button>${picking?`<div class="acs">${PICKS.map(k=>`<div class="ac ${c[k]?'':'none0'}">${pic({k})}<span>${pickName(k)}</span><div><button class="b2" data-ac="-${k}" aria-label="One less ${pickName(k)}" ${c[k]?'':'disabled'}>-</button><b>${c[k]}</b><button class="b2" data-ac="+${k}" aria-label="One more ${pickName(k)}" ${n<SLOTS&&c[k]<MOST?'':'disabled'}>+</button></div></div>`).join('')}</div><button class="b2 kd" data-ac="reset">Reset</button>`:''}</div>`},setBox=()=>ruleBox()+timeBox()+evBox()+cardBox();
 const show=id=>['home','lobby','game'].forEach(x=>$(x).hidden=x!=id);
 
 function render(){
@@ -575,8 +580,9 @@ function payGroups(p,to){
 const whyNot=c=>({toll:V.event=='banjir'?'Toll roads closed this round.':'You have no places yet.',rempit:V.event=='jem'?'Blocked by the jam this round.':'Nothing to steal.',swap:V.event=='jem'?'Blocked by the jam this round.':'Nothing to swap.',
  bawang:'All rival hands are empty.',monyet:'All rival banks are empty.',gajah:'No rival has a finished region.',sapu:'No finished region to take.',pasar:'No finished region.'})[c.k]||'No target.';
 const desc=c=>c.t=='place'?`${REG[c.r].n}. ${REG[c.r].size} places, ${REG[c.r].size} stars. Toll: ${REG[c.r].fee.map(f=>'RM'+f).join(', ')}.`:c.t=='wild'?'Counts as any place. Needs one real place to finish a region. Free to move.':c.t=='cash'?'Money.':ACT[c.k][3];
-const RULES=rule=>`<h2>How to play</h2><p><b>Goal:</b> first to ${ruleTxt(rule)}. The host can change this before the game. A finished region gives one star per place it needs. Night markets raise tolls but give no stars.</p><ul><li>Draw 2 cards at the start of your turn, or 5 if your hand is empty.</li><li>Make up to 3 moves, every turn: visit a place, play an action, or bank a money or action card.</li><li>Places and Backpackers can never go in the bank. They only go on the table.</li><li>Payments come from your bank or your places. No change is given. If you are broke, you pay what you have.</li><li>Places you pay go straight into the receiver's regions.</li><li>End your turn with at most 7 cards.</li><li>The host can set a timer, or turn it off. If time runs out, your turn ends or the game answers for you, and it never spends your Tak Nak! card.</li><li>When you run out of moves, your turn ends by itself after 3 seconds. Opening a card pauses the countdown.</li>${rule.ev?`<li>Every round after the first brings new conditions, such as a flood that closes the toll roads. Each one comes up once before any repeats.</li>`:''}<li>If nobody reaches the target by the end of round ${LAST}, whoever is closest wins.</li></ul><h3>Action cards</h3><ul>${Object.values(ACT).map(a=>`<li><b>${a[0]}</b> ${a[3]}</li>`).join('')}</ul>`;
+const RULES=rule=>`<h2>How to play</h2><p><b>Goal:</b> first to ${ruleTxt(rule)}. The host can change this before the game. A finished region gives one star per place it needs. Night markets raise tolls but give no stars.</p><ul><li>Draw 2 cards at the start of your turn, or 5 if your hand is empty.</li><li>Make up to 3 moves, every turn: visit a place, play an action, or bank a money or action card.</li><li>Places and Wildcards can never go in the bank. They only go on the table.</li><li>Payments come from your bank or your places. No change is given. If you are broke, you pay what you have.</li><li>Places you pay go straight into the receiver's regions.</li><li>End your turn with at most 7 cards.</li><li>The host can set a timer, or turn it off. If time runs out, your turn ends or the game answers for you, and it never spends your Tak Nak! card.</li><li>When you run out of moves, your turn ends by itself after 3 seconds. Opening a card pauses the countdown.</li>${rule.ev?`<li>Every round after the first brings new conditions, such as a flood that closes the toll roads. Each one comes up once before any repeats.</li>`:''}<li>If nobody reaches the target by the end of round ${LAST}, whoever is closest wins.</li></ul><h3>Action cards</h3><ul>${Object.keys(ACT).filter(k=>rule.cnt[k]).map(k=>[ACT[k][0]+' x'+rule.cnt[k],0,0,ACT[k][3]]).map(a=>`<li><b>${a[0]}</b> ${a[3]}</li>`).join('')}</ul>`;
 
+function pickCard(k){if(k=='open')picking=!picking;else{const c={...NET.rule.cnt},q=k.slice(1);if(k=='reset')Object.assign(c,STOCK);else if(k[0]=='-')c[q]--;else if(used()<SLOTS)c[q]++;NET.rule=okRule({...NET.rule,cnt:c});store.set('rule',NET.rule)}reSet(`[data-ac="${k}"]`)}
 function reSet(q){ // redraw the settings wherever they are showing
  $('ruleHome').innerHTML=setBox();const at=info=='win'?'sheet':$('lobby').hidden?'ruleHome':'lobby';if(at=='sheet')sheet();else if(at=='lobby'&&NET.host)NET.lobby();const f=document.querySelector(`#${at} ${q}`);if(f)f.focus()}
 function send(a){if(NET.host)NET.apply(V.you,a);else NET.send({t:'do',a})}
@@ -585,6 +591,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.rule){const r={...NET.rule};if(d.rule=='ev')r.ev=!r.ev;else if(d.rule=='k'){r.k=r.k=='stars'?'regions':'stars';r.n=r.k=='stars'?8:3}else r.n+=d.rule=='+'?1:-1;NET.rule=okRule(r);store.set('rule',NET.rule);
   reSet(`[data-rule="${d.rule}"]`)}
+ if(d.ac)pickCard(d.ac);
  if(d.time!=null){const i=TIMES.indexOf(NET.limit/1000),n=d.time=='0'?(NET.limit?0:30):TIMES[Math.max(0,Math.min(TIMES.length-1,i+ +d.time))];NET.limit=n*1000;store.set('clock',n);reSet(`[data-time="${d.time}"]`)}
  else if(d.card){sel={id:d.card};sheet()}
  else if(d.see){info={see:d.see};sheet()}
@@ -695,7 +702,7 @@ const mk=()=>[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0
 const addBot=()=>{const used=NET.seats.map(s=>s.ava),a=[1,2,3,5,6,4,0].find(i=>!used.includes(i))??1;let n=0;while(NET.seats.some(s=>s.id=='p'+n))n++;NET.seats.push({id:'p'+n,name:AVN[a]+' bot',ava:a,bot:true})};
 function lobbyView(L,host){
  show('lobby');const link=location.protocol.startsWith('http')?location.origin+location.pathname+'#'+L.code:'';
- $('lobby').innerHTML=`<div><h2>${host?'Your room is open':'You are in'}</h2><div class="code">${esc(L.code)}</div>${host&&link?'<button class="b2" id="copy">Copy invite link</button>':''}${L.seats.map(s=>`<div class="seat"><span class="av">${head(s)}</span><b>${esc(s.name)}</b>${host&&s.id!='p0'?`<button class="b2" data-kick="${esc(s.id)}">Remove</button>`:''}</div>`).join('')}${host?setBox():`<p>First to ${ruleTxt(okRule(L.rule))} wins. Timer: ${timeTxt(L.limit|0).toLowerCase()}. Round events: ${okRule(L.rule).ev?'on':'off'}.</p>`}${host?`<div class="row"><button class="teal" id="addbot" ${L.seats.length>4?'disabled':''}>Add a bot</button><button id="start" style="flex:1" ${L.seats.length<2?'disabled':''}>${L.seats.length<2?'Waiting for friends':'Start the trip'}</button></div><p>Keep this page open.</p>`:'<p>Waiting for the host to start.</p>'}<button class="link" data-do="quit">Leave room</button></div>`;
+ $('lobby').innerHTML=`<div><h2>${host?'Your room is open':'You are in'}</h2><div class="code">${esc(L.code)}</div>${host&&link?'<button class="b2" id="copy">Copy invite link</button>':''}${L.seats.map(s=>`<div class="seat"><span class="av">${head(s)}</span><b>${esc(s.name)}</b>${host&&s.id!='p0'?`<button class="b2" data-kick="${esc(s.id)}">Remove</button>`:''}</div>`).join('')}${host?setBox():`<p>First to ${ruleTxt(okRule(L.rule))} wins. Timer: ${timeTxt(L.limit|0).toLowerCase()}. Round events: ${okRule(L.rule).ev?'on':'off'}.${(c=>{const d=PICKS.filter(k=>c[k]!=STOCK[k]);return d.length?` Changed cards: ${d.map(k=>pickName(k)+' x'+c[k]).join(', ')}.`:''})(okRule(L.rule).cnt)}</p>`}${host?`<div class="row"><button class="teal" id="addbot" ${L.seats.length>4?'disabled':''}>Add a bot</button><button id="start" style="flex:1" ${L.seats.length<2?'disabled':''}>${L.seats.length<2?'Waiting for friends':'Start the trip'}</button></div><p>Keep this page open.</p>`:'<p>Waiting for the host to start.</p>'}<button class="link" data-do="quit">Leave room</button></div>`;
  if(!host)return;
  if($('copy'))$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copy').textContent='Link copied'}catch{$('copy').textContent=link}};
  $('addbot').onclick=()=>{addBot();NET.lobby()};$('start').onclick=()=>NET.start();
