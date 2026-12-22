@@ -53,7 +53,7 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 #mid{overflow-y:auto;padding:4px 12px 10px}#mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
 #news{display:flex;gap:10px;align-items:center;background:#0b7f80;border-radius:14px;padding:6px 12px;margin-bottom:8px;min-height:48px;font-size:15px}#news .th{width:52px;border-radius:8px;overflow:hidden;flex:none}#news button{margin-left:auto;flex:none}
 .reg{background:var(--cream);color:var(--ink);border-radius:16px;overflow:hidden;border:3px solid var(--cream)}.reg.f{border-color:var(--sun)}
-.reg h3{display:flex;justify-content:space-between;color:#fff;padding:5px 9px 3px;font-size:15px}.slots{display:flex;gap:4px;padding:5px}.slot{flex:1;height:52px;border-radius:8px;overflow:hidden;background:#efe4d0;padding:0;min-height:0;box-shadow:none}.slot svg,.slot img{width:100%;height:100%}
+.reg h3{display:flex;justify-content:space-between;color:#fff;padding:5px 9px 3px;font-size:15px}.slots{display:flex;gap:4px;padding:5px}.slot{flex:1;height:52px;border-radius:8px;overflow:hidden;background:#efe4d0;padding:0;min-height:0;box-shadow:none}.slot svg,.slot img{width:100%;height:100%}.slot.sp{flex:.45;outline:2px dashed #b9a98d;outline-offset:-2px}.slot.sp>*{opacity:.45}
 .reg p{font-size:13px;padding:0 8px 5px;color:var(--soft)}.none{grid-column:1/-1;text-align:center;padding:18px;border:2px dashed #ffffff88;border-radius:16px}
 .opp>div:first-child{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 8px;align-items:center}.opp .av{grid-row:1/3;width:40px;height:40px}.opp>div>b{grid-column:2/4}.opp .st{font-size:15px;align-self:center}.opp .pips{justify-content:flex-start}.opp small{line-height:1.2}.opp small span{white-space:nowrap;margin-right:5px}
 .reg h3{align-items:center}.reg h3 .fr{font-size:16px}#news .th img{width:100%;aspect-ratio:4/3}
@@ -145,6 +145,9 @@ function makeDeck(){ // always the same 117 cards
 }
 const cardName=c=>c.t=='place'?PLACE[c.k][1]:c.t=='wild'?'Wildcard':c.t=='cash'?'RM'+c.v:ACT[c.k][0];
 const full=(p,r)=>p.reg[r].length>=REG[r].size&&p.reg[r].some(c=>c.t=='place');
+// cards beyond what a finished region needs: no star, no extra toll. Wildcards count as the spares first, since they can still move
+const laid=(p,r)=>p.reg[r].length>REG[r].size?[...p.reg[r]].sort((a,b)=>(a.t=='wild')-(b.t=='wild')):p.reg[r];
+const isSpare=(p,r,c)=>full(p,r)&&laid(p,r).indexOf(c)>=REG[r].size;
 const stars=p=>Object.keys(REG).reduce((s,r)=>s+(full(p,r)?REG[r].size:0),0);
 // win target chosen by the host: a number of stars, or a number of finished regions
 const RULE={k:'stars',n:8,ev:false},LIMIT={stars:[4,16],regions:[2,6]};
@@ -225,8 +228,8 @@ function act(s,pid,a){ // returns an error string, or nothing when the move is d
  if(a.t=='bank'){if(c.t=='place'||c.t=='wild')return'Places cannot be banked';p.bank.push(pull(p.hand,c.id));s.left--;say(s,p,'banks RM'+c.v,'cash');return}
  if(a.t=='place'){
   const r=c.t=='wild'?a.r:c.r;if(!['place','wild'].includes(c.t)||!REG[r])return'Cannot place that';
-  if(p.reg[r].length>=REG[r].size)return'Region is full';
-  p.reg[r].push(pull(p.hand,c.id));s.left--;say(s,p,(c.t=='wild'?'plays a Wildcard in ':'visits '+cardName(c)+', ')+REG[r].n,c.k);tidy(s);return;
+  const spare=full(p,r);if(c.t=='wild'&&p.reg[r].length>=REG[r].size)return'Region is full';
+  p.reg[r].push(pull(p.hand,c.id));s.left--;say(s,p,(c.t=='wild'?'plays a Wildcard in ':(spare?'keeps a spare ':'visits ')+cardName(c)+', ')+REG[r].n,c.k);tidy(s);return;
  }
  if(a.t!='play'||c.t!='act')return'Cannot play that';
  if(!legal(s,p,c))return'No valid target';
@@ -294,8 +297,8 @@ function viewFor(s,pid){ // hides what this player must not see
  return{you:pid,rule:okRule(s.rule),turn:s.turn,round:s.round,event:s.event,left:s.left,log:s.log,win:s.win,deck:s.deck.length,disc:s.disc.map(({t,k,r,v})=>({t,k,r,v})),pend:s.pend,
   players:s.players.map(p=>({...p,hc:p.hand.length,hand:p.id==pid||p.id==peek||s.win?p.hand:null}))};
 }
-function suggestPay(p,due){ // cheapest sensible payment: bank first, then loose places
- const cost=c=>{const r=whereReg(p,c.id);return r?(full(p,r)?200:100)+c.v:c.v},pay=[];
+function suggestPay(p,due){ // cheapest sensible payment: bank first, then spares, then loose places
+ const cost=c=>{const r=whereReg(p,c.id);return r?(isSpare(p,r,c)?c.t=='wild'?90:20:full(p,r)?200:100)+c.v:c.v},pay=[];
  for(const c of assets(p).sort((a,b)=>cost(a)-cost(b))){if(sum(pay)>=due)break;pay.push(c)}
  for(const c of [...pay].sort((a,b)=>cost(b)-cost(a)))if(sum(pay)-c.v>=due)pull(pay,c.id);
  return pay.map(c=>c.id);
@@ -337,6 +340,7 @@ function bot(s,pid){ // one move for a computer player
  if(c=f('toll')){const r=Object.keys(REG).sort((a,b)=>feeOf(s,p,b)-feeOf(s,p,a))[0];if(feeOf(s,p,r)>1)return{t:'play',id:c.id,r}}
  if(c=f('saman'))return{t:'play',id:c.id,to:o[0].id};
  if(c=h.find(c=>c.t=='cash')||(sum(p.bank)<6||h.length>5)&&h.find(c=>c.t=='act'&&c.k!='taknak'))return{t:'bank',id:c.id};
+ if(c=h.find(c=>c.t=='place'))return{t:'place',id:c.id}; // only spares are left by now
  return{t:'end'};
 }
 // ===== Artwork. Every picture is drawn here from simple shapes (card scene = 120 x 90). =====
@@ -491,8 +495,8 @@ const card=(c,at='',cls='',own)=>{const[t,k]=tag(c);
  // place cards look like a plain bus ticket: photo, name, tear line, coloured stub with the tolls
  const h=own||V&&V.players.find(p=>whereReg(p,c.id)),z=REG[c.r].size,n=h?Math.min(h.reg[c.r].length,z):0;
  return`<button class="card tk ${cls}" ${at} style="--rc:${k}">${pic(c)}<span class="v"><small>RM</small>${c.v}</span><span class="nm">${cardName(c)}</span><span class="stub"><span class="rg"><span>${REG[c.r].sh&&own?REG[c.r].sh:t}</span>${own?frac(`${n}/${z}`):''}</span><span class="tl"><small>RM</small>${REG[c.r].fee.map((f,i)=>`<span class="${i+1==n?'on':''}">${f}</span>`).join('')}</span></span></button>`};
-const pips=p=>Object.keys(REG).filter(r=>p.reg[r].length).map(r=>`<span class="pip ${full(p,r)?'f':''}" title="${REG[r].n}">${[...Array(Math.max(REG[r].size,p.reg[r].length))].map((_,i)=>`<i ${i<p.reg[r].length?`style="background:${REG[r].c}"`:''}></i>`).join('')}</span>`).join('');
-const regs=p=>Object.keys(REG).filter(r=>p.reg[r].length).map(r=>`<div class="reg ${full(p,r)?'f':''}"><h3 style="background:${REG[r].c}"><span>${REG[r].n}</span>${frac(count(p,r))}</h3><div class="slots">${p.reg[r].map(c=>`<button class="slot" data-see="${c.id}" aria-label="${cardName(c)}">${pic(c)}</button>`).join('')+'<span class="slot"></span>'.repeat(Math.max(0,REG[r].size-p.reg[r].length))}</div><p>Toll RM${feeOf(V,p,r)}${p.mkt[r]?', night market':''}</p></div>`).join('');
+const pips=p=>Object.keys(REG).filter(r=>p.reg[r].length).map(r=>`<span class="pip ${full(p,r)?'f':''}" title="${REG[r].n}">${[...Array(REG[r].size)].map((_,i)=>`<i ${i<p.reg[r].length?`style="background:${REG[r].c}"`:''}></i>`).join('')}</span>`).join('');
+const regs=p=>Object.keys(REG).filter(r=>p.reg[r].length).map(r=>`<div class="reg ${full(p,r)?'f':''}"><h3 style="background:${REG[r].c}"><span>${REG[r].n}</span>${frac(count(p,r))}</h3><div class="slots">${laid(p,r).map(c=>`<button class="slot${isSpare(p,r,c)?' sp':''}" data-see="${c.id}" aria-label="${cardName(c)}">${pic(c)}</button>`).join('')+'<span class="slot"></span>'.repeat(Math.max(0,REG[r].size-p.reg[r].length))}</div><p>Toll RM${feeOf(V,p,r)}${p.mkt[r]?', night market':''}</p></div>`).join('');
 const my=()=>P_(V,V.you),nm=p=>p?(p.id==V.you?'You':esc(p.name)):'';
 const line=l=>{const p=V.players.find(p=>p.id==l.p);return(p?`<b>${esc(p.name)}</b> `:'')+esc(l.txt)};
 const backs=n=>`<span class="backs" aria-hidden="true">${'<i></i>'.repeat(Math.min(n,7))}</span>`;
@@ -573,7 +577,7 @@ function sheet(){
   const c=p.hand.find(c=>c.id==sel.id);let b='';
   const opt=(t,a,k='')=>`<button class="${k}" data-act='${JSON.stringify(a)}'>${t}</button>`;
   if(mine){
-   if(c.t=='place')b+=p.reg[c.r].length<REG[c.r].size?opt('Visit '+cardName(c),{t:'place',id:c.id}):'<p class="why">Region full.</p>';
+   if(c.t=='place')b+=full(p,c.r)?opt('Keep as a spare',{t:'place',id:c.id})+'<p class="why">'+REG[c.r].n+' is finished, so no extra star.</p>':opt('Visit '+cardName(c),{t:'place',id:c.id});
    if(c.t=='wild')b+=`<div class="opts">${Object.keys(REG).filter(r=>p.reg[r].length<REG[r].size).sort((a,b)=>p.reg[b].length-p.reg[a].length).map(r=>opt(`${REG[r].n} (${p.reg[r].length}/${REG[r].size})`,{t:'place',id:c.id,r},'teal')).join('')}</div>`;
    if(c.t=='act'&&c.k!='taknak'){
     if(!legal(V,p,c))b+=`<p class="why">${whyNot(c)}</p>`;
@@ -605,7 +609,7 @@ function payGroups(p,to){
 const whyNot=c=>({toll:V.event=='banjir'?'Toll roads closed this round.':'You have no places yet.',rempit:V.event=='jem'?'Blocked by the jam this round.':'Nothing to steal.',swap:V.event=='jem'?'Blocked by the jam this round.':'Nothing to swap.',
  bawang:'All rival hands are empty.',monyet:'All rival banks are empty.',gajah:'No rival has a finished region.',sapu:'No finished region to take.',pasar:'No finished region.'})[c.k]||'No target.';
 const desc=c=>c.t=='place'?`${REG[c.r].n}. ${REG[c.r].size} places, ${REG[c.r].size} stars. Toll: ${REG[c.r].fee.map(f=>'RM'+f).join(', ')}.`:c.t=='wild'?'Counts as any place. Needs one real place to finish a region. Free to move.':c.t=='cash'?'Money.':ACT[c.k][3];
-const RULES=rule=>`<h2>How to play</h2><p><b>Goal:</b> first to ${ruleTxt(rule)}. The host can change this before the game. A finished region gives one star per place it needs. Night markets raise tolls but give no stars.</p><ul><li>Draw 2 cards at the start of your turn, or 5 if your hand is empty.</li><li>Make up to 3 moves, every turn: visit a place, play an action, or bank a money or action card.</li><li>Places and Wildcards can never go in the bank. They only go on the table.</li><li>Payments come from your bank or your places. No change is given. If you are broke, you pay what you have.</li><li>Places you pay go straight into the receiver's regions.</li><li>End your turn with at most 7 cards.</li><li>When the draw pile runs out, the used pile is shuffled and becomes the new draw pile.</li><li>The host can set a timer, or turn it off. If time runs out, your turn ends or the game answers for you, and it never spends your Tak Nak! card.</li><li>When you run out of moves, your turn ends by itself after 3 seconds. Opening a card pauses the countdown.</li>${rule.ev?`<li>Every round after the first brings new conditions, such as a flood that closes the toll roads. Each one comes up once before any repeats.</li>`:''}<li>If nobody reaches the target by the end of round ${LAST}, whoever is closest wins.</li></ul><h3>Action cards</h3><ul>${Object.values(ACT).map(a=>`<li><b>${a[0]} x${a[2]}</b> ${a[3]}</li>`).join('')}</ul>`;
+const RULES=rule=>`<h2>How to play</h2><p><b>Goal:</b> first to ${ruleTxt(rule)}. The host can change this before the game. A finished region gives one star per place it needs. Extra places can go down as spares: no star, no extra toll, but you can pay with them. Night markets raise tolls but give no stars.</p><ul><li>Draw 2 cards at the start of your turn, or 5 if your hand is empty.</li><li>Make up to 3 moves, every turn: visit a place, play an action, or bank a money or action card.</li><li>Places and Wildcards can never go in the bank. They only go on the table.</li><li>Payments come from your bank or your places. No change is given. If you are broke, you pay what you have.</li><li>Places you pay go straight into the receiver's regions.</li><li>End your turn with at most 7 cards.</li><li>When the draw pile runs out, the used pile is shuffled and becomes the new draw pile.</li><li>The host can set a timer, or turn it off. If time runs out, your turn ends or the game answers for you, and it never spends your Tak Nak! card.</li><li>When you run out of moves, your turn ends by itself after 3 seconds. Opening a card pauses the countdown.</li>${rule.ev?`<li>Every round after the first brings new conditions, such as a flood that closes the toll roads. Each one comes up once before any repeats.</li>`:''}<li>If nobody reaches the target by the end of round ${LAST}, whoever is closest wins.</li></ul><h3>Action cards</h3><ul>${Object.values(ACT).map(a=>`<li><b>${a[0]} x${a[2]}</b> ${a[3]}</li>`).join('')}</ul>`;
 
 function reSet(q){ // redraw the settings wherever they are showing
  $('ruleHome').innerHTML=setBox();const at=info=='win'?'sheet':$('lobby').hidden?'ruleHome':'lobby';if(at=='sheet')sheet();else if(at=='lobby'&&NET.host)NET.lobby();const f=document.querySelector(`#${at} ${q}`);if(f)f.focus()}
