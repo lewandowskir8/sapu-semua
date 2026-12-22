@@ -25,7 +25,7 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 #menu h1{font-weight:800;font-size:clamp(46px,9vw,68px);line-height:.95;color:var(--red);text-align:center;text-shadow:0 4px 0 #fff,3px 0 0 #fff,-3px 0 0 #fff,0 -3px 0 #fff}
 #menu>p{text-align:center;margin:10px auto 18px;max-width:46ch}
 .who{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:16px}
-.avs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.avs button{padding:0;width:48px;height:48px;border-radius:50%;overflow:hidden;background:none;box-shadow:none;border:3px solid transparent}.avs button[aria-pressed=true]{border-color:var(--red)}
+.avs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.avs button{padding:0;width:48px;height:48px;border-radius:50%;overflow:hidden;background:none;box-shadow:none;border:3px solid transparent}.avs img,.av img{width:100%;height:100%}#own{background:#fff;border:2px dashed #b9a78a;font-size:28px;color:var(--red);line-height:1}#own[aria-pressed=true]{border-style:solid;border-width:3px}.avs button[aria-pressed=true]{border-color:var(--red)}
 .go{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.go>div{background:#fff;border-radius:20px;padding:16px;display:grid;gap:10px;align-content:start}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>input{flex:1}.sm{font-size:14px;color:var(--soft)}
 #lobby{min-height:100%;padding:28px 16px;display:grid;place-items:center;color:#fff}#lobby>div{width:100%;max-width:520px;display:grid;gap:16px}
@@ -35,7 +35,7 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 <main id="home">
  <div id="poster"><img src="img/poster.webp" alt="A tapir in a batik shirt lounging on coins while a monkey, cat, elephant and onion auntie fight over property"></div>
  <div id="menu"><h1>Sapu Semua</h1><p>Road-trip around Malaysia, grab everything, and leave your friends broke.</p>
-  <div class="who"><div class="avs" id="avs"></div><input id="nick" maxlength="14" placeholder="Your nickname" aria-label="Your nickname" autocomplete="off"></div>
+  <div class="who"><div class="avs" id="avs"></div><input type="file" id="ownfile" accept="image/*" hidden><input id="nick" maxlength="14" placeholder="Your nickname" aria-label="Your nickname" autocomplete="off"></div>
   <div class="go">
    <div><h3>Play with friends</h3><button id="host">Host a room</button><div class="row"><input id="code" maxlength="5" placeholder="Room code" aria-label="Room code" autocomplete="off" style="text-transform:uppercase"><button id="join" class="teal">Join</button></div><p class="sm" id="netmsg" role="status"></p></div>
    <div><h3>Practise with bots</h3><div class="row" id="solo"></div><div id="ruleHome"></div><button id="resume" class="teal" hidden>Resume last game</button><button id="how" class="b2">How to play</button></div>
@@ -43,23 +43,23 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 </main>
 <section id="lobby" hidden></section>
 <style>
-#game{height:100%;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#fff;background:var(--sea);overflow:hidden}
+#game{height:100%;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;color:#fff;background:var(--sea);overflow:hidden}
 #top{display:flex;gap:10px;align-items:center;background:var(--deep);padding:6px 12px}#top>div{flex:1;line-height:1.2}#top b{font-size:17px}#top p{font-size:13px}#top button{min-height:44px;padding:4px 12px;font-size:15px}
 .st{background:var(--sun);border-radius:10px;padding:1px 8px;font:800 17px 'Baloo 2',sans-serif;color:var(--ink);flex:none}
-.rule{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--cream);color:var(--ink);border-radius:14px;padding:8px 10px}.rule b{font-size:24px;min-width:1.3em;text-align:center;line-height:1}.rule button{min-width:44px;padding:4px 12px}.rule .kd{flex:1;min-width:112px}
+#ruleHome{display:grid;gap:8px}.rule{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--cream);color:var(--ink);border-radius:14px;padding:8px 10px}.rule b{font-size:24px;min-width:1.3em;text-align:center;line-height:1}.rule button{min-width:44px;padding:4px 12px}.rule .kd{flex:1;min-width:84px;padding:4px 8px;font-size:15px;white-space:nowrap}
 .pips{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:12px}.pip{display:flex;gap:1px;padding:2px;border-radius:4px;background:#efe7dc}.pip.f{background:var(--sun)}.pip i{width:6px;height:9px;border-radius:2px;background:#d6cabb}
-#room{overflow:auto;padding:8px 10px;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 50%,#ffffff1f 0 3px,transparent 4px) 0 0/34px 34px,var(--sea)}
-#felt{width:100%;max-width:860px;margin:0 auto;flex:1 0 auto;display:flex;flex-direction:column;gap:14px}
-.wood{border-radius:46px;background:radial-gradient(ellipse at 50% 30%,#23705a,#154f42);border:8px solid #a8683a;box-shadow:inset 0 0 0 2px #7c4724,0 0 0 2px #7c4724,0 6px 0 2px #0003;padding:12px 12px 10px;display:grid;gap:8px}
-.seats{display:flex;justify-content:center;gap:4px}.seatp{position:relative;flex:1 1 0;max-width:150px;background:none;box-shadow:none;padding:0;min-height:0;display:grid;justify-items:center;line-height:1.15}.seatp:active{transform:none}
-.seatp .av{width:50px;height:50px;border:3px solid #fff}.seatp.on .av{border-color:var(--sun);animation:glow 1.1s infinite alternate}@keyframes glow{to{box-shadow:0 0 0 6px #ffcf3f88}}.seatp.off .av{opacity:.5}
-.seatp b{font-size:14px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}.seatp .st{font-size:13px;padding:0 7px;border-radius:8px;margin-top:1px}.seatp small{font:600 13px/1.3 Nunito,sans-serif}
-.hc{position:absolute;top:-4px;left:calc(50% + 14px);min-width:20px;height:27px;border-radius:5px;border:2px solid #fff;background:var(--red);font:800 14px/25px 'Baloo 2',sans-serif;text-align:center;transform:rotate(8deg)}
-.ctr{display:flex;align-items:center;gap:10px}.pl{background:none;box-shadow:none;padding:0;min-height:48px;display:flex;gap:6px;flex:none}.dk,.up{width:36px;height:48px;border-radius:7px;border:2px solid #fff;overflow:hidden;display:grid;place-items:center}.dk{background:repeating-linear-gradient(45deg,#c92743 0 5px,#d92f4b 5px 10px);box-shadow:2px 2px 0 #cbbfb0}.dk b{font-size:16px;line-height:1}.up{background:#ffffff22;transform:rotate(5deg)}.up svg,.up img{width:100%;height:100%}
-#news{flex:1;display:flex;gap:4px;align-items:center;background:#0d382fcc;border-radius:12px;padding:2px 4px 2px 12px;font-size:14px;line-height:1.25;min-height:48px}#news .link{font-size:14px;flex:none;margin-left:auto}
-.mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:12px 8px;padding:0 2px 6px}.none{grid-column:1/-1;text-align:center;padding:16px;border:2px dashed #ffffff88;border-radius:16px;font-size:15px}
-.pile{background:none;box-shadow:none;padding:0;min-height:0;border-radius:10px;width:100%}.fan{display:flex;justify-content:center;height:52px;overflow:hidden}.fan>span{width:46px;height:62px;flex:none;border-radius:7px;border:2px solid #fff;overflow:hidden;background:#fff;box-shadow:0 2px 3px #0004}.fan>span+span{margin-left:calc((var(--n) - 3)*-5px - 18px)}.fan svg,.fan img{width:100%;height:100%}
-.lb{position:relative;display:flex;justify-content:space-between;align-items:center;gap:3px;border-radius:9px;padding:4px 7px 2px;font-size:14px;line-height:1.15;border:2px solid #fff;text-align:left}.lb .fr{font-size:16px;line-height:1.1}.pile.f .lb,.pile.f .fan>span{border-color:var(--sun)}
+#opps{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 6px}
+.opp{flex:1 0 168px;max-width:400px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:#ffffff;color:var(--ink);border-radius:16px;padding:7px 9px;text-align:left;box-shadow:none;border:3px solid transparent;font-weight:600;min-height:0}.opp.on{border-color:var(--sun)}
+.opp>div:first-child{display:flex;gap:8px;align-items:center}.opp .av{width:32px;height:32px}.opp b{display:block;font-size:16px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opp small{font:600 13px Nunito,sans-serif;color:var(--soft);display:block}
+.opp>div:first-child{gap:6px}.opp .st{padding:1px 6px;font-size:16px}.st{margin-left:auto;background:var(--sun);border-radius:10px;padding:1px 8px;font:800 17px 'Baloo 2',sans-serif;color:var(--ink);flex:none}
+.pips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;min-height:14px}.pip{display:flex;gap:2px;padding:2px;border-radius:5px;background:#efe7dc}.pip.f{background:var(--sun)}.pip i{width:9px;height:10px;border-radius:2px;background:#d6cabb}
+#mid{overflow-y:auto;padding:4px 12px 10px}#mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
+#news{display:flex;gap:10px;align-items:center;background:#0b7f80;border-radius:14px;padding:6px 12px;margin-bottom:8px;min-height:48px;font-size:15px}#news .th{width:52px;border-radius:8px;overflow:hidden;flex:none}#news button{margin-left:auto;flex:none}
+.reg{background:var(--cream);color:var(--ink);border-radius:16px;overflow:hidden;border:3px solid var(--cream)}.reg.f{border-color:var(--sun)}
+.reg h3{display:flex;justify-content:space-between;color:#fff;padding:5px 9px 3px;font-size:15px}.slots{display:flex;gap:4px;padding:5px}.slot{flex:1;height:52px;border-radius:8px;overflow:hidden;background:#efe4d0;padding:0;min-height:0;box-shadow:none}.slot svg,.slot img{width:100%;height:100%}
+.reg p{font-size:13px;padding:0 8px 5px;color:var(--soft)}.none{grid-column:1/-1;text-align:center;padding:18px;border:2px dashed #ffffff88;border-radius:16px}
+.opp>div:first-child{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 8px;align-items:center}.opp .av{grid-row:1/3;width:40px;height:40px}.opp>div>b{grid-column:2/4}.opp .st{font-size:15px;align-self:center}.opp .pips{justify-content:flex-start}.opp small{line-height:1.2}.opp small span{white-space:nowrap;margin-right:5px}
+.reg h3{align-items:center}.reg h3 .fr{font-size:16px}#news .th img{width:100%;aspect-ratio:4/3}
 .backs{display:inline-flex}.backs i{width:17px;height:25px;border-radius:4px;border:2px solid #fff;background:repeating-linear-gradient(45deg,#d92f4b 0 3px,#f0667d 3px 6px);margin-left:-9px;box-shadow:0 1px 2px #0004}.backs i:first-child{margin-left:0}
 #foot{background:var(--deep);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}#bar{display:flex;align-items:center;gap:10px;padding:0 12px 6px}#bar>div{flex:1;line-height:1.2}#bar b{font-size:17px}#bar small{font-size:14px;display:block}
 #hand{display:flex;gap:8px;overflow-x:auto;padding:4px 12px 6px;font-size:11px}#hand>:first-child{margin-left:auto}#hand>:last-child{margin-right:auto}
@@ -82,11 +82,11 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 .why{background:#ffe9a8;border-radius:14px;padding:10px 14px}ul{margin:0;padding-left:20px;display:grid;gap:6px}#log{display:grid;gap:4px;font-size:15px}
 #clock{position:fixed;top:0;left:0;height:6px;background:var(--sun);z-index:8;transition:width .25s linear}#clock.low{background:#ff5a6e}.sec{display:inline-block;min-width:2.2em;font-variant-numeric:tabular-nums}
 #toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;background:#fff;color:var(--ink);border-radius:22px;padding:12px;width:min(270px,76vw);text-align:center;box-shadow:0 10px 0 #0003;animation:bam .3s}#toast svg,#toast img{border-radius:14px;width:100%;aspect-ratio:4/3}#toast b{display:block;font-size:19px;line-height:1.15;margin-top:8px}@keyframes bam{from{transform:translate(-50%,-50%) scale(.5) rotate(-8deg)}}
-@media(min-width:900px){#hand{font-size:12.5px}#game{grid-template-columns:minmax(0,1fr)}#top,#bar{padding-inline:max(16px,calc(50vw - 600px))}.mine{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.seatp .av{width:60px;height:60px}.fan{height:70px}.fan>span{width:62px;height:80px}#veil{place-items:center}#sheet{border-radius:26px}.grid{font-size:11px}}
+@media(min-width:900px){#hand{font-size:12.5px}#game{grid-template-columns:minmax(0,1fr)}#opps,#mid,#top,#bar{padding-inline:max(16px,calc(50vw - 600px))}#mine{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.slot{height:76px}#veil{place-items:center}#sheet{border-radius:26px}.grid{font-size:11px}}
 @media(min-width:900px) and (max-height:900px){#hand{font-size:11px}}
 @media(max-height:700px){#hand{font-size:8.5px}}
 </style>
-<section id="game" hidden><header id="top"></header><div id="room"><div id="felt"></div></div><footer id="foot"><div id="bar"></div><div id="hand"></div></footer></section>
+<section id="game" hidden><header id="top"></header><div id="opps"></div><div id="mid"><div id="news" role="status"></div><div id="mine"></div></div><footer id="foot"><div id="bar"></div><div id="hand"></div></footer></section>
 <div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="toast" hidden></div><div id="clock" hidden></div>
 <script>
 {
@@ -406,8 +406,8 @@ ART.cash=c=>R(0,0,120,90,CASH[c.v])+C(60,46,60,'#ffffff18')+C(60,46,44,'#ffffff2
 const PHOTO=new Set('klcc kltower batu merdeka george bridge hill famosa square beca kellie ipoh taiping sky turtle tioman kinabalu sipadan sepilok mulu kuching cameron genting toll saman teh rempit bawang swap monyet gajah pasar taknak wild'.split(' '));
 const pic=c=>PHOTO.has(c.k)?`<img src="img/${c.k}.webp" data-k="${c.k}" alt="" decoding="sync" draggable="false">`:paint(c);
 const paint=c=>`<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[c.k](c)}</svg>`;
-const AVA=['tapir','tiger','bird','orang','cat','monkey','turtle'],AVN=['Tapir','Tiger','Hornbill','Orangutan','Cat','Monkey','Turtle'],AVC=['#ffd35c','#8fd6c4','#ffb0a0','#bfe3a0','#b9a6ee','#8fd0f0','#ffc3d4'];
-const ava=i=>{i=(i|0)%7;return`<svg viewBox="-20 -28 40 40" aria-hidden="true">${R(-20,-28,40,40,AVC[i])}${i==6?S.turtle(-3,-7,.68):i==3||i==5?S[AVA[i]](0,-4,1):S[AVA[i]](0,3,1)}</svg>`};
+const AVA=['tapir','tiger','bird','orang','cat','monkey','turtle'],AVN=['Tapir','Tiger','Hornbill','Orangutan','Smiley Cat','Milk Kitten','Llama'],AVC=['#ffd35c','#8fd6c4','#ffb0a0','#bfe3a0','#b9a6ee','#8fd0f0','#ffc3d4'];
+const ava=i=>{i=(i|0)%7;if(i>3)return`<img src="img/ava-${i}.webp" alt="" style="background:${AVC[i]}">`;return`<svg viewBox="-20 -28 40 40" aria-hidden="true">${R(-20,-28,40,40,AVC[i])}${i==3?S[AVA[i]](0,-4,1):S[AVA[i]](0,3,1)}</svg>`};
 // ===== Screens =====
 const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get:k=>{try{return JSON.parse(localStorage.getItem('jk-'+k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem('jk-'+k,JSON.stringify(v))}catch{}},del:k=>{try{localStorage.removeItem('jk-'+k)}catch{}}};
@@ -416,7 +416,7 @@ let me=store.get('me')||{name:'',ava:Math.random()*7|0,token:Math.random().toStr
 let V=null,seen=0,had=new Set(),sel=null,picks=new Set(),info=null,mute=!!store.get('mute'),shownWin=false;
 $('home').insertAdjacentHTML('beforebegin',DEFS);
 document.addEventListener('error',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){PHOTO.delete(k);e.target.outerHTML=paint({k})}},true);
-const keep=[];setTimeout(()=>PHOTO.forEach(k=>{const i=new Image();i.src=`img/${k}.webp`;keep.push(i)}),400); // load ahead so cards never pop in
+const keep=[];setTimeout(()=>[...PHOTO,'ava-4','ava-5','ava-6'].forEach(k=>{const i=new Image();i.src=`img/${k}.webp`;keep.push(i)}),400); // load ahead so cards never pop in
 // --- sound: tiny synth notes, off with the speaker button
 let ac;const beep=(...ns)=>{if(mute)return;try{ac=ac||new AudioContext();ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch{}};
 
@@ -429,29 +429,28 @@ const card=(c,at='',cls='',own)=>{const[t,k]=tag(c);
  const h=own||V&&V.players.find(p=>whereReg(p,c.id)),z=REG[c.r].size,n=h?Math.min(h.reg[c.r].length,z):0;
  return`<button class="card tk ${cls}" ${at} style="--rc:${k}">${pic(c)}<span class="v"><small>RM</small>${c.v}</span><span class="nm">${cardName(c)}</span><span class="stub"><span class="rg"><span>${REG[c.r].sh&&own?REG[c.r].sh:t}</span>${own?frac(`${n}/${z}`):''}</span><span class="tl"><small>RM</small>${REG[c.r].fee.map((f,i)=>`<span class="${i+1==n?'on':''}">${f}</span>`).join('')}</span></span></button>`};
 const pips=p=>Object.keys(REG).filter(r=>p.reg[r].length).map(r=>`<span class="pip ${full(p,r)?'f':''}" title="${REG[r].n}">${[...Array(Math.max(REG[r].size,p.reg[r].length))].map((_,i)=>`<i ${i<p.reg[r].length?`style="background:${REG[r].c}"`:''}></i>`).join('')}</span>`).join('');
+const regs=p=>Object.keys(REG).filter(r=>p.reg[r].length).map(r=>`<div class="reg ${full(p,r)?'f':''}"><h3 style="background:${REG[r].c}"><span>${REG[r].n}</span>${frac(count(p,r))}</h3><div class="slots">${p.reg[r].map(c=>`<button class="slot" data-see="${c.id}" aria-label="${cardName(c)}">${pic(c)}</button>`).join('')+'<span class="slot"></span>'.repeat(Math.max(0,REG[r].size-p.reg[r].length))}</div><p>Toll RM${feeOf(V,p,r)}${p.mkt[r]?', night market':''}</p></div>`).join('');
 const my=()=>P_(V,V.you),nm=p=>p?(p.id==V.you?'You':esc(p.name)):'';
 const line=l=>{const p=V.players.find(p=>p.id==l.p);return(p?`<b>${esc(p.name)}</b> `:'')+esc(l.txt)};
-// ===== The table, seen from above. You sit at the bottom; turns go clockwise. =====
 const backs=n=>`<span class="backs" aria-hidden="true">${'<i></i>'.repeat(Math.min(n,7))}</span>`;
-function seat(o,c){return`<button class="seatp ${o===c?'on':''} ${o.off?'off':''}" data-opp="${o.id}" aria-label="See ${esc(o.name)}'s places and bank. ${o.hc} cards in hand"><span class="av">${ava(o.ava)}</span><span class="hc" title="Cards in hand">${o.hc}</span><b>${esc(o.name)}</b><span class="st">${badge(o)}</span><small>${o.off?'Away':'RM'+sum(o.bank)}</small></button>`}
-const pile=(p,r)=>`<button class="pile ${full(p,r)?'f':''}" data-opp="${p.id}" aria-label="${REG[r].n} ${count(p,r)}"><span class="fan" style="--n:${p.reg[r].length}">${p.reg[r].map(c=>`<span>${pic(c)}</span>`).join('')}</span><span class="lb" style="background:${REG[r].c}"><span>${REG[r].sh||REG[r].n}</span>${frac(count(p,r))}</span></button>`;
-function tableTop(p,c){
- const i=V.players.indexOf(p),o=[...V.players.slice(i+1),...V.players.slice(0,i)],last=V.log[V.log.length-1],top=V.disc[V.disc.length-1],mine=Object.keys(REG).filter(r=>p.reg[r].length);
- return`<div class="wood"><div class="seats">${o.map(x=>seat(x,c)).join('')}</div>
- <div class="ctr"><button class="pl" data-do="deck" aria-label="Count cards. Deck ${V.deck} left, used pile ${V.disc.length}"><span class="dk"><b>${V.deck}</b></span><span class="up">${top?pic(top):''}</span></button><div id="news" role="status">${last?`<span>${line(last)}</span><button class="link" data-do="log">History</button>`:'<span>Game on.</span>'}</div></div></div>
- <div class="mine">${mine.map(r=>pile(p,r)).join('')||''}</div>`;
-}
+let PICS={};const okPic=x=>typeof x=='string'&&x.length<30000&&/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(x)?x:null;
+const head=o=>okPic(PICS[o.id])?`<img src="${PICS[o.id]}" alt="" style="background:${AVC[(o.ava|0)%7]}">`:ava(o.ava);
 const badge=p=>V.rule.k=='stars'?`★ ${stars(p)}/${V.rule.n}`:`✓ ${score(V,p)}/${V.rule.n}`;
 const ruleBox=()=>{const r=NET.rule,[a,b]=LIMIT[r.k];return`<div class="rule"><span>First to</span><button class="b2" data-rule="-" aria-label="Lower target" ${r.n<=a?'disabled':''}>-</button><b>${r.n}</b><button class="b2" data-rule="+" aria-label="Higher target" ${r.n>=b?'disabled':''}>+</button><button class="b2 kd" data-rule="k" aria-label="Switch between stars and finished regions">${r.k=='stars'?'★ Stars':'✓ Regions'}</button></div>`};
+const TIMES=[0,10,15,20,30,45,60,90,120],timeTxt=l=>l?l/1000+'s':'Off';
+const timeBox=()=>{const i=TIMES.indexOf(NET.limit/1000);return`<div class="rule"><span>Timer</span><button class="b2" data-time="-1" aria-label="Shorter timer" ${i<1?'disabled':''}>-</button><b>${timeTxt(NET.limit)}</b><button class="b2" data-time="1" aria-label="Longer timer" ${i==TIMES.length-1?'disabled':''}>+</button><button class="b2 kd" data-time="0">${NET.limit?'Turn off':'Turn on'}</button></div>`},setBox=()=>ruleBox()+timeBox();
 const show=id=>['home','lobby','game'].forEach(x=>$(x).hidden=x!=id);
 
 function render(){
  if(!V)return;show('game');if(V.clock!=null&&V.at!==1){endAt=Date.now()+V.clock;V={...V,at:1}}const p=my(),c=cur(V),mine=c===p,w=V.pend&&V.pend.w[V.you],ev=EVENT[V.event];
  $('top').innerHTML=`<div><b>${ev[0]}</b><p>Round ${V.round} of ${LAST}. ${ev[1]}</p></div><button class="b2" data-do="mute">${mute?'Sound off':'Sound on'}</button><button class="b2" data-do="menu">Menu</button>`;
-$('felt').innerHTML=tableTop(p,c);
+const last=V.log[V.log.length-1];
+ $('opps').innerHTML=V.players.filter(o=>o!==p).map(o=>`<button class="opp ${o===c?'on':''}" data-opp="${o.id}"><div><span class="av">${head(o)}</span><b>${esc(o.name)}</b><small><span>${o.off?'away, ':''}${o.hc} cards</span> <span>RM${sum(o.bank)}</span></small><span class="st">${badge(o)}</span></div><div class="pips">${pips(o)}</div></button>`).join('');
+ $('news').innerHTML=last?`${ART[last.k]&&last.k!='cash'?`<span class="th">${pic({k:last.k})}</span>`:''}<span>${line(last)}</span><button class="link" data-do="log">History</button>`:'<span>Game on.</span>';
+ $('mine').innerHTML=regs(p);
  const wait=V.pend?Object.keys(V.pend.w).map(i=>nm(P_(V,i))).join(', '):'';
  const T=V.clock!=null?' <span class="sec"></span>':'';
- $('bar').innerHTML=`<span class="st">${badge(p)}</span><div><b>${mine?(V.pend?'Waiting for '+wait+T:V.left?`Your turn: ${V.left} move${V.left>1?'s':''} left`+T:'No moves left.<span id="cd"></span>'):esc(c.name)+"'s turn"+T}</b><small>Bank RM${sum(p.bank)}</small></div>${mine?`<button data-do="end" ${V.pend?'disabled':''}>End turn</button>`:''}`;
+ $('bar').innerHTML=`<span class="st">${badge(p)}</span><div><b>${mine?(V.pend?'Waiting for '+wait+T:V.left?`Your turn: ${V.left} move${V.left>1?'s':''} left`+T:'No moves left.<span id="cd"></span>'):esc(c.name)+"'s turn"+T}</b><small>Bank RM${sum(p.bank)}, deck ${V.deck}</small></div>${mine?`<button data-do="end" ${V.pend?'disabled':''}>End turn</button>`:''}`;
  const x=$('hand').scrollLeft;$('hand').innerHTML=p.hand.map(c=>card(c,`data-card="${c.id}"`,had.has(c.id)?'':'new',p)).join('');$('hand').scrollLeft=x;had=new Set(p.hand.map(c=>c.id));
  // announce what just happened
  const fresh=V.log.filter(l=>l.n>seen);if(fresh.length){const big=[...fresh].reverse().find(l=>l.k=='event'||l.k=='taknak'||ACT[l.k]&&l.p!=V.you);if(seen&&big&&!w&&!sel&&!info)toast(big);
@@ -466,7 +465,7 @@ const EVART={cerah:'tioman',cuti:'sky',banjir:'sipadan',durian:'cameron',jem:'to
 const ACTICON=()=>pic({k:EVART[V.event]});
 
 function targets(c){ // what the player may choose for an action card: [html, move]
- const p=my(),o=V.players.filter(x=>x!==p),k=c.k,base={t:'play',id:c.id},who=(x,extra)=>`<span class="av">${ava(x.ava)}</span><span>${esc(x.name)}<br><span class="sm">${extra}</span></span>`;
+ const p=my(),o=V.players.filter(x=>x!==p),k=c.k,base={t:'play',id:c.id},who=(x,extra)=>`<span class="av">${head(x)}</span><span>${esc(x.name)}<br><span class="sm">${extra}</span></span>`;
  if(k=='toll')return Object.keys(REG).filter(r=>p.reg[r].length).map(r=>[`${REG[r].n}: RM${feeOf(V,p,r)}`,{...base,r}]);
  if(k=='pasar')return Object.keys(REG).filter(r=>full(p,r)&&!p.mkt[r]).map(r=>[REG[r].n,{...base,r}]);
  if(k=='saman')return o.map(x=>[who(x,'Bank RM'+sum(x.bank)),{...base,to:x.id}]);
@@ -478,7 +477,7 @@ function targets(c){ // what the player may choose for an action card: [html, mo
 // out of moves: the turn ends by itself after 3 seconds. Opening any card or menu pauses it.
 let endAt=0;
 function secs(){const on=V&&!V.win&&V.clock!=null,ms=Math.max(0,endAt-Date.now()),s=Math.ceil(ms/1000);$('clock').hidden=!on;if(!on)return;
- $('clock').style.width=Math.min(100,ms/CLOCK*100)+'%';$('clock').className=s<=5?'low':'';document.querySelectorAll('.sec').forEach(x=>x.textContent=s+'s')}
+ $('clock').style.width=Math.min(100,ms/V.lim*100)+'%';$('clock').className=s<=5?'low':'';document.querySelectorAll('.sec').forEach(x=>x.textContent=s+'s')}
 setInterval(secs,250);
 let ae=0;const cd=n=>{const c=$('cd');if(c)c.textContent=n?' Ending turn in '+n:''};
 function autoEnd(){
@@ -491,11 +490,10 @@ function sheet(){
  const on=!!(sel||info);$('veil').hidden=!on;autoEnd();if(!on)return;const p=my(),X=$('sheet'),top=X.scrollTop,mine=cur(V)===p&&!V.pend&&V.left>0&&!V.win,close='<button class="b2" data-do="close">Close</button>';let h='';
  if(info){
   if(info=='rules')h=RULES(V.rule)+close;
-  if(info=='deck')h=deckList()+close;
   if(info=='log')h=`<h2>History</h2><div id="log">${[...V.log].reverse().map(l=>`<p>${line(l)}</p>`).join('')}</div>${close}`;
   if(info=='menu')h=`<h2>Menu</h2><button class="teal" data-do="rules">How to play</button><button data-do="quit">Leave game</button>${close}`;
-  if(info=='win'){const a=[...V.players].sort((a,b)=>(b.id==V.win)-(a.id==V.win)||score(V,b)-score(V,a));h=`<h2>${V.win==V.you?'You win! Sapu semua!':esc(a[0].name)+' wins!'}</h2>${a.map(x=>`<div class="seat"><span class="av">${ava(x.ava)}</span><b>${esc(x.name)}</b><span class="st">${badge(x)}</span></div>`).join('')}${NET.host?ruleBox()+'<button data-do="again">Play again</button>':'<p>The host can start another game.</p>'}<button class="b2" data-do="quit">Leave</button>`}
-  if(info.opp){const o=P_(V,info.opp),own=o===p,pl=Object.values(o.reg).flat();h=`<div class="row"><span class="av">${ava(o.ava)}</span><h2 style="flex:1">${own?'Your table':esc(o.name)}</h2><span class="st">${badge(o)}</span></div>${own?'':`<div class="row">${backs(o.hc)}<span>${o.hc} card${o.hc==1?'':'s'} in hand, face down</span></div>`}${o.bank.length?`<div class="pgs">${group('',`RM${sum(o.bank)}`,'',[...o.bank].sort((a,b)=>b.v-a.v).map(c=>card(c,`data-see="${c.id}"`)).join(''))}</div>`:'<p>Bank is empty.</p>'}${pl.length?byReg(o,pl,c=>card(c,`data-see="${c.id}"`)):'<p>No places yet.</p>'}${NET.host&&!o.bot&&!own?`<button class="b2" data-do="sub">${o.off?'Give the seat back':'Let a bot play for them'}</button>`:''}${close}`}
+  if(info=='win'){const a=[...V.players].sort((a,b)=>(b.id==V.win)-(a.id==V.win)||score(V,b)-score(V,a));h=`<h2>${V.win==V.you?'You win! Sapu semua!':esc(a[0].name)+' wins!'}</h2>${a.map(x=>`<div class="seat"><span class="av">${head(x)}</span><b>${esc(x.name)}</b><span class="st">${badge(x)}</span></div>`).join('')}${NET.host?setBox()+'<button data-do="again">Play again</button>':'<p>The host can start another game.</p>'}<button class="b2" data-do="quit">Leave</button>`}
+  if(info.opp){const o=P_(V,info.opp),own=o===p,pl=Object.values(o.reg).flat();h=`<div class="row"><span class="av">${head(o)}</span><h2 style="flex:1">${own?'Your table':esc(o.name)}</h2><span class="st">${badge(o)}</span></div>${own?'':`<div class="row">${backs(o.hc)}<span>${o.hc} card${o.hc==1?'':'s'} in hand, face down</span></div>`}${o.bank.length?`<div class="pgs">${group('',`RM${sum(o.bank)}`,'',[...o.bank].sort((a,b)=>b.v-a.v).map(c=>card(c,`data-see="${c.id}"`)).join(''))}</div>`:'<p>Bank is empty.</p>'}${pl.length?byReg(o,pl,c=>card(c,`data-see="${c.id}"`)):'<p>No places yet.</p>'}${NET.host&&!o.bot&&!own?`<button class="b2" data-do="sub">${o.off?'Give the seat back':'Let a bot play for them'}</button>`:''}${close}`}
   if(info.see){const c=V.players.flatMap(assets).find(c=>c.id==info.see);if(!c){info=null;return sheet()}const own=whereReg(p,c.id);h=`<div class="big">${card(c)}<div><h2>${cardName(c)}</h2><p>${desc(c)}</p></div></div>${own&&c.t=='wild'&&cur(V)===p&&!V.pend?`<h3>Move for free to</h3><div class="opts">${Object.keys(REG).filter(r=>r!=own&&p.reg[r].length<REG[r].size).map(r=>`<button class="teal" data-act='${JSON.stringify({t:'move',id:c.id,r})}'>${REG[r].n} (${p.reg[r].length}/${REG[r].size})</button>`).join('')}</div>`:''}${close}`}
  }else if(sel.k=='w'){
   const w=V.pend.w[V.you],src=P_(V,V.pend.src),no=p.hand.some(c=>c.k=='taknak'),nope=no&&w.need!='pick'&&w.need!='discard'?'<button class="teal" data-do="nope">Tak Nak!</button>':'',head=V.pend.k!='discard'?`<div class="big">${card({t:'act',k:V.pend.k,v:ACT[V.pend.k][1]})}<div>`:'';
@@ -537,24 +535,20 @@ function payGroups(p,to){
   out.push(group(r,give.length?`${n}/${z} → ${rest.length}/${z}`:`${n}/${z}${was?' ★':''}`,`${esc(to.name)} ${tn}/${z}`,a.map(f).join(''),was&&!still||fin?'bad':was?'ful':''))}
  return`<div class="pgs">${out.join('')}</div>`;
 }
-const ALL=makeDeck();
-function deckList(){ // counts only what this player can fairly see: tables, banks, used pile and own hand
- const key=c=>c.t=='cash'?'cash'+c.v:c.k,tot={},vis={},add=(o,c)=>o[key(c)]=(o[key(c)]||0)+1;ALL.forEach(c=>add(tot,c));
- [...V.disc,...my().hand,...V.players.flatMap(p=>[...assets(p),...Object.values(p.mkt)])].forEach(c=>add(vis,c));
- const row=(k,n,col)=>{const l=tot[k]-(vis[k]||0);return`<div class="cn ${l?'':'z'}"><i style="background:${col}"></i><span>${n}</span><b>${l}</b><small>of ${tot[k]}</small></div>`};
- return`<h2>Count cards</h2><p>Deck: ${V.deck} left. Used: ${V.disc.length}.</p><p>Not seen yet</p><h3>Action cards</h3><div class="cns">${Object.keys(ACT).map(k=>row(k,ACT[k][0],k=='taknak'?'#d92f4b':'#6d4a86')).join('')+row('wild','Backpacker','#0b7f80')}</div><h3>Places</h3><div class="cns">${Object.keys(PLACE).map(k=>row(k,PLACE[k][1],REG[PLACE[k][0]].c)).join('')}</div><h3>Money</h3><div class="cns">${Object.keys(CASH).map(v=>row('cash'+v,'RM'+v,CASH[v])).join('')}</div>`;
-}
 const whyNot=c=>({toll:V.event=='banjir'?'Toll roads closed this round.':'You have no places yet.',rempit:V.event=='jem'?'Blocked by the jam this round.':'Nothing to steal.',swap:V.event=='jem'?'Blocked by the jam this round.':'Nothing to swap.',
  bawang:'All rival hands are empty.',monyet:'All rival banks are empty.',gajah:'No rival has a finished region.',sapu:sum(my().bank)<5?'Needs RM5 in your bank.':'No finished region to take.',pasar:'No finished region.'})[c.k]||'No target.';
 const desc=c=>c.t=='place'?`${REG[c.r].n}. ${REG[c.r].size} places, ${REG[c.r].size} stars. Toll: ${REG[c.r].fee.map(f=>'RM'+f).join(', ')}.`:c.t=='wild'?'Counts as any place. Needs one real place to finish a region. Free to move.':c.t=='cash'?'Money.':ACT[c.k][3];
-const RULES=rule=>`<h2>How to play</h2><p><b>Goal:</b> first to ${ruleTxt(rule)}. The host can change this before the game. A finished region gives one star per place it needs. Night markets raise tolls but give no stars.</p><ul><li>Draw 2 cards at the start of your turn, or 5 if your hand is empty.</li><li>Make up to 3 moves, every turn: visit a place, play an action, or bank a money or action card.</li><li>Places and Backpackers can never go in the bank. They only go on the table.</li><li>Payments come from your bank or your places. No change is given. If you are broke, you pay what you have.</li><li>Places you pay go straight into the receiver's regions.</li><li>End your turn with at most 7 cards.</li><li>You get 30 seconds for each move, and 30 seconds to answer a rival. If time runs out, your turn ends or the game answers for you, and it never spends your Tak Nak! card.</li><li>When you run out of moves, your turn ends by itself after 3 seconds. Opening a card pauses the countdown.</li><li>Every round after the first brings new conditions, such as a flood that closes the toll roads. Each one comes up once before any repeats.</li><li>There are always 117 cards in one shared deck. Tap Count cards on the table to see what is left.</li><li>If nobody reaches the target by the end of round ${LAST}, whoever is closest wins.</li></ul><h3>Action cards</h3><ul>${Object.values(ACT).map(a=>`<li><b>${a[0]}</b> ${a[3]}</li>`).join('')}</ul>`;
+const RULES=rule=>`<h2>How to play</h2><p><b>Goal:</b> first to ${ruleTxt(rule)}. The host can change this before the game. A finished region gives one star per place it needs. Night markets raise tolls but give no stars.</p><ul><li>Draw 2 cards at the start of your turn, or 5 if your hand is empty.</li><li>Make up to 3 moves, every turn: visit a place, play an action, or bank a money or action card.</li><li>Places and Backpackers can never go in the bank. They only go on the table.</li><li>Payments come from your bank or your places. No change is given. If you are broke, you pay what you have.</li><li>Places you pay go straight into the receiver's regions.</li><li>End your turn with at most 7 cards.</li><li>The host can set a timer, or turn it off. If time runs out, your turn ends or the game answers for you, and it never spends your Tak Nak! card.</li><li>When you run out of moves, your turn ends by itself after 3 seconds. Opening a card pauses the countdown.</li><li>Every round after the first brings new conditions, such as a flood that closes the toll roads. Each one comes up once before any repeats.</li><li>If nobody reaches the target by the end of round ${LAST}, whoever is closest wins.</li></ul><h3>Action cards</h3><ul>${Object.values(ACT).map(a=>`<li><b>${a[0]}</b> ${a[3]}</li>`).join('')}</ul>`;
 
+function reSet(q){ // redraw the settings wherever they are showing
+ $('ruleHome').innerHTML=setBox();const at=info=='win'?'sheet':$('lobby').hidden?'ruleHome':'lobby';if(at=='sheet')sheet();else if(at=='lobby'&&NET.host)NET.lobby();const f=document.querySelector(`#${at} ${q}`);if(f)f.focus()}
 function send(a){if(NET.host)NET.apply(V.you,a);else NET.send({t:'do',a})}
 document.addEventListener('click',e=>{
  if(e.target==$('veil')&&(!sel||sel.k!='w')&&info!='win'){sel=info=null;if(V)sheet();else $('veil').hidden=true;return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.rule){const r={...NET.rule};if(d.rule=='k'){r.k=r.k=='stars'?'regions':'stars';r.n=r.k=='stars'?8:3}else r.n+=d.rule=='+'?1:-1;NET.rule=okRule(r);store.set('rule',NET.rule);
-  $('ruleHome').innerHTML=ruleBox();if(info=='win')sheet();else if(!$('lobby').hidden&&NET.host)NET.lobby();const f=document.querySelector(`#${info=='win'?'sheet':$('lobby').hidden?'ruleHome':'lobby'} [data-rule="${d.rule}"]`);if(f)f.focus()}
+  reSet(`[data-rule="${d.rule}"]`)}
+ if(d.time!=null){const i=TIMES.indexOf(NET.limit/1000),n=d.time=='0'?(NET.limit?0:30):TIMES[Math.max(0,Math.min(TIMES.length-1,i+ +d.time))];NET.limit=n*1000;store.set('clock',n);reSet(`[data-time="${d.time}"]`)}
  else if(d.card){sel={id:d.card};sheet()}
  else if(d.see){info={see:d.see};sheet()}
  else if(d.opp){info={opp:d.opp};sheet()}
@@ -564,7 +558,7 @@ document.addEventListener('click',e=>{
  else if(d.act){sel=info=null;sheet();send(JSON.parse(d.act))}
  else if(d.do){const k=d.do;
   if(k=='close'){sel=info=null;if(V)sheet();else $('veil').hidden=true}
-  if(['menu','log','rules','deck'].includes(k)){info=k;sheet()}
+  if(['menu','log','rules'].includes(k)){info=k;sheet()}
   if(k=='mute'){mute=!mute;store.set('mute',mute);render()}
   if(k=='end')send({t:'end'});if(k=='ok')send({t:'reply',ok:1});if(k=='nope')send({t:'reply',nope:1});
   if(k=='pay')send({t:'reply',pay:[...picks]});if(k=='discard')send({t:'reply',discard:[...picks]});
@@ -605,16 +599,15 @@ async function relay(code,mine,onmsg){
 }
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
-const CLOCK=window.JK_CLOCK||30000; // time allowed for each move or answer
-const NET={due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
- save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,G:this.G});else store.del('save')},
- begin(code){this.host=true;this.code=code||'';this.seats=[{id:'p0',name:me.name,ava:me.ava,token:me.token}]},
+const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
+ save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,G:this.G});else store.del('save')},
+ begin(code){this.host=true;this.code=code||'';this.seats=[{id:'p0',name:me.name,ava:me.ava,pic:me.pic,token:me.token}]},
  bump(){this.ver=Math.max(this.ver+1,Date.now())},
  to(id,m){const c=this.conns[id];if(c)this.link.send(c.cid,m)},
- lobbyMsg(){return{t:'lobby',n:this.ver,code:this.code,rule:this.rule,seats:this.seats.map(({id,name,ava,bot})=>({id,name,ava,bot}))}},
- view(id){return{...viewFor(this.G,id),clock:this.humans().length?Math.max(0,this.due-Date.now()):null}},
+ lobbyMsg(){return{t:'lobby',n:this.ver,code:this.code,rule:this.rule,limit:this.limit,seats:this.seats.map(({id,name,ava,bot})=>({id,name,ava,bot}))}},
+ view(id){return{...viewFor(this.G,id),lim:this.limit,clock:this.limit&&this.humans().length?Math.max(0,this.due-Date.now()):null}},
  humans(){const G=this.G,on=i=>{const p=P_(G,i);return!p.bot&&!p.off};return G.win?[]:(G.pend?Object.keys(G.pend.w):[cur(G).id]).filter(on)},
- tick(){clearTimeout(this.clk);if(!this.humans().length)return;this.clk=setTimeout(()=>{const late=Date.now()-this.due;if(late>10000||late<0)this.due=Date.now()+CLOCK;else{timeUp(this.G,this.humans());this.due=Date.now()+CLOCK}this.push()},Math.max(0,this.due-Date.now())+700)},
+ tick(){clearTimeout(this.clk);if(!this.limit||!this.humans().length)return;this.clk=setTimeout(()=>{const late=Date.now()-this.due;if(late>10000||late<0)this.due=Date.now()+NET.limit;else{timeUp(this.G,this.humans());this.due=Date.now()+NET.limit}this.push()},Math.max(0,this.due-Date.now())+700)},
  give(id){this.to(id,this.G?{t:'state',n:this.ver,v:this.view(id)}:this.lobbyMsg())},
  async open(){ // host side
   this.link=await relay(this.code,'h',(cid,m)=>{
@@ -626,29 +619,32 @@ const NET={due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')
    const no=msg=>this.link.send(cid,{t:'no',msg}),tok=String(m.token).slice(0,60);let s=this.seats.find(s=>s.id!='p0'&&s.token&&s.token==tok);
    if(!s){if(this.G)return no('That game has already started.');if(this.seats.length>4)return no('That room is full.');
     let n=0;while(this.seats.some(s=>s.id=='p'+n))n++;s={id:'p'+n,token:tok,name:String(m.name||'Friend').slice(0,14),ava:(m.ava|0)%7};this.seats.push(s)}
-   this.conns[s.id]={cid,seen:Date.now()};this.away(s.id,false);this.G?this.push():this.lobby();
+   s.pic=okPic(m.pic);
+   this.conns[s.id]={cid,seen:Date.now()};this.faces();this.away(s.id,false);this.G?this.push():this.lobby();
   });
   await wait(this.link.ready,20000,NORELAY).catch(e=>{if(this.G)return;this.link.close();throw e});
   if(!this.G)this.lobby();let tick=Date.now();clearInterval(this.beat);
   this.beat=setInterval(()=>{const now=Date.now(),slept=now-tick>12000;tick=now;for(const id in this.conns){const c=this.conns[id];if(slept)c.seen=now;if(now-c.seen>AWAY){delete this.conns[id];this.gone(id)}else this.to(id,{t:'hb',n:this.ver})}},4000);
  },
- gone(id){if(this.G)this.away(id,true,1);else{this.seats=this.seats.filter(s=>s.id!=id);this.lobby()}},
+ faces(){PICS=Object.fromEntries(this.seats.filter(s=>s.pic).map(s=>[s.id,s.pic]));for(const id in this.conns)this.to(id,{t:'pics',p:PICS})}, // sent once per change, not with every move
+ gone(id){if(this.G)this.away(id,true,1);else{this.seats=this.seats.filter(s=>s.id!=id);this.faces();this.lobby()}},
  away(id,off,go){const p=this.G&&P_(this.G,id);if(p&&!!p.off!=off){p.off=off;if(go)this.push()}},
  sub(id){const p=P_(this.G,id);p.off=!p.off;this.push()},
  lobby(){this.bump();for(const id in this.conns)this.give(id);lobbyView(this.lobbyMsg(),true)},
- start(){seen=0;had.clear();shownWin=false;sel=info=null;const live=s=>s.bot||s.id=='p0'||this.conns[s.id];this.G=newGame(this.seats.map(s=>({...s,off:!live(s)})),this.rule);this.due=Date.now()+CLOCK;this.push()},
- apply(id,a){let e;try{e=act(this.G,id,a)}catch(x){e='That move did not work';console.error(x)}if(!e){this.due=Date.now()+CLOCK;this.push()}else if(id=='p0')render();else this.give(id)},
+ start(){this.faces();seen=0;had.clear();shownWin=false;sel=info=null;const live=s=>s.bot||s.id=='p0'||this.conns[s.id];this.G=newGame(this.seats.map(s=>({...s,off:!live(s)})),this.rule);this.due=Date.now()+NET.limit;this.push()},
+ apply(id,a){let e;try{e=act(this.G,id,a)}catch(x){e='That move did not work';console.error(x)}if(!e){this.due=Date.now()+NET.limit;this.push()}else if(id=='p0')render();else this.give(id)},
  push(){const G=this.G;this.bump();this.save();for(const id in this.conns)this.give(id);V=JSON.parse(JSON.stringify(this.view('p0')));this.tick();render();
   clearTimeout(this.timer);if(G.win)return;const auto=i=>{const p=P_(G,i);return p.bot||p.off},id=G.pend?Object.keys(G.pend.w).find(auto):auto(cur(G).id)?cur(G).id:null;
   if(id)this.timer=setTimeout(()=>this.apply(id,bot(G,id)),window.JK_FAST||(G.pend?900:1500))},
  async join(code){ // guest side
-  this.host=false;this.code=code;this.ver=0;const cid=rid(),hello=()=>this.link.send('h',{t:'join',name:me.name,ava:me.ava,token:me.token});let last=0,got,bad;const first=new Promise((y,n)=>{got=y;bad=n});first.catch(()=>{});
+  this.host=false;this.code=code;this.ver=0;const cid=rid(),hello=()=>this.link.send('h',{t:'join',name:me.name,ava:me.ava,pic:me.pic,token:me.token});let last=0,got,bad;const first=new Promise((y,n)=>{got=y;bad=n});first.catch(()=>{});
   this.link=await relay(code,cid,(f,m)=>{
    if(f!='h'||!m)return;last=Date.now();
    if(m.t=='no'){this.close();store.del('seat');V=null;bad(new Error(m.msg));fail(m.msg);return}
    if(m.t=='who'||m.t=='hb'&&m.n>this.ver)return hello();
+   if(m.t=='pics'){PICS=m.p&&typeof m.p=='object'?m.p:{};if(V)render();else if(this.L)lobbyView(this.L,false);return}
    if(!['lobby','state'].includes(m.t)||m.n<this.ver)return;this.ver=m.n;got();
-   if(m.t=='lobby'){store.set('seat',code);lobbyView(m,false)}
+   if(m.t=='lobby'){store.set('seat',code);this.L=m;lobbyView(m,false)}
    else{if(V&&V.win&&!m.v.win){seen=0;had.clear();shownWin=false;sel=info=null}V=m.v;render()}
   });
   try{await wait(this.link.ready,20000,NORELAY);$('netmsg').textContent='Knocking on room '+code+'...';hello();const k=setInterval(hello,3000);
@@ -662,18 +658,22 @@ const mk=()=>[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0
 const addBot=()=>{const used=NET.seats.map(s=>s.ava),a=[1,2,3,5,6,4,0].find(i=>!used.includes(i))??1;let n=0;while(NET.seats.some(s=>s.id=='p'+n))n++;NET.seats.push({id:'p'+n,name:AVN[a]+' bot',ava:a,bot:true})};
 function lobbyView(L,host){
  show('lobby');const link=location.protocol.startsWith('http')?location.origin+location.pathname+'#'+L.code:'';
- $('lobby').innerHTML=`<div><h2>${host?'Your room is open':'You are in'}</h2><div class="code">${esc(L.code)}</div>${host&&link?'<button class="b2" id="copy">Copy invite link</button>':''}${L.seats.map(s=>`<div class="seat"><span class="av">${ava(s.ava)}</span><b>${esc(s.name)}</b>${host&&s.id!='p0'?`<button class="b2" data-kick="${esc(s.id)}">Remove</button>`:''}</div>`).join('')}${host?ruleBox():`<p>First to ${ruleTxt(okRule(L.rule))} wins.</p>`}${host?`<div class="row"><button class="teal" id="addbot" ${L.seats.length>4?'disabled':''}>Add a bot</button><button id="start" style="flex:1" ${L.seats.length<2?'disabled':''}>${L.seats.length<2?'Waiting for friends':'Start the trip'}</button></div><p>Keep this page open.</p>`:'<p>Waiting for the host to start.</p>'}<button class="link" data-do="quit">Leave room</button></div>`;
+ $('lobby').innerHTML=`<div><h2>${host?'Your room is open':'You are in'}</h2><div class="code">${esc(L.code)}</div>${host&&link?'<button class="b2" id="copy">Copy invite link</button>':''}${L.seats.map(s=>`<div class="seat"><span class="av">${head(s)}</span><b>${esc(s.name)}</b>${host&&s.id!='p0'?`<button class="b2" data-kick="${esc(s.id)}">Remove</button>`:''}</div>`).join('')}${host?setBox():`<p>First to ${ruleTxt(okRule(L.rule))} wins. Timer: ${timeTxt(L.limit|0).toLowerCase()}.</p>`}${host?`<div class="row"><button class="teal" id="addbot" ${L.seats.length>4?'disabled':''}>Add a bot</button><button id="start" style="flex:1" ${L.seats.length<2?'disabled':''}>${L.seats.length<2?'Waiting for friends':'Start the trip'}</button></div><p>Keep this page open.</p>`:'<p>Waiting for the host to start.</p>'}<button class="link" data-do="quit">Leave room</button></div>`;
  if(!host)return;
  if($('copy'))$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copy').textContent='Link copied'}catch{$('copy').textContent=link}};
  $('addbot').onclick=()=>{addBot();NET.lobby()};$('start').onclick=()=>NET.start();
- $('lobby').querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const id=b.dataset.kick,c=NET.conns[id];delete NET.conns[id];if(c)NET.link.send(c.cid,{t:'no',msg:'The host removed you.'});NET.seats=NET.seats.filter(s=>s.id!=id);NET.lobby()});
+ $('lobby').querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const id=b.dataset.kick,c=NET.conns[id];delete NET.conns[id];if(c)NET.link.send(c.cid,{t:'no',msg:'The host removed you.'});NET.seats=NET.seats.filter(s=>s.id!=id);NET.faces();NET.lobby()});
 }
 
 // ===== Home =====
 const fail=m=>{show('home');$('netmsg').textContent=m;$('host').disabled=$('join').disabled=false};
 const ready=()=>{me.name=$('nick').value.trim().slice(0,14)||AVN[me.ava];store.set('me',me)};
-const avs=()=>{$('avs').innerHTML=AVN.map((n,i)=>`<button data-av="${i}" aria-label="${n}" aria-pressed="${i==me.ava}">${ava(i)}</button>`).join('');$('avs').querySelectorAll('button').forEach(b=>b.onclick=()=>{me.ava=+b.dataset.av;avs()})};
-$('ruleHome').innerHTML=ruleBox();avs();$('nick').value=me.name;
+const avs=()=>{$('avs').innerHTML=AVN.map((n,i)=>`<button data-av="${i}" aria-label="${n}" aria-pressed="${!me.pic&&i==me.ava}">${ava(i)}</button>`).join('')+`<button id="own" aria-label="Use my own picture" aria-pressed="${!!me.pic}">${me.pic?`<img src="${me.pic}" alt="" style="background:${AVC[me.ava]}">`:'<span>+</span>'}</button>`;
+ $('avs').querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{me.ava=+b.dataset.av;delete me.pic;avs()});$('own').onclick=()=>$('ownfile').click()};
+$('ownfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const b=await createImageBitmap(f),q=document.createElement('canvas'),x=q.getContext('2d'),m=Math.min(b.width,b.height);q.width=q.height=112;
+  const put=()=>x.drawImage(b,(b.width-m)/2,b.height>b.width?0:(b.height-m)/2,m,m,0,0,112,112);put();let u=q.toDataURL('image/webp',.8);if(!okPic(u)){x.fillStyle=AVC[me.ava];x.fillRect(0,0,112,112);put();u=q.toDataURL('image/jpeg',.8)}
+  me.pic=okPic(u);avs()}catch{$('netmsg').textContent='Could not read that picture. Try a JPG or PNG.'}};
+$('ruleHome').innerHTML=setBox();avs();$('nick').value=me.name;
 $('solo').innerHTML=[1,2,3,4].map(n=>`<button class="teal" data-n="${n}" aria-label="Play against ${n} bot${n>1?'s':''}" style="flex:1;padding:6px">${n}</button>`).join('');
 $('solo').querySelectorAll('button').forEach(b=>b.onclick=()=>{ready();NET.begin();for(let i=0;i<+b.dataset.n;i++)addBot();NET.start()});
 $('how').onclick=()=>{$('sheet').innerHTML=RULES(NET.rule)+'<button class="b2" data-do="close">Close</button>';$('veil').hidden=false};
@@ -681,7 +681,7 @@ const guard=f=>()=>{ready();$('host').disabled=$('join').disabled=true;$('netmsg
 $('host').onclick=guard(()=>{NET.begin(mk());return NET.open()});
 $('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{5}$/.test(c))return $('netmsg').textContent='Room codes are 5 letters.';guard(()=>NET.join(c))()};
 $('code').onkeydown=e=>{if(e.key=='Enter')$('join').click()};
-const old=store.get('save');if(old&&old.G&&!JSON.stringify(old.G).includes('"raya"')){$('resume').hidden=false;$('resume').onclick=()=>{NET.host=true;Object.assign(NET,old);me.name=old.seats[0].name;for(const p of NET.G.players)if(!p.bot&&p.id!='p0')p.off=true;seen=NET.G.seq;NET.due=Date.now()+CLOCK;NET.push();if(NET.code&&!INAPP)NET.open().catch(()=>{})}}
+const old=store.get('save');if(old&&old.G&&!JSON.stringify(old.G).includes('"raya"')){$('resume').hidden=false;$('resume').onclick=()=>{NET.host=true;Object.assign(NET,old);NET.faces();me.name=old.seats[0].name;for(const p of NET.G.players)if(!p.bot&&p.id!='p0')p.off=true;seen=NET.G.seq;NET.due=Date.now()+NET.limit;NET.push();if(NET.code&&!INAPP)NET.open().catch(()=>{})}}
 if(INAPP){$('host').disabled=$('join').disabled=$('code').disabled=true;$('netmsg').textContent='Online rooms work once this game is on its own web address. Bots work here now.'}
 else{const h=location.hash.slice(1).toUpperCase()||store.get('seat')||'';if(/^[A-Z]{5}$/.test(h)){$('code').value=h;}}
 }
