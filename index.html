@@ -481,60 +481,77 @@ document.addEventListener('click',e=>{
   if(k=='mute'){mute=!mute;store.set('mute',mute);render()}
   if(k=='end')send({t:'end'});if(k=='ok')send({t:'reply',ok:1});if(k=='nope')send({t:'reply',nope:1});
   if(k=='pay')send({t:'reply',pay:[...picks]});if(k=='discard')send({t:'reply',discard:[...picks]});
-  if(k=='quit'){store.del('save');store.del('seat');NET.close();history.replaceState(null,'',location.pathname);location.reload()}
+  if(k=='quit'){store.del('save');store.del('seat');NET.close();history.replaceState(null,'',location.pathname);setTimeout(()=>location.reload(),350)}
   if(k=='again')NET.start();
   if(k=='sub'){NET.sub(info.opp);info=null;sheet()}
  }
 });
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&(!sel||sel.k!='w')&&info!='win'){sel=info=null;if(V)sheet();else $('veil').hidden=true}});
 
-// ===== Networking: the host's browser is the server, friends connect to it directly =====
-const PRE='sapusemua-v1-',OPTS=window.JK_PEER||{};
-const libPeer=()=>window.Peer?Promise.resolve():new Promise((y,n)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=y;s.onerror=()=>n(new Error('Could not load the online library. Check your connection.'));document.head.append(s)});
-const NET={host:false,code:'',seats:[],G:null,peer:null,conns:{},up:null,timer:0,
+// ===== Networking: the host's browser runs the game. Messages travel through public relay servers,
+// so no direct connection between players is needed. They are encrypted with a key made from the room code. =====
+const RELAYS=window.SS_RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const libRelay=()=>window.mqtt?Promise.resolve():new Promise((y,n)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';s.onload=y;s.onerror=()=>n(new Error('Could not load the online library. Check your connection.'));document.head.append(s)});
+const rid=()=>Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,6);
+async function relay(code,mine,onmsg){
+ await libRelay();const T=new TextEncoder(),hash=t=>crypto.subtle.digest('SHA-256',T.encode(t+code)),top='sapusemua2/'+[...new Uint8Array(await hash('room:'))].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')+'/';
+ const key=await crypto.subtle.importKey('raw',await hash('key:'),'AES-GCM',false,['encrypt','decrypt']),seenIds=new Set();let out=Promise.resolve(),inn=Promise.resolve(),up,dead=false;
+ const ready=new Promise(y=>up=y),cs=RELAYS.map(u=>{const c=mqtt.connect(u,{clientId:'ss'+rid(),reconnectPeriod:3000,connectTimeout:10000,keepalive:30});
+  c.on('connect',()=>c.subscribe(top+mine,{qos:1},e=>{if(!e)up()}));c.on('error',()=>{});
+  c.on('message',(_,b)=>{inn=inn.then(async()=>{if(dead)return;try{b=new Uint8Array(b);const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))));if(seenIds.has(o.i))return;seenIds.add(o.i);if(seenIds.size>600)seenIds.delete(seenIds.values().next().value);onmsg(o.f,o.m)}catch(e){if(e.name!='OperationError')console.error(e)}})});return c});
+ return{ready,send(to,m){out=out.then(async()=>{if(dead)return;const iv=crypto.getRandomValues(new Uint8Array(12)),x=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,T.encode(JSON.stringify({f:mine,i:rid(),m})))),b=new Uint8Array(12+x.length);b.set(iv);b.set(x,12);for(const c of cs)if(c.connected)c.publish(top+to,mqtt.Buffer?mqtt.Buffer.from(b):b,{qos:1})}).catch(console.error);return out},
+  close(){dead=true;cs.forEach(c=>c.end(true))}};
+}
+const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
+const NORELAY='Cannot reach the game servers. Your network may be blocking them. Try mobile data or another Wi-Fi.',AWAY=45000;
+const NET={host:false,code:'',seats:[],G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,G:this.G});else store.del('save')},
  begin(code){this.host=true;this.code=code||'';this.seats=[{id:'p0',name:me.name,ava:me.ava,token:me.token}]},
- async open(fail){ // host side
-  await libPeer();const p=this.peer=new Peer(PRE+this.code,OPTS);
-  p.on('open',()=>{$('netmsg').textContent='';if(!this.G)this.lobby()});
-  p.on('disconnected',()=>setTimeout(()=>{if(!p.destroyed)p.reconnect()},2000));
-  p.on('error',e=>{if(e.type=='unavailable-id'){p.destroy();if(this.G)setTimeout(()=>this.open(fail),4000);else{this.code=mk();this.open(fail)}}else if(!this.G&&!this.seats[1])fail(e.type=='network'?'Cannot reach the matchmaking server. Try again in a minute.':'Connection problem: '+e.type)});
-  p.on('connection',c=>{let id=null;
-   c.on('data',m=>{if(!m||typeof m!='object')return;
-    if(m.t=='join'&&!id){
-     const tok=String(m.token).slice(0,60);let s=this.seats.find(s=>s.token&&s.token==tok);
-     if(!s){if(this.G)return c.send({t:'no',msg:'That game has already started.'});if(this.seats.length>4)return c.send({t:'no',msg:'That room is full.'});
-      let n=0;while(this.seats.some(s=>s.id=='p'+n))n++;s={id:'p'+n,token:tok,name:String(m.name||'Friend').slice(0,14),ava:(m.ava|0)%7};this.seats.push(s)}
-     id=s.id;const old=this.conns[id];this.conns[id]=c;c.seen=Date.now();if(old&&old!==c)old.close();this.away(id,false);this.G?this.push():this.lobby();
-    }else if(id&&this.conns[id]===c){c.seen=Date.now();if(m.t=='do'&&this.G&&!P_(this.G,id).off)this.apply(id,m.a)}
-   });
-   c.on('close',()=>{if(id&&this.conns[id]===c){delete this.conns[id];this.gone(id)}});
+ bump(){this.ver=Math.max(this.ver+1,Date.now())},
+ to(id,m){const c=this.conns[id];if(c)this.link.send(c.cid,m)},
+ lobbyMsg(){return{t:'lobby',n:this.ver,code:this.code,seats:this.seats.map(({id,name,ava,bot})=>({id,name,ava,bot}))}},
+ give(id){this.to(id,this.G?{t:'state',n:this.ver,v:viewFor(this.G,id)}:this.lobbyMsg())},
+ async open(){ // host side
+  this.link=await relay(this.code,'h',(cid,m)=>{
+   if(!m||typeof m!='object'||!/^[a-z0-9]{6,20}$/.test(cid))return;const id=Object.keys(this.conns).find(i=>this.conns[i].cid==cid);
+   if(id){this.conns[id].seen=Date.now();
+    if(m.t=='join')this.give(id);else if(m.t=='bye'){delete this.conns[id];this.gone(id)}
+    else if(m.t=='do'&&this.G&&!P_(this.G,id).off)this.apply(id,m.a);return}
+   if(m.t!='join'){if(m.t!='bye')this.link.send(cid,{t:'who'});return}
+   const no=msg=>this.link.send(cid,{t:'no',msg}),tok=String(m.token).slice(0,60);let s=this.seats.find(s=>s.id!='p0'&&s.token&&s.token==tok);
+   if(!s){if(this.G)return no('That game has already started.');if(this.seats.length>4)return no('That room is full.');
+    let n=0;while(this.seats.some(s=>s.id=='p'+n))n++;s={id:'p'+n,token:tok,name:String(m.name||'Friend').slice(0,14),ava:(m.ava|0)%7};this.seats.push(s)}
+   this.conns[s.id]={cid,seen:Date.now()};this.away(s.id,false);this.G?this.push():this.lobby();
   });
-  setInterval(()=>{for(const id in this.conns){const c=this.conns[id];if(Date.now()-c.seen>20000){delete this.conns[id];c.close();this.gone(id)}else c.send({t:'hb'})}},4000);
+  await wait(this.link.ready,20000,NORELAY).catch(e=>{if(this.G)return;this.link.close();throw e});
+  if(!this.G)this.lobby();let tick=Date.now();clearInterval(this.beat);
+  this.beat=setInterval(()=>{const now=Date.now(),slept=now-tick>12000;tick=now;for(const id in this.conns){const c=this.conns[id];if(slept)c.seen=now;if(now-c.seen>AWAY){delete this.conns[id];this.gone(id)}else this.to(id,{t:'hb',n:this.ver})}},4000);
  },
  gone(id){if(this.G)this.away(id,true,1);else{this.seats=this.seats.filter(s=>s.id!=id);this.lobby()}},
  away(id,off,go){const p=this.G&&P_(this.G,id);if(p&&!!p.off!=off){p.off=off;if(go)this.push()}},
  sub(id){const p=P_(this.G,id);p.off=!p.off;this.push()},
- lobby(){const L={t:'lobby',code:this.code,seats:this.seats.map(({id,name,ava,bot})=>({id,name,ava,bot}))};for(const id in this.conns)this.conns[id].send(L);lobbyView(L,true)},
+ lobby(){this.bump();for(const id in this.conns)this.give(id);lobbyView(this.lobbyMsg(),true)},
  start(){seen=0;had.clear();shownWin=false;sel=info=null;const live=s=>s.bot||s.id=='p0'||this.conns[s.id];this.G=newGame(this.seats.map(s=>({...s,off:!live(s)})));this.push()},
- apply(id,a){let e;try{e=act(this.G,id,a)}catch(x){e='That move did not work';console.error(x)}if(!e)this.push();else if(id=='p0')render()},
- push(){const G=this.G;this.save();for(const id in this.conns)this.conns[id].send({t:'state',v:viewFor(G,id)});V=JSON.parse(JSON.stringify(viewFor(G,'p0')));render();
+ apply(id,a){let e;try{e=act(this.G,id,a)}catch(x){e='That move did not work';console.error(x)}if(!e)this.push();else if(id=='p0')render();else this.give(id)},
+ push(){const G=this.G;this.bump();this.save();for(const id in this.conns)this.give(id);V=JSON.parse(JSON.stringify(viewFor(G,'p0')));render();
   clearTimeout(this.timer);if(G.win)return;const auto=i=>{const p=P_(G,i);return p.bot||p.off},id=G.pend?Object.keys(G.pend.w).find(auto):auto(cur(G).id)?cur(G).id:null;
   if(id)this.timer=setTimeout(()=>this.apply(id,bot(G,id)),window.JK_FAST||(G.pend?900:1500))},
- async join(code,fail){ // guest side
-  this.host=false;this.code=code;await libPeer();if(this.peer)this.peer.destroy();const p=this.peer=new Peer(OPTS);let ok=false;
-  const again=()=>{if(this.peer!==p)return;p.destroy();if(ok||V){$('news').innerHTML='<span>Lost the host. Reconnecting...</span>';this.peer=null;setTimeout(()=>this.join(code,fail).catch(()=>{}),2500)}};
-  const give=setTimeout(()=>{if(!ok&&!V){p.destroy();fail('No answer from that room. If the code is right, one of you may be on a network that blocks direct connections; try mobile data.')}else if(!ok)again()},20000);
-  p.on('open',()=>{const c=this.up=p.connect(PRE+code,{reliable:true});let last=Date.now(),hb;
-   c.on('open',()=>{c.send({t:'join',name:me.name,ava:me.ava,token:me.token});hb=setInterval(()=>{if(this.peer!==p)return clearInterval(hb);if(Date.now()-last>20000){clearInterval(hb);again()}else c.send({t:'hb'})},4000)});
-   c.on('data',m=>{last=Date.now();ok=true;clearTimeout(give);
-    if(m.t=='no'){this.peer=null;p.destroy();store.del('seat');fail(m.msg)}
-    if(m.t=='lobby'){store.set('seat',code);lobbyView(m,false)}
-    if(m.t=='state'){if(V&&V.win&&!m.v.win){seen=0;had.clear();shownWin=false;sel=info=null}V=m.v;render()}});
-   c.on('close',()=>{clearInterval(hb);again()})});
-  p.on('error',e=>{clearTimeout(give);if(e.type=='peer-unavailable'&&!V){this.peer=null;p.destroy();fail('No room with that code. Check it, and that the host still has the page open.')}else if(V)again();else fail('Connection problem: '+e.type)});
+ async join(code){ // guest side
+  this.host=false;this.code=code;this.ver=0;const cid=rid(),hello=()=>this.link.send('h',{t:'join',name:me.name,ava:me.ava,token:me.token});let last=0,got,bad;const first=new Promise((y,n)=>{got=y;bad=n});first.catch(()=>{});
+  this.link=await relay(code,cid,(f,m)=>{
+   if(f!='h'||!m)return;last=Date.now();
+   if(m.t=='no'){this.close();store.del('seat');V=null;bad(new Error(m.msg));fail(m.msg);return}
+   if(m.t=='who'||m.t=='hb'&&m.n>this.ver)return hello();
+   if(!['lobby','state'].includes(m.t)||m.n<this.ver)return;this.ver=m.n;got();
+   if(m.t=='lobby'){store.set('seat',code);lobbyView(m,false)}
+   else{if(V&&V.win&&!m.v.win){seen=0;had.clear();shownWin=false;sel=info=null}V=m.v;render()}
+  });
+  try{await wait(this.link.ready,20000,NORELAY);$('netmsg').textContent='Knocking on room '+code+'...';hello();const k=setInterval(hello,3000);
+   await wait(first,20000,'No answer from room '+code+'. Check the code, and ask the host to keep the game open on screen. Everyone should refresh to get the newest version.').finally(()=>clearInterval(k))}
+  catch(e){this.close();throw e}
+  clearInterval(this.beat);this.beat=setInterval(()=>{this.link.send('h',{t:'hb'});if(V&&Date.now()-last>15000)$('news').innerHTML='<span>The host has gone quiet. Waiting for them to come back...</span>'},4000);
  },
- send(m){try{this.up.send(m)}catch{}},close(){if(this.peer)this.peer.destroy()}
+ send(m){this.link.send('h',m)},close(){clearInterval(this.beat);if(this.link){const l=this.link;if(!this.host)l.send('h',{t:'bye'});setTimeout(()=>l.close(),250)}}
 };
 const mk=()=>[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
 const addBot=()=>{const used=NET.seats.map(s=>s.ava),a=[1,2,3,5,6,4,0].find(i=>!used.includes(i))??1;let n=0;while(NET.seats.some(s=>s.id=='p'+n))n++;NET.seats.push({id:'p'+n,name:AVN[a]+' bot',ava:a,bot:true})};
@@ -544,7 +561,7 @@ function lobbyView(L,host){
  if(!host)return;
  if($('copy'))$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copy').textContent='Link copied'}catch{$('copy').textContent=link}};
  $('addbot').onclick=()=>{addBot();NET.lobby()};$('start').onclick=()=>NET.start();
- $('lobby').querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const id=b.dataset.kick,c=NET.conns[id];delete NET.conns[id];if(c){c.send({t:'no',msg:'The host removed you.'});setTimeout(()=>c.close(),300)}NET.seats=NET.seats.filter(s=>s.id!=id);NET.lobby()});
+ $('lobby').querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const id=b.dataset.kick,c=NET.conns[id];delete NET.conns[id];if(c)NET.link.send(c.cid,{t:'no',msg:'The host removed you.'});NET.seats=NET.seats.filter(s=>s.id!=id);NET.lobby()});
 }
 
 // ===== Home =====
@@ -556,10 +573,10 @@ $('solo').innerHTML=[1,2,3,4].map(n=>`<button class="teal" data-n="${n}" aria-la
 $('solo').querySelectorAll('button').forEach(b=>b.onclick=()=>{ready();NET.begin();for(let i=0;i<+b.dataset.n;i++)addBot();NET.start()});
 $('how').onclick=()=>{$('sheet').innerHTML=RULES+'<button class="b2" data-do="close">Close</button>';$('veil').hidden=false};
 const guard=f=>()=>{ready();$('host').disabled=$('join').disabled=true;$('netmsg').textContent='Connecting...';f().catch(e=>fail(e.message))};
-$('host').onclick=guard(()=>{NET.begin(mk());return NET.open(fail)});
-$('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{5}$/.test(c))return $('netmsg').textContent='Room codes are 5 letters.';guard(()=>NET.join(c,fail))()};
+$('host').onclick=guard(()=>{NET.begin(mk());return NET.open()});
+$('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{5}$/.test(c))return $('netmsg').textContent='Room codes are 5 letters.';guard(()=>NET.join(c))()};
 $('code').onkeydown=e=>{if(e.key=='Enter')$('join').click()};
-const old=store.get('save');if(old&&old.G){$('resume').hidden=false;$('resume').onclick=()=>{NET.host=true;Object.assign(NET,old);me.name=old.seats[0].name;for(const p of NET.G.players)if(!p.bot&&p.id!='p0')p.off=true;seen=NET.G.seq;NET.push();if(NET.code&&!INAPP)NET.open(()=>{}).catch(()=>{})}}
+const old=store.get('save');if(old&&old.G){$('resume').hidden=false;$('resume').onclick=()=>{NET.host=true;Object.assign(NET,old);me.name=old.seats[0].name;for(const p of NET.G.players)if(!p.bot&&p.id!='p0')p.off=true;seen=NET.G.seq;NET.push();if(NET.code&&!INAPP)NET.open().catch(()=>{})}}
 if(INAPP){$('host').disabled=$('join').disabled=$('code').disabled=true;$('netmsg').textContent='Online rooms work once this game is on its own web address. Bots work here now.'}
 else{const h=location.hash.slice(1).toUpperCase()||store.get('seat')||'';if(/^[A-Z]{5}$/.test(h)){$('code').value=h;$('netmsg').textContent='Room '+h+' is ready to join. Pick a name and press Join.'}}
 }
