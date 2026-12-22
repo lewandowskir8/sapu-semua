@@ -3,10 +3,11 @@
 <title>Sapu Semua</title>
 <meta name="claude:search" content="Sapu Semua is an original Malaysian road-trip card game for 2 to 5 players. Players collect cute illustrated places, charge tolls, and send monkeys, elephants and gossiping onions at rivals; first to the star target wins. Play against bots, or host an online room with a code when the page is self-hosted. Bright turquoise table with hand-drawn animal characters. Also: set collection card game, party game, multiplayer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light"><meta name="darkreader-lock">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&display=swap">
 <style>
-:root{color-scheme:light;--sea:#12a5a0;--deep:#0b7f80;--ink:#33223b;--red:#d92f4b;--sun:#ffcf3f;--cream:#fff8ea;--soft:#6d5c74}
-*{box-sizing:border-box;min-width:0}html,body{height:100%}
+:root{color-scheme:only light;--sea:#12a5a0;--deep:#0b7f80;--ink:#33223b;--red:#d92f4b;--sun:#ffcf3f;--cream:#fff8ea;--soft:#6d5c74}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}html{overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}button,.card{touch-action:manipulation}html.in,html.in body{overflow:hidden;overscroll-behavior:none}html.in body{position:fixed;inset:0;width:100%}html.in *{touch-action:pan-x pan-y}#air{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:7}
 body{margin:0;background:var(--sea);color:var(--ink);font:600 16px/1.4 Archivo,Arial,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,button,.card,b{font-family:Archivo,Arial,sans-serif}h1,h2,h3,p{margin:0}h2{font-size:26px;line-height:1.1}h3{font-size:18px;line-height:1.15}
 button{border:0;border-radius:14px;min-height:46px;padding:6px 18px;font-size:17px;font-weight:700;color:#fff;background:var(--red);box-shadow:0 3px 0 #a01d35;cursor:pointer}
@@ -89,7 +90,7 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 @media(max-height:700px){#hand{font-size:8.5px}}
 </style>
 <section id="game" hidden><header id="top"></header><div id="opps"></div><div id="mid"><div id="strip"><div id="piles"></div><div id="news" role="status"></div></div><div id="mine"></div></div><footer id="foot"><div id="bar"></div><div id="hand"></div></footer></section>
-<div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="toast" hidden></div><div id="clock" hidden></div><div id="low" hidden aria-hidden="true"><i></i></div>
+<div id="air" aria-hidden="true"></div><div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="toast" hidden></div><div id="clock" hidden></div><div id="low" hidden aria-hidden="true"><i></i></div>
 <script>
 {
 // ===== Rules engine. The host runs it; everyone else only sends moves. =====
@@ -458,7 +459,7 @@ const CW=88,SPRING='cubic-bezier(.34,1.56,.64,1)',BACK='<span class="cb"></span>
 const bump=(e,s=1.08)=>e&&e.isConnected&&e.animate([{transform:`scale(${s})`},{transform:'scale(1)'}],{duration:260,easing:SPRING});
 // one card in flight: a curved path, a slight tilt, an optional flip, then a soft landing. kind says what it lands on.
 function fly(a,b,html,at,o={}){
- if(!a||!b)return;const d=document.createElement('div');d.className='fly';d.innerHTML=`<div class="in">${html?`<div class="fr0">${html}</div>`:''}${!html||o.flip?`<div class="bk">${BACK}</div>`:''}</div>`;document.body.append(d);
+ if(!a||!b)return;const d=document.createElement('div');d.className='fly';d.innerHTML=`<div class="in">${html?`<div class="fr0">${html}</div>`:''}${!html||o.flip?`<div class="bk">${BACK}</div>`:''}</div>`;$('air').append(d);
  const size=(p,k)=>k=='seat'?.34:k=='bank'?.3:Math.min(1.35,p.w/CW),s0=size(a,o.from),s1=size(b,o.to),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),lift=Math.min(110,30+len*.2),dur=Math.min(680,380+len*.5),side=dx<0?-1:1,F=[],I=[],N=16;
  for(let i=0;i<=N;i++){const t=i/N,e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,h=Math.sin(Math.PI*e),x=a.x+dx*e,y=a.y+dy*e-lift*h,s=(s0+(s1-s0)*e)*(1+.1*h);
   F.push({transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) rotate(${(side*7*h).toFixed(1)}deg) scale(${s.toFixed(3)})`,opacity:o.to&&t>.85?Math.max(0,(1-t)/.15):1});
@@ -468,7 +469,7 @@ function fly(a,b,html,at,o={}){
  m.onfinish=m.oncancel=done;setTimeout(done,at+dur+300);flick(at/1000+.04)}
 // a riffle shuffle: split the deck, drop the halves together one card at a time, square up, slide to the pile
 function shuffleShow(x,y,scale,home,wait=0){
- const w=document.createElement('div');w.className='shuf';w.innerHTML=BACK.repeat(14);document.body.append(w);const T=1150,at=s=>`translate(${x}px,${y}px) scale(${s})`;w.style.transform=at(scale);
+ const w=document.createElement('div');w.className='shuf';w.innerHTML=BACK.repeat(14);$('air').append(w);const T=1150,at=s=>`translate(${x}px,${y}px) scale(${s})`;w.style.transform=at(scale);
  [...w.children].forEach((c,i)=>{const s=i%2?1:-1,z=-i*.9,p=(X,Y,r)=>`translate(-50%,-50%) translate(${X}px,${Y}px) rotate(${r}deg)`,t=.26+i*.036;c.style.transform=p(0,z,0);
   c.animate([{transform:p(0,z,0),offset:0,easing:'cubic-bezier(.3,0,.2,1)'},{transform:p(s*58,z,s*5),offset:.2},{transform:p(s*58,z-3,s*7),offset:t,easing:'cubic-bezier(.4,0,.7,1)'},{transform:p(s*17,z,s*1.5),offset:Math.min(.86,t+.1)},{transform:p(s*17,z,s*1.5),offset:.87,easing:SPRING},{transform:p(0,z,0),offset:1}],{duration:T,delay:wait,fill:'backwards'})});
  w.animate([{opacity:0,transform:at(scale*.9)},{opacity:1,transform:at(scale)}],{duration:160,delay:wait,fill:'backwards',easing:'ease-out'});
@@ -516,7 +517,11 @@ const badge=p=>V.rule.k=='stars'?`★ ${stars(p)}/${V.rule.n}`:`✓ ${score(V,p)
 const ruleBox=()=>{const r=NET.rule,[a,b]=LIMIT[r.k];return`<div class="rule"><span>First to</span><button class="b2" data-rule="-" aria-label="Lower target" ${r.n<=a?'disabled':''}>-</button><b>${r.n}</b><button class="b2" data-rule="+" aria-label="Higher target" ${r.n>=b?'disabled':''}>+</button><button class="b2 kd" data-rule="k" aria-label="Switch between stars and finished regions">${r.k=='stars'?'★ Stars':'✓ Regions'}</button></div>`};
 const TIMES=[0,10,15,20,30,45,60,90,120],timeTxt=l=>l?l/1000+'s':'Off';
 const timeBox=()=>{const i=TIMES.indexOf(NET.limit/1000);return`<div class="rule"><span>Timer</span><button class="b2" data-time="-1" aria-label="Shorter timer" ${i<1?'disabled':''}>-</button><b>${timeTxt(NET.limit)}</b><button class="b2" data-time="1" aria-label="Longer timer" ${i==TIMES.length-1?'disabled':''}>+</button><button class="b2 kd" data-time="0">${NET.limit?'Turn off':'Turn on'}</button></div>`},evBox=()=>`<div class="rule"><span>Round events</span><b>${NET.rule.ev?'On':'Off'}</b><button class="b2 kd" data-rule="ev">${NET.rule.ev?'Turn off':'Turn on'}</button></div>`,setBox=()=>ruleBox()+timeBox()+evBox();
-const show=id=>['home','lobby','game'].forEach(x=>$(x).hidden=x!=id);
+const show=id=>{['home','lobby','game'].forEach(x=>$(x).hidden=x!=id);const on=id=='game',m=document.querySelector('meta[name=viewport]'),w='width=device-width,initial-scale=1'+(on?',maximum-scale=1':'');document.documentElement.classList.toggle('in',on);if(m.content!=w)m.content=w;level()};
+// the table is one fixed screen: if a phone ever slides it, put it back
+const level=()=>{const z=window.visualViewport;if(document.documentElement.classList.contains('in')&&(scrollX||scrollY||z&&z.scale<1.01&&z.offsetLeft>0))scrollTo(0,0)};
+for(const t of[window,window.visualViewport])if(t)for(const n of['scroll','resize'])t.addEventListener(n,level);
+for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>{if(document.documentElement.classList.contains('in'))e.preventDefault()},{passive:false}); // iPhone pinch, table only
 
 function render(){
  if(!V)return;show('game');if(V.clock!=null&&V.at!==1){endAt=Date.now()+V.clock;V={...V,at:1}}const was=spots(),before=prev,p=my(),c=cur(V),mine=c===p,w=V.pend&&V.pend.w[V.you],ev=EVENT[V.event];
