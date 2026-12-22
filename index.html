@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Sapu Semua</title>
+<meta name="claude:search" content="Sapu Semua is an original Malaysian road-trip card game for 2 to 5 players. Players collect cute illustrated places, charge tolls, and send monkeys, elephants and gossiping onions at rivals; first to 8 stars wins. Play against bots, or host an online room with a code when the page is self-hosted. Bright turquoise table with hand-drawn animal characters. Also: set collection card game, party game, multiplayer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--sea:#12a5a0;--deep:#0b7f80;--ink:#33223b;--red:#d92f4b;--sun:#ffcf3f;--cream:#fff8ea;--soft:#6d5c74}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:600 16px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.card,b{font-family:'Baloo 2',Nunito,sans-serif}h1,h2,h3,p{margin:0}h2{font-size:26px;line-height:1.1}h3{font-size:18px;line-height:1.15}
+button{border:0;border-radius:14px;min-height:46px;padding:6px 18px;font-size:17px;font-weight:700;color:#fff;background:var(--red);box-shadow:0 3px 0 #a01d35;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:none}button:disabled{background:#d8cfd6;color:#6d5c74;box-shadow:none;cursor:default}
+button.b2{background:#fff;color:var(--ink);box-shadow:0 3px 0 #dccfbd}button.teal{background:var(--deep);box-shadow:0 3px 0 #075758}
+button.link{background:none;box-shadow:none;color:inherit;text-decoration:underline;padding:6px 10px;font-size:15px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input{font:700 18px 'Baloo 2',sans-serif;color:var(--ink);background:#fff;border:2px solid #e3d5bd;border-radius:14px;height:50px;padding:0 14px;width:100%}
+svg{display:block}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#home{min-height:100%;display:flex;flex-direction:column;background:var(--cream)}
+#poster{height:clamp(250px,48vh,460px);flex:none}#poster svg{width:100%;height:100%}
+#menu{max-width:760px;width:100%;margin:-30px auto 0;padding:0 16px 32px;position:relative}
+#menu h1{font-weight:800;font-size:clamp(46px,9vw,68px);line-height:.95;color:var(--red);text-align:center;text-shadow:0 4px 0 #fff,3px 0 0 #fff,-3px 0 0 #fff,0 -3px 0 #fff}
+#menu>p{text-align:center;margin:10px auto 18px;max-width:46ch}
+.who{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:16px}
+.avs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.avs button{padding:0;width:48px;height:48px;border-radius:50%;overflow:hidden;background:none;box-shadow:none;border:3px solid transparent}.avs button[aria-pressed=true]{border-color:var(--red)}
+.go{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.go>div{background:#fff;border-radius:20px;padding:16px;display:grid;gap:10px;align-content:start}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>input{flex:1}.sm{font-size:14px;color:var(--soft)}
+#lobby{min-height:100%;padding:28px 16px;display:grid;place-items:center;color:#fff}#lobby>div{width:100%;max-width:520px;display:grid;gap:16px}
+.code{font:800 58px/1 'Baloo 2',sans-serif;letter-spacing:.12em;background:var(--sun);color:var(--ink);border-radius:20px;padding:18px 10px 10px;text-align:center}
+.seat{display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);border-radius:16px;padding:8px 12px}.seat b{flex:1;font-size:18px;overflow-wrap:anywhere}.av{width:42px;height:42px;border-radius:50%;overflow:hidden;flex:none}
+</style>
+<main id="home">
+ <div id="poster"></div>
+ <div id="menu"><h1>Sapu Semua</h1><p>Road-trip around Malaysia, grab everything, and leave your friends broke. First to 8 stars wins.</p>
+  <div class="who"><div class="avs" id="avs"></div><input id="nick" maxlength="14" placeholder="Your nickname" aria-label="Your nickname" autocomplete="off"></div>
+  <div class="go">
+   <div><h3>Play with friends</h3><button id="host">Host a room</button><div class="row"><input id="code" maxlength="5" placeholder="Room code" aria-label="Room code" autocomplete="off" style="text-transform:uppercase"><button id="join" class="teal">Join</button></div><p class="sm" id="netmsg" role="status"></p></div>
+   <div><h3>Practise with bots</h3><div class="row" id="solo"></div><button id="resume" class="teal" hidden>Resume last game</button><button id="how" class="b2">How to play</button></div>
+  </div></div>
+</main>
+<section id="lobby" hidden></section>
+<style>
+#game{height:100%;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;color:#fff;background:var(--sea);overflow:hidden}
+#top{display:flex;gap:10px;align-items:center;background:var(--deep);padding:6px 12px}#top>div{flex:1;line-height:1.2}#top b{font-size:17px}#top p{font-size:13px}#top button{min-height:44px;padding:4px 12px;font-size:15px}
+#opps{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 6px}
+.opp{flex:1 0 168px;max-width:400px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:#ffffff;color:var(--ink);border-radius:16px;padding:7px 9px;text-align:left;box-shadow:none;border:3px solid transparent;font-weight:600;min-height:0}.opp.on{border-color:var(--sun)}
+.opp>div:first-child{display:flex;gap:8px;align-items:center}.opp .av{width:32px;height:32px}.opp b{display:block;font-size:16px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opp small{font:600 13px Nunito,sans-serif;color:var(--soft);display:block}
+.opp>div:first-child{gap:6px}.opp .st{padding:1px 6px;font-size:16px}.st{margin-left:auto;background:var(--sun);border-radius:10px;padding:1px 8px;font:800 17px 'Baloo 2',sans-serif;color:var(--ink);flex:none}.st::before{content:'★ '}
+.pips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;min-height:14px}.pip{display:flex;gap:2px;padding:2px;border-radius:5px;background:#efe7dc}.pip.f{background:var(--sun)}.pip i{width:9px;height:10px;border-radius:2px;background:#d6cabb}
+#mid{overflow-y:auto;padding:4px 12px 10px}#mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
+#news{display:flex;gap:10px;align-items:center;background:#0b7f80;border-radius:14px;padding:6px 12px;margin-bottom:8px;min-height:48px;font-size:15px}#news .th{width:52px;border-radius:8px;overflow:hidden;flex:none}#news button{margin-left:auto;flex:none}
+.reg{background:var(--cream);color:var(--ink);border-radius:16px;overflow:hidden;border:3px solid var(--cream)}.reg.f{border-color:var(--sun)}
+.reg h3{display:flex;justify-content:space-between;color:#fff;padding:5px 9px 3px;font-size:15px}.slots{display:flex;gap:4px;padding:5px}.slot{flex:1;height:52px;border-radius:8px;overflow:hidden;background:#efe4d0;padding:0;min-height:0;box-shadow:none}.slot svg{width:100%;height:100%}
+.reg p{font-size:13px;padding:0 8px 5px;color:var(--soft)}.none{grid-column:1/-1;text-align:center;padding:18px;border:2px dashed #ffffff88;border-radius:16px}
+#foot{background:var(--deep);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}#bar{display:flex;align-items:center;gap:10px;padding:0 12px 6px}#bar>div{flex:1;line-height:1.2}#bar b{font-size:17px}#bar small{font-size:14px;display:block}
+#hand{display:flex;gap:8px;overflow-x:auto;padding:4px 12px 6px;font-size:10px}#hand>:first-child{margin-left:auto}#hand>:last-child{margin-right:auto}
+.card{font-size:inherit;flex:none;width:10.4em;height:15em;background:#fff;color:var(--ink);border-radius:1.2em;padding:.5em;position:relative;text-align:left;box-shadow:0 .25em 0 #0003;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;font-weight:700}
+.card svg{width:100%;height:7.6em;flex:none;border-radius:.8em}.card .v{position:absolute;top:.1em;left:.1em;background:var(--sun);border-radius:.9em;padding:.15em .6em 0;font-size:1.3em;font-weight:800;line-height:1.35}
+.card .nm{display:block;font-size:1.3em;line-height:1.08;margin-top:.35em}.card .tag{position:absolute;left:.5em;right:.5em;bottom:.5em;color:#fff;border-radius:.6em;padding:.25em .5em .1em;font-size:1em;line-height:1.3;min-height:1.6em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.pick{outline:4px solid var(--red);transform:translateY(-6px)}.card.new{animation:pop .45s backwards}@keyframes pop{from{transform:translateY(60px) rotate(8deg);opacity:0}}
+#veil{position:fixed;inset:0;background:#22152acc;display:grid;place-items:end center;z-index:5}#sheet{background:var(--cream);width:100%;max-width:640px;max-height:88%;overflow-y:auto;border-radius:26px 26px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:14px;animation:up .2s}@keyframes up{from{transform:translateY(40px)}}
+.big{display:flex;gap:16px;align-items:flex-start}.big .card{font-size:clamp(12px,3.8vw,16px)}.big>div:last-child{flex:1;display:grid;gap:10px}.grid{display:flex;flex-wrap:wrap;gap:10px;font-size:9.5px}.opts{display:grid;gap:8px}.opts button{display:flex;gap:10px;align-items:center;text-align:left}.opts .av{width:36px;height:36px}
+ul{margin:0;padding-left:20px;display:grid;gap:6px}#log{display:grid;gap:4px;font-size:15px}
+#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;background:#fff;color:var(--ink);border-radius:22px;padding:12px;width:min(270px,76vw);text-align:center;box-shadow:0 10px 0 #0003;animation:bam .3s}#toast svg{border-radius:14px;width:100%}#toast b{display:block;font-size:19px;line-height:1.15;margin-top:8px}@keyframes bam{from{transform:translate(-50%,-50%) scale(.5) rotate(-8deg)}}
+@media(min-width:900px){#hand{font-size:12.5px}#game{grid-template-columns:minmax(0,1fr)}#opps,#mid,#top,#bar{padding-inline:max(16px,calc(50vw - 600px))}#mine{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.slot{height:70px}#veil{place-items:center}#sheet{border-radius:26px}.grid{font-size:11px}}
+@media(max-height:640px){#hand{font-size:8.5px}}
+</style>
+<section id="game" hidden><header id="top"></header><div id="opps"></div><div id="mid"><div id="news" role="status"></div><div id="mine"></div></div><footer id="foot"><div id="bar"></div><div id="hand"></div></footer></section>
+<div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="toast" hidden></div>
+<script>
+{
+// ===== Rules engine. The host runs it; everyone else only sends moves. =====
+const REG={
+ kl:{n:'Kuala Lumpur',c:'#d92f4b',size:4,fee:[1,2,4,7]},
+ pg:{n:'Penang',c:'#e8762c',size:3,fee:[1,3,5]},
+ mk:{n:'Melaka',c:'#a8324f',size:3,fee:[1,3,5]},
+ pk:{n:'Perak',c:'#8a6a3d',size:3,fee:[1,2,5]},
+ is:{n:'Islands',c:'#0e8fb8',size:3,fee:[1,3,6]},
+ sb:{n:'Sabah',c:'#4a63c9',size:3,fee:[1,3,6]},
+ sw:{n:'Sarawak',c:'#7b4bb0',size:2,fee:[2,4]},
+ hl:{n:'Highlands',c:'#3a9150',size:2,fee:[2,4]}
+};
+const PLACE={
+ klcc:['kl','Twin Towers',4],kltower:['kl','KL Tower',3],batu:['kl','Batu Caves',3],merdeka:['kl','Dataran Merdeka',3],
+ george:['pg','George Town',3],bridge:['pg','Penang Bridge',2],hill:['pg','Penang Hill',2],
+ famosa:['mk','A Famosa',2],square:['mk','Dutch Square',2],beca:['mk','Jonker Street',3],
+ kellie:['pk',"Kellie's Castle",2],ipoh:['pk','Ipoh Old Town',2],taiping:['pk','Taiping Lake',2],
+ sky:['is','Langkawi',4],turtle:['is','Perhentian',3],tioman:['is','Tioman',3],
+ kinabalu:['sb','Mount Kinabalu',4],sipadan:['sb','Sipadan',3],sepilok:['sb','Sepilok',3],
+ mulu:['sw','Mulu Caves',3],kuching:['sw','Kuching',2],
+ cameron:['hl','Cameron Highlands',3],genting:['hl','Genting',3]
+};
+const ACT={
+ toll:['Tol!',1,10,'Pick one of your regions. Every rival pays you its toll.'],
+ saman:['Saman',3,3,'Slap one rival with a RM5 traffic fine.'],
+ raya:['Duit Raya',2,3,'Every rival hands you RM2.'],
+ teh:['Teh Tarik',1,8,'Refresh. Draw 3 cards.'],
+ rempit:['Mat Rempit',3,4,'Zoom off with one place from a rival. Finished regions are safe.'],
+ bawang:['Makcik Bawang',3,3,"She knows everything. See a rival's hand and take one card."],
+ swap:['Tukar Tempat',3,3,'Swap one of your places with a rival. Finished regions are safe.'],
+ monyet:['Monyet',2,3,"A monkey snatches the biggest card in a rival's bank."],
+ gajah:['Gajah',4,3,"An elephant sits on a rival's finished region. One place goes back to their hand."],
+ pasar:['Pasar Malam',3,3,'Open a night market on a finished region: +1 star and +RM3 toll.'],
+ taknak:['Tak Nak!',4,5,'Keep it. When a rival targets you, play it to cancel. Costs no move.']
+};
+const EVENT={
+ cerah:['Clear skies','No special rule this round.'],
+ cuti:['School holidays','Tolls are RM2 higher this round.'],
+ banjir:['Flash flood','Roads closed. No Tol! cards this round.'],
+ durian:['Durian season','Draw 3 cards at the start of your turn.'],
+ jem:['Massive jam','Only 2 moves per turn this round.'],
+ gaji:['Payday','4 moves per turn this round.']
+};
+const GOAL=8,HAND=7,LAST=20;
+const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function makeDeck(){
+ let n=0;const d=[],add=(o,q)=>{while(q--)d.push({id:'c'+n++,...o})};
+ for(const k in PLACE)add({t:'place',k,r:PLACE[k][0],v:PLACE[k][2]},2);
+ add({t:'wild',k:'wild',v:2},5);
+ for(const [v,q] of [[1,5],[2,5],[3,4],[5,3],[10,1]])add({t:'cash',k:'cash',v},q);
+ for(const k in ACT)add({t:'act',k,v:ACT[k][1]},ACT[k][2]);
+ return shuffle(d);
+}
+const cardName=c=>c.t=='place'?PLACE[c.k][1]:c.t=='wild'?'Backpacker':c.t=='cash'?'RM'+c.v:ACT[c.k][0];
+const full=(p,r)=>p.reg[r].length>=REG[r].size&&p.reg[r].some(c=>c.t=='place');
+const stars=p=>Object.keys(REG).reduce((s,r)=>s+(full(p,r)?REG[r].size+(p.mkt[r]?1:0):0),0);
+const sum=a=>a.reduce((s,c)=>s+c.v,0);
+const feeOf=(s,p,r)=>{const n=Math.min(p.reg[r].length,REG[r].size);return n?REG[r].fee[n-1]+(p.mkt[r]&&full(p,r)?3:0)+(s.event=='cuti'?2:0):0};
+const assets=p=>[...p.bank,...Object.values(p.reg).flat()];
+const P_=(s,id)=>s.players.find(p=>p.id==id);
+const cur=s=>s.players[s.turn];
+function newGame(list){
+ const s={players:list.map(p=>({id:p.id,name:p.name,ava:p.ava,bot:!!p.bot,off:!!p.off,hand:[],bank:[],mkt:{},reg:Object.fromEntries(Object.keys(REG).map(r=>[r,[]]))})),
+  deck:makeDeck(),disc:[],turn:Math.random()*list.length|0,first:0,round:1,event:'cerah',left:0,pend:null,log:[],seq:0,win:null};
+ s.first=s.turn;for(const p of s.players)draw(s,p,5);
+ startTurn(s);s.left=2;return s; // opening turn is shorter: going first is an edge
+}
+function draw(s,p,n){while(n--){if(!s.deck.length){s.deck=shuffle(s.disc);s.disc=[]}if(!s.deck.length)return;p.hand.push(s.deck.pop())}}
+function say(s,p,txt,k){s.log.push({n:++s.seq,p:p&&p.id,txt,k});if(s.log.length>40)s.log.shift()}
+function startTurn(s){
+ const p=cur(s);s.left=s.event=='jem'?2:s.event=='gaji'?4:3;
+ draw(s,p,p.hand.length?(s.event=='durian'?3:2):5);
+}
+function nextTurn(s){
+ s.turn=(s.turn+1)%s.players.length;
+ if(s.turn==s.first){
+  s.round++;
+  if(s.round>LAST){const b=[...s.players].sort((a,b)=>stars(b)-stars(a)||sum(assets(b))-sum(assets(a)))[0];s.win=b.id;say(s,b,'wins on stars at sunset');return}
+  const ks=Object.keys(EVENT).filter(k=>k!=s.event);s.event=ks[Math.random()*ks.length|0];
+  say(s,null,EVENT[s.event][0]+'. '+EVENT[s.event][1],'event');
+ }
+ startTurn(s);
+}
+function tidy(s){
+ for(const p of s.players)for(const r in p.mkt)if(!full(p,r)){s.disc.push(p.mkt[r]);delete p.mkt[r]}
+ if(!s.win)for(const p of [cur(s),...s.players])if(stars(p)>=GOAL){s.win=p.id;s.pend=null;say(s,p,'wins with '+stars(p)+' stars');break}
+ if(s.pend&&!Object.keys(s.pend.w).length)s.pend=null;
+}
+const pull=(a,id)=>{const i=a.findIndex(c=>c.id==id);return i<0?null:a.splice(i,1)[0]};
+const pullReg=(p,id)=>{for(const r in p.reg){const c=pull(p.reg[r],id);if(c)return c}return null};
+const whereReg=(p,id)=>Object.keys(p.reg).find(r=>p.reg[r].some(c=>c.id==id));
+const gain=(p,c)=>c.t=='place'?p.reg[c.r].push(c):c.t=='wild'?p.hand.push(c):p.bank.push(c);
+function legal(s,me,c){ // can this action card be played at all right now?
+ const o=s.players.filter(p=>p.id!=me.id),loose=p=>Object.keys(REG).some(r=>p.reg[r].length&&!full(p,r));
+ switch(c.k){
+  case'toll':return s.event!='banjir'&&Object.values(me.reg).some(a=>a.length);
+  case'rempit':return o.some(loose);case'swap':return o.some(loose)&&loose(me);
+  case'bawang':return o.some(p=>p.hand?p.hand.length:p.hc);case'monyet':return o.some(p=>p.bank.length);
+  case'gajah':return o.some(p=>Object.keys(REG).some(r=>full(p,r)));
+  case'pasar':return Object.keys(REG).some(r=>full(me,r)&&!me.mkt[r]);case'taknak':return false}
+ return true;
+}
+function act(s,pid,a){ // returns an error string, or nothing when the move is done
+ const p=P_(s,pid);if(!p||s.win||!a)return'Not now';
+ if(a.t=='reply')return reply(s,p,a);
+ if(s.pend)return'Waiting for a reply';
+ if(cur(s)!==p)return'Not your turn';
+ if(a.t=='end'){
+  if(p.hand.length>HAND)s.pend={src:pid,k:'discard',w:{[pid]:{need:'discard',n:p.hand.length-HAND}}};else nextTurn(s);
+  return;
+ }
+ if(a.t=='move'){
+  const from=whereReg(p,a.id);if(!from||!REG[a.r]||from==a.r)return'Cannot move that';
+  if(p.reg[from].find(c=>c.id==a.id).t!='wild')return'Only backpackers move';
+  if(p.reg[a.r].length>=REG[a.r].size)return'Region is full';
+  p.reg[a.r].push(pull(p.reg[from],a.id));tidy(s);return;
+ }
+ if(s.left<1)return'No moves left';
+ const c=p.hand.find(c=>c.id==a.id);if(!c)return'Card not found';
+ if(a.t=='bank'){if(c.t=='place'||c.t=='wild')return'Places cannot be banked';p.bank.push(pull(p.hand,c.id));s.left--;say(s,p,'banks RM'+c.v,'cash');return}
+ if(a.t=='place'){
+  const r=c.t=='wild'?a.r:c.r;if(!['place','wild'].includes(c.t)||!REG[r])return'Cannot place that';
+  if(p.reg[r].length>=REG[r].size)return'Region is full';
+  p.reg[r].push(pull(p.hand,c.id));s.left--;say(s,p,(c.t=='wild'?'sends a Backpacker to ':'visits '+cardName(c)+', ')+REG[r].n,c.k);tidy(s);return;
+ }
+ if(a.t!='play'||c.t!='act')return'Cannot play that';
+ if(!legal(s,p,c))return'No valid target';
+ const to=P_(s,a.to),others=s.players.filter(o=>o!==p),k=c.k;let w={},d={};
+ if(['saman','rempit','swap','bawang','monyet','gajah'].includes(k)&&(!to||to===p))return'Pick a rival';
+ if(k=='toll'){if(!REG[a.r]||!p.reg[a.r].length)return'Pick a region';const f=feeOf(s,p,a.r);others.forEach(o=>w[o.id]={need:'pay',due:f});d.txt='collects RM'+f+' toll for '+REG[a.r].n}
+ if(k=='raya'){others.forEach(o=>w[o.id]={need:'pay',due:2});d.txt='collects RM2 duit raya from everyone'}
+ if(k=='saman'){w[to.id]={need:'pay',due:5};d.txt='fines '+to.name+' RM5'}
+ if(k=='rempit'||k=='swap'||k=='gajah'){
+  const r=whereReg(to,a.card);if(!r)return'Pick a place';
+  if((k=='gajah')!=full(to,r))return k=='gajah'?'Region is not finished':'Finished regions are safe';
+  d.card=a.card;const nm=cardName(to.reg[r].find(x=>x.id==a.card));
+  if(k=='swap'){const m=whereReg(p,a.mine);if(!m||full(p,m))return'Pick one of your places';d.mine=a.mine}
+  d.txt=k=='rempit'?'zooms in on '+to.name+"'s "+nm:k=='swap'?'wants to swap for '+to.name+"'s "+nm:'sends an elephant to '+to.name+"'s "+REG[r].n;
+ }
+ if(k=='bawang'){if(!to.hand.length)return'Their hand is empty';d.txt='gossips about '+to.name}
+ if(k=='monyet'){if(!to.bank.length)return'Their bank is empty';d.txt='sets a monkey on '+to.name}
+ if(['rempit','swap','bawang','monyet','gajah'].includes(k))w[to.id]={need:'ok'};
+ if(k=='pasar'){if(!REG[a.r]||!full(p,a.r)||p.mkt[a.r])return'Pick a finished region';d.txt='opens a night market in '+REG[a.r].n}
+ if(k=='teh')d.txt='orders teh tarik and draws 3';
+ pull(p.hand,c.id);s.left--;if(k=='pasar')p.mkt[a.r]=c;else s.disc.push(c);
+ say(s,p,d.txt,k);if(k=='teh')draw(s,p,3);
+ if(Object.keys(w).length){
+  s.pend={src:pid,k,d,w};
+  for(const id in w){const o=P_(s,id),no=o.hand.some(x=>x.k=='taknak');
+   if(w[id].need=='pay'&&!assets(o).length&&!no){delete w[id];say(s,o,'is broke and pays nothing')}
+   else if(w[id].need=='ok'&&!no)settle(s,o)}
+ }
+ tidy(s);
+}
+function settle(s,o){ // the target did not cancel
+ const {k,d,src,w}=s.pend,p=P_(s,src);delete w[o.id];
+ if(k=='rempit')gain(p,pullReg(o,d.card));
+ if(k=='swap'){const x=pullReg(o,d.card),y=pullReg(p,d.mine);gain(p,x);gain(o,y)}
+ if(k=='gajah')o.hand.push(pullReg(o,d.card));
+ if(k=='monyet'){const b=[...o.bank].sort((a,b)=>b.v-a.v)[0];p.bank.push(pull(o.bank,b.id));say(s,p,'gets RM'+b.v+' from '+o.name,'cash')}
+ if(k=='bawang')w[src]={need:'pick',from:o.id};
+}
+function reply(s,p,a){
+ const w=s.pend&&s.pend.w[p.id];if(!w)return'Nothing to answer';
+ if(a.nope){
+  if(!['pay','ok'].includes(w.need))return'Cannot cancel that';
+  const c=p.hand.find(c=>c.k=='taknak');if(!c)return'No Tak Nak! card';
+  s.disc.push(pull(p.hand,c.id));delete s.pend.w[p.id];say(s,p,'says Tak Nak!','taknak');
+ }else if(w.need=='pay'){
+  const ids=[...new Set(Array.isArray(a.pay)?a.pay:[])],all=assets(p),pay=all.filter(c=>ids.includes(c.id));
+  if(sum(pay)<w.due&&pay.length<all.length)return'Not enough yet';
+  const to=P_(s,s.pend.src);for(const c of pay)gain(to,pull(p.bank,c.id)||pullReg(p,c.id));
+  delete s.pend.w[p.id];say(s,p,'pays '+to.name+' RM'+sum(pay),'cash');
+ }else if(w.need=='ok')settle(s,p);
+ else if(w.need=='pick'){const c=pull(P_(s,w.from).hand,a.pick);if(!c)return'Pick a card';p.hand.push(c);delete s.pend.w[p.id]}
+ else if(w.need=='discard'){
+  const ids=[...new Set(Array.isArray(a.discard)?a.discard:[])].filter(id=>p.hand.some(c=>c.id==id));if(ids.length!=w.n)return'Pick '+w.n;
+  ids.forEach(id=>s.disc.push(pull(p.hand,id)));s.pend=null;nextTurn(s);
+ }
+ tidy(s);
+}
+function viewFor(s,pid){ // hides what this player must not see
+ const w=s.pend&&s.pend.w[pid],peek=w&&w.need=='pick'?w.from:0;
+ return{you:pid,turn:s.turn,round:s.round,event:s.event,left:s.left,log:s.log,win:s.win,deck:s.deck.length,pend:s.pend,
+  players:s.players.map(p=>({...p,hc:p.hand.length,hand:p.id==pid||p.id==peek||s.win?p.hand:null}))};
+}
+function suggestPay(p,due){ // cheapest sensible payment: bank first, then loose places
+ const cost=c=>{const r=whereReg(p,c.id);return r?(full(p,r)?200:100)+c.v:c.v},pay=[];
+ for(const c of assets(p).sort((a,b)=>cost(a)-cost(b))){if(sum(pay)>=due)break;pay.push(c)}
+ for(const c of [...pay].sort((a,b)=>cost(b)-cost(a)))if(sum(pay)-c.v>=due)pull(pay,c.id);
+ return pay.map(c=>c.id);
+}
+function bot(s,pid){ // one move for a computer player
+ const p=P_(s,pid),w=s.pend&&s.pend.w[pid],R={t:'reply'},need=r=>REG[r].size-p.reg[r].length;
+ if(w){
+  const no=p.hand.some(c=>c.k=='taknak');
+  if(w.need=='pay')return no&&(w.due>=4||sum(p.bank)<w.due)?{...R,nope:1}:{...R,pay:suggestPay(p,w.due)};
+  if(w.need=='ok')return no?{...R,nope:1}:{...R,ok:1};
+  const worth=c=>c.t=='wild'?9:c.t=='place'?(need(c.r)<1?0:5+4/need(c.r)):c.k=='taknak'?8:c.v;
+  if(w.need=='pick')return{...R,pick:[...P_(s,w.from).hand].sort((a,b)=>worth(b)-worth(a))[0].id};
+  return{...R,discard:[...p.hand].sort((a,b)=>worth(a)-worth(b)).slice(0,w.n).map(c=>c.id)};
+ }
+ if(s.left<1)return{t:'end'};
+ const h=p.hand,f=k=>h.find(c=>c.k==k&&legal(s,p,c)),o=s.players.filter(x=>x!==p).sort((a,b)=>stars(b)-stars(a)||sum(assets(b))-sum(assets(a)));
+ let c;
+ const pl=h.filter(c=>c.t=='place'&&need(c.r)>0).sort((a,b)=>need(a.r)-need(b.r))[0];
+ if(pl)return{t:'place',id:pl.id};
+ if(c=h.find(c=>c.t=='wild')){const r=Object.keys(REG).filter(r=>need(r)>0&&p.reg[r].length).sort((a,b)=>need(a)-need(b)||REG[b].size-REG[a].size)[0];if(r)return{t:'place',id:c.id,r}}
+ if(c=f('pasar'))return{t:'play',id:c.id,r:Object.keys(REG).find(r=>full(p,r)&&!p.mkt[r])};
+ if(c=f('gajah')){const t=o.find(x=>stars(x)>1),r=Object.keys(REG).find(r=>full(t,r));return{t:'play',id:c.id,to:t.id,card:t.reg[r][0].id}}
+ if((c=f('teh'))&&h.length<8)return{t:'play',id:c.id};
+ const loot=[];for(const x of o)for(const r in REG)if(!full(x,r))for(const q of x.reg[r])if(q.t=='place'&&need(r)>0)loot.push({x,q,n:need(r)});
+ loot.sort((a,b)=>a.n-b.n);
+ if(loot[0]){
+  if(c=f('rempit'))return{t:'play',id:c.id,to:loot[0].x.id,card:loot[0].q.id};
+  const r=Object.keys(REG).filter(r=>r!=loot[0].q.r&&p.reg[r].length&&!full(p,r)).sort((a,b)=>need(b)-need(a))[0];
+  if((c=f('swap'))&&r&&loot[0].n<need(r))return{t:'play',id:c.id,to:loot[0].x.id,card:loot[0].q.id,mine:p.reg[r][0].id};
+ }
+ if(c=f('bawang'))return{t:'play',id:c.id,to:o.find(x=>x.hand.length).id};
+ if(c=f('monyet'))return{t:'play',id:c.id,to:[...o].sort((a,b)=>Math.max(0,...b.bank.map(q=>q.v))-Math.max(0,...a.bank.map(q=>q.v)))[0].id};
+ if(c=f('toll')){const r=Object.keys(REG).sort((a,b)=>feeOf(s,p,b)-feeOf(s,p,a))[0];if(feeOf(s,p,r)>1)return{t:'play',id:c.id,r}}
+ if(c=f('saman'))return{t:'play',id:c.id,to:o[0].id};
+ if(c=f('raya'))return{t:'play',id:c.id};
+ if(c=h.find(c=>c.t=='cash')||(sum(p.bank)<6||h.length>5)&&h.find(c=>c.t=='act'&&c.k!='taknak'))return{t:'bank',id:c.id};
+ return{t:'end'};
+}
+// ===== Artwork. Every picture is drawn here from simple shapes (card scene = 120 x 90). =====
+const R=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" rx="${r}"/>`;
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const E=(x,y,a,b,f)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`;
+const D=(d,f)=>`<path d="${d}" fill="${f}"/>`;
+const L=(d,c,w=1.5)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const G=(x,y,s,i)=>`<g transform="translate(${x} ${y}) scale(${s})">${i}</g>`;
+const face=(x,y,s=1,c='#3a2333')=>G(x,y,s,C(-4,0,1.5,c)+C(4,0,1.5,c)+C(-3.5,-.5,.5,'#fff')+C(4.5,-.5,.5,'#fff')+L('M-1.8 1.6Q0 3.6 1.8 1.6',c,1)+E(-6.6,2.4,1.7,1,'#ff8fa3')+E(6.6,2.4,1.7,1,'#ff8fa3'));
+const cloud=(x,y,s=1,o=.9)=>`<g opacity="${o}">`+G(x,y,s,E(0,0,11,4.5,'#fff')+C(-4,-3,4.5,'#fff')+C(3,-4,5.5,'#fff'))+'</g>';
+const palm=(x,y,s=1)=>G(x,y,s,L('M0 0Q3-12 1-24','#9a6a3f',2.6)+['M1-24Q-8-32-14-22Q-6-25 1-24','M1-24Q9-33 16-23Q8-26 1-24','M1-24Q-4-36-13-32Q-5-29 1-24','M1-24Q7-37 14-33Q6-30 1-24'].map((d,i)=>D(d,i%2?'#3fae62':'#2c9150')).join('')+C(-1,-22,1.8,'#7a4a28')+C(3,-22,1.8,'#7a4a28'));
+const SKY={kl:['#ffb8a6','#ffe6b8'],pg:['#ffc37a','#fff0c4'],mk:['#ff9fa8','#ffe3c9'],pk:['#bfe3d2','#fff3cf'],is:['#7fdcf0','#e2fbf2'],sb:['#9db8ff','#ffe1ea'],sw:['#c3a5f0','#ffdfe6'],hl:['#a9e4ef','#f1fbd9'],x:['#ffd76e','#fff1bd'],n:['#3b3f8f','#a765b8'],w:['#1a9fc4','#0b6a9b']};
+const DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries(SKY).map(([k,[a,b]])=>`<linearGradient id="s-${k}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('')}</defs></svg>`;
+const sky=(k,sun=1)=>R(0,0,120,90,`url(#s-${k})`)+(sun?C(98,18,9,'#fff7d1'):'')+(k=='n'?[[12,10],[30,20],[70,8],[108,30],[52,16],[90,12]].map(q=>C(...q,.9,'#fff')).join(''):'');
+const S={
+ tower:(x,y,s=1)=>G(x,y,s,L('M0-78V-66','#8fa3b8',1.6)+D('M-3-60L0-69L3-60Z','#aebfd0')+R(-5,-61,10,8,'#cfdbe6',1.5)+R(-7,-54,14,12,'#dfe8f0',1.5)+R(-9,-43,18,43,'#eef4f8',2)+R(4,-43,5,43,'#c6d4e2')+[-14,-9,-4,-49].map(v=>R(-7,v,14,1.6,'#9db2c7')).join('')+face(0,-32,.95)),
+ kltower:(x,y,s=1)=>G(x,y,s,L('M0-74V-58','#e8344e',1.8)+D('M-3 0L-2-46H2L3 0Z','#f3efe6')+D('M0-46H2L3 0H0Z','#d8d0c0')+D('M-12-52Q0-66 12-52L7-42H-7Z','#fff')+R(-12.5,-54,25,3,'#e8344e',1.5)+face(0,-48,.75)),
+ shop:(x,y,c,d,f)=>R(x,y-30,18,30,c)+D(`M${x-1} ${y-30}L${x+9} ${y-39}L${x+19} ${y-30}Z`,'#b5533c')+[2,11].map(i=>R(x+i,y-26,5,8,d,2)).join('')+R(x+2,y-10,14,10,'#6b4032',1)+R(x-1,y-14,20,4,d,1)+(f?face(x+9,y-15.5,.8):''),
+ kinabalu:(x,y,s=1)=>G(x,y,s,D('M-60 0L-34-26L-24-40L-19-34L-12-50L-6-43L0-54L6-44L13-49L19-34L26-38L38-22L62 0Z','#6f82c4')+D('M0-54L6-44L13-49L19-34L26-38L38-22L62 0H14Q20-24 0-54Z','#5568ad')+D('M-24-40L-19-34L-12-50L-6-43L0-54L6-44L4-36L-3-39L-9-33L-15-37L-20-29Z','#eef1ff')+face(-2,-22,1.5)),
+ boat:(x,y,s=1)=>G(x,y,s,R(-7,-13,1.6,10,'#7a4a28')+R(7,-13,1.6,10,'#7a4a28')+D('M-11-13Q0-20 13-13Z','#ffcf3f')+D('M-20-4Q0 0 21-6Q16 6 8 6H-10Q-17 5-20-4Z','#e8344e')+D('M-19-1Q0 3 19-2L18 0Q0 5-18 1Z','#fff')+face(0,2.6,.7)),
+ tapir:(x,y,s=1,arms='')=>G(x,y,s,E(-8,16,4,4,'#35313f')+E(8,16,4,4,'#35313f')+E(0,6,13,12,'#fff')+D('M-13 5Q-12-5 0-6Q12-5 13 5Q0 0-13 5Z','#35313f')+arms+E(-9,-21,3.6,4.4,'#35313f')+E(9,-21,3.6,4.4,'#35313f')+E(-9,-20.5,1.7,2.4,'#fff')+E(9,-20.5,1.7,2.4,'#fff')+E(0,-12,13,11,'#35313f')+E(0,-5,5,6,'#4c4759')+C(-1.6,-1.4,.8,'#22202a')+C(1.6,-1.4,.8,'#22202a')+C(-6,-13,2.7,'#fff')+C(6,-13,2.7,'#fff')+C(-5.6,-12.7,1.6,'#22202a')+C(5.6,-12.7,1.6,'#22202a')+C(-5,-13.4,.6,'#fff')+C(6.2,-13.4,.6,'#fff')+E(-9.6,-8.6,2.1,1.3,'#ff8fa3')+E(9.6,-8.6,2.1,1.3,'#ff8fa3')),
+ turtle:(x,y,s=1)=>G(x,y,s,E(-13,7,7,3,'#6cc48b')+E(12,8,6,3,'#6cc48b')+D('M-17 5Q-15-13 1-13Q16-12 18 5Q0 10-17 5Z','#2f9d72')+[[-7,-3],[2,-6],[9,-1],[0,2]].map(q=>C(...q,3,'#57c793')).join('')+C(23,-2,7,'#86d9a4')+face(24,-2,.75)),
+ monkey:(x,y,s=1)=>G(x,y,s,L('M9 14Q22 14 18 1','#8a5a3b',2.6)+E(0,10,8,9,'#8a5a3b')+E(0,12,5,6,'#eac49c')+C(-11,-6,4,'#8a5a3b')+C(11,-6,4,'#8a5a3b')+C(-11,-6,2,'#eac49c')+C(11,-6,2,'#eac49c')+C(0,-7,11,'#8a5a3b')+D('M-8-6Q-8-13 0-10Q8-13 8-6Q8 2 0 2Q-8 2-8-6Z','#f3d3ae')+face(0,-5,.95)),
+ orang:(x,y,s=1)=>G(x,y,s,E(0,14,14,12,'#d9662b')+L('M-11 8Q-24 4-20-14M11 8Q24 4 20-14','#d9662b',6)+C(0,-5,13,'#d9662b')+E(0,-3,10,8.5,'#a85a3d')+E(0,0,6.5,5,'#dba183')+face(0,-3,1)+L('M-3-18Q0-23 1-17','#d9662b',3)),
+ cat:(x,y,s=1)=>G(x,y,s,L('M10 14Q22 12 17 0','#fff',4)+E(0,10,12,11,'#fff')+D('M-11-10L-12-24L-3-17Z','#fff')+D('M11-10L12-24L3-17Z','#fff')+D('M-9.5-14L-10-20L-6-16.5Z','#ff9fb0')+D('M9.5-14L10-20L6-16.5Z','#ff9fb0')+E(0,-9,13,10.5,'#fff')+D('M3-19Q12-18 12.6-10Q6-10 3-19Z','#f2a65a')+face(0,-9,1.2)+L('M-16-8L-10-7M-16-4L-10-5M16-8L10-7M16-4L10-5','#c9b8b8',.7)+D('M-8 2Q0 6 8 2L7 5Q0 9-7 5Z','#e8344e')+C(0,7,1.9,'#ffcf3f')),
+ tiger:(x,y,s=1)=>G(x,y,s,C(-10,-18,4.5,'#f29a2e')+C(10,-18,4.5,'#f29a2e')+C(-10,-18,2,'#fff')+C(10,-18,2,'#fff')+E(0,6,11,12,'#f29a2e')+E(0,-9,14,12,'#f29a2e')+E(0,-4,7,5,'#fff')+L('M0-20V-15M-4-20L-3-16M4-20L3-16M-14-9H-10M14-9H10M-13-5L-10-6M13-5L10-6','#4a2c1c',1.6)+face(0,-9,1.2)),
+ bird:(x,y,s=1)=>G(x,y,s,E(0,7,10,12,'#2d2a3a')+E(0,11,6,7,'#fff')+C(0,-9,11,'#2d2a3a')+E(0,-7,7,6,'#fff')+D('M-3-7Q0-14 3-7Q3 2 0 4Q-3 2-3-7Z','#ffb52e')+D('M-7-17Q0-25 8-17Q0-14-7-17Z','#f0592a')+C(-5,-9,1.7,'#2d2a3a')+C(5,-9,1.7,'#2d2a3a'))
+};
+const trees=(y,c)=>[0,14,30,47,62,80,97,113].map((x,i)=>C(x,y+(i%3)*2,10,c)).join('')+R(0,y+4,120,60,c);
+const sea=(y,c='#2cb5cf',d='#1a97b6')=>R(0,y,120,90-y,c)+L(`M4 ${y+8}q5-4 10 0t10 0M84 ${y+6}q5-4 10 0t10 0M40 ${y+15}q5-4 10 0t10 0`,d,1.4);
+const ART={
+ klcc:()=>sky('kl')+cloud(18,24,.8)+trees(74,'#e08a7c')+S.tower(43,88,1.02)+S.tower(77,88,1.02)+R(51,48,18,4,'#9db2c7',1)+L('M54 52L60 60L66 52','#9db2c7',1.4)+trees(84,'#4aa86a'),
+ kltower:()=>sky('kl')+cloud(24,30)+[[4,48],[18,58],[88,52],[102,44]].map(([x,y])=>R(x,y,13,50,'#e79a8a',1)).join('')+S.kltower(60,84,1.02)+trees(80,'#4aa86a'),
+ batu:()=>sky('kl')+D('M0 90V34Q12 12 32 20Q46 2 66 14Q92 6 104 28Q118 32 120 50V90Z','#b9a898')+D('M66 14Q92 6 104 28Q118 32 120 50V90H84Q92 40 66 14Z','#9c8a7c')+D('M42 46Q44 26 60 26Q76 26 78 46Z','#4a3a45')+[0,1,2,3,4,5,6,7].map(i=>R(44-i*1.6,46+i*5.5,32+i*3.2,5.6,['#e8344e','#ffb52e','#ffe14d','#4ac17c','#38b6d8','#5e74d6','#a45fd0','#ff7fa3'][i])).join('')+[[8,38],[24,22],[96,26],[112,46]].map(([x,y])=>C(x,y,7,'#4aa86a')).join('')+S.monkey(22,74,.85),
+ merdeka:()=>sky('kl')+cloud(20,20,.8)+R(12,50,96,28,'#e9a07a')+R(12,48,96,3,'#fff')+[16,28,40,72,84,96].map(x=>D(`M${x} 78V62Q${x+4} 54 ${x+8} 62V78Z`,'#8c4a3c')+L(`M${x} 62Q${x+4} 54 ${x+8} 62`,'#fff',1.2)).join('')+R(51,26,18,52,'#f0b18d')+R(49,46,22,2.5,'#fff')+D('M50 27Q49 12 60 9Q71 12 70 27Z','#c9743a')+L('M60 9V3','#c9743a')+C(60,34,5,'#fff')+L('M60 31V34L62.5 35','#3a2333',1)+face(60,54,1)+D('M55 78V68Q60 61 65 68V78Z','#8c4a3c')+R(0,77,120,13,'#5cb873')+R(0,82,120,2,'#7ccc8e'),
+ george:()=>sky('pg')+cloud(28,18,.8)+R(0,72,120,18,'#c9a58a')+S.shop(4,74,'#6fc7c2','#fff')+S.shop(24,74,'#ff9fb0','#fff',1)+S.shop(44,74,'#ffd35c','#fff')+S.shop(64,74,'#8fb6ee','#fff',1)+S.shop(84,74,'#a8d977','#fff')+S.shop(104,74,'#ff9a6b','#fff')+[14,40,66,92].map(x=>L(`M${x-14} 28Q${x} 38 ${x+13} 28`,'#b5533c',.7)+E(x,35,3.4,4,'#e8344e')+R(x-1.6,38.6,3.2,1.2,'#ffcf3f')).join(''),
+ bridge:()=>sky('pg')+cloud(22,24,.8)+D('M0 62Q22 44 46 60H0Z','#e8a35e')+sea(60)+[36,82].map(x=>R(x-2.5,18,5,58,'#fff',1)+[8,16,24].map(i=>L(`M${x} ${20+i*.3}L${x-i} 60M${x} ${20+i*.3}L${x+i} 60`,'#fff',.9)).join('')).join('')+R(0,59,120,5,'#f2eee6')+R(0,63,120,2,'#c8bfb0')+G(58,57,1,R(-8,-7,16,7,'#e8344e',3)+R(-5,-10,10,5,'#ffd9de',2)+C(-4,1,2,'#3a2333')+C(4,1,2,'#3a2333'))+S.boat(100,80,.55),
+ hill:()=>sky('pg')+D('M0 90V70Q40 60 70 30Q92 10 120 14V90Z','#5cb873')+D('M0 90V82Q60 76 120 40V90Z','#3f9e5c')+L('M4 84L112 22','#7a4a28',2)+L('M2 80L110 18','#7a4a28',2)+`<g transform="translate(58 49) rotate(-30)">`+R(-17,-17,34,18,'#fff',5)+R(-17,-6,34,7,'#2f7fd0',3)+[-13,3].map(x=>R(x,-14,10,7,'#bfe9f7',2)).join('')+face(0,-3,.9,'#fff')+'</g>'+[[14,64],[24,56],[96,56],[108,48]].map(([x,y])=>C(x,y,8,'#2f8a4d')).join(''),
+ famosa:()=>sky('mk')+cloud(24,18,.8)+D('M0 90V66Q60 52 120 66V90Z','#6fbf73')+D('M28 80V40L34 34H42L46 26H74L78 34H86L92 40V80Z','#c4a587')+D('M74 26L78 34H86L92 40V80H76V34Z','#a78669')+D('M48 80V58Q60 42 72 58V80Z','#4b3636')+R(46,30,28,3,'#e2c8ab')+R(28,42,64,3,'#e2c8ab')+[[34,52],[80,50],[36,66],[82,68]].map(([x,y])=>R(x,y,7,3.4,'#a78669',1)).join('')+face(60,38.5,1.1)+C(30,38,4,'#4aa86a')+C(88,37,5,'#4aa86a')+C(94,44,4,'#4aa86a')+R(0,80,120,10,'#58ad62'),
+ square:()=>sky('mk')+cloud(22,20,.8)+R(8,46,52,32,'#c93a45')+D('M4 46L34 28L64 46Z','#8d2733')+face(34,41,.9)+[14,28,42].map(x=>R(x,52,9,11,'#fff',1)+R(x+1.4,53.4,6.2,8.2,'#7a2a35')).join('')+R(28,66,11,12,'#5c1f2a',1)+D('M80 78L84 44H96L100 78Z','#f3e3d0')+D('M90 44H96L100 78H91Z','#dcc5ab')+D('M82 45Q90 34 98 45Z','#8d2733')+`<g transform="translate(90 44) rotate(24)">`+[0,90,180,270].map(a=>`<g transform="rotate(${a})">`+R(-1,-22,2,22,'#7a4a28')+R(1,-22,6,17,'#fff')+'</g>').join('')+C(0,0,2.6,'#7a4a28')+'</g>'+R(0,77,120,13,'#e2a07c')+[8,66,110].map(x=>C(x,79,4,'#ff7fa3')+C(x+5,80,4,'#ffcf3f')).join(''),
+ beca:()=>sky('n',0)+S.shop(-4,68,'#e77f9a','#ffe28a')+S.shop(16,68,'#6fb5d9','#ffe28a')+S.shop(82,68,'#f2b55c','#ffe28a')+S.shop(102,68,'#8ccf9a','#ffe28a')+R(0,66,120,24,'#6b4a7a')+[10,34,60,86,110].map(x=>E(x,16+(x%4),4,5,'#ff5a4d')+R(x-2,21+(x%4),4,1.4,'#ffcf3f')).join('')+C(42,74,9,'#2d2438')+C(42,74,6.5,'#6b4a7a')+C(76,76,8,'#2d2438')+C(76,76,5.5,'#6b4a7a')+L('M76 76L88 60L92 58M80 70H64','#ffcf3f',2.2)+D('M28 44Q46 24 62 44L60 66H32Z','#ff5fa2')+D('M34 46Q46 36 56 46V60H34Z','#ffe3ef')+face(45,52,1.1)+[30,38,46,54,61].map((x,i)=>C(x,43-Math.sin((x-28)/34*3.1)*10,3.4,['#ffcf3f','#5fd6c2','#fff'][i%3])+C(x,43-Math.sin((x-28)/34*3.1)*10,1.2,'#e8344e')).join(''),
+ kellie:()=>sky('pk')+cloud(24,22,.8)+D('M0 90V62Q60 46 120 62V90Z','#a9cf7e')+R(24,42,60,38,'#d9905f')+R(66,42,18,38,'#bf7648')+R(80,20,18,60,'#e29b69')+R(91,20,7,60,'#c47a4b')+[80,86,92].map(x=>R(x,16,4,5,'#e29b69')).join('')+[28,41,54,67].map(x=>D(`M${x} 58V50Q${x+4.5} 44 ${x+9} 50V58Z`,'#6b3b2c')+D(`M${x} 78V68Q${x+4.5} 62 ${x+9} 68V78Z`,'#6b3b2c')).join('')+R(22,60,60,2.5,'#f0c49c')+face(88.5,38,.95)+R(0,79,120,11,'#79b85a')+palm(12,82,1),
+ ipoh:()=>sky('pk')+cloud(98,38,.7)+R(10,44,100,30,'#fff')+R(10,42,100,4,'#efe2cb')+D('M44 44Q44 22 60 16Q76 22 76 44Z','#fff')+D('M60 16Q76 22 76 44H66Q68 26 60 16Z','#e3d6c0')+L('M60 16V8','#c9a86a',2)+[14,26,82,94].map(x=>D(`M${x} 74V58Q${x+5} 50 ${x+10} 58V74Z`,'#c9a06b')).join('')+R(0,72,120,18,'#e3b98a')+G(60,68,1,D('M-20-18H20Q20 12 0 14Q-20 12-20-18Z','#fff')+L('M20-12Q32-12 28-2Q24 4 17 3','#fff',4)+D('M-20-18H20L19.6-13H-19.6Z','#8a5a3b')+L('M-15-6Q0-2 15-6','#4c9a8f',1.6)+face(0,1,1.5)+E(0,16,26,4,'#fff')+E(0,15,16,2,'#e8dccb'))+L('M52 42q-4-5 0-9M62 42q-4-5 0-9','#fff',2),
+ taiping:()=>sky('pk')+D('M0 54Q30 30 60 46Q92 26 120 50V60H0Z','#7fc09a')+R(0,54,120,8,'#a7d66e')+sea(60,'#7fd3dc','#58b9c6')+L('M14 60Q10 36 30 28','#7a4a28',5)+L('M108 60Q112 36 92 28','#7a4a28',5)+[[10,26,14],[28,18,15],[48,22,13],[66,24,11],[84,17,14],[104,24,15]].map(q=>C(...q,'#3f9e5c')).join('')+[[14,20,8],[32,12,9],[86,11,8]].map(q=>C(...q,'#62bb74')).join('')+L('M44 32Q46 50 42 58M78 30Q74 48 78 58','#3f9e5c',2)+G(60,74,1.1,D('M-15 2Q0 10 15 2Q13 10 0 10Q-13 10-15 2Z','#fff')+D('M-9 3Q-14-14-4-15Q2-14-1-8Q-3-2 6 0Z','#fff')+D('M-9-12L-15-9L-9-8Z','#ff9a3c')+C(-6,-11,1.2,'#3a2333')+D('M0 1Q10-8 16 0Q10 5 0 4Z','#e8f3f6')),
+ sky:()=>sky('is')+cloud(24,20)+cloud(98,34,.7)+D('M0 90V64Q18 30 34 56Q48 42 62 90Z','#43a865')+D('M56 90Q80 34 98 52Q112 46 120 66V90Z','#2f8f55')+L('M60 82V14','#e9eef2',3.4)+L('M60 14L16 50M60 14L36 54M60 14L84 54M60 14L106 48','#fff',1)+L('M8 50Q58 66 114 46','#f4f7f9',5)+L('M8 53Q58 69 114 49','#e8344e',1.6)+S.tapir(82,43,.52)+S.cat(42,48,.42),
+ turtle:()=>sky('is')+cloud(28,18)+sea(42,'#39c6cf','#1fabb9')+D('M0 90V68Q50 54 120 70V90Z','#ffe6b0')+D('M0 72Q50 58 120 74V70Q50 54 0 68Z','#fff')+palm(104,78,1.5)+S.turtle(46,72,1.15)+D('M82 82l1.6 3.4 3.7.4-2.8 2.5.8 3.7-3.3-1.9-3.3 1.9.8-3.7-2.8-2.5 3.7-.4Z','#ff8a5c'),
+ tioman:()=>sky('is')+cloud(20,18,.8)+D('M10 60L34 22L42 34L54 12L74 44L84 36L112 60Z','#3e9c6a')+D('M54 12L74 44L84 36L112 60H60Q68 36 54 12Z','#2c8156')+face(50,42,1.4)+sea(58)+S.boat(62,76,1.05)+palm(8,70,1),
+ kinabalu:()=>sky('sb')+S.kinabalu(60,76,.98)+cloud(20,52,1.1)+cloud(98,56,1.2)+cloud(62,66,.9)+trees(80,'#3f9e6b')+[14,58,102].map(x=>C(x,84,4,'#e8344e')+C(x,84,1.6,'#ffcf3f')).join(''),
+ sipadan:()=>R(0,0,120,90,'url(#s-w)')+D('M20 0L44 0L22 90H-8Z','#ffffff22')+D('M64 0L82 0L74 90H48Z','#ffffff1c')+D('M0 90V76Q30 66 60 78Q90 68 120 76V90Z','#e9d6a2')+L('M12 80V60M12 70L5 62M12 72L19 60','#ff7f8c',4)+L('M106 80V58M106 70L98 60M106 68L113 58','#ffb347',4)+S.turtle(54,38,1.15)+[[94,22,'#ffcf3f'],[22,30,'#ff8a5c'],[86,58,'#ff7fa3']].map(([x,y,c])=>G(x,y,1,E(0,0,8,5.4,c)+D('M-6 0L-13-5V5Z',c)+R(-1,-5,2,10,'#fff')+C(4.4,-1,1.3,'#3a2333'))).join('')+[[34,14,2],[38,8,1.4],[80,12,2]].map(q=>C(...q,'#ffffff99')).join(''),
+ sepilok:()=>sky('sb')+R(0,0,120,90,'#c9ecc0')+trees(48,'#7cc987')+[[-2,0],[112,4]].map(([x])=>R(x,0,10,90,'#8a5a3b')).join('')+L('M0 16Q60 34 120 14','#7a4a28',3.6)+[[14,12,12],[40,8,14],[76,8,14],[106,10,13]].map(q=>C(...q,'#3f9e5c')).join('')+S.orang(60,46,1.22)+trees(82,'#4aa86a')+G(87,34,1,L('M-6-4Q0 8 9 2','#ffd84a',5)),
+ mulu:()=>R(0,0,120,90,'#5d4a78')+D('M14 90Q6 20 58 12Q114 14 108 90Z','url(#s-sw)')+C(76,34,9,'#fff7d1')+D('M20 90Q30 60 60 68Q90 58 104 90Z','#4aa86a')+[[8,30],[24,22],[40,16],[94,24],[108,34]].map(([x,h])=>D(`M${x-6} 0H${x+6}L${x} ${h}Z`,'#4a3a63')).join('')+[[44,44,1.4],[70,54,1],[84,48,.8],[30,58,.8]].map(([x,y,s])=>G(x,y,s,D('M0 0Q-7-9-15-4Q-12-2-12 3Q-7 0-4 4H4Q7 0 12 3Q12-2 15-4Q7-9 0 0Z','#3a2f52')+C(0,0,4.4,'#3a2f52')+D('M-4-2L-4-7L-1-4ZM4-2L4-7L1-4Z','#3a2f52')+C(-1.5,-.4,1,'#fff')+C(1.5,-.4,1,'#fff'))).join(''),
+ kuching:()=>sky('sw')+cloud(24,22,.8)+D('M0 58Q30 44 60 54Q92 42 120 56V64H0Z','#9b7fd0')+[70,84,98].map((x,i)=>R(x,40-i%2*6,11,24,'#fff1dc')+D(`M${x-2} ${41-i%2*6}L${x+5.5} ${30-i%2*6}L${x+13} ${41-i%2*6}Z`,'#e8a23c')).join('')+sea(62,'#8fa8e8','#7088d0')+S.cat(40,64,1.35)+S.boat(98,78,.7),
+ cameron:()=>sky('hl')+cloud(24,16)+D('M0 90V44Q34 20 70 40Q98 26 120 40V90Z','#6cc36f')+[0,1,2,3,4].map(i=>L(`M0 ${54+i*8}Q34 ${30+i*9} 70 ${50+i*8}T120 ${50+i*8}`,i%2?'#4fae5b':'#3a9150',3.6)).join('')+G(84,62,1,D('M0 20Q-20 6-16-8Q-10-16 0-12Q10-16 16-8Q20 6 0 20Z','#f0394f')+D('M-12-12L0-20L12-12L5-9L0-5L-5-9Z','#2f8a4d')+[[-9,-3],[9,-3],[-6,8],[6,8],[0,13]].map(q=>E(...q,.9,1.4,'#ffe28a')).join('')+face(0,1,1.4))+G(34,72,1,D('M-14-10H14Q14 8 0 8Q-14 8-14-10Z','#fff')+E(0,-10,14,3,'#c47a3a')+face(0,-2,1.1)+L('M14-6Q22-6 18 0Q15 3 12 2','#fff',3)),
+ genting:()=>sky('hl')+D('M0 90V60Q30 36 60 52Q90 28 120 44V90Z','#5bb37a')+D('M0 90V76Q40 60 120 72V90Z','#3a9150')+cloud(20,66,1.2)+cloud(100,62,1.3)+L('M0 14L120 30','#55606e',1.6)+G(56,22,1,L('M0 0V10','#55606e',2.4)+R(-20,10,40,34,'#e8344e',10)+R(-16,14,32,14,'#d9f3fb',6)+R(-20,32,40,4,'#ffcf3f')+S.tapir(0,30,.5)+R(-16,28,32,4,'#e8344e')+face(0,40,.8,'#fff'))+G(104,29,.5,L('M0 0V10','#55606e',3)+R(-18,10,36,30,'#ffcf3f',10)+R(-14,14,28,12,'#d9f3fb',5)),
+ wild:()=>sky('x')+cloud(20,20,.8)+palm(104,84,1.5)+D('M0 90V74Q60 62 120 76V90Z','#ffb65c')+R(36,44,48,34,'#3f9e8c',9)+S.tapir(60,56,1.5,L('M12 4L22-6','#35313f',5)+R(17,-16,10,12,'#fff',1.5)+R(18,-15,8,6,'#7fdcf0'))+D('M41 28Q60 12 79 28Q60 22 41 28Z','#c9743a')+E(60,25,22,3.6,'#e59a55'),
+ toll:()=>sky('x')+R(0,68,120,22,'#6d6677')+[4,34,64,94].map(x=>R(x,78,18,2.6,'#fff')).join('')+R(8,20,104,11,'#2f7fd0',3)+R(8,28,104,3,'#ffcf3f')+R(20,31,20,40,'#fff',2)+R(23,37,14,13,'#bfe9f7',2)+S.tapir(30,48,.38)+R(23,50,14,3,'#fff')+L('M42 56L92 40','#fff',5)+L('M50 53.500L58 51M68 47.700L76 45','#e8344e',5)+C(42,57,4,'#e8344e')+G(86,72,1.05,D('M-20 0Q-20-10-10-10L-6-19H9L14-10Q20-9 20 0Z','#ff7fa3')+R(-3,-17,6,7,'#d9f3fb',1)+R(5,-17,5,7,'#d9f3fb',1)+C(-11,1,4.4,'#3a2333')+C(11,1,4.4,'#3a2333')+face(0,-4.500,.85)),
+ saman:()=>sky('x')+`<g transform="rotate(-7 60 46)">`+R(36,8,48,72,'#fff',3)+R(36,8,48,13,'#e8344e',3)+[27,33,39].map((y,i)=>R(42,y,36-i*8,2.4,'#d3cbd6',1)).join('')+face(60,52,1.7)+L('M50 46L55 48M70 46L65 48','#3a2333',1.6)+[0,1,2,3,4,5].map(i=>C(40+i*8,80,3.4,'url(#s-x)')).join('')+'</g>'+G(94,68,1,`<g transform="rotate(28)">`+R(-3,-26,6,28,'#2f7fd0',2)+D('M-3 2H3L0 9Z','#3a2333')+R(-3,-28,6,5,'#ffcf3f',2)+'</g>'),
+ raya:()=>sky('x')+[[14,20],[104,56],[20,72]].map(([x,y])=>D(`M${x} ${y-6}L${x+1.6} ${y-1.600}L${x+6} ${y}L${x+1.6} ${y+1.6}L${x} ${y+6}L${x-1.6} ${y+1.6}L${x-6} ${y}L${x-1.6} ${y-1.6}Z`,'#fff')).join('')+`<g transform="rotate(12 76 46)">`+R(62,18,32,52,'#ffcf3f',4)+'</g>'+`<g transform="rotate(-8 50 48)">`+R(40,8,26,20,'#8fd0f0',2)+R(33,18,38,58,'#1fa06a',5)+D('M33 22L52 40L71 22V18H33Z','#17855a')+C(52,37,4.4,'#ffcf3f')+face(52,56,1.6)+'</g>',
+ teh:()=>sky('x')+R(0,72,120,18,'#c9743a')+R(0,72,120,3,'#e59a55')+G(60,46,1,D('M-20-26H20L16 28H-16Z','#ffffff88')+D('M-18.500-12H18.500L16 28H-16Z','#d98945')+D('M8-12H18.500L16 28H8Z','#c37334')+[-15,-6,4,13].map((x,i)=>C(x,-14-(i%2)*3,7,'#fff3dc')).join('')+R(-19,-14,38,5,'#fff3dc',2)+face(0,8,1.8)+L('M20-16Q34-14 30 2Q27 12 17 12','#ffffffaa',4))+L('M100 6Q98 26 84 36','#d98945',4)+D('M92 0H116L112 14H96Z','#aeb8c2'),
+ rempit:()=>sky('n',0)+R(0,68,120,22,'#4b4166')+[0,40,80].map(x=>R(x,80,22,2.4,'#ffcf3f')).join('')+L('M2 40H22M0 52H16M6 62H20','#fff',2)+C(40,68,10,'#221c33')+C(40,68,5,'#aeb8c2')+C(92,68,10,'#221c33')+C(92,68,5,'#aeb8c2')+D('M32 52L54 50L62 58H76L82 40L88 42L94 66L86 64L78 66H50Z','#e8344e')+L('M80 40L74 34','#221c33',3)+D('M46 50Q46 34 60 32L68 48Z','#1fb5a6')+L('M60 36L75 37','#1fb5a6',5)+C(64,22,13,'#ffcf3f')+D('M55 20Q64 14 76 20V28Q66 32 56 28Z','#fff3e2')+face(66,23,1),
+ bawang:()=>sky('x')+cloud(20,18,.6)+D('M60 6Q62 16 78 24Q98 36 92 58Q84 78 60 78Q36 78 28 58Q22 36 42 24Q58 16 60 6Z','#c55a98')+D('M60 6Q62 16 78 24Q98 36 92 58Q84 78 60 78Q78 50 60 6Z','#a8427d')+L('M52 24Q38 40 46 72M68 24Q82 40 74 72','#e79ac6',1.6)+L('M60 8L54 0M60 8L66 1','#4aa86a',3)+C(49,48,9,'#ffffffcc')+C(71,48,9,'#ffffffcc')+L('M58 48H62','#3a2333',2)+C(51,48,3,'#3a2333')+C(73,48,3,'#3a2333')+C(52,47,1,'#fff')+C(74,47,1,'#fff')+D('M53 62Q60 60 67 62Q65 71 60 71Q55 71 53 62Z','#7a1f45')+E(39,60,4,2.4,'#ff9fc0')+E(81,60,4,2.4,'#ff9fc0')+D('M94 16H116V30H104L98 36V30H94Z','#fff')+[100,105,110].map(x=>C(x,23,1.5,'#a8427d')).join(''),
+ swap:()=>sky('x')+`<g transform="rotate(-10 34 48)">`+R(16,24,36,48,'#fff',5)+R(20,28,28,26,'#7fdcf0',3)+D('M20 54L34 34L48 54Z','#3f9e5c')+face(34,61,1.1)+'</g><g transform="rotate(10 86 48)">'+R(68,24,36,48,'#fff',5)+R(72,28,28,26,'#ffb8a6',3)+R(80,34,12,20,'#eef4f8',2)+face(86,61,1.1)+'</g>'+L('M42 16Q60 4 76 14','#e8344e',4)+D('M80 6L83 20L70 18Z','#e8344e')+L('M78 82Q60 92 44 82','#2f7fd0',4)+D('M40 90L38 76L51 79Z','#2f7fd0'),
+ monyet:()=>sky('x')+trees(80,'#4aa86a')+S.monkey(56,48,1.75)+L('M70 58L88 46','#8a5a3b',5)+`<g transform="rotate(14 98 38)">`+R(82,28,32,18,'#5fc08a',2)+C(98,37,6,'#d8f5df')+L('M96 40V34H99Q101 36 98 37L101 40','#2c8156',1.2)+'</g>'+C(17,70,7,'#ffcf3f')+C(17,70,4.6,'#ffe28a')+C(28,77,7,'#ffcf3f')+C(28,77,4.6,'#ffe28a'),
+ gajah:()=>sky('x')+R(0,70,120,20,'#8ccf6f')+G(60,46,1.15,E(-10,30,6,6,'#7f93ac')+E(10,30,6,6,'#7f93ac')+E(0,16,19,16,'#9fb2c9')+E(-22,-6,13,15,'#8fa3bd')+E(22,-6,13,15,'#8fa3bd')+E(-21,-5,8,10,'#ffc3cf')+E(21,-5,8,10,'#ffc3cf')+C(0,-9,17,'#9fb2c9')+L('M0-4Q2 14-6 18Q-14 20-14 12','#8fa3bd',7)+C(-7,-10,2.2,'#3a2333')+C(7,-10,2.2,'#3a2333')+C(-6.300,-10.800,.8,'#fff')+C(7.700,-10.800,.8,'#fff')+E(-12,-4,3,1.800,'#ff8fa3')+E(12,-4,3,1.800,'#ff8fa3'))+R(26,82,18,5,'#e8344e',1)+R(74,82,22,5,'#e8344e',1),
+ pasar:()=>sky('n',0)+R(0,72,120,18,'#5b4a80')+[[4,'#e8344e'],[43,'#1fa9a0'],[82,'#f29a2e']].map(([x,c],i)=>R(x+2,44,2,30,'#fff')+R(x+30,44,2,30,'#fff')+R(x,56,34,18,'#fff1dc',2)+R(x,58,34,3,c)+[0,1,2,3].map(j=>D(`M${x-1+j*9} 34H${x+8+j*9}V46Q${x+3.5+j*9} 52 ${x-1+j*9} 46Z`,j%2?'#fff':c)).join('')+face(x+17,66,.95)+C(x+17,31,3,'#ffe28a')).join('')+L('M0 26Q30 36 60 26T120 26','#ffe28a',.8)+[8,24,40,60,80,98,114].map((x,i)=>C(x,29+(i%2)*2,2,'#ffe28a')).join(''),
+ taknak:()=>R(0,0,120,90,'#ff7f92')+[...Array(12)].map((_,i)=>`<path d="M60 46L${60+110*Math.cos(i*.5236)} ${46+110*Math.sin(i*.5236)}L${60+110*Math.cos(i*.5236+.26)} ${46+110*Math.sin(i*.5236+.26)}Z" fill="#ff98a7"/>`).join('')+S.cat(60,56,1.7)+L('M44 72Q30 62 32 44M76 72Q90 62 88 44','#fff',7)+C(32,42,7,'#fff')+C(88,42,7,'#fff')+C(32,43,3,'#ff9fb0')+C(88,43,3,'#ff9fb0')+L('M50 32L56 36M70 32L64 36','#3a2333',2.4)
+};
+const CASH={1:'#5b9bd8',2:'#a77bd0',3:'#3fae8c',5:'#4aa86a',10:'#e2574c'};
+ART.cash=c=>R(0,0,120,90,CASH[c.v])+C(60,46,60,'#ffffff18')+C(60,46,44,'#ffffff22')+[[14,16],[106,16],[14,76],[106,76]].map(([x,y])=>[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${y-5}" rx="3.200" ry="5" fill="#ffffff66" transform="rotate(${a} ${x} ${y})"/>`).join('')).join('')+C(60,46,29,'#fff')+`<text x="60" y="53" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="34" fill="${CASH[c.v]}">${c.v}</text>`+face(60,63,1);
+const pic=c=>`<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[c.k](c)}</svg>`;
+const AVA=['tapir','tiger','bird','orang','cat','monkey','turtle'],AVN=['Tapir','Tiger','Hornbill','Orangutan','Cat','Monkey','Turtle'],AVC=['#ffd35c','#8fd6c4','#ffb0a0','#bfe3a0','#b9a6ee','#8fd0f0','#ffc3d4'];
+const ava=i=>{i=(i|0)%7;return`<svg viewBox="-20 -28 40 40" aria-hidden="true">${R(-20,-28,40,40,AVC[i])}${i==6?S.turtle(-3,-7,.68):i==3||i==5?S[AVA[i]](0,-4,1):S[AVA[i]](0,3,1)}</svg>`};
+// ===== Screens =====
+const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get:k=>{try{return JSON.parse(localStorage.getItem('jk-'+k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem('jk-'+k,JSON.stringify(v))}catch{}},del:k=>{try{localStorage.removeItem('jk-'+k)}catch{}}};
+const INAPP=!!window.claude||/claude/.test(location.hostname);
+let me=store.get('me')||{name:'',ava:Math.random()*7|0,token:Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)};
+let V=null,seen=0,had=new Set(),sel=null,picks=new Set(),info=null,mute=!!store.get('mute'),shownWin=false;
+$('home').insertAdjacentHTML('beforebegin',DEFS);
+$('poster').innerHTML=`<svg viewBox="-300 0 1400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1fb3ba"/><stop offset=".75" stop-color="#ffe3a0"/></linearGradient></defs>
+${R(-300,0,1400,400,'url(#dusk)')+C(400,170,74,'#fff3c4')+cloud(120,70,3)+cloud(690,60,3.4)+cloud(520,110,2)+G(170,285,2.5,S.kinabalu(0,0))+G(640,290,2,S.kinabalu(0,0)).replaceAll('#6f82c4','#5fb98a').replaceAll('#5568ad','#48a076').replaceAll('#eef1ff','#7fcf9f')
++S.tower(318,290,2.5)+S.tower(388,290,2.5)+R(336,190,34,9,'#9db2c7',2)+S.kltower(500,290,2.6)+[-804,0,804].map(x=>G(x,285,6.7,trees(0,'#3aa06a'))).join('')+palm(-120,335,3.4)+palm(890,335,3.8)+palm(960,332,2.8)+[0,1,2,3].map(i=>G(28+i*42,330,2.200,S.shop(0,0,['#ffd35c','#ff9fb0','#6fc7c2','#8fb6ee'][i],'#fff',i%2))).join('')
++R(-300,326,1400,80,'#12a5a0')+L('M20 350q14-10 28 0t28 0M250 344q14-10 28 0t28 0M560 350q14-10 28 0t28 0M700 372q14-10 28 0t28 0','#0b7f80',4)+S.boat(660,345,2.600)+S.turtle(250,362,1.500)
++S.monkey(505,322,2.100)+S.cat(330,318,2.100)+S.tapir(418,312,2.900,L('M-11 4L-20-5M11 4L20-5','#35313f',5)+`<g transform="rotate(-14 -24 -14)">${R(-30,-24,12,17,'#fff',2)+R(-28.500,-22.500,9,8,'#e8344e',1)}</g><g transform="rotate(14 24 -14)">${R(18,-24,12,17,'#fff',2)+R(19.500,-22.500,9,8,'#ffcf3f',1)}</g>`)}</svg>`;
+
+// --- sound: tiny synth notes, off with the speaker button
+let ac;const beep=(...ns)=>{if(mute)return;try{ac=ac||new AudioContext();ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch{}};
+
+// --- pieces
+const tag=c=>c.t=='place'?[REG[c.r].n,REG[c.r].c]:c.t=='wild'?['Any region','#0b7f80']:c.t=='cash'?['Money',CASH[c.v]]:c.k=='taknak'?['Defence','#d92f4b']:['Action','#6d4a86'];
+const card=(c,at='',cls='')=>{const[t,k]=tag(c);return`<button class="card ${cls}" ${at}>${pic(c)}<span class="v">${c.v}</span><span class="nm">${cardName(c)}</span><span class="tag" style="background:${k}">${t}</span></button>`};
+const pips=p=>Object.keys(REG).filter(r=>p.reg[r].length).map(r=>`<span class="pip ${full(p,r)?'f':''}" title="${REG[r].n}">${[...Array(Math.max(REG[r].size,p.reg[r].length))].map((_,i)=>`<i ${i<p.reg[r].length?`style="background:${REG[r].c}"`:''}></i>`).join('')}</span>`).join('');
+const regBox=(p,r)=>`<div class="reg ${full(p,r)?'f':''}"><h3 style="background:${REG[r].c}"><span>${REG[r].n}</span><span>${p.reg[r].length}/${REG[r].size}</span></h3><div class="slots">${p.reg[r].map(c=>`<button class="slot" data-see="${c.id}" aria-label="${cardName(c)}">${pic(c)}</button>`).join('')+'<span class="slot"></span>'.repeat(Math.max(0,REG[r].size-p.reg[r].length))}</div><p>Toll RM${feeOf(V,p,r)}${p.mkt[r]?', night market':''}</p></div>`;
+const regs=p=>Object.keys(REG).filter(r=>p.reg[r].length).map(r=>regBox(p,r)).join('');
+const my=()=>P_(V,V.you),nm=p=>p?(p.id==V.you?'You':esc(p.name)):'';
+const line=l=>{const p=V.players.find(p=>p.id==l.p);return(p?`<b>${esc(p.name)}</b> `:'')+esc(l.txt)};
+const show=id=>['home','lobby','game'].forEach(x=>$(x).hidden=x!=id);
+
+function render(){
+ if(!V)return;show('game');const p=my(),c=cur(V),mine=c===p,w=V.pend&&V.pend.w[V.you],ev=EVENT[V.event];
+ $('top').innerHTML=`<div><b>${ev[0]}</b><p>Round ${V.round} of ${LAST}. ${ev[1]}</p></div><button class="b2" data-do="mute">${mute?'Sound off':'Sound on'}</button><button class="b2" data-do="menu">Menu</button>`;
+ $('opps').innerHTML=V.players.filter(o=>o!==p).map(o=>`<button class="opp ${o===c?'on':''}" data-opp="${o.id}"><div><span class="av">${ava(o.ava)}</span><span style="flex:1"><b>${esc(o.name)}</b><small>${o.off?'away, ':''}${o.hc} cards<br>RM${sum(o.bank)}</small></span><span class="st">${stars(o)}</span></div><div class="pips">${pips(o)}</div></button>`).join('');
+ const last=V.log[V.log.length-1];
+ $('news').innerHTML=last?`${ART[last.k]&&last.k!='cash'?`<span class="th">${pic({k:last.k})}</span>`:''}<span>${line(last)}</span><button class="link" data-do="log">History</button>`:'<span>Good luck. Finish regions to earn stars.</span>';
+ $('mine').innerHTML=regs(p)||'<p class="none">Your road trip starts here. Tap a place card in your hand to visit it.</p>';
+ const wait=V.pend?Object.keys(V.pend.w).map(i=>nm(P_(V,i))).join(', '):'';
+ $('bar').innerHTML=`<span class="st">${stars(p)}</span><div><b>${mine?(V.pend?'Waiting for '+wait:V.left?`Your turn: ${V.left} move${V.left>1?'s':''} left`:'No moves left'):esc(c.name)+"'s turn"}</b><small>Bank RM${sum(p.bank)}</small></div>${mine?`<button data-do="end" ${V.pend?'disabled':''}>End turn</button>`:''}`;
+ const x=$('hand').scrollLeft;$('hand').innerHTML=p.hand.map(c=>card(c,`data-card="${c.id}"`,had.has(c.id)?'':'new')).join('')||'<p>No cards in hand. You draw 5 next turn.</p>';$('hand').scrollLeft=x;had=new Set(p.hand.map(c=>c.id));
+ // announce what just happened
+ const fresh=V.log.filter(l=>l.n>seen);if(fresh.length){const big=[...fresh].reverse().find(l=>l.k=='event'||l.k=='taknak'||ACT[l.k]&&l.p!=V.you);if(seen&&big&&!w&&!sel&&!info)toast(big);
+  beep(...(fresh.some(l=>l.k=='taknak')?[300,200]:fresh.some(l=>l.k=='cash')?[880,1175]:[520,660]));seen=V.log[V.log.length-1].n}
+ if(w){if(!sel||sel.k!='w'||sel.n!=w.need){sel={k:'w',n:w.need};picks=new Set(w.need=='pay'?suggestPay(p,w.due):[]);info=null}}
+ else if(sel&&(sel.k=='w'||sel.id&&!p.hand.some(c=>c.id==sel.id)))sel=null;
+ if(V.win&&!shownWin){shownWin=true;info='win';sel=null;beep(523,659,784,1047)}
+ sheet();if(!$('veil').hidden)$('toast').hidden=true;
+}
+let tt;function toast(l){const t=$('toast');t.hidden=true;void t.offsetWidth;t.innerHTML=(ART[l.k]?pic({k:l.k}):ACTICON(l))+`<b>${line(l).replace(/<\/?b>/g,'')}</b>`;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1700)}
+const EVART={cerah:'tioman',cuti:'sky',banjir:'sipadan',durian:'cameron',jem:'toll',gaji:'monyet'};
+const ACTICON=()=>pic({k:EVART[V.event]});
+
+function targets(c){ // what the player may choose for an action card: [html, move]
+ const p=my(),o=V.players.filter(x=>x!==p),k=c.k,base={t:'play',id:c.id},who=(x,extra)=>`<span class="av">${ava(x.ava)}</span><span>${esc(x.name)}<br><span class="sm">${extra}</span></span>`;
+ if(k=='toll')return Object.keys(REG).filter(r=>p.reg[r].length).map(r=>[`${REG[r].n}: RM${feeOf(V,p,r)} from each rival`,{...base,r}]);
+ if(k=='pasar')return Object.keys(REG).filter(r=>full(p,r)&&!p.mkt[r]).map(r=>[REG[r].n,{...base,r}]);
+ if(k=='saman')return o.map(x=>[who(x,'Bank RM'+sum(x.bank)),{...base,to:x.id}]);
+ if(k=='bawang')return o.filter(x=>x.hc).map(x=>[who(x,x.hc+' cards in hand'),{...base,to:x.id}]);
+ if(k=='monyet')return o.filter(x=>x.bank.length).map(x=>[who(x,'Biggest card: RM'+Math.max(...x.bank.map(b=>b.v))),{...base,to:x.id}]);
+ return null;
+}
+function sheet(){
+ const on=!!(sel||info);$('veil').hidden=!on;if(!on)return;const p=my(),X=$('sheet'),top=X.scrollTop,mine=cur(V)===p&&!V.pend&&V.left>0&&!V.win,close='<button class="b2" data-do="close">Close</button>';let h='';
+ if(info){
+  if(info=='rules')h=RULES+close;
+  if(info=='log')h=`<h2>History</h2><div id="log">${[...V.log].reverse().map(l=>`<p>${line(l)}</p>`).join('')}</div>${close}`;
+  if(info=='menu')h=`<h2>Menu</h2><button class="teal" data-do="rules">How to play</button><button data-do="quit">Leave game</button>${close}`;
+  if(info=='win'){const a=[...V.players].sort((a,b)=>(b.id==V.win)-(a.id==V.win)||stars(b)-stars(a));h=`<h2>${V.win==V.you?'You win! Sapu semua!':esc(a[0].name)+' wins!'}</h2>${a.map(x=>`<div class="seat"><span class="av">${ava(x.ava)}</span><b>${esc(x.name)}</b><span class="st">${stars(x)}</span></div>`).join('')}${NET.host?'<button data-do="again">Play again</button>':'<p>The host can start another game.</p>'}<button class="b2" data-do="quit">Leave</button>`}
+  if(info.opp){const o=P_(V,info.opp);h=`<div class="row"><span class="av">${ava(o.ava)}</span><h2 style="flex:1">${esc(o.name)}</h2><span class="st">${stars(o)}</span></div><p>${o.hc} cards in hand. Bank: ${o.bank.length?o.bank.map(c=>'RM'+c.v).sort().join(', '):'empty'}.</p><div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${regs(o)||'<p>No places yet.</p>'}</div>${NET.host&&!o.bot?`<button class="b2" data-do="sub">${o.off?'Give the seat back':'Let a bot play for them'}</button>`:''}${close}`}
+  if(info.see){const c=V.players.flatMap(assets).find(c=>c.id==info.see);if(!c){info=null;return sheet()}const own=whereReg(p,c.id);h=`<div class="big">${card(c)}<div><h2>${cardName(c)}</h2><p>${desc(c)}</p></div></div>${own&&c.t=='wild'&&cur(V)===p&&!V.pend?`<h3>Move for free to</h3><div class="opts">${Object.keys(REG).filter(r=>r!=own&&p.reg[r].length<REG[r].size).map(r=>`<button class="teal" data-act='${JSON.stringify({t:'move',id:c.id,r})}'>${REG[r].n} (${p.reg[r].length}/${REG[r].size})</button>`).join('')}</div>`:''}${close}`}
+ }else if(sel.k=='w'){
+  const w=V.pend.w[V.you],src=P_(V,V.pend.src),no=p.hand.some(c=>c.k=='taknak'),nope=no&&w.need!='pick'&&w.need!='discard'?'<button class="teal" data-do="nope">Play Tak Nak! and cancel it</button>':'',head=V.pend.k!='discard'?`<div class="big">${card({t:'act',k:V.pend.k,v:ACT[V.pend.k][1]})}<div>`:'';
+  if(w.need=='pay'){const all=assets(p),got=sum(all.filter(c=>picks.has(c.id))),ok=got>=w.due||picks.size==all.length;
+   h=`${head}<h2>Pay ${esc(src.name)} RM${w.due}</h2><p>No change given. Tap cards to choose what you hand over.</p></div></div><div class="grid">${all.map(c=>card(c,`data-pick="${c.id}" aria-pressed="${picks.has(c.id)}"`,picks.has(c.id)?'pick':'')).join('')}</div><button data-do="pay" ${ok?'':'disabled'}>${all.length?`Pay RM${got}`:'I have nothing'}</button>${nope}`}
+  if(w.need=='ok')h=`${head}<h2>${esc(src.name)} is coming for you</h2><p>${esc(src.name)} ${esc(V.pend.d.txt)}.</p></div></div>${nope}<button data-do="ok">Let it happen</button>`;
+  if(w.need=='pick')h=`<h2>${esc(P_(V,w.from).name)}'s secrets</h2><p>Tap one card to take it.</p><div class="grid">${P_(V,w.from).hand.map(c=>card(c,`data-take="${c.id}"`)).join('')}</div>`;
+  if(w.need=='discard')h=`<h2>Too many cards</h2><p>You can keep ${HAND}. Choose ${w.n} to throw away.</p><div class="grid">${p.hand.map(c=>card(c,`data-pick="${c.id}" aria-pressed="${picks.has(c.id)}"`,picks.has(c.id)?'pick':'')).join('')}</div><button data-do="discard" ${picks.size==w.n?'':'disabled'}>Throw away ${picks.size}/${w.n}</button>`;
+ }else{
+  const c=p.hand.find(c=>c.id==sel.id);let b='';
+  const opt=(t,a,k='')=>`<button class="${k}" data-act='${JSON.stringify(a)}'>${t}</button>`;
+  if(mine){
+   if(c.t=='place')b+=p.reg[c.r].length<REG[c.r].size?opt('Visit '+cardName(c),{t:'place',id:c.id}):'<p>You already filled this region. Places cannot be banked, so hold this one or throw it away when you are over 7 cards.</p>';
+   if(c.t=='wild')b+=`<div class="opts">${Object.keys(REG).filter(r=>p.reg[r].length<REG[r].size).sort((a,b)=>p.reg[b].length-p.reg[a].length).map(r=>opt(`${REG[r].n} (${p.reg[r].length}/${REG[r].size})`,{t:'place',id:c.id,r},'teal')).join('')}</div>`;
+   if(c.t=='act'&&c.k!='taknak'){
+    if(!legal(V,p,c))b+=`<p>${c.k=='toll'&&V.event=='banjir'?'Roads are flooded this round.':'Nothing to use this on right now.'}</p>`;
+    else if(['rempit','swap','gajah'].includes(c.k)){
+     const them=V.players.filter(x=>x!==p).map(x=>[x,Object.keys(REG).filter(r=>x.reg[r].length&&full(x,r)==(c.k=='gajah')).flatMap(r=>x.reg[r])]).filter(x=>x[1].length);
+     b+=sel.card?`<h3>Now choose the place you give away</h3><div class="grid">${Object.keys(REG).filter(r=>!full(p,r)).flatMap(r=>p.reg[r]).map(m=>card(m,`data-act='${JSON.stringify({t:'play',id:c.id,to:sel.to,card:sel.card,mine:m.id})}'`)).join('')}</div>`
+     :them.map(([x,cs])=>`<h3>${esc(x.name)}</h3><div class="grid">${cs.map(q=>card(q,c.k=='swap'?`data-first="${q.id}" data-to="${x.id}"`:`data-act='${JSON.stringify({t:'play',id:c.id,to:x.id,card:q.id})}'`)).join('')}</div>`).join('');
+    }else{const t=targets(c);b+=t?`<h3>Choose</h3><div class="opts">${t.map(([l,a])=>opt(l,a)).join('')}</div>`:opt('Play it',{t:'play',id:c.id})}
+   }
+   if(['cash','act'].includes(c.t)&&!sel.card)b+=opt(`Bank it as RM${c.v}`,{t:'bank',id:c.id},c.t=='cash'?'':'b2');
+  }
+  h=`<div class="big">${card(c)}<div><h2>${cardName(c)}</h2><p>${desc(c)}</p></div></div>${b}${close}`;
+ }
+ X.innerHTML=h;X.scrollTop=top;
+}
+const desc=c=>c.t=='place'?`${REG[c.r].n} needs ${REG[c.r].size} places and earns ${REG[c.r].size} stars. Toll by places held: ${REG[c.r].fee.map(f=>'RM'+f).join(', ')}. Duplicates count.`:c.t=='wild'?'Stands in for any place. Needs at least one real place beside it to finish a region. Moves between your regions for free on your turn.':c.t=='cash'?'Bank it so you can pay tolls and fines without losing places.':ACT[c.k][3];
+const RULES=`<h2>How to play</h2><p><b>Goal:</b> first to 8 stars. A finished region gives one star per place it needs, plus one for a night market.</p><ul><li>Draw 2 cards at the start of your turn, or 5 if your hand is empty.</li><li>Make up to 3 moves: visit a place, play an action, or bank a money or action card. The very first turn gets 2 moves.</li><li>Places and Backpackers can never go in the bank. They only go on the table.</li><li>Payments come from your bank or your places. No change is given. If you are broke, you pay what you have.</li><li>Places you pay go straight into the receiver's regions.</li><li>End your turn with at most 7 cards.</li><li>Every round after the first brings new conditions, such as a flood that closes the toll roads.</li><li>If nobody reaches 8 stars by the end of round ${LAST}, most stars wins.</li></ul><h3>Action cards</h3><ul>${Object.values(ACT).map(a=>`<li><b>${a[0]}</b> ${a[3]}</li>`).join('')}</ul>`;
+
+function send(a){if(NET.host)NET.apply(V.you,a);else NET.send({t:'do',a})}
+document.addEventListener('click',e=>{
+ if(e.target==$('veil')&&(!sel||sel.k!='w')&&info!='win'){sel=info=null;if(V)sheet();else $('veil').hidden=true;return}
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.card){sel={id:d.card};sheet()}
+ else if(d.see){info={see:d.see};sheet()}
+ else if(d.opp){info={opp:d.opp};sheet()}
+ else if(d.first){sel={...sel,card:d.first,to:d.to};sheet()}
+ else if(d.pick){picks.has(d.pick)?picks.delete(d.pick):picks.add(d.pick);sheet()}
+ else if(d.take)send({t:'reply',pick:d.take});
+ else if(d.act){sel=info=null;sheet();send(JSON.parse(d.act))}
+ else if(d.do){const k=d.do;
+  if(k=='close'){sel=info=null;if(V)sheet();else $('veil').hidden=true}
+  if(['menu','log','rules'].includes(k)){info=k;sheet()}
+  if(k=='mute'){mute=!mute;store.set('mute',mute);render()}
+  if(k=='end')send({t:'end'});if(k=='ok')send({t:'reply',ok:1});if(k=='nope')send({t:'reply',nope:1});
+  if(k=='pay')send({t:'reply',pay:[...picks]});if(k=='discard')send({t:'reply',discard:[...picks]});
+  if(k=='quit'){store.del('save');store.del('seat');NET.close();history.replaceState(null,'',location.pathname);location.reload()}
+  if(k=='again')NET.start();
+  if(k=='sub'){NET.sub(info.opp);info=null;sheet()}
+ }
+});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&(!sel||sel.k!='w')&&info!='win'){sel=info=null;if(V)sheet();else $('veil').hidden=true}});
+
+// ===== Networking: the host's browser is the server, friends connect to it directly =====
+const PRE='sapusemua-v1-',OPTS=window.JK_PEER||{};
+const libPeer=()=>window.Peer?Promise.resolve():new Promise((y,n)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=y;s.onerror=()=>n(new Error('Could not load the online library. Check your connection.'));document.head.append(s)});
+const NET={host:false,code:'',seats:[],G:null,peer:null,conns:{},up:null,timer:0,
+ save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,G:this.G});else store.del('save')},
+ begin(code){this.host=true;this.code=code||'';this.seats=[{id:'p0',name:me.name,ava:me.ava,token:me.token}]},
+ async open(fail){ // host side
+  await libPeer();const p=this.peer=new Peer(PRE+this.code,OPTS);
+  p.on('open',()=>{$('netmsg').textContent='';if(!this.G)this.lobby()});
+  p.on('disconnected',()=>setTimeout(()=>{if(!p.destroyed)p.reconnect()},2000));
+  p.on('error',e=>{if(e.type=='unavailable-id'){p.destroy();if(this.G)setTimeout(()=>this.open(fail),4000);else{this.code=mk();this.open(fail)}}else if(!this.G&&!this.seats[1])fail(e.type=='network'?'Cannot reach the matchmaking server. Try again in a minute.':'Connection problem: '+e.type)});
+  p.on('connection',c=>{let id=null;
+   c.on('data',m=>{if(!m||typeof m!='object')return;
+    if(m.t=='join'&&!id){
+     const tok=String(m.token).slice(0,60);let s=this.seats.find(s=>s.token&&s.token==tok);
+     if(!s){if(this.G)return c.send({t:'no',msg:'That game has already started.'});if(this.seats.length>4)return c.send({t:'no',msg:'That room is full.'});
+      let n=0;while(this.seats.some(s=>s.id=='p'+n))n++;s={id:'p'+n,token:tok,name:String(m.name||'Friend').slice(0,14),ava:(m.ava|0)%7};this.seats.push(s)}
+     id=s.id;const old=this.conns[id];this.conns[id]=c;c.seen=Date.now();if(old&&old!==c)old.close();this.away(id,false);this.G?this.push():this.lobby();
+    }else if(id&&this.conns[id]===c){c.seen=Date.now();if(m.t=='do'&&this.G&&!P_(this.G,id).off)this.apply(id,m.a)}
+   });
+   c.on('close',()=>{if(id&&this.conns[id]===c){delete this.conns[id];this.gone(id)}});
+  });
+  setInterval(()=>{for(const id in this.conns){const c=this.conns[id];if(Date.now()-c.seen>20000){delete this.conns[id];c.close();this.gone(id)}else c.send({t:'hb'})}},4000);
+ },
+ gone(id){if(this.G)this.away(id,true,1);else{this.seats=this.seats.filter(s=>s.id!=id);this.lobby()}},
+ away(id,off,go){const p=this.G&&P_(this.G,id);if(p&&!!p.off!=off){p.off=off;if(go)this.push()}},
+ sub(id){const p=P_(this.G,id);p.off=!p.off;this.push()},
+ lobby(){const L={t:'lobby',code:this.code,seats:this.seats.map(({id,name,ava,bot})=>({id,name,ava,bot}))};for(const id in this.conns)this.conns[id].send(L);lobbyView(L,true)},
+ start(){seen=0;had.clear();shownWin=false;sel=info=null;const live=s=>s.bot||s.id=='p0'||this.conns[s.id];this.G=newGame(this.seats.map(s=>({...s,off:!live(s)})));this.push()},
+ apply(id,a){let e;try{e=act(this.G,id,a)}catch(x){e='That move did not work';console.error(x)}if(!e)this.push();else if(id=='p0')render()},
+ push(){const G=this.G;this.save();for(const id in this.conns)this.conns[id].send({t:'state',v:viewFor(G,id)});V=JSON.parse(JSON.stringify(viewFor(G,'p0')));render();
+  clearTimeout(this.timer);if(G.win)return;const auto=i=>{const p=P_(G,i);return p.bot||p.off},id=G.pend?Object.keys(G.pend.w).find(auto):auto(cur(G).id)?cur(G).id:null;
+  if(id)this.timer=setTimeout(()=>this.apply(id,bot(G,id)),window.JK_FAST||(G.pend?900:1500))},
+ async join(code,fail){ // guest side
+  this.host=false;this.code=code;await libPeer();if(this.peer)this.peer.destroy();const p=this.peer=new Peer(OPTS);let ok=false;
+  const again=()=>{if(this.peer!==p)return;p.destroy();if(ok||V){$('news').innerHTML='<span>Lost the host. Reconnecting...</span>';this.peer=null;setTimeout(()=>this.join(code,fail).catch(()=>{}),2500)}};
+  const give=setTimeout(()=>{if(!ok&&!V){p.destroy();fail('No answer from that room. If the code is right, one of you may be on a network that blocks direct connections; try mobile data.')}else if(!ok)again()},20000);
+  p.on('open',()=>{const c=this.up=p.connect(PRE+code,{reliable:true});let last=Date.now(),hb;
+   c.on('open',()=>{c.send({t:'join',name:me.name,ava:me.ava,token:me.token});hb=setInterval(()=>{if(this.peer!==p)return clearInterval(hb);if(Date.now()-last>20000){clearInterval(hb);again()}else c.send({t:'hb'})},4000)});
+   c.on('data',m=>{last=Date.now();ok=true;clearTimeout(give);
+    if(m.t=='no'){this.peer=null;p.destroy();store.del('seat');fail(m.msg)}
+    if(m.t=='lobby'){store.set('seat',code);lobbyView(m,false)}
+    if(m.t=='state'){if(V&&V.win&&!m.v.win){seen=0;had.clear();shownWin=false;sel=info=null}V=m.v;render()}});
+   c.on('close',()=>{clearInterval(hb);again()})});
+  p.on('error',e=>{clearTimeout(give);if(e.type=='peer-unavailable'&&!V){this.peer=null;p.destroy();fail('No room with that code. Check it, and that the host still has the page open.')}else if(V)again();else fail('Connection problem: '+e.type)});
+ },
+ send(m){try{this.up.send(m)}catch{}},close(){if(this.peer)this.peer.destroy()}
+};
+const mk=()=>[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
+const addBot=()=>{const used=NET.seats.map(s=>s.ava),a=[1,2,3,5,6,4,0].find(i=>!used.includes(i))??1;let n=0;while(NET.seats.some(s=>s.id=='p'+n))n++;NET.seats.push({id:'p'+n,name:AVN[a]+' bot',ava:a,bot:true})};
+function lobbyView(L,host){
+ show('lobby');const link=location.protocol.startsWith('http')?location.origin+location.pathname+'#'+L.code:'';
+ $('lobby').innerHTML=`<div><h2>${host?'Your room is open':'You are in'}</h2><div class="code">${esc(L.code)}</div>${host&&link?'<button class="b2" id="copy">Copy invite link</button>':''}${L.seats.map(s=>`<div class="seat"><span class="av">${ava(s.ava)}</span><b>${esc(s.name)}</b>${host&&s.id!='p0'?`<button class="b2" data-kick="${esc(s.id)}">Remove</button>`:''}</div>`).join('')}${host?`<div class="row"><button class="teal" id="addbot" ${L.seats.length>4?'disabled':''}>Add a bot</button><button id="start" style="flex:1" ${L.seats.length<2?'disabled':''}>${L.seats.length<2?'Waiting for friends':'Start the trip'}</button></div><p>Keep this page open while you play. Your browser runs the game for everyone.</p>`:'<p>Waiting for the host to start.</p>'}<button class="link" data-do="quit">Leave room</button></div>`;
+ if(!host)return;
+ if($('copy'))$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copy').textContent='Link copied'}catch{$('copy').textContent=link}};
+ $('addbot').onclick=()=>{addBot();NET.lobby()};$('start').onclick=()=>NET.start();
+ $('lobby').querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const id=b.dataset.kick,c=NET.conns[id];delete NET.conns[id];if(c){c.send({t:'no',msg:'The host removed you.'});setTimeout(()=>c.close(),300)}NET.seats=NET.seats.filter(s=>s.id!=id);NET.lobby()});
+}
+
+// ===== Home =====
+const fail=m=>{show('home');$('netmsg').textContent=m;$('host').disabled=$('join').disabled=false};
+const ready=()=>{me.name=$('nick').value.trim().slice(0,14)||AVN[me.ava];store.set('me',me)};
+const avs=()=>{$('avs').innerHTML=AVN.map((n,i)=>`<button data-av="${i}" aria-label="${n}" aria-pressed="${i==me.ava}">${ava(i)}</button>`).join('');$('avs').querySelectorAll('button').forEach(b=>b.onclick=()=>{me.ava=+b.dataset.av;avs()})};
+avs();$('nick').value=me.name;
+$('solo').innerHTML=[1,2,3,4].map(n=>`<button class="teal" data-n="${n}" aria-label="Play against ${n} bot${n>1?'s':''}" style="flex:1;padding:6px">${n}</button>`).join('');
+$('solo').querySelectorAll('button').forEach(b=>b.onclick=()=>{ready();NET.begin();for(let i=0;i<+b.dataset.n;i++)addBot();NET.start()});
+$('how').onclick=()=>{$('sheet').innerHTML=RULES+'<button class="b2" data-do="close">Close</button>';$('veil').hidden=false};
+const guard=f=>()=>{ready();$('host').disabled=$('join').disabled=true;$('netmsg').textContent='Connecting...';f().catch(e=>fail(e.message))};
+$('host').onclick=guard(()=>{NET.begin(mk());return NET.open(fail)});
+$('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{5}$/.test(c))return $('netmsg').textContent='Room codes are 5 letters.';guard(()=>NET.join(c,fail))()};
+$('code').onkeydown=e=>{if(e.key=='Enter')$('join').click()};
+const old=store.get('save');if(old&&old.G){$('resume').hidden=false;$('resume').onclick=()=>{NET.host=true;Object.assign(NET,old);me.name=old.seats[0].name;for(const p of NET.G.players)if(!p.bot&&p.id!='p0')p.off=true;seen=NET.G.seq;NET.push();if(NET.code&&!INAPP)NET.open(()=>{}).catch(()=>{})}}
+if(INAPP){$('host').disabled=$('join').disabled=$('code').disabled=true;$('netmsg').textContent='Online rooms work once this game is on its own web address. Bots work here now.'}
+else{const h=location.hash.slice(1).toUpperCase()||store.get('seat')||'';if(/^[A-Z]{5}$/.test(h)){$('code').value=h;$('netmsg').textContent='Room '+h+' is ready to join. Pick a name and press Join.'}}
+}
+</script></body></html>
