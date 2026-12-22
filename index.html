@@ -63,7 +63,7 @@ svg{display:block}[hidden]{display:none!important}
 .card.pick{outline:4px solid var(--red);transform:translateY(-6px)}.card.new{animation:pop .45s backwards}@keyframes pop{from{transform:translateY(60px) rotate(8deg);opacity:0}}
 #veil{position:fixed;inset:0;background:#22152acc;display:grid;place-items:end center;z-index:5}#sheet{background:var(--cream);width:100%;max-width:640px;max-height:88%;overflow-y:auto;border-radius:26px 26px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:14px;animation:up .2s}@keyframes up{from{transform:translateY(40px)}}
 .big{display:flex;gap:16px;align-items:flex-start}.big .card{font-size:clamp(12px,3.8vw,16px)}.big>div:last-child{flex:1;display:grid;gap:10px}.grid{display:flex;flex-wrap:wrap;gap:10px;font-size:9.5px}.opts{display:grid;gap:8px}.opts button{display:flex;gap:10px;align-items:center;text-align:left}.opts .av{width:36px;height:36px}
-ul{margin:0;padding-left:20px;display:grid;gap:6px}#log{display:grid;gap:4px;font-size:15px}
+.why{background:#ffe9a8;border-radius:14px;padding:10px 14px}ul{margin:0;padding-left:20px;display:grid;gap:6px}#log{display:grid;gap:4px;font-size:15px}
 #toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;background:#fff;color:var(--ink);border-radius:22px;padding:12px;width:min(270px,76vw);text-align:center;box-shadow:0 10px 0 #0003;animation:bam .3s}#toast svg{border-radius:14px;width:100%}#toast b{display:block;font-size:19px;line-height:1.15;margin-top:8px}@keyframes bam{from{transform:translate(-50%,-50%) scale(.5) rotate(-8deg)}}
 @media(min-width:900px){#hand{font-size:12.5px}#game{grid-template-columns:minmax(0,1fr)}#opps,#mid,#top,#bar{padding-inline:max(16px,calc(50vw - 600px))}#mine{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.slot{height:70px}#veil{place-items:center}#sheet{border-radius:26px}.grid{font-size:11px}}
 @media(max-height:640px){#hand{font-size:8.5px}}
@@ -94,7 +94,7 @@ const PLACE={
  cameron:['hl','Cameron Highlands',3],genting:['hl','Genting',3]
 };
 const ACT={
- toll:['Tol!',1,10,'Pick one of your regions. Every rival pays you its toll.'],
+ toll:['Tol!',1,10,'Needs at least one of your places on the table. Pick a region and every rival pays its toll. More places there means a bigger toll.'],
  saman:['Saman',3,3,'Slap one rival with a RM5 traffic fine.'],
  raya:['Duit Raya',2,3,'Every rival hands you RM2.'],
  teh:['Teh Tarik',1,8,'Refresh. Draw 3 cards.'],
@@ -418,7 +418,7 @@ const ACTICON=()=>pic({k:EVART[V.event]});
 
 function targets(c){ // what the player may choose for an action card: [html, move]
  const p=my(),o=V.players.filter(x=>x!==p),k=c.k,base={t:'play',id:c.id},who=(x,extra)=>`<span class="av">${ava(x.ava)}</span><span>${esc(x.name)}<br><span class="sm">${extra}</span></span>`;
- if(k=='toll')return Object.keys(REG).filter(r=>p.reg[r].length).map(r=>[`${REG[r].n}: RM${feeOf(V,p,r)} from each rival`,{...base,r}]);
+ if(k=='toll')return Object.keys(REG).filter(r=>p.reg[r].length).map(r=>[`Charge ${REG[r].n} toll: RM${feeOf(V,p,r)} from each rival`,{...base,r}]);
  if(k=='pasar')return Object.keys(REG).filter(r=>full(p,r)&&!p.mkt[r]).map(r=>[REG[r].n,{...base,r}]);
  if(k=='saman')return o.map(x=>[who(x,'Bank RM'+sum(x.bank)),{...base,to:x.id}]);
  if(k=='bawang')return o.filter(x=>x.hc).map(x=>[who(x,x.hc+' cards in hand'),{...base,to:x.id}]);
@@ -448,7 +448,7 @@ function sheet(){
    if(c.t=='place')b+=p.reg[c.r].length<REG[c.r].size?opt('Visit '+cardName(c),{t:'place',id:c.id}):'<p>You already filled this region. Places cannot be banked, so hold this one or throw it away when you are over 7 cards.</p>';
    if(c.t=='wild')b+=`<div class="opts">${Object.keys(REG).filter(r=>p.reg[r].length<REG[r].size).sort((a,b)=>p.reg[b].length-p.reg[a].length).map(r=>opt(`${REG[r].n} (${p.reg[r].length}/${REG[r].size})`,{t:'place',id:c.id,r},'teal')).join('')}</div>`;
    if(c.t=='act'&&c.k!='taknak'){
-    if(!legal(V,p,c))b+=`<p>${c.k=='toll'&&V.event=='banjir'?'Roads are flooded this round.':'Nothing to use this on right now.'}</p>`;
+    if(!legal(V,p,c))b+=`<p class="why"><b>Cannot play yet.</b> ${whyNot(c)}</p>`;
     else if(['rempit','swap','gajah'].includes(c.k)){
      const them=V.players.filter(x=>x!==p).map(x=>[x,Object.keys(REG).filter(r=>x.reg[r].length&&full(x,r)==(c.k=='gajah')).flatMap(r=>x.reg[r])]).filter(x=>x[1].length);
      b+=sel.card?`<h3>Now choose the place you give away</h3><div class="grid">${Object.keys(REG).filter(r=>!full(p,r)).flatMap(r=>p.reg[r]).map(m=>card(m,`data-act='${JSON.stringify({t:'play',id:c.id,to:sel.to,card:sel.card,mine:m.id})}'`)).join('')}</div>`
@@ -457,10 +457,14 @@ function sheet(){
    }
    if(['cash','act'].includes(c.t)&&!sel.card)b+=opt(`Bank it as RM${c.v}`,{t:'bank',id:c.id},c.t=='cash'?'':'b2');
   }
+  else if(!V.win)b+=`<p class="why"><b>Cannot play yet.</b> ${cur(V)!==p?`It is ${esc(cur(V).name)}'s turn.`:V.pend?'Waiting for another player to answer first.':'You have used all your moves. End your turn.'}</p>`;
   h=`<div class="big">${card(c)}<div><h2>${cardName(c)}</h2><p>${desc(c)}</p></div></div>${b}${close}`;
  }
  X.innerHTML=h;X.scrollTop=top;
 }
+const whyNot=c=>({toll:V.event=='banjir'?'Flash flood: toll roads are closed until next round. You can still bank it.':'You have no places on the table. Visit a place first, then charge the toll for its region.',
+ rempit:'No rival has a loose place to steal. Finished regions are safe.',swap:'You and a rival each need a place in an unfinished region.',bawang:'Every rival has an empty hand.',monyet:'Every rival has an empty bank.',
+ gajah:'No rival has a finished region.',pasar:'You need a finished region without a night market.'})[c.k]||'No target right now.';
 const desc=c=>c.t=='place'?`${REG[c.r].n} needs ${REG[c.r].size} places and earns ${REG[c.r].size} stars. Toll by places held: ${REG[c.r].fee.map(f=>'RM'+f).join(', ')}. Duplicates count.`:c.t=='wild'?'Stands in for any place. Needs at least one real place beside it to finish a region. Moves between your regions for free on your turn.':c.t=='cash'?'Bank it so you can pay tolls and fines without losing places.':ACT[c.k][3];
 const RULES=`<h2>How to play</h2><p><b>Goal:</b> first to 8 stars. A finished region gives one star per place it needs, plus one for a night market.</p><ul><li>Draw 2 cards at the start of your turn, or 5 if your hand is empty.</li><li>Make up to 3 moves: visit a place, play an action, or bank a money or action card. The very first turn gets 2 moves.</li><li>Places and Backpackers can never go in the bank. They only go on the table.</li><li>Payments come from your bank or your places. No change is given. If you are broke, you pay what you have.</li><li>Places you pay go straight into the receiver's regions.</li><li>End your turn with at most 7 cards.</li><li>Every round after the first brings new conditions, such as a flood that closes the toll roads.</li><li>If nobody reaches 8 stars by the end of round ${LAST}, most stars wins.</li></ul><h3>Action cards</h3><ul>${Object.values(ACT).map(a=>`<li><b>${a[0]}</b> ${a[3]}</li>`).join('')}</ul>`;
 
