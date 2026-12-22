@@ -52,7 +52,7 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 .opp>div:first-child{gap:6px}.opp .st{padding:1px 6px;font-size:16px}.st{margin-left:auto;background:var(--sun);border-radius:10px;padding:1px 8px;font:800 17px Archivo,Arial,sans-serif;color:var(--ink);flex:none}
 .pips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;min-height:14px}.pip{display:flex;gap:2px;padding:2px;border-radius:5px;background:#efe7dc}.pip.f{background:var(--sun)}.pip i{width:9px;height:10px;border-radius:2px;background:#d6cabb}
 #mid{overflow-y:auto;padding:4px 12px 10px}#mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
-#news{display:flex;gap:10px;align-items:center;background:#0b7f80;border-radius:14px;padding:6px 12px;margin-bottom:8px;min-height:48px;font-size:15px}#news .th{width:52px;border-radius:8px;overflow:hidden;flex:none}#news button{margin-left:auto;flex:none}
+#news{display:flex;gap:10px;align-items:center;background:#0b7f80;border-radius:14px;padding:6px 12px;margin-bottom:8px;min-height:48px;font-size:15px}#news .th{width:52px;border-radius:8px;overflow:hidden;flex:none}#news button{margin-left:auto;flex:none}.lk{margin-left:auto;flex:none;display:grid;justify-items:end;gap:2px}.link.new{background:var(--sun);color:var(--ink);text-decoration:none;border-radius:10px;padding:3px 9px}.rn{justify-content:space-between}.rn .b2{min-width:52px}.rn .b2:disabled{opacity:.3}.rp{background:#fff;border-radius:14px;padding:10px 12px}.rp .row{flex-wrap:nowrap}.rp .av{width:34px;height:34px;flex:none}.rp .row b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rp ul{margin:6px 0 0;padding-left:20px;font-size:15px}.rp p{font-size:15px;color:var(--soft);margin-top:4px}.df{font-size:14px;font-weight:800;white-space:nowrap;background:#f1e8d8;border-radius:9px;padding:3px 8px}.df i{font-style:normal;font-weight:600}.df.more{background:#d5efdc;color:#17633a}.df.less{background:#fbdcdc;color:#a01f35}
 .reg{background:var(--cream);color:var(--ink);border-radius:16px;overflow:hidden;border:3px solid var(--cream)}.reg.f{border-color:var(--sun)}
 .reg h3{display:flex;justify-content:space-between;color:#fff;padding:5px 9px 3px;font-size:15px}.slots{display:flex;gap:4px;padding:5px}.slot{flex:1;height:52px;border-radius:8px;overflow:hidden;background:#efe4d0;padding:0;min-height:0;box-shadow:none}.slot svg,.slot img{width:100%;height:100%}.slot.sp{flex:.45;outline:2px dashed #b9a98d;outline-offset:-2px}.slot.sp>*{opacity:.45}
 .reg p{font-size:13px;padding:0 8px 5px;color:var(--soft)}.none{grid-column:1/-1;text-align:center;padding:18px;border:2px dashed #ffffff88;border-radius:16px}
@@ -169,12 +169,16 @@ function newGame(list,rule){
  const s={rule:okRule(rule),players:list.map(p=>({id:p.id,name:p.name,ava:p.ava,bot:!!p.bot,off:!!p.off,hand:[],bank:[],mkt:{},reg:Object.fromEntries(Object.keys(REG).map(r=>[r,[]]))})),
   deck:null,disc:[],turn:Math.random()*list.length|0,first:0,round:1,event:'cerah',left:0,evd:shuffle(Object.keys(EVENT).filter(k=>k!='cerah')),pend:null,log:[],seq:0,win:null};
  s.deck=makeDeck();s.first=s.turn;for(const p of s.players)draw(s,p,p===cur(s)?3:5); // going first is an edge, so start two cards down
+ s.rl=[];s.rb=tally(s);
  startTurn(s);return s;
 }
 function refill(s){ // the draw pile is empty: shuffle the whole used pile back in
  if(s.deck.length||!s.disc.length)return;s.deck=shuffle(s.disc);s.disc=[];say(s,null,'Draw pile empty. '+s.deck.length+' used cards shuffled back in.','mix')}
 function draw(s,p,n){while(n--){refill(s);if(!s.deck.length)return;p.hand.push(s.deck.pop());refill(s)}}
-function say(s,p,txt,k){s.log.push({n:++s.seq,p:p&&p.id,txt,k});if(s.log.length>40)s.log.shift()}
+// round recap: what everyone did, and how stars and money changed since the round began
+const tally=s=>Object.fromEntries(s.players.map(p=>[p.id,[score(s,p),sum(p.bank)]]));
+function closeRound(s){const now=tally(s),was=s.rb||now;s.recap={r:s.round,log:s.rl||[],was,now};s.rl=[];s.rb=now}
+function say(s,p,txt,k){(s.rl=s.rl||[]).push({p:p&&p.id,txt});s.log.push({n:++s.seq,p:p&&p.id,txt,k});if(s.log.length>40)s.log.shift()}
 function startTurn(s){
  const p=cur(s);s.left=MOVES;
  draw(s,p,p.hand.length?(s.event=='durian'?3:2):5);
@@ -186,7 +190,7 @@ function nextEvent(s){ // conditions are a small shuffled deck too: each comes u
 function nextTurn(s){
  s.turn=(s.turn+1)%s.players.length;
  if(s.turn==s.first){
-  s.round++;
+  closeRound(s);s.round++;
   if(s.round>LAST){const b=[...s.players].sort((a,b)=>score(s,b)-score(s,a)||stars(b)-stars(a)||sum(assets(b))-sum(assets(a)))[0];s.win=b.id;say(s,b,'is ahead at sunset and wins');return}
   if(s.rule.ev){s.event=nextEvent(s);
   say(s,null,EVENT[s.event][0]+'. '+EVENT[s.event][1],'event')}
@@ -196,7 +200,7 @@ function nextTurn(s){
 function tidy(s){
  if(!s.win)refill(s);
  for(const p of s.players)for(const r in p.mkt)if(!full(p,r)){s.disc.push(p.mkt[r]);delete p.mkt[r]}
- if(!s.win)for(const p of [cur(s),...s.players])if(score(s,p)>=(s.rule||RULE).n){s.win=p.id;s.pend=null;say(s,p,'wins with '+ruleTxt({k:(s.rule||RULE).k,n:score(s,p)}));break}
+ if(!s.win)for(const p of [cur(s),...s.players])if(score(s,p)>=(s.rule||RULE).n){s.win=p.id;s.pend=null;say(s,p,'wins with '+ruleTxt({k:(s.rule||RULE).k,n:score(s,p)}));closeRound(s);break}
  if(s.pend&&!Object.keys(s.pend.w).length)s.pend=null;
 }
 const pull=(a,id)=>{const i=a.findIndex(c=>c.id==id);return i<0?null:a.splice(i,1)[0]};
@@ -301,7 +305,7 @@ function reply(s,p,a){
 }
 function viewFor(s,pid){ // hides what this player must not see
  const w=s.pend&&s.pend.w[pid],peek=w&&w.need=='pick'?w.from:0;
- return{you:pid,rule:okRule(s.rule),turn:s.turn,round:s.round,event:s.event,left:s.left,log:s.log,win:s.win,deck:s.deck.length,disc:s.disc.map(({t,k,r,v})=>({t,k,r,v})),pend:s.pend,
+ return{you:pid,rule:okRule(s.rule),turn:s.turn,round:s.round,recap:s.recap,event:s.event,left:s.left,log:s.log,win:s.win,deck:s.deck.length,disc:s.disc.map(({t,k,r,v})=>({t,k,r,v})),pend:s.pend,
   players:s.players.map(p=>({...p,hc:p.hand.length,hand:p.id==pid||p.id==peek||s.win?p.hand:null}))};
 }
 function suggestPay(p,due){ // cheapest sensible payment: bank first, then spares, then loose places
@@ -510,6 +514,12 @@ const pips=p=>Object.keys(REG).filter(r=>p.reg[r].length).map(r=>`<span class="p
 const regs=p=>Object.keys(REG).filter(r=>p.reg[r].length).map(r=>`<div class="reg ${full(p,r)?'f':''}"><h3 style="background:${REG[r].c}"><span>${REG[r].n}</span>${frac(count(p,r))}</h3><div class="slots">${laid(p,r).map(c=>`<button class="slot${isSpare(p,r,c)?' sp':''}" data-see="${c.id}" aria-label="${cardName(c)}">${pic(c)}</button>`).join('')+'<span class="slot"></span>'.repeat(Math.max(0,REG[r].size-p.reg[r].length))}</div><p>Toll RM${feeOf(V,p,r)}${p.mkt[r]?', night market':''}</p></div>`).join('');
 const my=()=>P_(V,V.you),nm=p=>p?(p.id==V.you?'You':esc(p.name)):'';
 const line=l=>{const p=V.players.find(p=>p.id==l.p);return(p?`<b>${esc(p.name)}</b> `:'')+esc(l.txt)};
+// recaps of finished rounds, kept on this phone so you can flip back through them
+let recaps={},recapAt=0,recapNew=false;
+const keepRecap=()=>{const c=V.recap;if(!c||V.round<Math.max(0,...Object.keys(recaps))){recaps={};recapNew=false}if(c&&!recaps[c.r]){recaps[c.r]=c;recapNew=true}};
+const recapView=c=>{const step=(a,b,u)=>`${u}${a}${a==b?'':` <i>to</i> ${u}${b}`}`,up=(a,b)=>b>a?'more':b<a?'less':'';
+ return`<div class="row rn"><button class="b2" data-do="rprev" aria-label="Earlier round" ${recaps[c.r-1]?'':'disabled'}>&lt;</button><h2>Round ${c.r}</h2><button class="b2" data-do="rnext" aria-label="Later round" ${recaps[c.r+1]?'':'disabled'}>&gt;</button></div>${V.players.map(p=>{const a=c.was[p.id]||[0,0],b=c.now[p.id]||a,l=c.log.filter(x=>x.p==p.id);
+  return`<div class="rp"><div class="row"><span class="av">${head(p)}</span><b>${esc(p.name)}</b><span class="df ${up(a[0],b[0])}">${step(a[0],b[0],'★ ')}</span><span class="df ${up(a[1],b[1])}">${step(a[1],b[1],'RM')}</span></div>${l.length?`<ul>${l.map(x=>`<li>${esc(x.txt[0].toUpperCase()+x.txt.slice(1))}</li>`).join('')}</ul>`:'<p>No moves.</p>'}</div>`}).join('')}`};
 const backs=n=>`<span class="backs" aria-hidden="true">${'<i></i>'.repeat(Math.min(n,7))}</span>`;
 let PICS={};const okPic=x=>typeof x=='string'&&x.length<30000&&/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(x)?x:null;
 const head=o=>okPic(PICS[o.id])?`<img src="${PICS[o.id]}" alt="" style="background:${AVC[(o.ava|0)%7]}">`:ava(o.ava);
@@ -524,12 +534,12 @@ for(const t of[window,window.visualViewport])if(t)for(const n of['scroll','resiz
 for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>{if(document.documentElement.classList.contains('in'))e.preventDefault()},{passive:false}); // iPhone pinch, table only
 
 function render(){
- if(!V)return;show('game');if(V.clock!=null&&V.at!==1){endAt=Date.now()+V.clock;V={...V,at:1}}const was=spots(),before=prev,p=my(),c=cur(V),mine=c===p,w=V.pend&&V.pend.w[V.you],ev=EVENT[V.event];
+ if(!V)return;show('game');keepRecap();if(V.clock!=null&&V.at!==1){endAt=Date.now()+V.clock;V={...V,at:1}}const was=spots(),before=prev,p=my(),c=cur(V),mine=c===p,w=V.pend&&V.pend.w[V.you],ev=EVENT[V.event];
  $('top').innerHTML=`<div>${V.rule.ev?`<b>${ev[0]}</b><p>Round ${V.round} of ${LAST}. ${ev[1]}</p>`:`<b>Round ${V.round}</b><p>of ${LAST}</p>`}</div><button class="b2" data-do="mute">${mute?'Sound off':'Sound on'}</button><button class="b2" data-do="menu">Menu</button>`;
 const last=V.log[V.log.length-1];
  $('opps').innerHTML=V.players.filter(o=>o!==p).map(o=>`<button class="opp ${o===c?'on':''}" data-opp="${o.id}"><div><span class="av">${head(o)}</span><b>${esc(o.name)}</b><small><span>${o.off?'away, ':''}${o.hc} cards</span> <span>RM${sum(o.bank)}</span></small><span class="st">${badge(o)}</span></div><div class="pips">${pips(o)}</div></button>`).join('');
  const top=V.disc[V.disc.length-1];$('piles').innerHTML=`<span class="pl"><span class="cb" id="deckp"><b>${V.deck}</b></span>Draw pile</span><span class="pl"><span class="up" id="usedp">${top?pic(top):''}</span>Used</span>`;
- $('news').innerHTML=last?`<span>${line(last)}</span><button class="link" data-do="log">History</button>`:'<span>Game on.</span>';
+ $('news').innerHTML=last?`<span>${line(last)}</span><span class="lk">${V.recap?`<button class="link${recapNew?' new':''}" data-do="recap" aria-label="Round ${V.recap.r} recap">Recap</button>`:''}<button class="link" data-do="log">History</button></span>`:'<span>Game on.</span>';
  $('mine').innerHTML=regs(p);
  const wait=V.pend?Object.keys(V.pend.w).map(i=>nm(P_(V,i))).join(', '):'';
  const T=V.clock!=null?' <span class="sec"></span>':'';
@@ -573,12 +583,13 @@ function autoEnd(){
  autoEnd.n=3;cd(3);ae=setInterval(()=>{autoEnd.n--;cd(autoEnd.n);if(autoEnd.n>0)return;clearInterval(ae);ae=0;if(due()){send({t:'end'});setTimeout(autoEnd,2500)}},1000);
 }
 function sheet(){
- const on=!!(sel||info);$('veil').hidden=!on;autoEnd();if(!on)return;const p=my(),X=$('sheet'),top=X.scrollTop,mine=cur(V)===p&&!V.pend&&V.left>0&&!V.win,close='<button class="b2" data-do="close">Close</button>';let h='';
+ if(V.win&&shownWin&&!info)info='win';const on=!!(sel||info);$('veil').hidden=!on;autoEnd();if(!on)return;const p=my(),X=$('sheet'),top=X.scrollTop,mine=cur(V)===p&&!V.pend&&V.left>0&&!V.win,close='<button class="b2" data-do="close">Close</button>';let h='';
  if(info){
   if(info=='rules')h=RULES(V.rule)+close;
+  if(info=='recap'&&recaps[recapAt])h=recapView(recaps[recapAt])+(V.win?'<button class="b2" data-do="towin">Back</button>':close);
   if(info=='log')h=`<h2>History</h2><div id="log">${[...V.log].reverse().map(l=>`<p>${line(l)}</p>`).join('')}</div>${close}`;
   if(info=='menu')h=`<h2>Menu</h2><button class="teal" data-do="rules">How to play</button><button data-do="quit">Leave game</button>${close}`;
-  if(info=='win'){const a=[...V.players].sort((a,b)=>(b.id==V.win)-(a.id==V.win)||score(V,b)-score(V,a));h=`<h2>${V.win==V.you?'You win! Sapu semua!':esc(a[0].name)+' wins!'}</h2>${a.map(x=>`<div class="seat"><span class="av">${head(x)}</span><b>${esc(x.name)}</b><span class="st">${badge(x)}</span></div>`).join('')}${NET.host?setBox()+'<button data-do="again">Play again</button>':'<p>The host can start another game.</p>'}<button class="b2" data-do="quit">Leave</button>`}
+  if(info=='win'){const a=[...V.players].sort((a,b)=>(b.id==V.win)-(a.id==V.win)||score(V,b)-score(V,a));h=`<h2>${V.win==V.you?'You win! Sapu semua!':esc(a[0].name)+' wins!'}</h2>${a.map(x=>`<div class="seat"><span class="av">${head(x)}</span><b>${esc(x.name)}</b><span class="st">${badge(x)}</span></div>`).join('')}${NET.host?setBox()+'<button data-do="again">Play again</button>':'<p>The host can start another game.</p>'}${V.recap?'<button class="b2" data-do="recap">Last round recap</button>':''}<button class="b2" data-do="quit">Leave</button>`}
   if(info.opp){const o=P_(V,info.opp),own=o===p,pl=Object.values(o.reg).flat();h=`<div class="row"><span class="av">${head(o)}</span><h2 style="flex:1">${own?'Your table':esc(o.name)}</h2><span class="st">${badge(o)}</span></div>${own?'':`<div class="row">${backs(o.hc)}<span>${o.hc} card${o.hc==1?'':'s'} in hand, face down</span></div>`}${o.bank.length?`<div class="pgs">${group('',`RM${sum(o.bank)}`,'',[...o.bank].sort((a,b)=>b.v-a.v).map(c=>card(c,`data-see="${c.id}"`)).join(''))}</div>`:'<p>Bank is empty.</p>'}${pl.length?byReg(o,pl,c=>card(c,`data-see="${c.id}"`)):'<p>No places yet.</p>'}${NET.host&&!o.bot&&!own?`<button class="b2" data-do="sub">${o.off?'Give the seat back':'Let a bot play for them'}</button>`:''}${close}`}
   if(info.see){const c=V.players.flatMap(assets).find(c=>c.id==info.see);if(!c){info=null;return sheet()}const own=whereReg(p,c.id);h=`<div class="big">${card(c)}<div><h2>${cardName(c)}</h2><p>${desc(c)}</p></div></div>${own&&c.t=='wild'&&cur(V)===p&&!V.pend&&room(p,c).some(r=>r!=own)?`<h3>Move for free to</h3><div class="opts">${room(p,c).filter(r=>r!=own).map(r=>`<button class="teal" data-act='${JSON.stringify({t:'move',id:c.id,r})}'>${REG[r].n} (${p.reg[r].length}/${REG[r].size})</button>`).join('')}</div>`:''}${close}`}
  }else if(sel.k=='w'){
@@ -645,6 +656,7 @@ document.addEventListener('click',e=>{
  else if(d.do){const k=d.do;
   if(k=='close'){sel=info=null;if(V)sheet();else $('veil').hidden=true}
   if(['menu','log','rules'].includes(k)){info=k;sheet()}
+  if(k=='towin'){info='win';sheet()}if(k=='recap'){recapAt=V.recap.r;recapNew=false;info=k;$('sheet').scrollTop=0;render();$('sheet').scrollTop=0}if(k=='rprev'||k=='rnext'){recapAt+=k=='rnext'?1:-1;$('sheet').scrollTop=0;sheet()}
   if(k=='mute'){mute=!mute;store.set('mute',mute);render()}
   if(k=='end')send({t:'end'});if(k=='ok')send({t:'reply',ok:1});if(k=='nope')send({t:'reply',nope:1});
   if(k=='pay')send({t:'reply',pay:[...picks]});if(k=='discard')send({t:'reply',discard:[...picks]});
