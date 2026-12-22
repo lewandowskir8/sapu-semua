@@ -78,6 +78,7 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 .pgs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}.pg{background:#fff;border-radius:16px;overflow:hidden;border:3px solid #fff}.pg.ful{border-color:var(--sun)}.pg.bad{border-color:var(--red)}.pg h3{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:6px 12px 3px}.pg .num{font-size:22px;white-space:nowrap}.pg p{font-size:14px;padding:6px 12px 0}.pg.bad p b{color:var(--red)}.pg .grid{padding:12px}
 .paid{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:14px;padding:8px 14px;position:sticky;top:-20px;z-index:2}.paid b{font-size:21px}
 .cns{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.cn{display:flex;align-items:center;gap:6px;background:#fff;border-radius:10px;padding:6px 10px;font-size:14px}.cn i{width:10px;height:18px;border-radius:3px;flex:none}.cn span{flex:1;line-height:1.15}.cn b{font-size:20px;line-height:1}.cn.z{opacity:.55}
+.opts .sm{color:inherit;opacity:.92}
 .why{background:#ffe9a8;border-radius:14px;padding:10px 14px}ul{margin:0;padding-left:20px;display:grid;gap:6px}#log{display:grid;gap:4px;font-size:15px}
 #clock{position:fixed;top:0;left:0;height:6px;background:var(--sun);z-index:8;transition:width .25s linear}#clock.low{background:#ff5a6e}.sec{display:inline-block;min-width:2.2em;font-variant-numeric:tabular-nums}
 #toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;background:#fff;color:var(--ink);border-radius:22px;padding:12px;width:min(270px,76vw);text-align:center;box-shadow:0 10px 0 #0003;animation:bam .3s}#toast svg,#toast img{border-radius:14px;width:100%;aspect-ratio:4/3}#toast b{display:block;font-size:19px;line-height:1.15;margin-top:8px}@keyframes bam{from{transform:translate(-50%,-50%) scale(.5) rotate(-8deg)}}
@@ -113,7 +114,7 @@ const PLACE={
 const ACT={
  toll:['Tol!',1,10,'Every rival pays the toll for one of your regions.'],
  saman:['Saman',3,3,'Fine one rival RM5.'],
- raya:['Duit Raya',2,3,'Every rival hands you RM2.'],
+ sapu:['Sapu Semua!',5,2,'Take a whole finished region from a rival. Your entire bank goes to them. Needs RM5 or more in your bank.'],
  teh:['Teh Tarik',1,8,'Draw 3 cards.'],
  rempit:['Mat Rempit',3,4,'Steal one place. Finished regions are safe.'],
  bawang:['Makcik Bawang',3,3,"See a rival's hand. Take one card."],
@@ -121,7 +122,7 @@ const ACT={
  monyet:['Monyet',2,3,"Take the biggest card in a rival's bank."],
  gajah:['Gajah',4,3,"Break a rival's finished region. One place goes back to their hand."],
  pasar:['Pasar Malam',3,3,'+RM3 toll on a finished region.'],
- taknak:['Tak Nak!',4,5,'Cancel an action against you.']
+ taknak:['Tak Nak!',4,6,'Cancel an action against you.']
 };
 const EVENT={
  cerah:['Clear skies','No special rule this round.'],
@@ -129,7 +130,7 @@ const EVENT={
  banjir:['Flash flood','Roads closed. No Tol! cards this round.'],
  durian:['Durian season','Draw 3 cards at the start of your turn.'],
  jem:['Massive jam','Nobody gets through. No Mat Rempit or Tukar Tempat this round.'],
- gaji:['Payday','Everyone has cash. Saman and Duit Raya collect RM2 more this round.']
+ gaji:['Payday','Everyone has cash. Saman collects RM2 more this round.']
 };
 const MOVES=3,HAND=7,LAST=20;
 const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -196,6 +197,7 @@ function legal(s,me,c){ // can this action card be played at all right now?
   case'rempit':return s.event!='jem'&&o.some(loose);case'swap':return s.event!='jem'&&o.some(loose)&&loose(me);
   case'bawang':return o.some(p=>p.hand?p.hand.length:p.hc);case'monyet':return o.some(p=>p.bank.length);
   case'gajah':return o.some(p=>Object.keys(REG).some(r=>full(p,r)));
+  case'sapu':return sum(me.bank)>=5&&o.some(p=>Object.keys(REG).some(r=>full(p,r)&&!full(me,r)));
   case'pasar':return Object.keys(REG).some(r=>full(me,r)&&!me.mkt[r]);case'taknak':return false}
  return true;
 }
@@ -225,10 +227,9 @@ function act(s,pid,a){ // returns an error string, or nothing when the move is d
  if(a.t!='play'||c.t!='act')return'Cannot play that';
  if(!legal(s,p,c))return'No valid target';
  const to=P_(s,a.to),others=s.players.filter(o=>o!==p),k=c.k;let w={},d={};
- if(['saman','rempit','swap','bawang','monyet','gajah'].includes(k)&&(!to||to===p))return'Pick a rival';
+ if(['saman','rempit','swap','bawang','monyet','gajah','sapu'].includes(k)&&(!to||to===p))return'Pick a rival';
  if(k=='toll'){if(!REG[a.r]||!p.reg[a.r].length)return'Pick a region';const f=feeOf(s,p,a.r);others.forEach(o=>w[o.id]={need:'pay',due:f});d.txt='collects RM'+f+' toll for '+REG[a.r].n}
  const xtra=s.event=='gaji'?2:0;
- if(k=='raya'){others.forEach(o=>w[o.id]={need:'pay',due:2+xtra});d.txt='collects RM'+(2+xtra)+' duit raya from everyone'}
  if(k=='saman'){w[to.id]={need:'pay',due:5+xtra};d.txt='fines '+to.name+' RM'+(5+xtra)}
  if(k=='rempit'||k=='swap'||k=='gajah'){
   const r=whereReg(to,a.card);if(!r)return'Pick a place';
@@ -237,9 +238,10 @@ function act(s,pid,a){ // returns an error string, or nothing when the move is d
   if(k=='swap'){const m=whereReg(p,a.mine);if(!m||full(p,m))return'Pick one of your places';d.mine=a.mine}
   d.txt=k=='rempit'?'zooms in on '+to.name+"'s "+nm:k=='swap'?'wants to swap for '+to.name+"'s "+nm:'sends an elephant to '+to.name+"'s "+REG[r].n;
  }
+ if(k=='sapu'){const r=whereReg(to,a.card);if(!r||!full(to,r))return'Pick a finished region';if(full(p,r))return'You already finished that region';d.r=r;d.txt='wants to sweep up all of '+to.name+"'s "+REG[r].n+' for RM'+sum(p.bank)}
  if(k=='bawang'){if(!to.hand.length)return'Their hand is empty';d.txt='gossips about '+to.name}
  if(k=='monyet'){if(!to.bank.length)return'Their bank is empty';d.txt='sets a monkey on '+to.name}
- if(['rempit','swap','bawang','monyet','gajah'].includes(k))w[to.id]={need:'ok'};
+ if(['rempit','swap','bawang','monyet','gajah','sapu'].includes(k))w[to.id]={need:'ok'};
  if(k=='pasar'){if(!REG[a.r]||!full(p,a.r)||p.mkt[a.r])return'Pick a finished region';d.txt='opens a night market in '+REG[a.r].n}
  if(k=='teh')d.txt='orders teh tarik and draws 3';
  pull(p.hand,c.id);s.left--;if(k=='pasar')p.mkt[a.r]=c;else s.disc.push(c);
@@ -257,6 +259,9 @@ function settle(s,o){ // the target did not cancel
  if(k=='rempit')gain(p,pullReg(o,d.card));
  if(k=='swap'){const x=pullReg(o,d.card),y=pullReg(p,d.mine);gain(p,x);gain(o,y)}
  if(k=='gajah')o.hand.push(pullReg(o,d.card));
+ if(k=='sapu'){ // the region and its night market move over, the sweeper's bank goes the other way
+  p.reg[d.r].push(...o.reg[d.r].splice(0));if(o.mkt[d.r]){p.mkt[d.r]=o.mkt[d.r];delete o.mkt[d.r]}
+  o.bank.push(...p.bank.splice(0));say(s,p,'sweeps up '+REG[d.r].n+' from '+o.name,'sapu')}
  if(k=='monyet'){const b=[...o.bank].sort((a,b)=>b.v-a.v)[0];p.bank.push(pull(o.bank,b.id));say(s,p,'gets RM'+b.v+' from '+o.name,'cash')}
  if(k=='bawang')w[src]={need:'pick',from:o.id};
 }
@@ -312,6 +317,7 @@ function bot(s,pid){ // one move for a computer player
  if(pl)return{t:'place',id:pl.id};
  if(c=h.find(c=>c.t=='wild')){const r=Object.keys(REG).filter(r=>need(r)>0&&p.reg[r].length).sort((a,b)=>need(a)-need(b)||REG[b].size-REG[a].size)[0];if(r)return{t:'place',id:c.id,r}}
  if(c=f('pasar'))return{t:'play',id:c.id,r:Object.keys(REG).find(r=>full(p,r)&&!p.mkt[r])};
+ if(c=f('sapu')){const L=[];for(const x of o)for(const r in REG)if(full(x,r)&&!full(p,r))L.push([x,r,REG[r].size]);L.sort((a,b)=>b[2]-a[2]);if(sum(p.bank)<14||stars(p)+L[0][2]>=s.rule.n)return{t:'play',id:c.id,to:L[0][0].id,card:L[0][0].reg[L[0][1]][0].id}}
  if(c=f('gajah')){const t=o.find(x=>stars(x)>1),r=Object.keys(REG).find(r=>full(t,r));return{t:'play',id:c.id,to:t.id,card:t.reg[r][0].id}}
  if((c=f('teh'))&&h.length<8)return{t:'play',id:c.id};
  const loot=[];for(const x of o)for(const r in REG)if(!full(x,r))for(const q of x.reg[r])if(q.t=='place'&&need(r)>0)loot.push({x,q,n:need(r)});
@@ -325,7 +331,6 @@ function bot(s,pid){ // one move for a computer player
  if(c=f('monyet'))return{t:'play',id:c.id,to:[...o].sort((a,b)=>Math.max(0,...b.bank.map(q=>q.v))-Math.max(0,...a.bank.map(q=>q.v)))[0].id};
  if(c=f('toll')){const r=Object.keys(REG).sort((a,b)=>feeOf(s,p,b)-feeOf(s,p,a))[0];if(feeOf(s,p,r)>1)return{t:'play',id:c.id,r}}
  if(c=f('saman'))return{t:'play',id:c.id,to:o[0].id};
- if(c=f('raya'))return{t:'play',id:c.id};
  if(c=h.find(c=>c.t=='cash')||(sum(p.bank)<6||h.length>5)&&h.find(c=>c.t=='act'&&c.k!='taknak'))return{t:'bank',id:c.id};
  return{t:'end'};
 }
@@ -385,7 +390,7 @@ const ART={
  wild:()=>sky('x')+cloud(20,20,.8)+palm(104,84,1.5)+D('M0 90V74Q60 62 120 76V90Z','#ffb65c')+R(36,44,48,34,'#3f9e8c',9)+S.tapir(60,56,1.5,L('M12 4L22-6','#35313f',5)+R(17,-16,10,12,'#fff',1.5)+R(18,-15,8,6,'#7fdcf0'))+D('M41 28Q60 12 79 28Q60 22 41 28Z','#c9743a')+E(60,25,22,3.6,'#e59a55'),
  toll:()=>sky('x')+R(0,68,120,22,'#6d6677')+[4,34,64,94].map(x=>R(x,78,18,2.6,'#fff')).join('')+R(8,20,104,11,'#2f7fd0',3)+R(8,28,104,3,'#ffcf3f')+R(20,31,20,40,'#fff',2)+R(23,37,14,13,'#bfe9f7',2)+S.tapir(30,48,.38)+R(23,50,14,3,'#fff')+L('M42 56L92 40','#fff',5)+L('M50 53.500L58 51M68 47.700L76 45','#e8344e',5)+C(42,57,4,'#e8344e')+G(86,72,1.05,D('M-20 0Q-20-10-10-10L-6-19H9L14-10Q20-9 20 0Z','#ff7fa3')+R(-3,-17,6,7,'#d9f3fb',1)+R(5,-17,5,7,'#d9f3fb',1)+C(-11,1,4.4,'#3a2333')+C(11,1,4.4,'#3a2333')+face(0,-4.500,.85)),
  saman:()=>sky('x')+`<g transform="rotate(-7 60 46)">`+R(36,8,48,72,'#fff',3)+R(36,8,48,13,'#e8344e',3)+[27,33,39].map((y,i)=>R(42,y,36-i*8,2.4,'#d3cbd6',1)).join('')+face(60,52,1.7)+L('M50 46L55 48M70 46L65 48','#3a2333',1.6)+[0,1,2,3,4,5].map(i=>C(40+i*8,80,3.4,'url(#s-x)')).join('')+'</g>'+G(94,68,1,`<g transform="rotate(28)">`+R(-3,-26,6,28,'#2f7fd0',2)+D('M-3 2H3L0 9Z','#3a2333')+R(-3,-28,6,5,'#ffcf3f',2)+'</g>'),
- raya:()=>sky('x')+[[14,20],[104,56],[20,72]].map(([x,y])=>D(`M${x} ${y-6}L${x+1.6} ${y-1.600}L${x+6} ${y}L${x+1.6} ${y+1.6}L${x} ${y+6}L${x-1.6} ${y+1.6}L${x-6} ${y}L${x-1.6} ${y-1.6}Z`,'#fff')).join('')+`<g transform="rotate(12 76 46)">`+R(62,18,32,52,'#ffcf3f',4)+'</g>'+`<g transform="rotate(-8 50 48)">`+R(40,8,26,20,'#8fd0f0',2)+R(33,18,38,58,'#1fa06a',5)+D('M33 22L52 40L71 22V18H33Z','#17855a')+C(52,37,4.4,'#ffcf3f')+face(52,56,1.6)+'</g>',
+ sapu:()=>R(0,0,120,90,'#ffc800')+[...Array(10)].map((_,i)=>`<path d="M46 52L${46+130*Math.cos(i*.6283)} ${52+130*Math.sin(i*.6283)}L${46+130*Math.cos(i*.6283+.3)} ${52+130*Math.sin(i*.6283+.3)}Z" fill="#ffd84a"/>`).join('')+E(62,83,54,5,'#d9a400')+[[78,66,'#e8344e',.9,14],[96,54,'#2f7fd0',.8,28],[104,76,'#1fa06a',.75,-12],[88,36,'#ff7fa3',.6,40]].map(([x,y,c,s,a])=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">`+R(-10,-8,20,17,'#fff6df',1)+D('M-13-8L0-20L13-8Z',c)+R(-3,0,6,9,'#7a4a28',1)+face(0,-3,.6)+'</g>').join('')+L('M66 78q6-5 11 0M58 70q4-6 9-3','#fff',3)+'<g transform="rotate(24 40 50)">'+R(37,-14,6,62,'#a8683a',3)+R(30,44,20,8,'#d92f4b',3)+D('M30 51H50L60 80Q40 88 20 80Z','#e9b44c')+L('M33 56L27 79M40 56V82M47 56L53 79','#b9812a',1.6)+face(40,66,1.3)+'</g>',
  teh:()=>sky('x')+R(0,72,120,18,'#c9743a')+R(0,72,120,3,'#e59a55')+G(60,46,1,D('M-20-26H20L16 28H-16Z','#ffffff88')+D('M-18.500-12H18.500L16 28H-16Z','#d98945')+D('M8-12H18.500L16 28H8Z','#c37334')+[-15,-6,4,13].map((x,i)=>C(x,-14-(i%2)*3,7,'#fff3dc')).join('')+R(-19,-14,38,5,'#fff3dc',2)+face(0,8,1.8)+L('M20-16Q34-14 30 2Q27 12 17 12','#ffffffaa',4))+L('M100 6Q98 26 84 36','#d98945',4)+D('M92 0H116L112 14H96Z','#aeb8c2'),
  rempit:()=>sky('n',0)+R(0,68,120,22,'#4b4166')+[0,40,80].map(x=>R(x,80,22,2.4,'#ffcf3f')).join('')+L('M2 40H22M0 52H16M6 62H20','#fff',2)+C(40,68,10,'#221c33')+C(40,68,5,'#aeb8c2')+C(92,68,10,'#221c33')+C(92,68,5,'#aeb8c2')+D('M32 52L54 50L62 58H76L82 40L88 42L94 66L86 64L78 66H50Z','#e8344e')+L('M80 40L74 34','#221c33',3)+D('M46 50Q46 34 60 32L68 48Z','#1fb5a6')+L('M60 36L75 37','#1fb5a6',5)+C(64,22,13,'#ffcf3f')+D('M55 20Q64 14 76 20V28Q66 32 56 28Z','#fff3e2')+face(66,23,1),
  bawang:()=>sky('x')+cloud(20,18,.6)+D('M60 6Q62 16 78 24Q98 36 92 58Q84 78 60 78Q36 78 28 58Q22 36 42 24Q58 16 60 6Z','#c55a98')+D('M60 6Q62 16 78 24Q98 36 92 58Q84 78 60 78Q78 50 60 6Z','#a8427d')+L('M52 24Q38 40 46 72M68 24Q82 40 74 72','#e79ac6',1.6)+L('M60 8L54 0M60 8L66 1','#4aa86a',3)+C(49,48,9,'#ffffffcc')+C(71,48,9,'#ffffffcc')+L('M58 48H62','#3a2333',2)+C(51,48,3,'#3a2333')+C(73,48,3,'#3a2333')+C(52,47,1,'#fff')+C(74,47,1,'#fff')+D('M53 62Q60 60 67 62Q65 71 60 71Q55 71 53 62Z','#7a1f45')+E(39,60,4,2.4,'#ff9fc0')+E(81,60,4,2.4,'#ff9fc0')+D('M94 16H116V30H104L98 36V30H94Z','#fff')+[100,105,110].map(x=>C(x,23,1.5,'#a8427d')).join(''),
@@ -398,7 +403,7 @@ const ART={
 const CASH={1:'#5b9bd8',2:'#a77bd0',3:'#3fae8c',5:'#4aa86a',10:'#e2574c'};
 ART.cash=c=>R(0,0,120,90,CASH[c.v])+C(60,46,60,'#ffffff18')+C(60,46,44,'#ffffff22')+[[14,16],[106,16],[14,76],[106,76]].map(([x,y])=>[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${y-5}" rx="3.200" ry="5" fill="#ffffff66" transform="rotate(${a} ${x} ${y})"/>`).join('')).join('')+C(60,46,29,'#fff')+`<text x="60" y="53" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="34" fill="${CASH[c.v]}">${c.v}</text>`+face(60,63,1);
 // photos live in img/<card>.webp; if one is missing, the drawn version is shown instead
-const PHOTO=new Set('klcc kltower batu merdeka george bridge hill famosa square beca kellie ipoh taiping sky turtle tioman kinabalu sipadan sepilok mulu kuching cameron genting toll saman raya teh rempit bawang swap monyet gajah pasar taknak wild'.split(' '));
+const PHOTO=new Set('klcc kltower batu merdeka george bridge hill famosa square beca kellie ipoh taiping sky turtle tioman kinabalu sipadan sepilok mulu kuching cameron genting toll saman teh rempit bawang swap monyet gajah pasar taknak wild'.split(' '));
 const pic=c=>PHOTO.has(c.k)?`<img src="img/${c.k}.webp" data-k="${c.k}" alt="" decoding="sync" draggable="false">`:paint(c);
 const paint=c=>`<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[c.k](c)}</svg>`;
 const AVA=['tapir','tiger','bird','orang','cat','monkey','turtle'],AVN=['Tapir','Tiger','Hornbill','Orangutan','Cat','Monkey','Turtle'],AVC=['#ffd35c','#8fd6c4','#ffb0a0','#bfe3a0','#b9a6ee','#8fd0f0','#ffc3d4'];
@@ -465,6 +470,7 @@ function targets(c){ // what the player may choose for an action card: [html, mo
  if(k=='toll')return Object.keys(REG).filter(r=>p.reg[r].length).map(r=>[`${REG[r].n}: RM${feeOf(V,p,r)}`,{...base,r}]);
  if(k=='pasar')return Object.keys(REG).filter(r=>full(p,r)&&!p.mkt[r]).map(r=>[REG[r].n,{...base,r}]);
  if(k=='saman')return o.map(x=>[who(x,'Bank RM'+sum(x.bank)),{...base,to:x.id}]);
+ if(k=='sapu')return o.flatMap(x=>Object.keys(REG).filter(r=>full(x,r)&&!full(p,r)).map(r=>[who(x,`${REG[r].n}, ★ ${REG[r].size}`),{...base,to:x.id,card:x.reg[r][0].id}]));
  if(k=='bawang')return o.filter(x=>x.hc).map(x=>[who(x,x.hc+' cards in hand'),{...base,to:x.id}]);
  if(k=='monyet')return o.filter(x=>x.bank.length).map(x=>[who(x,'Biggest card: RM'+Math.max(...x.bank.map(b=>b.v))),{...base,to:x.id}]);
  return null;
@@ -521,7 +527,7 @@ function sheet(){
  X.innerHTML=h;secs();X.scrollTop=top;
 }
 // a region's cards under one header showing how complete it is
-const count=(p,r)=>`${p.reg[r].length}/${REG[r].size}`;
+const count=(p,r)=>`${Math.min(p.reg[r].length,REG[r].size)}/${REG[r].size}`;
 const group=(r,num,note,cards,cls='')=>`<div class="pg ${cls}"><h3 style="background:${r?REG[r].c:'#0b7f80'}"><span>${r?REG[r].n:'Bank'}</span><span class="num">${frac(num)}</span></h3>${note?`<p>${note}</p>`:''}<div class="grid">${cards}</div></div>`;
 const byReg=(x,cs,f)=>`<div class="pgs">${Object.keys(REG).filter(r=>cs.some(c=>x.reg[r].includes(c))).map(r=>group(r,count(x,r)+(full(x,r)?' ★':''),`Toll RM${feeOf(V,x,r)}${x.mkt[r]?', night market open':''}.${x.id!=V.you?` You have ${count(my(),r)}.`:''}`,cs.filter(c=>x.reg[r].includes(c)).map(f).join(''))).join('')}</div>`;
 function payGroups(p,to){
@@ -539,7 +545,7 @@ function deckList(){ // counts only what this player can fairly see: tables, ban
  return`<h2>Count cards</h2><p>Deck: ${V.deck} left. Used: ${V.disc.length}.</p><p>Not seen yet</p><h3>Action cards</h3><div class="cns">${Object.keys(ACT).map(k=>row(k,ACT[k][0],k=='taknak'?'#d92f4b':'#6d4a86')).join('')+row('wild','Backpacker','#0b7f80')}</div><h3>Places</h3><div class="cns">${Object.keys(PLACE).map(k=>row(k,PLACE[k][1],REG[PLACE[k][0]].c)).join('')}</div><h3>Money</h3><div class="cns">${Object.keys(CASH).map(v=>row('cash'+v,'RM'+v,CASH[v])).join('')}</div>`;
 }
 const whyNot=c=>({toll:V.event=='banjir'?'Toll roads closed this round.':'You have no places yet.',rempit:V.event=='jem'?'Blocked by the jam this round.':'Nothing to steal.',swap:V.event=='jem'?'Blocked by the jam this round.':'Nothing to swap.',
- bawang:'All rival hands are empty.',monyet:'All rival banks are empty.',gajah:'No rival has a finished region.',pasar:'No finished region.'})[c.k]||'No target.';
+ bawang:'All rival hands are empty.',monyet:'All rival banks are empty.',gajah:'No rival has a finished region.',sapu:sum(my().bank)<5?'Needs RM5 in your bank.':'No finished region to take.',pasar:'No finished region.'})[c.k]||'No target.';
 const desc=c=>c.t=='place'?`${REG[c.r].n}. ${REG[c.r].size} places, ${REG[c.r].size} stars. Toll: ${REG[c.r].fee.map(f=>'RM'+f).join(', ')}.`:c.t=='wild'?'Counts as any place. Needs one real place to finish a region. Free to move.':c.t=='cash'?'Money.':ACT[c.k][3];
 const RULES=rule=>`<h2>How to play</h2><p><b>Goal:</b> first to ${ruleTxt(rule)}. The host can change this before the game. A finished region gives one star per place it needs. Night markets raise tolls but give no stars.</p><ul><li>Draw 2 cards at the start of your turn, or 5 if your hand is empty.</li><li>Make up to 3 moves, every turn: visit a place, play an action, or bank a money or action card.</li><li>Places and Backpackers can never go in the bank. They only go on the table.</li><li>Payments come from your bank or your places. No change is given. If you are broke, you pay what you have.</li><li>Places you pay go straight into the receiver's regions.</li><li>End your turn with at most 7 cards.</li><li>You get 30 seconds for each move, and 30 seconds to answer a rival. If time runs out, your turn ends or the game answers for you, and it never spends your Tak Nak! card.</li><li>When you run out of moves, your turn ends by itself after 3 seconds. Opening a card pauses the countdown.</li><li>Every round after the first brings new conditions, such as a flood that closes the toll roads. Each one comes up once before any repeats.</li><li>There are always 117 cards in one shared deck. Tap Count cards on the table to see what is left.</li><li>If nobody reaches the target by the end of round ${LAST}, whoever is closest wins.</li></ul><h3>Action cards</h3><ul>${Object.values(ACT).map(a=>`<li><b>${a[0]}</b> ${a[3]}</li>`).join('')}</ul>`;
 
@@ -675,7 +681,7 @@ const guard=f=>()=>{ready();$('host').disabled=$('join').disabled=true;$('netmsg
 $('host').onclick=guard(()=>{NET.begin(mk());return NET.open()});
 $('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{5}$/.test(c))return $('netmsg').textContent='Room codes are 5 letters.';guard(()=>NET.join(c))()};
 $('code').onkeydown=e=>{if(e.key=='Enter')$('join').click()};
-const old=store.get('save');if(old&&old.G){$('resume').hidden=false;$('resume').onclick=()=>{NET.host=true;Object.assign(NET,old);me.name=old.seats[0].name;for(const p of NET.G.players)if(!p.bot&&p.id!='p0')p.off=true;seen=NET.G.seq;NET.due=Date.now()+CLOCK;NET.push();if(NET.code&&!INAPP)NET.open().catch(()=>{})}}
+const old=store.get('save');if(old&&old.G&&!JSON.stringify(old.G).includes('"raya"')){$('resume').hidden=false;$('resume').onclick=()=>{NET.host=true;Object.assign(NET,old);me.name=old.seats[0].name;for(const p of NET.G.players)if(!p.bot&&p.id!='p0')p.off=true;seen=NET.G.seq;NET.due=Date.now()+CLOCK;NET.push();if(NET.code&&!INAPP)NET.open().catch(()=>{})}}
 if(INAPP){$('host').disabled=$('join').disabled=$('code').disabled=true;$('netmsg').textContent='Online rooms work once this game is on its own web address. Bots work here now.'}
 else{const h=location.hash.slice(1).toUpperCase()||store.get('seat')||'';if(/^[A-Z]{5}$/.test(h)){$('code').value=h;}}
 }
