@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Sapu Semua</title>
-<meta name="claude:search" content="Sapu Semua is an original Malaysian road-trip card game for 2 to 5 players. Players collect cute illustrated places, charge tolls, and send monkeys, elephants and gossiping onions at rivals; first to 8 stars wins. Play against bots, or host an online room with a code when the page is self-hosted. Bright turquoise table with hand-drawn animal characters. Also: set collection card game, party game, multiplayer.">
+<meta name="claude:search" content="Sapu Semua is an original Malaysian road-trip card game for 2 to 5 players. Players collect cute illustrated places, charge tolls, and send monkeys, elephants and gossiping onions at rivals; first to the star target wins. Play against bots, or host an online room with a code when the page is self-hosted. Bright turquoise table with hand-drawn animal characters. Also: set collection card game, party game, multiplayer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -15,7 +15,7 @@ button.b2{background:#fff;color:var(--ink);box-shadow:0 3px 0 #dccfbd}button.tea
 button.link{background:none;box-shadow:none;color:inherit;text-decoration:underline;padding:6px 10px;font-size:15px}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 input{font:700 18px 'Baloo 2',sans-serif;color:var(--ink);background:#fff;border:2px solid #e3d5bd;border-radius:14px;height:50px;padding:0 14px;width:100%}
-svg{display:block}[hidden]{display:none!important}
+svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
@@ -34,48 +34,58 @@ svg{display:block}[hidden]{display:none!important}
 </style>
 <main id="home">
  <div id="poster"></div>
- <div id="menu"><h1>Sapu Semua</h1><p>Road-trip around Malaysia, grab everything, and leave your friends broke. First to 8 stars wins.</p>
+ <div id="menu"><h1>Sapu Semua</h1><p>Road-trip around Malaysia, grab everything, and leave your friends broke.</p>
   <div class="who"><div class="avs" id="avs"></div><input id="nick" maxlength="14" placeholder="Your nickname" aria-label="Your nickname" autocomplete="off"></div>
   <div class="go">
    <div><h3>Play with friends</h3><button id="host">Host a room</button><div class="row"><input id="code" maxlength="5" placeholder="Room code" aria-label="Room code" autocomplete="off" style="text-transform:uppercase"><button id="join" class="teal">Join</button></div><p class="sm" id="netmsg" role="status"></p></div>
-   <div><h3>Practise with bots</h3><div class="row" id="solo"></div><button id="resume" class="teal" hidden>Resume last game</button><button id="how" class="b2">How to play</button></div>
+   <div><h3>Practise with bots</h3><div class="row" id="solo"></div><div id="ruleHome"></div><button id="resume" class="teal" hidden>Resume last game</button><button id="how" class="b2">How to play</button></div>
   </div></div>
 </main>
 <section id="lobby" hidden></section>
 <style>
-#game{height:100%;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;color:#fff;background:var(--sea);overflow:hidden}
+#game{height:100%;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#fff;background:var(--sea);overflow:hidden}
 #top{display:flex;gap:10px;align-items:center;background:var(--deep);padding:6px 12px}#top>div{flex:1;line-height:1.2}#top b{font-size:17px}#top p{font-size:13px}#top button{min-height:44px;padding:4px 12px;font-size:15px}
-#opps{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 6px}
-.opp{flex:1 0 168px;max-width:400px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:#ffffff;color:var(--ink);border-radius:16px;padding:7px 9px;text-align:left;box-shadow:none;border:3px solid transparent;font-weight:600;min-height:0}.opp.on{border-color:var(--sun)}
-.opp>div:first-child{display:flex;gap:8px;align-items:center}.opp .av{width:32px;height:32px}.opp b{display:block;font-size:16px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opp small{font:600 13px Nunito,sans-serif;color:var(--soft);display:block}
-.opp>div:first-child{gap:6px}.opp .st{padding:1px 6px;font-size:16px}.st{margin-left:auto;background:var(--sun);border-radius:10px;padding:1px 8px;font:800 17px 'Baloo 2',sans-serif;color:var(--ink);flex:none}.st::before{content:'★ '}
-.pips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;min-height:14px}.pip{display:flex;gap:2px;padding:2px;border-radius:5px;background:#efe7dc}.pip.f{background:var(--sun)}.pip i{width:9px;height:10px;border-radius:2px;background:#d6cabb}
-#mid{overflow-y:auto;padding:4px 12px 10px}#mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
-#news{display:flex;gap:10px;align-items:center;background:#0b7f80;border-radius:14px;padding:6px 12px;margin-bottom:8px;min-height:48px;font-size:15px}#news .th{width:52px;border-radius:8px;overflow:hidden;flex:none}#news button{margin-left:auto;flex:none}
-.reg{background:var(--cream);color:var(--ink);border-radius:16px;overflow:hidden;border:3px solid var(--cream)}.reg.f{border-color:var(--sun)}
-.reg h3{display:flex;justify-content:space-between;color:#fff;padding:5px 9px 3px;font-size:15px}.slots{display:flex;gap:4px;padding:5px}.slot{flex:1;height:52px;border-radius:8px;overflow:hidden;background:#efe4d0;padding:0;min-height:0;box-shadow:none}.slot svg{width:100%;height:100%}
-.reg p{font-size:13px;padding:0 8px 5px;color:var(--soft)}.none{grid-column:1/-1;text-align:center;padding:18px;border:2px dashed #ffffff88;border-radius:16px}
+.st{background:var(--sun);border-radius:10px;padding:1px 8px;font:800 17px 'Baloo 2',sans-serif;color:var(--ink);flex:none}
+.rule{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--cream);color:var(--ink);border-radius:14px;padding:8px 10px}.rule b{font-size:24px;min-width:1.3em;text-align:center;line-height:1}.rule button{min-width:44px;padding:4px 12px}.rule .kd{flex:1;min-width:112px}
+.pips{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:12px}.pip{display:flex;gap:1px;padding:2px;border-radius:4px;background:#efe7dc}.pip.f{background:var(--sun)}.pip i{width:6px;height:9px;border-radius:2px;background:#d6cabb}
+#room{overflow:auto;padding:8px 10px;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 50%,#ffffff1f 0 3px,transparent 4px) 0 0/34px 34px,var(--sea)}
+#felt{width:100%;max-width:860px;margin:0 auto;flex:1 0 auto;display:flex;flex-direction:column;gap:14px}
+.wood{border-radius:46px;background:radial-gradient(ellipse at 50% 30%,#23705a,#154f42);border:8px solid #a8683a;box-shadow:inset 0 0 0 2px #7c4724,0 0 0 2px #7c4724,0 6px 0 2px #0003;padding:12px 12px 10px;display:grid;gap:8px}
+.seats{display:flex;justify-content:center;gap:4px}.seatp{position:relative;flex:1 1 0;max-width:150px;background:none;box-shadow:none;padding:0;min-height:0;display:grid;justify-items:center;line-height:1.15}.seatp:active{transform:none}
+.seatp .av{width:50px;height:50px;border:3px solid #fff}.seatp.on .av{border-color:var(--sun);animation:glow 1.1s infinite alternate}@keyframes glow{to{box-shadow:0 0 0 6px #ffcf3f88}}.seatp.off .av{opacity:.5}
+.seatp b{font-size:14px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}.seatp .st{font-size:13px;padding:0 7px;border-radius:8px;margin-top:1px}.seatp small{font:600 13px/1.3 Nunito,sans-serif}
+.hc{position:absolute;top:-4px;left:calc(50% + 14px);min-width:20px;height:27px;border-radius:5px;border:2px solid #fff;background:var(--red);font:800 14px/25px 'Baloo 2',sans-serif;text-align:center;transform:rotate(8deg)}
+.ctr{display:flex;align-items:center;gap:10px}.pl{background:none;box-shadow:none;padding:0;min-height:48px;display:flex;gap:6px;flex:none}.dk,.up{width:36px;height:48px;border-radius:7px;border:2px solid #fff;overflow:hidden;display:grid;place-items:center}.dk{background:repeating-linear-gradient(45deg,#c92743 0 5px,#d92f4b 5px 10px);box-shadow:2px 2px 0 #cbbfb0}.dk b{font-size:16px;line-height:1}.up{background:#ffffff22;transform:rotate(5deg)}.up svg,.up img{width:100%;height:100%}
+#news{flex:1;display:flex;gap:4px;align-items:center;background:#0d382fcc;border-radius:12px;padding:2px 4px 2px 12px;font-size:14px;line-height:1.25;min-height:48px}#news .link{font-size:14px;flex:none;margin-left:auto}
+.mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:12px 8px;padding:0 2px 6px}.none{grid-column:1/-1;text-align:center;padding:16px;border:2px dashed #ffffff88;border-radius:16px;font-size:15px}
+.pile{background:none;box-shadow:none;padding:0;min-height:0;border-radius:10px;width:100%}.fan{display:flex;justify-content:center;height:52px;overflow:hidden}.fan>span{width:46px;height:62px;flex:none;border-radius:7px;border:2px solid #fff;overflow:hidden;background:#fff;box-shadow:0 2px 3px #0004}.fan>span+span{margin-left:calc((var(--n) - 3)*-5px - 18px)}.fan svg,.fan img{width:100%;height:100%}
+.lb{position:relative;display:flex;justify-content:space-between;align-items:center;gap:3px;border-radius:9px;padding:4px 7px 2px;font-size:14px;line-height:1.15;border:2px solid #fff;text-align:left}.lb b{font-size:17px;line-height:1.1}.pile.f .lb,.pile.f .fan>span{border-color:var(--sun)}
+.backs{display:inline-flex}.backs i{width:17px;height:25px;border-radius:4px;border:2px solid #fff;background:repeating-linear-gradient(45deg,#d92f4b 0 3px,#f0667d 3px 6px);margin-left:-9px;box-shadow:0 1px 2px #0004}.backs i:first-child{margin-left:0}
 #foot{background:var(--deep);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}#bar{display:flex;align-items:center;gap:10px;padding:0 12px 6px}#bar>div{flex:1;line-height:1.2}#bar b{font-size:17px}#bar small{font-size:14px;display:block}
 #hand{display:flex;gap:8px;overflow-x:auto;padding:4px 12px 6px;font-size:10px}#hand>:first-child{margin-left:auto}#hand>:last-child{margin-right:auto}
 .card{font-size:inherit;flex:none;width:10.4em;height:15em;background:#fff;color:var(--ink);border-radius:1.2em;padding:.5em;position:relative;text-align:left;box-shadow:0 .25em 0 #0003;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;font-weight:700}
-.card svg{width:100%;height:7.6em;flex:none;border-radius:.8em}.card .v{position:absolute;top:.1em;left:.1em;background:var(--sun);border-radius:.9em;padding:.15em .6em 0;font-size:1.3em;font-weight:800;line-height:1.35}
+.card svg,.card img{width:100%;height:7.6em;flex:none;border-radius:.8em}.card .v{position:absolute;top:.1em;left:.1em;background:var(--sun);border-radius:.9em;padding:.15em .6em 0;font-size:1.3em;font-weight:800;line-height:1.35}
 .card .nm{display:block;font-size:1.3em;line-height:1.08;margin-top:.35em}.card .tag{position:absolute;left:.5em;right:.5em;bottom:.5em;color:#fff;border-radius:.6em;padding:.25em .5em .1em;font-size:1em;line-height:1.3;min-height:1.6em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.pick{outline:4px solid var(--red);transform:translateY(-6px)}.card.new{animation:pop .45s backwards}@keyframes pop{from{transform:translateY(60px) rotate(8deg);opacity:0}}
 #veil{position:fixed;inset:0;background:#22152acc;display:grid;place-items:end center;z-index:5}#sheet{background:var(--cream);width:100%;max-width:640px;max-height:88%;overflow-y:auto;border-radius:26px 26px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:14px;animation:up .2s}@keyframes up{from{transform:translateY(40px)}}
 .big{display:flex;gap:16px;align-items:flex-start}.big .card{font-size:clamp(12px,3.8vw,16px)}.big>div:last-child{flex:1;display:grid;gap:10px}.grid{display:flex;flex-wrap:wrap;gap:10px;font-size:9.5px}.opts{display:grid;gap:8px}.opts button{display:flex;gap:10px;align-items:center;text-align:left}.opts .av{width:36px;height:36px}
+.pgs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}.pg{background:#fff;border-radius:16px;overflow:hidden;border:3px solid #fff}.pg.ful{border-color:var(--sun)}.pg.bad{border-color:var(--red)}.pg h3{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:6px 12px 3px}.pg .num{font-size:22px;white-space:nowrap}.pg p{font-size:14px;padding:6px 12px 0}.pg.bad p b{color:var(--red)}.pg .grid{padding:12px}
+.paid{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:14px;padding:8px 14px;position:sticky;top:-20px;z-index:2}.paid b{font-size:21px}
+.cns{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.cn{display:flex;align-items:center;gap:6px;background:#fff;border-radius:10px;padding:6px 10px;font-size:14px}.cn i{width:10px;height:18px;border-radius:3px;flex:none}.cn span{flex:1;line-height:1.15}.cn b{font-size:20px;line-height:1}.cn.z{opacity:.55}
 .why{background:#ffe9a8;border-radius:14px;padding:10px 14px}ul{margin:0;padding-left:20px;display:grid;gap:6px}#log{display:grid;gap:4px;font-size:15px}
 #clock{position:fixed;top:0;left:0;height:6px;background:var(--sun);z-index:8;transition:width .25s linear}#clock.low{background:#ff5a6e}.sec{display:inline-block;min-width:2.2em;font-variant-numeric:tabular-nums}
-#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;background:#fff;color:var(--ink);border-radius:22px;padding:12px;width:min(270px,76vw);text-align:center;box-shadow:0 10px 0 #0003;animation:bam .3s}#toast svg{border-radius:14px;width:100%}#toast b{display:block;font-size:19px;line-height:1.15;margin-top:8px}@keyframes bam{from{transform:translate(-50%,-50%) scale(.5) rotate(-8deg)}}
-@media(min-width:900px){#hand{font-size:12.5px}#game{grid-template-columns:minmax(0,1fr)}#opps,#mid,#top,#bar{padding-inline:max(16px,calc(50vw - 600px))}#mine{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.slot{height:70px}#veil{place-items:center}#sheet{border-radius:26px}.grid{font-size:11px}}
-@media(max-height:640px){#hand{font-size:8.5px}}
+#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;background:#fff;color:var(--ink);border-radius:22px;padding:12px;width:min(270px,76vw);text-align:center;box-shadow:0 10px 0 #0003;animation:bam .3s}#toast svg,#toast img{border-radius:14px;width:100%;aspect-ratio:4/3}#toast b{display:block;font-size:19px;line-height:1.15;margin-top:8px}@keyframes bam{from{transform:translate(-50%,-50%) scale(.5) rotate(-8deg)}}
+@media(min-width:900px){#hand{font-size:12.5px}#game{grid-template-columns:minmax(0,1fr)}#top,#bar{padding-inline:max(16px,calc(50vw - 600px))}.mine{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.seatp .av{width:60px;height:60px}.fan{height:70px}.fan>span{width:62px;height:80px}#veil{place-items:center}#sheet{border-radius:26px}.grid{font-size:11px}}
+@media(min-width:900px) and (max-height:900px){#hand{font-size:11px}}
+@media(max-height:700px){#hand{font-size:8.5px}}
 </style>
-<section id="game" hidden><header id="top"></header><div id="opps"></div><div id="mid"><div id="news" role="status"></div><div id="mine"></div></div><footer id="foot"><div id="bar"></div><div id="hand"></div></footer></section>
+<section id="game" hidden><header id="top"></header><div id="room"><div id="felt"></div></div><footer id="foot"><div id="bar"></div><div id="hand"></div></footer></section>
 <div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="toast" hidden></div><div id="clock" hidden></div>
 <script>
 {
 // ===== Rules engine. The host runs it; everyone else only sends moves. =====
 const REG={
- kl:{n:'Kuala Lumpur',c:'#d92f4b',size:4,fee:[1,2,4,7]},
+ kl:{n:'Kuala Lumpur',sh:'KL',c:'#d92f4b',size:4,fee:[1,2,4,7]},
  pg:{n:'Penang',c:'#e8762c',size:3,fee:[1,3,5]},
  mk:{n:'Melaka',c:'#a8324f',size:3,fee:[1,3,5]},
  pk:{n:'Perak',c:'#8a6a3d',size:3,fee:[1,2,5]},
@@ -104,7 +114,7 @@ const ACT={
  swap:['Tukar Tempat',3,3,'Swap one of your places with a rival. Finished regions are safe.'],
  monyet:['Monyet',2,3,"A monkey snatches the biggest card in a rival's bank."],
  gajah:['Gajah',4,3,"An elephant sits on a rival's finished region. One place goes back to their hand."],
- pasar:['Pasar Malam',3,3,'Open a night market on a finished region: +1 star and +RM3 toll.'],
+ pasar:['Pasar Malam',3,3,'Open a night market on a finished region: +RM3 toll. No extra stars.'],
  taknak:['Tak Nak!',4,5,'Keep it. When a rival targets you, play it to cancel. Costs no move.']
 };
 const EVENT={
@@ -115,7 +125,7 @@ const EVENT={
  jem:['Massive jam','Nobody gets through. No Mat Rempit or Tukar Tempat this round.'],
  gaji:['Payday','Everyone has cash. Saman and Duit Raya collect RM2 more this round.']
 };
-const MOVES=3,GOAL=8,HAND=7,LAST=20;
+const MOVES=3,HAND=7,LAST=20;
 const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function makeDeck(){
  let n=0;const d=[],add=(o,q)=>{while(q--)d.push({id:'c'+n++,...o})};
@@ -127,15 +137,20 @@ function makeDeck(){
 }
 const cardName=c=>c.t=='place'?PLACE[c.k][1]:c.t=='wild'?'Backpacker':c.t=='cash'?'RM'+c.v:ACT[c.k][0];
 const full=(p,r)=>p.reg[r].length>=REG[r].size&&p.reg[r].some(c=>c.t=='place');
-const stars=p=>Object.keys(REG).reduce((s,r)=>s+(full(p,r)?REG[r].size+(p.mkt[r]?1:0):0),0);
+const stars=p=>Object.keys(REG).reduce((s,r)=>s+(full(p,r)?REG[r].size:0),0);
+// win target chosen by the host: a number of stars, or a number of finished regions
+const RULE={k:'stars',n:8},LIMIT={stars:[4,16],regions:[2,6]};
+const okRule=r=>{const k=r&&LIMIT[r.k]?r.k:RULE.k,n=r&&Number.isInteger(r.n)?r.n:RULE.n;return{k,n:Math.min(LIMIT[k][1],Math.max(LIMIT[k][0],n))}};
+const ruleTxt=r=>r.n+(r.k=='stars'?' stars':' finished regions');
+const score=(s,p)=>s.rule&&s.rule.k=='regions'?Object.keys(REG).filter(r=>full(p,r)).length:stars(p);
 const sum=a=>a.reduce((s,c)=>s+c.v,0);
 const feeOf=(s,p,r)=>{const n=Math.min(p.reg[r].length,REG[r].size);return n?REG[r].fee[n-1]+(p.mkt[r]&&full(p,r)?3:0)+(s.event=='cuti'?2:0):0};
 const assets=p=>[...p.bank,...Object.values(p.reg).flat()];
 const P_=(s,id)=>s.players.find(p=>p.id==id);
 const cur=s=>s.players[s.turn];
-function newGame(list){
- const s={players:list.map(p=>({id:p.id,name:p.name,ava:p.ava,bot:!!p.bot,off:!!p.off,hand:[],bank:[],mkt:{},reg:Object.fromEntries(Object.keys(REG).map(r=>[r,[]]))})),
-  deck:makeDeck(),disc:[],turn:Math.random()*list.length|0,first:0,round:1,event:'cerah',left:0,pend:null,log:[],seq:0,win:null};
+function newGame(list,rule){
+ const s={rule:okRule(rule),players:list.map(p=>({id:p.id,name:p.name,ava:p.ava,bot:!!p.bot,off:!!p.off,hand:[],bank:[],mkt:{},reg:Object.fromEntries(Object.keys(REG).map(r=>[r,[]]))})),
+  deck:makeDeck(),disc:[],turn:Math.random()*list.length|0,first:0,round:1,event:'cerah',left:0,evd:shuffle(Object.keys(EVENT).filter(k=>k!='cerah')),pend:null,log:[],seq:0,win:null};
  s.first=s.turn;for(const p of s.players)draw(s,p,p===cur(s)?3:5); // going first is an edge, so start two cards down
  startTurn(s);return s;
 }
@@ -145,19 +160,23 @@ function startTurn(s){
  const p=cur(s);s.left=MOVES;
  draw(s,p,p.hand.length?(s.event=='durian'?3:2):5);
 }
+function nextEvent(s){ // conditions are a small shuffled deck too: each comes up once before any repeats
+ if(!s.evd||!s.evd.length){s.evd=shuffle(Object.keys(EVENT));if(s.evd[s.evd.length-1]==s.event)s.evd.unshift(s.evd.pop())}
+ return s.evd.pop();
+}
 function nextTurn(s){
  s.turn=(s.turn+1)%s.players.length;
  if(s.turn==s.first){
   s.round++;
-  if(s.round>LAST){const b=[...s.players].sort((a,b)=>stars(b)-stars(a)||sum(assets(b))-sum(assets(a)))[0];s.win=b.id;say(s,b,'wins on stars at sunset');return}
-  const ks=Object.keys(EVENT).filter(k=>k!=s.event);s.event=ks[Math.random()*ks.length|0];
+  if(s.round>LAST){const b=[...s.players].sort((a,b)=>score(s,b)-score(s,a)||stars(b)-stars(a)||sum(assets(b))-sum(assets(a)))[0];s.win=b.id;say(s,b,'is ahead at sunset and wins');return}
+  s.event=nextEvent(s);
   say(s,null,EVENT[s.event][0]+'. '+EVENT[s.event][1],'event');
  }
  startTurn(s);
 }
 function tidy(s){
  for(const p of s.players)for(const r in p.mkt)if(!full(p,r)){s.disc.push(p.mkt[r]);delete p.mkt[r]}
- if(!s.win)for(const p of [cur(s),...s.players])if(stars(p)>=GOAL){s.win=p.id;s.pend=null;say(s,p,'wins with '+stars(p)+' stars');break}
+ if(!s.win)for(const p of [cur(s),...s.players])if(score(s,p)>=(s.rule||RULE).n){s.win=p.id;s.pend=null;say(s,p,'wins with '+ruleTxt({k:(s.rule||RULE).k,n:score(s,p)}));break}
  if(s.pend&&!Object.keys(s.pend.w).length)s.pend=null;
 }
 const pull=(a,id)=>{const i=a.findIndex(c=>c.id==id);return i<0?null:a.splice(i,1)[0]};
@@ -256,7 +275,7 @@ function reply(s,p,a){
 }
 function viewFor(s,pid){ // hides what this player must not see
  const w=s.pend&&s.pend.w[pid],peek=w&&w.need=='pick'?w.from:0;
- return{you:pid,turn:s.turn,round:s.round,event:s.event,left:s.left,log:s.log,win:s.win,deck:s.deck.length,pend:s.pend,
+ return{you:pid,rule:okRule(s.rule),turn:s.turn,round:s.round,event:s.event,left:s.left,log:s.log,win:s.win,deck:s.deck.length,disc:s.disc.map(({t,k,v})=>({t,k,v})),pend:s.pend,
   players:s.players.map(p=>({...p,hc:p.hand.length,hand:p.id==pid||p.id==peek||s.win?p.hand:null}))};
 }
 function suggestPay(p,due){ // cheapest sensible payment: bank first, then loose places
@@ -372,7 +391,10 @@ const ART={
 };
 const CASH={1:'#5b9bd8',2:'#a77bd0',3:'#3fae8c',5:'#4aa86a',10:'#e2574c'};
 ART.cash=c=>R(0,0,120,90,CASH[c.v])+C(60,46,60,'#ffffff18')+C(60,46,44,'#ffffff22')+[[14,16],[106,16],[14,76],[106,76]].map(([x,y])=>[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${y-5}" rx="3.200" ry="5" fill="#ffffff66" transform="rotate(${a} ${x} ${y})"/>`).join('')).join('')+C(60,46,29,'#fff')+`<text x="60" y="53" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="34" fill="${CASH[c.v]}">${c.v}</text>`+face(60,63,1);
-const pic=c=>`<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[c.k](c)}</svg>`;
+// photos live in img/<card>.webp; if one is missing, the drawn version is shown instead
+const PHOTO=new Set('klcc kltower batu merdeka george bridge hill famosa square beca kellie ipoh taiping sky turtle tioman kinabalu sipadan sepilok mulu kuching cameron genting toll saman raya teh rempit bawang swap monyet gajah pasar taknak wild'.split(' '));
+const pic=c=>PHOTO.has(c.k)?`<img src="img/${c.k}.webp" data-k="${c.k}" alt="" decoding="sync" draggable="false">`:paint(c);
+const paint=c=>`<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[c.k](c)}</svg>`;
 const AVA=['tapir','tiger','bird','orang','cat','monkey','turtle'],AVN=['Tapir','Tiger','Hornbill','Orangutan','Cat','Monkey','Turtle'],AVC=['#ffd35c','#8fd6c4','#ffb0a0','#bfe3a0','#b9a6ee','#8fd0f0','#ffc3d4'];
 const ava=i=>{i=(i|0)%7;return`<svg viewBox="-20 -28 40 40" aria-hidden="true">${R(-20,-28,40,40,AVC[i])}${i==6?S.turtle(-3,-7,.68):i==3||i==5?S[AVA[i]](0,-4,1):S[AVA[i]](0,3,1)}</svg>`};
 // ===== Screens =====
@@ -388,30 +410,39 @@ ${R(-300,0,1400,400,'url(#dusk)')+C(400,170,74,'#fff3c4')+cloud(120,70,3)+cloud(
 +R(-300,326,1400,80,'#12a5a0')+L('M20 350q14-10 28 0t28 0M250 344q14-10 28 0t28 0M560 350q14-10 28 0t28 0M700 372q14-10 28 0t28 0','#0b7f80',4)+S.boat(660,345,2.600)+S.turtle(250,362,1.500)
 +S.monkey(505,322,2.100)+S.cat(330,318,2.100)+S.tapir(418,312,2.900,L('M-11 4L-20-5M11 4L20-5','#35313f',5)+`<g transform="rotate(-14 -24 -14)">${R(-30,-24,12,17,'#fff',2)+R(-28.500,-22.500,9,8,'#e8344e',1)}</g><g transform="rotate(14 24 -14)">${R(18,-24,12,17,'#fff',2)+R(19.500,-22.500,9,8,'#ffcf3f',1)}</g>`)}</svg>`;
 
+document.addEventListener('error',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){PHOTO.delete(k);e.target.outerHTML=paint({k})}},true);
+const keep=[];setTimeout(()=>PHOTO.forEach(k=>{const i=new Image();i.src=`img/${k}.webp`;keep.push(i)}),400); // load ahead so cards never pop in
 // --- sound: tiny synth notes, off with the speaker button
 let ac;const beep=(...ns)=>{if(mute)return;try{ac=ac||new AudioContext();ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch{}};
 
 // --- pieces
 const tag=c=>c.t=='place'?[REG[c.r].n,REG[c.r].c]:c.t=='wild'?['Any region','#0b7f80']:c.t=='cash'?['Money',CASH[c.v]]:c.k=='taknak'?['Defence','#d92f4b']:['Action','#6d4a86'];
-const card=(c,at='',cls='')=>{const[t,k]=tag(c);return`<button class="card ${cls}" ${at}>${pic(c)}<span class="v">${c.v}</span><span class="nm">${cardName(c)}</span><span class="tag" style="background:${k}">${t}</span></button>`};
+const card=(c,at='',cls='',own)=>{let[t,k]=tag(c);if(own&&c.t=='place')t+=` ${own.reg[c.r].length}/${REG[c.r].size}`;return`<button class="card ${cls}" ${at}>${pic(c)}<span class="v">${c.v}</span><span class="nm">${cardName(c)}</span><span class="tag" style="background:${k}">${t}</span></button>`};
 const pips=p=>Object.keys(REG).filter(r=>p.reg[r].length).map(r=>`<span class="pip ${full(p,r)?'f':''}" title="${REG[r].n}">${[...Array(Math.max(REG[r].size,p.reg[r].length))].map((_,i)=>`<i ${i<p.reg[r].length?`style="background:${REG[r].c}"`:''}></i>`).join('')}</span>`).join('');
-const regBox=(p,r)=>`<div class="reg ${full(p,r)?'f':''}"><h3 style="background:${REG[r].c}"><span>${REG[r].n}</span><span>${p.reg[r].length}/${REG[r].size}</span></h3><div class="slots">${p.reg[r].map(c=>`<button class="slot" data-see="${c.id}" aria-label="${cardName(c)}">${pic(c)}</button>`).join('')+'<span class="slot"></span>'.repeat(Math.max(0,REG[r].size-p.reg[r].length))}</div><p>Toll RM${feeOf(V,p,r)}${p.mkt[r]?', night market':''}</p></div>`;
-const regs=p=>Object.keys(REG).filter(r=>p.reg[r].length).map(r=>regBox(p,r)).join('');
 const my=()=>P_(V,V.you),nm=p=>p?(p.id==V.you?'You':esc(p.name)):'';
 const line=l=>{const p=V.players.find(p=>p.id==l.p);return(p?`<b>${esc(p.name)}</b> `:'')+esc(l.txt)};
+// ===== The table, seen from above. You sit at the bottom; turns go clockwise. =====
+const backs=n=>`<span class="backs" aria-hidden="true">${'<i></i>'.repeat(Math.min(n,7))}</span>`;
+function seat(o,c){return`<button class="seatp ${o===c?'on':''} ${o.off?'off':''}" data-opp="${o.id}" aria-label="See ${esc(o.name)}'s places and bank. ${o.hc} cards in hand"><span class="av">${ava(o.ava)}</span><span class="hc" title="Cards in hand">${o.hc}</span><b>${esc(o.name)}</b><span class="st">${badge(o)}</span><small>${o.off?'Away':'RM'+sum(o.bank)}</small></button>`}
+const pile=(p,r)=>`<button class="pile ${full(p,r)?'f':''}" data-opp="${p.id}" aria-label="${REG[r].n} ${count(p,r)}"><span class="fan" style="--n:${p.reg[r].length}">${p.reg[r].map(c=>`<span>${pic(c)}</span>`).join('')}</span><span class="lb" style="background:${REG[r].c}"><span>${REG[r].sh||REG[r].n}</span><b>${count(p,r)}</b></span></button>`;
+function tableTop(p,c){
+ const i=V.players.indexOf(p),o=[...V.players.slice(i+1),...V.players.slice(0,i)],last=V.log[V.log.length-1],top=V.disc[V.disc.length-1],mine=Object.keys(REG).filter(r=>p.reg[r].length);
+ return`<div class="wood"><div class="seats">${o.map(x=>seat(x,c)).join('')}</div>
+ <div class="ctr"><button class="pl" data-do="deck" aria-label="Count cards. Deck ${V.deck} left, used pile ${V.disc.length}"><span class="dk"><b>${V.deck}</b></span><span class="up">${top?pic(top):''}</span></button><div id="news" role="status">${last?`<span>${line(last)}</span><button class="link" data-do="log">History</button>`:'<span>Good luck. Tap a rival to see their places.</span>'}</div></div></div>
+ <div class="mine">${mine.map(r=>pile(p,r)).join('')||'<p class="none">Your places go here. Tap a place card in your hand to visit it.</p>'}</div>`;
+}
+const badge=p=>V.rule.k=='stars'?`★ ${stars(p)}/${V.rule.n}`:`✓ ${score(V,p)}/${V.rule.n}`;
+const ruleBox=()=>{const r=NET.rule,[a,b]=LIMIT[r.k];return`<div class="rule"><span>First to</span><button class="b2" data-rule="-" aria-label="Lower target" ${r.n<=a?'disabled':''}>-</button><b>${r.n}</b><button class="b2" data-rule="+" aria-label="Higher target" ${r.n>=b?'disabled':''}>+</button><button class="b2 kd" data-rule="k" aria-label="Switch between stars and finished regions">${r.k=='stars'?'★ Stars':'✓ Regions'}</button></div>`};
 const show=id=>['home','lobby','game'].forEach(x=>$(x).hidden=x!=id);
 
 function render(){
  if(!V)return;show('game');if(V.clock!=null&&V.at!==1){endAt=Date.now()+V.clock;V={...V,at:1}}const p=my(),c=cur(V),mine=c===p,w=V.pend&&V.pend.w[V.you],ev=EVENT[V.event];
  $('top').innerHTML=`<div><b>${ev[0]}</b><p>Round ${V.round} of ${LAST}. ${ev[1]}</p></div><button class="b2" data-do="mute">${mute?'Sound off':'Sound on'}</button><button class="b2" data-do="menu">Menu</button>`;
- $('opps').innerHTML=V.players.filter(o=>o!==p).map(o=>`<button class="opp ${o===c?'on':''}" data-opp="${o.id}"><div><span class="av">${ava(o.ava)}</span><span style="flex:1"><b>${esc(o.name)}</b><small>${o.off?'away, ':''}${o.hc} cards<br>RM${sum(o.bank)}</small></span><span class="st">${stars(o)}</span></div><div class="pips">${pips(o)}</div></button>`).join('');
- const last=V.log[V.log.length-1];
- $('news').innerHTML=last?`${ART[last.k]&&last.k!='cash'?`<span class="th">${pic({k:last.k})}</span>`:''}<span>${line(last)}</span><button class="link" data-do="log">History</button>`:'<span>Good luck. Finish regions to earn stars.</span>';
- $('mine').innerHTML=regs(p)||'<p class="none">Your road trip starts here. Tap a place card in your hand to visit it.</p>';
+$('felt').innerHTML=tableTop(p,c);
  const wait=V.pend?Object.keys(V.pend.w).map(i=>nm(P_(V,i))).join(', '):'';
  const T=V.clock!=null?' <span class="sec"></span>':'';
- $('bar').innerHTML=`<span class="st">${stars(p)}</span><div><b>${mine?(V.pend?'Waiting for '+wait+T:V.left?`Your turn: ${V.left} move${V.left>1?'s':''} left`+T:'No moves left.<span id="cd"></span>'):esc(c.name)+"'s turn"+T}</b><small>Bank RM${sum(p.bank)}</small></div>${mine?`<button data-do="end" ${V.pend?'disabled':''}>End turn</button>`:''}`;
- const x=$('hand').scrollLeft;$('hand').innerHTML=p.hand.map(c=>card(c,`data-card="${c.id}"`,had.has(c.id)?'':'new')).join('')||'<p>No cards in hand. You draw 5 next turn.</p>';$('hand').scrollLeft=x;had=new Set(p.hand.map(c=>c.id));
+ $('bar').innerHTML=`<span class="st">${badge(p)}</span><div><b>${mine?(V.pend?'Waiting for '+wait+T:V.left?`Your turn: ${V.left} move${V.left>1?'s':''} left`+T:'No moves left.<span id="cd"></span>'):esc(c.name)+"'s turn"+T}</b><small>Bank RM${sum(p.bank)}</small></div>${mine?`<button data-do="end" ${V.pend?'disabled':''}>End turn</button>`:''}`;
+ const x=$('hand').scrollLeft;$('hand').innerHTML=p.hand.map(c=>card(c,`data-card="${c.id}"`,had.has(c.id)?'':'new',p)).join('')||'<p>No cards in hand. You draw 5 next turn.</p>';$('hand').scrollLeft=x;had=new Set(p.hand.map(c=>c.id));
  // announce what just happened
  const fresh=V.log.filter(l=>l.n>seen);if(fresh.length){const big=[...fresh].reverse().find(l=>l.k=='event'||l.k=='taknak'||ACT[l.k]&&l.p!=V.you);if(seen&&big&&!w&&!sel&&!info)toast(big);
   beep(...(fresh.some(l=>l.k=='taknak')?[300,200]:fresh.some(l=>l.k=='cash')?[880,1175]:[520,660]));seen=V.log[V.log.length-1].n}
@@ -448,16 +479,17 @@ function autoEnd(){
 function sheet(){
  const on=!!(sel||info);$('veil').hidden=!on;autoEnd();if(!on)return;const p=my(),X=$('sheet'),top=X.scrollTop,mine=cur(V)===p&&!V.pend&&V.left>0&&!V.win,close='<button class="b2" data-do="close">Close</button>';let h='';
  if(info){
-  if(info=='rules')h=RULES+close;
+  if(info=='rules')h=RULES(V.rule)+close;
+  if(info=='deck')h=deckList()+close;
   if(info=='log')h=`<h2>History</h2><div id="log">${[...V.log].reverse().map(l=>`<p>${line(l)}</p>`).join('')}</div>${close}`;
   if(info=='menu')h=`<h2>Menu</h2><button class="teal" data-do="rules">How to play</button><button data-do="quit">Leave game</button>${close}`;
-  if(info=='win'){const a=[...V.players].sort((a,b)=>(b.id==V.win)-(a.id==V.win)||stars(b)-stars(a));h=`<h2>${V.win==V.you?'You win! Sapu semua!':esc(a[0].name)+' wins!'}</h2>${a.map(x=>`<div class="seat"><span class="av">${ava(x.ava)}</span><b>${esc(x.name)}</b><span class="st">${stars(x)}</span></div>`).join('')}${NET.host?'<button data-do="again">Play again</button>':'<p>The host can start another game.</p>'}<button class="b2" data-do="quit">Leave</button>`}
-  if(info.opp){const o=P_(V,info.opp);h=`<div class="row"><span class="av">${ava(o.ava)}</span><h2 style="flex:1">${esc(o.name)}</h2><span class="st">${stars(o)}</span></div><p>${o.hc} cards in hand. Bank: ${o.bank.length?o.bank.map(c=>'RM'+c.v).sort().join(', '):'empty'}.</p><div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${regs(o)||'<p>No places yet.</p>'}</div>${NET.host&&!o.bot?`<button class="b2" data-do="sub">${o.off?'Give the seat back':'Let a bot play for them'}</button>`:''}${close}`}
+  if(info=='win'){const a=[...V.players].sort((a,b)=>(b.id==V.win)-(a.id==V.win)||score(V,b)-score(V,a));h=`<h2>${V.win==V.you?'You win! Sapu semua!':esc(a[0].name)+' wins!'}</h2>${a.map(x=>`<div class="seat"><span class="av">${ava(x.ava)}</span><b>${esc(x.name)}</b><span class="st">${badge(x)}</span></div>`).join('')}${NET.host?ruleBox()+'<button data-do="again">Play again</button>':'<p>The host can start another game.</p>'}<button class="b2" data-do="quit">Leave</button>`}
+  if(info.opp){const o=P_(V,info.opp),own=o===p,pl=Object.values(o.reg).flat();h=`<div class="row"><span class="av">${ava(o.ava)}</span><h2 style="flex:1">${own?'Your table':esc(o.name)}</h2><span class="st">${badge(o)}</span></div>${own?'':`<div class="row">${backs(o.hc)}<span>${o.hc} card${o.hc==1?'':'s'} in hand, face down</span></div>`}${o.bank.length?`<div class="pgs">${group('',`RM${sum(o.bank)}`,'',[...o.bank].sort((a,b)=>b.v-a.v).map(c=>card(c,`data-see="${c.id}"`)).join(''))}</div>`:'<p>Bank is empty.</p>'}${pl.length?byReg(o,pl,c=>card(c,`data-see="${c.id}"`)):'<p>No places yet.</p>'}${NET.host&&!o.bot&&!own?`<button class="b2" data-do="sub">${o.off?'Give the seat back':'Let a bot play for them'}</button>`:''}${close}`}
   if(info.see){const c=V.players.flatMap(assets).find(c=>c.id==info.see);if(!c){info=null;return sheet()}const own=whereReg(p,c.id);h=`<div class="big">${card(c)}<div><h2>${cardName(c)}</h2><p>${desc(c)}</p></div></div>${own&&c.t=='wild'&&cur(V)===p&&!V.pend?`<h3>Move for free to</h3><div class="opts">${Object.keys(REG).filter(r=>r!=own&&p.reg[r].length<REG[r].size).map(r=>`<button class="teal" data-act='${JSON.stringify({t:'move',id:c.id,r})}'>${REG[r].n} (${p.reg[r].length}/${REG[r].size})</button>`).join('')}</div>`:''}${close}`}
  }else if(sel.k=='w'){
   const w=V.pend.w[V.you],src=P_(V,V.pend.src),no=p.hand.some(c=>c.k=='taknak'),nope=no&&w.need!='pick'&&w.need!='discard'?'<button class="teal" data-do="nope">Play Tak Nak! and cancel it</button>':'',head=V.pend.k!='discard'?`<div class="big">${card({t:'act',k:V.pend.k,v:ACT[V.pend.k][1]})}<div>`:'';
   if(w.need=='pay'){const all=assets(p),got=sum(all.filter(c=>picks.has(c.id))),ok=got>=w.due||picks.size==all.length;
-   h=`${head}<h2>Pay ${esc(src.name)} RM${w.due}</h2><p>No change given. Tap cards to choose what you hand over.</p></div></div><div class="grid">${all.map(c=>card(c,`data-pick="${c.id}" aria-pressed="${picks.has(c.id)}"`,picks.has(c.id)?'pick':'')).join('')}</div><button data-do="pay" ${ok?'':'disabled'}>${all.length?`Pay RM${got}`:'I have nothing'}</button>${nope}`}
+   h=`${head}<h2>Pay ${esc(src.name)} RM${w.due}</h2><p>No change given. Tap cards to choose what you hand over.</p></div></div><div class="paid"><b>RM${got} of RM${w.due}</b><span>${got>w.due?`RM${got-w.due} over, no change given`:got==w.due?'Exact':all.length==picks.size?'That is all you have':`RM${w.due-got} more to go`}</span></div>${payGroups(p,src)}<button data-do="pay" ${ok?'':'disabled'}>${all.length?`Pay RM${got}`:'I have nothing'}</button>${nope}`}
   if(w.need=='ok')h=`${head}<h2>${esc(src.name)} is coming for you</h2><p>${esc(src.name)} ${esc(V.pend.d.txt)}.</p></div></div>${nope}<button data-do="ok">Let it happen</button>`;
   if(w.need=='pick')h=`<h2>${esc(P_(V,w.from).name)}'s secrets</h2><p>Tap one card to take it.</p><div class="grid">${P_(V,w.from).hand.map(c=>card(c,`data-take="${c.id}"`)).join('')}</div>`;
   if(w.need=='discard')h=`<h2>Too many cards</h2><p>You can keep ${HAND}. Choose ${w.n} to throw away.</p><div class="grid">${p.hand.map(c=>card(c,`data-pick="${c.id}" aria-pressed="${picks.has(c.id)}"`,picks.has(c.id)?'pick':'')).join('')}</div><button data-do="discard" ${picks.size==w.n?'':'disabled'}>Throw away ${picks.size}/${w.n}</button>`;
@@ -471,8 +503,8 @@ function sheet(){
     if(!legal(V,p,c))b+=`<p class="why"><b>Cannot play yet.</b> ${whyNot(c)}</p>`;
     else if(['rempit','swap','gajah'].includes(c.k)){
      const them=V.players.filter(x=>x!==p).map(x=>[x,Object.keys(REG).filter(r=>x.reg[r].length&&full(x,r)==(c.k=='gajah')).flatMap(r=>x.reg[r])]).filter(x=>x[1].length);
-     b+=sel.card?`<h3>Now choose the place you give away</h3><div class="grid">${Object.keys(REG).filter(r=>!full(p,r)).flatMap(r=>p.reg[r]).map(m=>card(m,`data-act='${JSON.stringify({t:'play',id:c.id,to:sel.to,card:sel.card,mine:m.id})}'`)).join('')}</div>`
-     :them.map(([x,cs])=>`<h3>${esc(x.name)}</h3><div class="grid">${cs.map(q=>card(q,c.k=='swap'?`data-first="${q.id}" data-to="${x.id}"`:`data-act='${JSON.stringify({t:'play',id:c.id,to:x.id,card:q.id})}'`)).join('')}</div>`).join('');
+     b+=sel.card?`<h3>Now choose the place you give away</h3>${byReg(p,Object.keys(REG).filter(r=>!full(p,r)).flatMap(r=>p.reg[r]),m=>card(m,`data-act='${JSON.stringify({t:'play',id:c.id,to:sel.to,card:sel.card,mine:m.id})}'`))}`
+     :them.map(([x,cs])=>`<h3>${esc(x.name)}</h3>${byReg(x,cs,q=>card(q,c.k=='swap'?`data-first="${q.id}" data-to="${x.id}"`:`data-act='${JSON.stringify({t:'play',id:c.id,to:x.id,card:q.id})}'`))}`).join('');
     }else{const t=targets(c);b+=t?`<h3>Choose</h3><div class="opts">${t.map(([l,a])=>opt(l,a)).join('')}</div>`:opt('Play it',{t:'play',id:c.id})}
    }
    if(['cash','act'].includes(c.t)&&!sel.card)b+=opt(`Bank it as RM${c.v}`,{t:'bank',id:c.id},c.t=='cash'?'':'b2');
@@ -483,17 +515,38 @@ function sheet(){
  if(sel&&sel.k=='w'&&V.clock!=null)h=`<p class="why">Choose now. The game picks for you in <b class="sec"></b></p>`+h;
  X.innerHTML=h;secs();X.scrollTop=top;
 }
+// a region's cards under one header showing how complete it is
+const count=(p,r)=>`${p.reg[r].length}/${REG[r].size}`;
+const group=(r,num,note,cards,cls='')=>`<div class="pg ${cls}"><h3 style="background:${r?REG[r].c:'#0b7f80'}"><span>${r?REG[r].n:'Bank'}</span><span class="num">${num}</span></h3>${note?`<p>${note}</p>`:''}<div class="grid">${cards}</div></div>`;
+const byReg=(x,cs,f)=>`<div class="pgs">${Object.keys(REG).filter(r=>cs.some(c=>x.reg[r].includes(c))).map(r=>group(r,count(x,r)+(full(x,r)?' ★':''),`Toll RM${feeOf(V,x,r)}${x.mkt[r]?', night market open':''}.${x.id!=V.you?` You have ${count(my(),r)}.`:''}`,cs.filter(c=>x.reg[r].includes(c)).map(f).join(''))).join('')}</div>`;
+function payGroups(p,to){
+ const f=c=>card(c,`data-pick="${c.id}" aria-pressed="${picks.has(c.id)}"`,picks.has(c.id)?'pick':''),out=p.bank.length?[group('',`RM${sum(p.bank)}`,'',p.bank.map(f).join(''))]:[];
+ for(const r in REG){const a=p.reg[r];if(!a.length)continue;const n=a.length,z=REG[r].size,give=a.filter(c=>picks.has(c.id)),rest=a.filter(c=>!picks.has(c.id)),was=full(p,r),still=rest.length>=z&&rest.some(c=>c.t=='place'),
+  gift=give.filter(c=>c.t=='place').length,t=to.reg[r].length,tn=Math.min(z,t+gift),fin=gift&&!full(to,r)&&t+gift>=z,lose=z;
+  const note=was&&!still?`<b>Breaks your finished region: -${lose} stars.</b>`:was?`Finished. Worth ${lose} stars, try to keep it.`:`${z-rest.length} more needed to finish.`;
+  out.push(group(r,give.length?`${n}/${z} → ${rest.length}/${z}`:`${n}/${z}${was?' ★':''}`,note+` ${fin?`<b>This finishes it for ${esc(to.name)}!</b>`:`${esc(to.name)} ${gift?'will have':'has'} ${tn}/${z}.`}`,a.map(f).join(''),was&&!still||fin?'bad':was?'ful':''))}
+ return`<div class="pgs">${out.join('')}</div>`;
+}
+const ALL=makeDeck();
+function deckList(){ // counts only what this player can fairly see: tables, banks, used pile and own hand
+ const key=c=>c.t=='cash'?'cash'+c.v:c.k,tot={},vis={},add=(o,c)=>o[key(c)]=(o[key(c)]||0)+1;ALL.forEach(c=>add(tot,c));
+ [...V.disc,...my().hand,...V.players.flatMap(p=>[...assets(p),...Object.values(p.mkt)])].forEach(c=>add(vis,c));
+ const row=(k,n,col)=>{const l=tot[k]-(vis[k]||0);return`<div class="cn ${l?'':'z'}"><i style="background:${col}"></i><span>${n}</span><b>${l}</b><small>of ${tot[k]}</small></div>`};
+ return`<h2>Count cards</h2><p>Deck: ${V.deck} left. Used pile: ${V.disc.length}, shuffled back in when the deck runs out.</p><p>The big number is how many you have not seen yet. They are in the deck or in a rival's hand.</p><h3>Action cards</h3><div class="cns">${Object.keys(ACT).map(k=>row(k,ACT[k][0],k=='taknak'?'#d92f4b':'#6d4a86')).join('')+row('wild','Backpacker','#0b7f80')}</div><h3>Places</h3><div class="cns">${Object.keys(PLACE).map(k=>row(k,PLACE[k][1],REG[PLACE[k][0]].c)).join('')}</div><h3>Money</h3><div class="cns">${Object.keys(CASH).map(v=>row('cash'+v,'RM'+v,CASH[v])).join('')}</div>`;
+}
 const whyNot=c=>({toll:V.event=='banjir'?'Flash flood: toll roads are closed until next round. You can still bank it.':'You have no places on the table. Visit a place first, then charge the toll for its region.',
  rempit:V.event=='jem'?'Massive jam: no Mat Rempit until next round. You can still bank it.':'No rival has a loose place to steal. Finished regions are safe.',swap:V.event=='jem'?'Massive jam: no Tukar Tempat until next round. You can still bank it.':'You and a rival each need a place in an unfinished region.',bawang:'Every rival has an empty hand.',monyet:'Every rival has an empty bank.',
  gajah:'No rival has a finished region.',pasar:'You need a finished region without a night market.'})[c.k]||'No target right now.';
 const desc=c=>c.t=='place'?`${REG[c.r].n} needs ${REG[c.r].size} places and earns ${REG[c.r].size} stars. Toll by places held: ${REG[c.r].fee.map(f=>'RM'+f).join(', ')}. Duplicates count.`:c.t=='wild'?'Stands in for any place. Needs at least one real place beside it to finish a region. Moves between your regions for free on your turn.':c.t=='cash'?'Bank it so you can pay tolls and fines without losing places.':ACT[c.k][3];
-const RULES=`<h2>How to play</h2><p><b>Goal:</b> first to 8 stars. A finished region gives one star per place it needs, plus one for a night market.</p><ul><li>Draw 2 cards at the start of your turn, or 5 if your hand is empty.</li><li>Make up to 3 moves, every turn: visit a place, play an action, or bank a money or action card.</li><li>Places and Backpackers can never go in the bank. They only go on the table.</li><li>Payments come from your bank or your places. No change is given. If you are broke, you pay what you have.</li><li>Places you pay go straight into the receiver's regions.</li><li>End your turn with at most 7 cards.</li><li>You get 20 seconds for each move, and 20 seconds to answer a rival. If time runs out, your turn ends or the game answers for you, and it never spends your Tak Nak! card.</li><li>When you run out of moves, your turn ends by itself after 3 seconds. Opening a card pauses the countdown.</li><li>Every round after the first brings new conditions, such as a flood that closes the toll roads.</li><li>If nobody reaches 8 stars by the end of round ${LAST}, most stars wins.</li></ul><h3>Action cards</h3><ul>${Object.values(ACT).map(a=>`<li><b>${a[0]}</b> ${a[3]}</li>`).join('')}</ul>`;
+const RULES=rule=>`<h2>How to play</h2><p><b>Goal:</b> first to ${ruleTxt(rule)}. The host can change this before the game. A finished region gives one star per place it needs. Night markets raise tolls but give no stars.</p><ul><li>Draw 2 cards at the start of your turn, or 5 if your hand is empty.</li><li>Make up to 3 moves, every turn: visit a place, play an action, or bank a money or action card.</li><li>Places and Backpackers can never go in the bank. They only go on the table.</li><li>Payments come from your bank or your places. No change is given. If you are broke, you pay what you have.</li><li>Places you pay go straight into the receiver's regions.</li><li>End your turn with at most 7 cards.</li><li>You get 20 seconds for each move, and 20 seconds to answer a rival. If time runs out, your turn ends or the game answers for you, and it never spends your Tak Nak! card.</li><li>When you run out of moves, your turn ends by itself after 3 seconds. Opening a card pauses the countdown.</li><li>Every round after the first brings new conditions, such as a flood that closes the toll roads. Each one comes up once before any repeats.</li><li>There are always 117 cards in one shared deck. Tap Count cards on the table to see what is left.</li><li>If nobody reaches the target by the end of round ${LAST}, whoever is closest wins.</li></ul><h3>Action cards</h3><ul>${Object.values(ACT).map(a=>`<li><b>${a[0]}</b> ${a[3]}</li>`).join('')}</ul>`;
 
 function send(a){if(NET.host)NET.apply(V.you,a);else NET.send({t:'do',a})}
 document.addEventListener('click',e=>{
  if(e.target==$('veil')&&(!sel||sel.k!='w')&&info!='win'){sel=info=null;if(V)sheet();else $('veil').hidden=true;return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.card){sel={id:d.card};sheet()}
+ if(d.rule){const r={...NET.rule};if(d.rule=='k'){r.k=r.k=='stars'?'regions':'stars';r.n=r.k=='stars'?8:3}else r.n+=d.rule=='+'?1:-1;NET.rule=okRule(r);store.set('rule',NET.rule);
+  $('ruleHome').innerHTML=ruleBox();if(info=='win')sheet();else if(!$('lobby').hidden&&NET.host)NET.lobby();const f=document.querySelector(`#${info=='win'?'sheet':$('lobby').hidden?'ruleHome':'lobby'} [data-rule="${d.rule}"]`);if(f)f.focus()}
+ else if(d.card){sel={id:d.card};sheet()}
  else if(d.see){info={see:d.see};sheet()}
  else if(d.opp){info={opp:d.opp};sheet()}
  else if(d.first){sel={...sel,card:d.first,to:d.to};sheet()}
@@ -502,7 +555,7 @@ document.addEventListener('click',e=>{
  else if(d.act){sel=info=null;sheet();send(JSON.parse(d.act))}
  else if(d.do){const k=d.do;
   if(k=='close'){sel=info=null;if(V)sheet();else $('veil').hidden=true}
-  if(['menu','log','rules'].includes(k)){info=k;sheet()}
+  if(['menu','log','rules','deck'].includes(k)){info=k;sheet()}
   if(k=='mute'){mute=!mute;store.set('mute',mute);render()}
   if(k=='end')send({t:'end'});if(k=='ok')send({t:'reply',ok:1});if(k=='nope')send({t:'reply',nope:1});
   if(k=='pay')send({t:'reply',pay:[...picks]});if(k=='discard')send({t:'reply',discard:[...picks]});
@@ -530,12 +583,12 @@ async function relay(code,mine,onmsg){
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Your network may be blocking them. Try mobile data or another Wi-Fi.',AWAY=45000;
 const CLOCK=window.JK_CLOCK||20000; // time allowed for each move or answer
-const NET={due:0,clk:0,host:false,code:'',seats:[],G:null,link:null,conns:{},timer:0,beat:0,ver:0,
+const NET={due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,G:this.G});else store.del('save')},
  begin(code){this.host=true;this.code=code||'';this.seats=[{id:'p0',name:me.name,ava:me.ava,token:me.token}]},
  bump(){this.ver=Math.max(this.ver+1,Date.now())},
  to(id,m){const c=this.conns[id];if(c)this.link.send(c.cid,m)},
- lobbyMsg(){return{t:'lobby',n:this.ver,code:this.code,seats:this.seats.map(({id,name,ava,bot})=>({id,name,ava,bot}))}},
+ lobbyMsg(){return{t:'lobby',n:this.ver,code:this.code,rule:this.rule,seats:this.seats.map(({id,name,ava,bot})=>({id,name,ava,bot}))}},
  view(id){return{...viewFor(this.G,id),clock:this.humans().length?Math.max(0,this.due-Date.now()):null}},
  humans(){const G=this.G,on=i=>{const p=P_(G,i);return!p.bot&&!p.off};return G.win?[]:(G.pend?Object.keys(G.pend.w):[cur(G).id]).filter(on)},
  tick(){clearTimeout(this.clk);if(!this.humans().length)return;this.clk=setTimeout(()=>{const late=Date.now()-this.due;if(late>10000||late<0)this.due=Date.now()+CLOCK;else{timeUp(this.G,this.humans());this.due=Date.now()+CLOCK}this.push()},Math.max(0,this.due-Date.now())+700)},
@@ -560,7 +613,7 @@ const NET={due:0,clk:0,host:false,code:'',seats:[],G:null,link:null,conns:{},tim
  away(id,off,go){const p=this.G&&P_(this.G,id);if(p&&!!p.off!=off){p.off=off;if(go)this.push()}},
  sub(id){const p=P_(this.G,id);p.off=!p.off;this.push()},
  lobby(){this.bump();for(const id in this.conns)this.give(id);lobbyView(this.lobbyMsg(),true)},
- start(){seen=0;had.clear();shownWin=false;sel=info=null;const live=s=>s.bot||s.id=='p0'||this.conns[s.id];this.G=newGame(this.seats.map(s=>({...s,off:!live(s)})));this.due=Date.now()+CLOCK;this.push()},
+ start(){seen=0;had.clear();shownWin=false;sel=info=null;const live=s=>s.bot||s.id=='p0'||this.conns[s.id];this.G=newGame(this.seats.map(s=>({...s,off:!live(s)})),this.rule);this.due=Date.now()+CLOCK;this.push()},
  apply(id,a){let e;try{e=act(this.G,id,a)}catch(x){e='That move did not work';console.error(x)}if(!e){this.due=Date.now()+CLOCK;this.push()}else if(id=='p0')render();else this.give(id)},
  push(){const G=this.G;this.bump();this.save();for(const id in this.conns)this.give(id);V=JSON.parse(JSON.stringify(this.view('p0')));this.tick();render();
   clearTimeout(this.timer);if(G.win)return;const auto=i=>{const p=P_(G,i);return p.bot||p.off},id=G.pend?Object.keys(G.pend.w).find(auto):auto(cur(G).id)?cur(G).id:null;
@@ -586,7 +639,7 @@ const mk=()=>[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0
 const addBot=()=>{const used=NET.seats.map(s=>s.ava),a=[1,2,3,5,6,4,0].find(i=>!used.includes(i))??1;let n=0;while(NET.seats.some(s=>s.id=='p'+n))n++;NET.seats.push({id:'p'+n,name:AVN[a]+' bot',ava:a,bot:true})};
 function lobbyView(L,host){
  show('lobby');const link=location.protocol.startsWith('http')?location.origin+location.pathname+'#'+L.code:'';
- $('lobby').innerHTML=`<div><h2>${host?'Your room is open':'You are in'}</h2><div class="code">${esc(L.code)}</div>${host&&link?'<button class="b2" id="copy">Copy invite link</button>':''}${L.seats.map(s=>`<div class="seat"><span class="av">${ava(s.ava)}</span><b>${esc(s.name)}</b>${host&&s.id!='p0'?`<button class="b2" data-kick="${esc(s.id)}">Remove</button>`:''}</div>`).join('')}${host?`<div class="row"><button class="teal" id="addbot" ${L.seats.length>4?'disabled':''}>Add a bot</button><button id="start" style="flex:1" ${L.seats.length<2?'disabled':''}>${L.seats.length<2?'Waiting for friends':'Start the trip'}</button></div><p>Keep this page open while you play. Your browser runs the game for everyone.</p>`:'<p>Waiting for the host to start.</p>'}<button class="link" data-do="quit">Leave room</button></div>`;
+ $('lobby').innerHTML=`<div><h2>${host?'Your room is open':'You are in'}</h2><div class="code">${esc(L.code)}</div>${host&&link?'<button class="b2" id="copy">Copy invite link</button>':''}${L.seats.map(s=>`<div class="seat"><span class="av">${ava(s.ava)}</span><b>${esc(s.name)}</b>${host&&s.id!='p0'?`<button class="b2" data-kick="${esc(s.id)}">Remove</button>`:''}</div>`).join('')}${host?ruleBox():`<p>First to ${ruleTxt(okRule(L.rule))} wins.</p>`}${host?`<div class="row"><button class="teal" id="addbot" ${L.seats.length>4?'disabled':''}>Add a bot</button><button id="start" style="flex:1" ${L.seats.length<2?'disabled':''}>${L.seats.length<2?'Waiting for friends':'Start the trip'}</button></div><p>Keep this page open while you play. Your browser runs the game for everyone.</p>`:'<p>Waiting for the host to start.</p>'}<button class="link" data-do="quit">Leave room</button></div>`;
  if(!host)return;
  if($('copy'))$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copy').textContent='Link copied'}catch{$('copy').textContent=link}};
  $('addbot').onclick=()=>{addBot();NET.lobby()};$('start').onclick=()=>NET.start();
@@ -597,10 +650,10 @@ function lobbyView(L,host){
 const fail=m=>{show('home');$('netmsg').textContent=m;$('host').disabled=$('join').disabled=false};
 const ready=()=>{me.name=$('nick').value.trim().slice(0,14)||AVN[me.ava];store.set('me',me)};
 const avs=()=>{$('avs').innerHTML=AVN.map((n,i)=>`<button data-av="${i}" aria-label="${n}" aria-pressed="${i==me.ava}">${ava(i)}</button>`).join('');$('avs').querySelectorAll('button').forEach(b=>b.onclick=()=>{me.ava=+b.dataset.av;avs()})};
-avs();$('nick').value=me.name;
+$('ruleHome').innerHTML=ruleBox();avs();$('nick').value=me.name;
 $('solo').innerHTML=[1,2,3,4].map(n=>`<button class="teal" data-n="${n}" aria-label="Play against ${n} bot${n>1?'s':''}" style="flex:1;padding:6px">${n}</button>`).join('');
 $('solo').querySelectorAll('button').forEach(b=>b.onclick=()=>{ready();NET.begin();for(let i=0;i<+b.dataset.n;i++)addBot();NET.start()});
-$('how').onclick=()=>{$('sheet').innerHTML=RULES+'<button class="b2" data-do="close">Close</button>';$('veil').hidden=false};
+$('how').onclick=()=>{$('sheet').innerHTML=RULES(NET.rule)+'<button class="b2" data-do="close">Close</button>';$('veil').hidden=false};
 const guard=f=>()=>{ready();$('host').disabled=$('join').disabled=true;$('netmsg').textContent='Connecting...';f().catch(e=>fail(e.message))};
 $('host').onclick=guard(()=>{NET.begin(mk());return NET.open()});
 $('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{5}$/.test(c))return $('netmsg').textContent='Room codes are 5 letters.';guard(()=>NET.join(c))()};
