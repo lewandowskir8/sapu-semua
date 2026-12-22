@@ -43,7 +43,7 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 #game{height:100%;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;color:#fff;background:var(--sea);overflow:hidden}
 #top{display:flex;gap:10px;align-items:center;background:var(--deep);padding:6px 12px}#top>div{flex:1;line-height:1.2}#top b{font-size:17px}#top p{font-size:13px}#top button{min-height:44px;padding:4px 12px;font-size:15px}
 .st{background:var(--sun);border-radius:10px;padding:1px 8px;font:800 17px Archivo,Arial,sans-serif;color:var(--ink);flex:none}
-#ruleHome{display:grid;gap:8px}.acs{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}.ac{background:#fff;border-radius:14px;padding:6px;font:700 15px/1.1 Archivo,Arial,sans-serif;text-align:center;display:grid;gap:5px}.ac img,.ac svg{width:100%;aspect-ratio:16/9;border-radius:9px}.ac>div{display:flex;justify-content:space-between;align-items:center}.rule .ac>div button{width:44px;min-width:44px;padding:0;background:var(--cream)}.rule .ac b{font-size:22px}.none0 img,.none0 svg{filter:grayscale(1);opacity:.4}.rule{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--cream);color:var(--ink);border-radius:14px;padding:8px 10px}.rule b{font-size:24px;min-width:1.3em;text-align:center;line-height:1}.rule button{min-width:44px;padding:4px 12px}.rule .kd{flex:1;min-width:84px;padding:4px 8px;font-size:15px;white-space:nowrap}
+#ruleHome{display:grid;gap:8px}.rule{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--cream);color:var(--ink);border-radius:14px;padding:8px 10px}.rule b{font-size:24px;min-width:1.3em;text-align:center;line-height:1}.rule button{min-width:44px;padding:4px 12px}.rule .kd{flex:1;min-width:84px;padding:4px 8px;font-size:15px;white-space:nowrap}
 .pips{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:12px}.pip{display:flex;gap:1px;padding:2px;border-radius:4px;background:#efe7dc}.pip.f{background:var(--sun)}.pip i{width:6px;height:9px;border-radius:2px;background:#d6cabb}
 #opps{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 6px}
 .opp{flex:1 0 168px;max-width:400px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:#ffffff;color:var(--ink);border-radius:16px;padding:7px 9px;text-align:left;box-shadow:none;border:3px solid transparent;font-weight:600;min-height:0}.opp.on{border-color:var(--sun)}
@@ -60,7 +60,7 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 .backs{display:inline-flex}.backs i{width:17px;height:25px;border-radius:4px;border:2px solid #fff;background:repeating-linear-gradient(45deg,#d92f4b 0 3px,#f0667d 3px 6px);margin-left:-9px;box-shadow:0 1px 2px #0004}.backs i:first-child{margin-left:0}
 #strip{display:flex;gap:12px;align-items:stretch;margin-bottom:10px}#strip #news{flex:1;margin:0}#piles{display:flex;gap:10px;flex:none}.pl{display:grid;justify-items:center;gap:4px;font-size:13px;line-height:1}
 .cb,.up{width:40px;height:54px;border-radius:8px;border:3px solid #fff;overflow:hidden;display:grid;place-items:center}.cb{background:repeating-linear-gradient(45deg,#c92743 0 5px,#d92f4b 5px 10px);box-shadow:2px 2px 0 #fff,4px 4px 0 #cbbfb0}.cb b{font:800 16px/1 Archivo,Arial,sans-serif;color:#fff}.up{background:#ffffff22}.up img,.up svg{width:100%;height:100%}
-.fly{position:fixed;left:0;top:0;z-index:7;pointer-events:none;font-size:8.5px;will-change:transform}.fly .cb{width:62px;height:88px;border-radius:10px;box-shadow:0 4px 10px #0004}.fly .card{box-shadow:0 4px 10px #0004}
+.fly{position:fixed;left:0;top:0;z-index:7;pointer-events:none;font-size:8.5px;will-change:transform}.fly{perspective:900px}.fly .in{position:relative;width:88px;height:127px;transform-style:preserve-3d}.fr0,.bk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.fr0+.bk{transform:rotateY(180deg)}.fly .cb,.shuf .cb{width:88px;height:127px;border-radius:10px;border-width:5px;box-shadow:0 6px 14px #0003}.fly .card{box-shadow:0 6px 14px #0003}.shuf{position:fixed;left:0;top:0;width:0;height:0;z-index:7;pointer-events:none}.shuf .cb{position:absolute;box-shadow:0 1px 3px #0005}
 #foot{background:var(--deep);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}#bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:0 12px 6px}#bar>div:first-child{line-height:1.2}#bar>div>b{font-size:17px}#bar>[data-do=end]{grid-column:2;grid-row:1/3}.mychips{grid-row:2;grid-column:1;display:flex;gap:8px;align-items:center}.mychips .st{margin:0;font-size:15px;line-height:28px}#bankp{min-height:28px;padding:0 10px;border-radius:10px;background:#fff;color:var(--ink);box-shadow:none;font:600 14px/28px Archivo,Arial,sans-serif;position:relative}#bankp::after{content:'';position:absolute;inset:-9px -4px}#bankp b{font-size:16px;color:#1c7a45}
 #hand{display:flex;gap:8px;overflow-x:auto;padding:4px 12px 6px;font-size:11px}#hand>:first-child{margin-left:auto}#hand>:last-child{margin-right:auto}
 .card{font-size:inherit;flex:none;width:10.4em;height:15em;background:#fff;color:var(--ink);border-radius:1.2em;padding:.5em;position:relative;text-align:left;box-shadow:0 .25em 0 #0003;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;font-weight:700}
@@ -135,15 +135,12 @@ const EVENT={
 };
 const MOVES=3,HAND=7,LAST=20;
 const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-// the host shares out a fixed number of slots between the action cards and wildcards, so the deck never grows past 117
-const PICKS=[...Object.keys(ACT),'wild'],STOCK=Object.fromEntries(PICKS.map(k=>[k,k=='wild'?5:ACT[k][2]])),SLOTS=Object.values(STOCK).reduce((a,b)=>a+b),MOST=15;
-const okCnt=c=>{const m=Object.fromEntries(PICKS.map(k=>[k,c&&Number.isInteger(c[k])&&c[k]>=0&&c[k]<=MOST?c[k]:STOCK[k]]));return PICKS.reduce((a,k)=>a+m[k],0)>SLOTS?{...STOCK}:m};
-function makeDeck(cnt=STOCK){
+function makeDeck(){ // always the same 117 cards
  let n=0;const d=[],add=(o,q)=>{while(q--)d.push({id:'c'+n++,...o})};
  for(const k in PLACE)add({t:'place',k,r:PLACE[k][0],v:PLACE[k][2]},2);
- add({t:'wild',k:'wild',v:2},cnt.wild);
+ add({t:'wild',k:'wild',v:2},5);
  for(const [v,q] of [[1,5],[2,5],[3,4],[5,3],[10,1]])add({t:'cash',k:'cash',v},q);
- for(const k in ACT)add({t:'act',k,v:ACT[k][1]},cnt[k]);
+ for(const k in ACT)add({t:'act',k,v:ACT[k][1]},ACT[k][2]);
  return shuffle(d);
 }
 const cardName=c=>c.t=='place'?PLACE[c.k][1]:c.t=='wild'?'Wildcard':c.t=='cash'?'RM'+c.v:ACT[c.k][0];
@@ -151,7 +148,7 @@ const full=(p,r)=>p.reg[r].length>=REG[r].size&&p.reg[r].some(c=>c.t=='place');
 const stars=p=>Object.keys(REG).reduce((s,r)=>s+(full(p,r)?REG[r].size:0),0);
 // win target chosen by the host: a number of stars, or a number of finished regions
 const RULE={k:'stars',n:8,ev:false},LIMIT={stars:[4,16],regions:[2,6]};
-const okRule=r=>{const k=r&&LIMIT[r.k]?r.k:RULE.k,n=r&&Number.isInteger(r.n)?r.n:RULE.n;return{k,n:Math.min(LIMIT[k][1],Math.max(LIMIT[k][0],n)),ev:!!(r&&r.ev),cnt:okCnt(r&&r.cnt)}};
+const okRule=r=>{const k=r&&LIMIT[r.k]?r.k:RULE.k,n=r&&Number.isInteger(r.n)?r.n:RULE.n;return{k,n:Math.min(LIMIT[k][1],Math.max(LIMIT[k][0],n)),ev:!!(r&&r.ev)}};
 const ruleTxt=r=>r.n+(r.k=='stars'?' stars':' finished regions');
 const score=(s,p)=>s.rule&&s.rule.k=='regions'?Object.keys(REG).filter(r=>full(p,r)).length:stars(p);
 const sum=a=>a.reduce((s,c)=>s+c.v,0);
@@ -162,10 +159,12 @@ const cur=s=>s.players[s.turn];
 function newGame(list,rule){
  const s={rule:okRule(rule),players:list.map(p=>({id:p.id,name:p.name,ava:p.ava,bot:!!p.bot,off:!!p.off,hand:[],bank:[],mkt:{},reg:Object.fromEntries(Object.keys(REG).map(r=>[r,[]]))})),
   deck:null,disc:[],turn:Math.random()*list.length|0,first:0,round:1,event:'cerah',left:0,evd:shuffle(Object.keys(EVENT).filter(k=>k!='cerah')),pend:null,log:[],seq:0,win:null};
- s.deck=makeDeck(s.rule.cnt);s.first=s.turn;for(const p of s.players)draw(s,p,p===cur(s)?3:5); // going first is an edge, so start two cards down
+ s.deck=makeDeck();s.first=s.turn;for(const p of s.players)draw(s,p,p===cur(s)?3:5); // going first is an edge, so start two cards down
  startTurn(s);return s;
 }
-function draw(s,p,n){while(n--){if(!s.deck.length){s.deck=shuffle(s.disc);s.disc=[]}if(!s.deck.length)return;p.hand.push(s.deck.pop())}}
+function refill(s){ // the draw pile is empty: shuffle the whole used pile back in
+ if(s.deck.length||!s.disc.length)return;s.deck=shuffle(s.disc);s.disc=[];say(s,null,'Draw pile empty. '+s.deck.length+' used cards shuffled back in.','mix')}
+function draw(s,p,n){while(n--){refill(s);if(!s.deck.length)return;p.hand.push(s.deck.pop());refill(s)}}
 function say(s,p,txt,k){s.log.push({n:++s.seq,p:p&&p.id,txt,k});if(s.log.length>40)s.log.shift()}
 function startTurn(s){
  const p=cur(s);s.left=MOVES;
@@ -186,6 +185,7 @@ function nextTurn(s){
  startTurn(s);
 }
 function tidy(s){
+ if(!s.win)refill(s);
  for(const p of s.players)for(const r in p.mkt)if(!full(p,r)){s.disc.push(p.mkt[r]);delete p.mkt[r]}
  if(!s.win)for(const p of [cur(s),...s.players])if(score(s,p)>=(s.rule||RULE).n){s.win=p.id;s.pend=null;say(s,p,'wins with '+ruleTxt({k:(s.rule||RULE).k,n:score(s,p)}));break}
  if(s.pend&&!Object.keys(s.pend.w).length)s.pend=null;
@@ -430,30 +430,57 @@ let nb;const hush=(at,dur,freq,vol)=>{const b=ac.createBufferSource(),f=ac.creat
  b.buffer=nb;f.type='bandpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(freq*.45,t+dur);f.Q.value=.9;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*.18);g.gain.exponentialRampToValueAtTime(.0001,t+dur);b.connect(f).connect(g).connect(ac.destination);b.start(t,Math.random()*.2,dur+.02)};
 const play=f=>{if(mute||document.hidden)return;try{ac=ac||new AudioContext();if(ac.state=='suspended')ac.resume();f()}catch{}};
 const flick=(at=0)=>play(()=>{hush(at,.11,3200,.5);hush(at+.07,.035,1500,.35)});
-const riffle=()=>play(()=>{for(let i=0;i<22;i++)hush(i*.026+(i>10?.12:0),.03,2200+Math.random()*1800,.12+.2*Math.sin(i/22*3.1));hush(.78,.16,1800,.4)});
+const riffle=(at=0)=>play(()=>{for(let i=0;i<22;i++)hush(at+i*.027,.03,2200+Math.random()*1800,.12+.2*Math.sin(i/22*3.1));hush(at+.74,.16,1800,.4)});
+// time is running out: a short buzz each second from 5, getting sharper, and one long buzzer at zero
+const buzz=n=>play(()=>{const end=n<1,len=end?.75:.17,t=ac.currentTime,g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=end?900:1500;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(end?.2:.1+(5-n)*.015,t+.012);g.gain.setValueAtTime(end?.2:.1+(5-n)*.015,t+len-.05);g.gain.linearRampToValueAtTime(.0001,t+len);
+ (end?[110,116]:[196+(5-n)*18,200+(5-n)*18]).forEach(h=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=h;o.connect(f);o.start(t);o.stop(t+len+.02)});f.connect(g).connect(ac.destination)});let buzzed=9;
 const coins=()=>play(()=>{[2400,3100,2750].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+.15+i*.07;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.0005,t+.16);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.18)})});
 
 // --- moving cards: compare the table before and after each move, then fly cards between the two spots
 let prev=null;const calm=matchMedia('(prefers-reduced-motion:reduce)');
-const spots=()=>{const m={},q=(s,f)=>document.querySelectorAll(s).forEach(e=>{const r=e.getBoundingClientRect();if(r.width)m[f(e)]={x:r.x+r.width/2,y:r.y+r.height/2,e}});
- q('#hand .card',e=>e.dataset.card);q('#mine .slot[data-see]',e=>e.dataset.see);q('.opp',e=>'@'+e.dataset.opp);q('#deckp',()=>'deck');q('#usedp',()=>'used');q('#bankp',()=>'bank');return m};
-function fly(a,b,html,at,hide){
- if(!a||!b)return;const d=document.createElement('div');d.className='fly';d.innerHTML=html||'<span class="cb"></span>';document.body.append(d);if(hide)hide.style.visibility='hidden';
- const mx=(a.x+b.x)/2,my=Math.min(a.y,b.y)-24,T=(x,y,r,s)=>`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${r}deg) scale(${s})`,done=()=>{d.remove();if(hide)hide.style.visibility=''};
- const m=d.animate([{transform:T(a.x,a.y,-8,.7),opacity:0},{opacity:1,offset:.12},{transform:T(mx,my,6,1.08),offset:.5},{transform:T(b.x,b.y,0,.85),opacity:1}],{duration:460,delay:at,easing:'cubic-bezier(.35,.1,.25,1)',fill:'backwards'});m.onfinish=m.oncancel=done;setTimeout(done,at+900);flick(at/1000)}
+const spots=()=>{const m={},q=(s,f)=>document.querySelectorAll(s).forEach(e=>{const r=e.getBoundingClientRect();if(r.width)m[f(e)]={x:r.x+r.width/2,y:r.y+r.height/2,w:r.width,e}});
+ q('#hand .card',e=>e.dataset.card);q('#mine .slot[data-see]',e=>e.dataset.see);q('.opp',e=>'@'+e.dataset.opp);q('.opp .av',e=>'@'+e.closest('.opp').dataset.opp);q('#deckp',()=>'deck');q('#usedp',()=>'used');q('#bankp',()=>'bank');return m};
+const CW=88,SPRING='cubic-bezier(.34,1.56,.64,1)',BACK='<span class="cb"></span>';
+const bump=(e,s=1.08)=>e&&e.isConnected&&e.animate([{transform:`scale(${s})`},{transform:'scale(1)'}],{duration:260,easing:SPRING});
+// one card in flight: a curved path, a slight tilt, an optional flip, then a soft landing. kind says what it lands on.
+function fly(a,b,html,at,o={}){
+ if(!a||!b)return;const d=document.createElement('div');d.className='fly';d.innerHTML=`<div class="in">${html?`<div class="fr0">${html}</div>`:''}${!html||o.flip?`<div class="bk">${BACK}</div>`:''}</div>`;document.body.append(d);
+ const size=(p,k)=>k=='seat'?.34:k=='bank'?.3:Math.min(1.35,p.w/CW),s0=size(a,o.from),s1=size(b,o.to),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),lift=Math.min(110,30+len*.2),dur=Math.min(680,380+len*.5),side=dx<0?-1:1,F=[],I=[],N=16;
+ for(let i=0;i<=N;i++){const t=i/N,e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,h=Math.sin(Math.PI*e),x=a.x+dx*e,y=a.y+dy*e-lift*h,s=(s0+(s1-s0)*e)*(1+.1*h);
+  F.push({transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) rotate(${(side*7*h).toFixed(1)}deg) scale(${s.toFixed(3)})`,opacity:o.to&&t>.85?Math.max(0,(1-t)/.15):1});
+  const f=Math.min(1,Math.max(0,(e-.2)/.6));I.push({transform:`rotateY(${o.flip?(180-180*f).toFixed(0):0}deg)`})}
+ const hide=o.hide;if(hide)hide.style.visibility='hidden';let over=0;const done=()=>{if(over)return;over=1;d.remove();if(hide)hide.style.visibility='';bump(hide||(o.to=='bank'||o.to=='seat'||o.pile?b.e:null),o.to=='seat'?1.12:1.06)};
+ const m=d.animate(F,{duration:dur,delay:at,fill:'backwards'});if(o.flip)d.firstChild.animate(I,{duration:dur,delay:at,fill:'both'});d.style.visibility='hidden';setTimeout(()=>d.style.visibility='',at);
+ m.onfinish=m.oncancel=done;setTimeout(done,at+dur+300);flick(at/1000+.04)}
+// a riffle shuffle: split the deck, drop the halves together one card at a time, square up, slide to the pile
+function shuffleShow(x,y,scale,home,wait=0){
+ const w=document.createElement('div');w.className='shuf';w.innerHTML=BACK.repeat(14);document.body.append(w);const T=1150,at=s=>`translate(${x}px,${y}px) scale(${s})`;w.style.transform=at(scale);
+ [...w.children].forEach((c,i)=>{const s=i%2?1:-1,z=-i*.9,p=(X,Y,r)=>`translate(-50%,-50%) translate(${X}px,${Y}px) rotate(${r}deg)`,t=.26+i*.036;c.style.transform=p(0,z,0);
+  c.animate([{transform:p(0,z,0),offset:0,easing:'cubic-bezier(.3,0,.2,1)'},{transform:p(s*58,z,s*5),offset:.2},{transform:p(s*58,z-3,s*7),offset:t,easing:'cubic-bezier(.4,0,.7,1)'},{transform:p(s*17,z,s*1.5),offset:Math.min(.86,t+.1)},{transform:p(s*17,z,s*1.5),offset:.87,easing:SPRING},{transform:p(0,z,0),offset:1}],{duration:T,delay:wait,fill:'backwards'})});
+ w.animate([{opacity:0,transform:at(scale*.9)},{opacity:1,transform:at(scale)}],{duration:160,delay:wait,fill:'backwards',easing:'ease-out'});
+ const h=home&&home.e;if(h)h.style.visibility='hidden';const go=w.animate([{transform:at(scale),opacity:1},{transform:`translate(${home.x}px,${home.y}px) scale(${home.w/CW})`,opacity:1}],{duration:300,delay:wait+T+60,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'});
+ let over=0;const end=()=>{if(over)return;over=1;w.remove();if(h)h.style.visibility='';bump($('deckp'))};go.onfinish=go.oncancel=end;setTimeout(end,wait+T+700);riffle(wait/1000+.28);return wait+T+380}
 function moveCards(was,old){
- const v=V,me_=v.you;prev=v;if(old&&(old.round>v.round||old.win&&!v.win||old.you!=me_))old=null;if(!old)riffle();else if(v.deck>old.deck){riffle();const k=$('deckp');k&&k.animate([{transform:'rotate(-9deg)'},{transform:'rotate(9deg)'}],{duration:90,iterations:8,direction:'alternate'})}
- if(calm.matches||document.hidden||v.win)return;
+ const v=V,me_=v.you;prev=v;if(old&&(old.round>v.round||old.win&&!v.win||old.you!=me_))old=null;const mixed=old&&v.deck>old.deck;
+ if(calm.matches||document.hidden||v.win){if(!old||mixed)riffle();return}
  const now=spots(),map=s=>{const m={};if(s)for(const p of s.players){(p.id==me_?p.hand:[]).forEach(c=>m[c.id]=[c,'hand',p.id]);p.bank.forEach(c=>m[c.id]=[c,'bank',p.id]);Object.values(p.reg).flat().forEach(c=>m[c.id]=[c,'reg',p.id])}return m};
- const A=map(old),B=map(v),hc=(s,id)=>s?P_(s,id).hc:0,at=(m,id,l)=>l[2]!=me_?m['@'+l[2]]:l[1]=='bank'?m.bank:m[id];let n=old?0:7;const t=()=>Math.min(n++,16)*95;
- const lost=old&&v.players.find(p=>p.id!=me_&&hc(v,p.id)<hc(old,p.id)),given=old&&v.players.find(p=>p.id!=me_&&hc(v,p.id)>hc(old,p.id)),drew=!old||v.deck<old.deck||v.deck>old.deck;
- for(const id in B){const b=B[id],a=A[id];if(a&&a[1]==b[1]&&a[2]==b[2])continue;const to=at(now,id,b);
-  if(a){fly(at(was,id,a),to,card(a[0]),t(),b[2]==me_&&b[1]!='bank'?to&&to.e:null)}
-  else if(b[1]=='hand')fly(drew||!lost?now.deck:now['@'+lost.id],to,drew||!lost?'':card(b[0]),t(),to&&to.e);
-  else if(b[2]!=me_)fly(now['@'+b[2]],now.used,card(b[0]),t())}
- for(const id in A)if(!B[id]){const a=A[id];fly(at(was,id,a),a[1]=='hand'&&given&&v.disc.length<=old.disc.length?now['@'+given.id]:now.used,card(a[0]),t())}
- const top=v.disc[v.disc.length-1];if(old&&v.disc.length>old.disc.length&&lost&&top)fly(now['@'+lost.id],now.used,card(top),t());
- for(const p of v.players)if(p.id!=me_&&drew){const g=Math.min(hc(v,p.id)-hc(old,p.id),5);for(let i=0;i<g;i++)fly(now.deck,now['@'+p.id],'',t())}
+ const A=map(old),B=map(v),hc=(s,id)=>s?P_(s,id).hc:0,at=(m,id,l)=>l[2]!=me_?m['@'+l[2]]:l[1]=='bank'?m.bank:m[id],kind=l=>l[2]!=me_?'seat':l[1]=='bank'?'bank':0;let n=0,base=0;const t=()=>base+Math.min(n++,16)*105;
+ if(!old&&now.deck){ // new game: shuffle in the middle of the table, then deal round the table one card at a time
+  base=shuffleShow(innerWidth/2,innerHeight*.42,1.25,now.deck);const i=v.players.findIndex(p=>p.id==me_),order=[...v.players.slice(i+1),...v.players.slice(0,i+1)],mine=v.players[i].hand;
+  for(let k=0;k<Math.max(...v.players.map(p=>p.hc));k++)for(const p of order){if(k>=p.hc)continue;const when=base+n++*62;if(p.id==me_)fly(now.deck,now[mine[k].id],card(mine[k],'','',p),when,{flip:1,hide:now[mine[k].id]&&now[mine[k].id].e});else fly(now.deck,now['@'+p.id],'',when,{to:'seat'})}
+  return}
+ // cards still in your hand glide over to close the gap
+ for(const id in B)if(B[id][1]=='hand'&&A[id]&&A[id][1]=='hand'&&was[id]&&now[id]){const g=was[id].x-now[id].x;if(Math.abs(g)>1)now[id].e.animate([{transform:`translateX(${g}px)`},{transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1)'})}
+ const lost=v.players.find(p=>p.id!=me_&&hc(v,p.id)<hc(old,p.id)),given=v.players.find(p=>p.id!=me_&&hc(v,p.id)>hc(old,p.id)),drew=v.deck!=old.deck,gone=[];
+ for(const id in A)if(!B[id])gone.push(id);
+ for(const id of gone){const a=A[id],to=a[1]=='hand'&&given&&v.disc.length<=old.disc.length&&!mixed?'@'+given.id:'used';fly(at(was,id,a),now[to],card(a[0]),t(),{from:kind(a),to:to=='used'?0:'seat',pile:1})}
+ const top=v.disc[v.disc.length-1];if(v.disc.length>old.disc.length&&lost&&top)fly(now['@'+lost.id],now.used,card(top),t(),{from:'seat',pile:1});
+ if(mixed&&now.deck&&now.used){base=t()+120;n=0;for(let i=0;i<6;i++)fly(now.used,now.deck,'',base+i*55,{pile:1});base=shuffleShow(now.deck.x+70,now.deck.y+20,.62,now.deck,base+560);n=0}
+ for(const id in B){const b=B[id],a=A[id];if(a&&a[1]==b[1]&&a[2]==b[2])continue;const to=at(now,id,b),k=kind(b),hide=!k&&to?to.e:null;
+  if(a)fly(at(was,id,a),to,card(a[0]),t(),{from:kind(a),to:k,hide});
+  else if(b[1]=='hand')drew||!lost?fly(now.deck,to,card(b[0],'','',my()),t(),{flip:1,hide}):fly(now['@'+lost.id],to,card(b[0],'','',my()),t(),{from:'seat',flip:1,hide});
+  else if(b[2]!=me_)fly(now['@'+b[2]],now.used&&{...now.used,x:now.used.x+90},card(b[0]),t(),{from:'seat',to:'seat'})}
+ for(const p of v.players)if(p.id!=me_&&drew){const g=Math.min(hc(v,p.id)-hc(old,p.id),5);for(let i=0;i<g;i++)fly(now.deck,now['@'+p.id],'',t(),{to:'seat'})}
 }
 
 // --- pieces
@@ -473,10 +500,8 @@ let PICS={};const okPic=x=>typeof x=='string'&&x.length<30000&&/^data:image\/(we
 const head=o=>okPic(PICS[o.id])?`<img src="${PICS[o.id]}" alt="" style="background:${AVC[(o.ava|0)%7]}">`:ava(o.ava);
 const badge=p=>V.rule.k=='stars'?`★ ${stars(p)}/${V.rule.n}`:`✓ ${score(V,p)}/${V.rule.n}`;
 const ruleBox=()=>{const r=NET.rule,[a,b]=LIMIT[r.k];return`<div class="rule"><span>First to</span><button class="b2" data-rule="-" aria-label="Lower target" ${r.n<=a?'disabled':''}>-</button><b>${r.n}</b><button class="b2" data-rule="+" aria-label="Higher target" ${r.n>=b?'disabled':''}>+</button><button class="b2 kd" data-rule="k" aria-label="Switch between stars and finished regions">${r.k=='stars'?'★ Stars':'✓ Regions'}</button></div>`};
-let picking=false;const TIMES=[0,10,15,20,30,45,60,90,120],timeTxt=l=>l?l/1000+'s':'Off';
-const timeBox=()=>{const i=TIMES.indexOf(NET.limit/1000);return`<div class="rule"><span>Timer</span><button class="b2" data-time="-1" aria-label="Shorter timer" ${i<1?'disabled':''}>-</button><b>${timeTxt(NET.limit)}</b><button class="b2" data-time="1" aria-label="Longer timer" ${i==TIMES.length-1?'disabled':''}>+</button><button class="b2 kd" data-time="0">${NET.limit?'Turn off':'Turn on'}</button></div>`},evBox=()=>`<div class="rule"><span>Round events</span><b>${NET.rule.ev?'On':'Off'}</b><button class="b2 kd" data-rule="ev">${NET.rule.ev?'Turn off':'Turn on'}</button></div>`,pickName=k=>k=='wild'?'Wildcard':ACT[k][0],
- used=()=>PICKS.reduce((a,k)=>a+NET.rule.cnt[k],0),
- cardBox=()=>{const c=NET.rule.cnt,n=used();return`<div class="rule"><span>Action cards</span><b class="tot">${n}/${SLOTS}</b><button class="b2 kd" data-ac="open" aria-expanded="${picking}">${picking?'Done':'Change'}</button>${picking?`<div class="acs">${PICKS.map(k=>`<div class="ac ${c[k]?'':'none0'}">${pic({k})}<span>${pickName(k)}</span><div><button class="b2" data-ac="-${k}" aria-label="One less ${pickName(k)}" ${c[k]?'':'disabled'}>-</button><b>${c[k]}</b><button class="b2" data-ac="+${k}" aria-label="One more ${pickName(k)}" ${n<SLOTS&&c[k]<MOST?'':'disabled'}>+</button></div></div>`).join('')}</div><button class="b2 kd" data-ac="reset">Reset</button>`:''}</div>`},setBox=()=>ruleBox()+timeBox()+evBox()+cardBox();
+const TIMES=[0,10,15,20,30,45,60,90,120],timeTxt=l=>l?l/1000+'s':'Off';
+const timeBox=()=>{const i=TIMES.indexOf(NET.limit/1000);return`<div class="rule"><span>Timer</span><button class="b2" data-time="-1" aria-label="Shorter timer" ${i<1?'disabled':''}>-</button><b>${timeTxt(NET.limit)}</b><button class="b2" data-time="1" aria-label="Longer timer" ${i==TIMES.length-1?'disabled':''}>+</button><button class="b2 kd" data-time="0">${NET.limit?'Turn off':'Turn on'}</button></div>`},evBox=()=>`<div class="rule"><span>Round events</span><b>${NET.rule.ev?'On':'Off'}</b><button class="b2 kd" data-rule="ev">${NET.rule.ev?'Turn off':'Turn on'}</button></div>`,setBox=()=>ruleBox()+timeBox()+evBox();
 const show=id=>['home','lobby','game'].forEach(x=>$(x).hidden=x!=id);
 
 function render(){
@@ -516,8 +541,8 @@ function targets(c){ // what the player may choose for an action card: [html, mo
 }
 // out of moves: the turn ends by itself after 3 seconds. Opening any card or menu pauses it.
 let endAt=0;
-function secs(){const on=V&&!V.win&&V.clock!=null,ms=Math.max(0,endAt-Date.now()),s=Math.ceil(ms/1000);$('clock').hidden=!on;
- const mineToAct=on&&(V.pend?!!V.pend.w[V.you]:cur(V).id==V.you&&V.left>0),hot=mineToAct&&ms<=5000;$('low').hidden=!hot;if(hot)$('low').style.opacity=Math.min(1,.46+(5000-ms)/5000*.6); // red edges in the last 5 seconds
+function secs(){const on=V&&!V.win&&V.clock!=null,ms=Math.max(0,endAt-Date.now()),s=Math.min(V?V.lim/1000:0,Math.ceil(ms/1000));$('clock').hidden=!on;
+ const mineToAct=on&&(V.pend?!!V.pend.w[V.you]:cur(V).id==V.you&&V.left>0),hot=mineToAct&&ms<=5000;$('low').hidden=!hot;if(hot)$('low').style.opacity=Math.min(1,.46+(5000-ms)/5000*.6);if(!hot)buzzed=9;else if(s<buzzed){buzzed=s;buzz(s)} // red edges and a buzzer in the last 5 seconds
  if(!on)return;
  $('clock').style.width=Math.min(100,ms/V.lim*100)+'%';$('clock').className=s<=5?'low':'';document.querySelectorAll('.sec').forEach(x=>x.textContent=s+'s')}
 setInterval(secs,250);
@@ -580,9 +605,8 @@ function payGroups(p,to){
 const whyNot=c=>({toll:V.event=='banjir'?'Toll roads closed this round.':'You have no places yet.',rempit:V.event=='jem'?'Blocked by the jam this round.':'Nothing to steal.',swap:V.event=='jem'?'Blocked by the jam this round.':'Nothing to swap.',
  bawang:'All rival hands are empty.',monyet:'All rival banks are empty.',gajah:'No rival has a finished region.',sapu:'No finished region to take.',pasar:'No finished region.'})[c.k]||'No target.';
 const desc=c=>c.t=='place'?`${REG[c.r].n}. ${REG[c.r].size} places, ${REG[c.r].size} stars. Toll: ${REG[c.r].fee.map(f=>'RM'+f).join(', ')}.`:c.t=='wild'?'Counts as any place. Needs one real place to finish a region. Free to move.':c.t=='cash'?'Money.':ACT[c.k][3];
-const RULES=rule=>`<h2>How to play</h2><p><b>Goal:</b> first to ${ruleTxt(rule)}. The host can change this before the game. A finished region gives one star per place it needs. Night markets raise tolls but give no stars.</p><ul><li>Draw 2 cards at the start of your turn, or 5 if your hand is empty.</li><li>Make up to 3 moves, every turn: visit a place, play an action, or bank a money or action card.</li><li>Places and Wildcards can never go in the bank. They only go on the table.</li><li>Payments come from your bank or your places. No change is given. If you are broke, you pay what you have.</li><li>Places you pay go straight into the receiver's regions.</li><li>End your turn with at most 7 cards.</li><li>The host can set a timer, or turn it off. If time runs out, your turn ends or the game answers for you, and it never spends your Tak Nak! card.</li><li>When you run out of moves, your turn ends by itself after 3 seconds. Opening a card pauses the countdown.</li>${rule.ev?`<li>Every round after the first brings new conditions, such as a flood that closes the toll roads. Each one comes up once before any repeats.</li>`:''}<li>If nobody reaches the target by the end of round ${LAST}, whoever is closest wins.</li></ul><h3>Action cards</h3><ul>${Object.keys(ACT).filter(k=>rule.cnt[k]).map(k=>[ACT[k][0]+' x'+rule.cnt[k],0,0,ACT[k][3]]).map(a=>`<li><b>${a[0]}</b> ${a[3]}</li>`).join('')}</ul>`;
+const RULES=rule=>`<h2>How to play</h2><p><b>Goal:</b> first to ${ruleTxt(rule)}. The host can change this before the game. A finished region gives one star per place it needs. Night markets raise tolls but give no stars.</p><ul><li>Draw 2 cards at the start of your turn, or 5 if your hand is empty.</li><li>Make up to 3 moves, every turn: visit a place, play an action, or bank a money or action card.</li><li>Places and Wildcards can never go in the bank. They only go on the table.</li><li>Payments come from your bank or your places. No change is given. If you are broke, you pay what you have.</li><li>Places you pay go straight into the receiver's regions.</li><li>End your turn with at most 7 cards.</li><li>When the draw pile runs out, the used pile is shuffled and becomes the new draw pile.</li><li>The host can set a timer, or turn it off. If time runs out, your turn ends or the game answers for you, and it never spends your Tak Nak! card.</li><li>When you run out of moves, your turn ends by itself after 3 seconds. Opening a card pauses the countdown.</li>${rule.ev?`<li>Every round after the first brings new conditions, such as a flood that closes the toll roads. Each one comes up once before any repeats.</li>`:''}<li>If nobody reaches the target by the end of round ${LAST}, whoever is closest wins.</li></ul><h3>Action cards</h3><ul>${Object.values(ACT).map(a=>`<li><b>${a[0]} x${a[2]}</b> ${a[3]}</li>`).join('')}</ul>`;
 
-function pickCard(k){if(k=='open')picking=!picking;else{const c={...NET.rule.cnt},q=k.slice(1);if(k=='reset')Object.assign(c,STOCK);else if(k[0]=='-')c[q]--;else if(used()<SLOTS)c[q]++;NET.rule=okRule({...NET.rule,cnt:c});store.set('rule',NET.rule)}reSet(`[data-ac="${k}"]`)}
 function reSet(q){ // redraw the settings wherever they are showing
  $('ruleHome').innerHTML=setBox();const at=info=='win'?'sheet':$('lobby').hidden?'ruleHome':'lobby';if(at=='sheet')sheet();else if(at=='lobby'&&NET.host)NET.lobby();const f=document.querySelector(`#${at} ${q}`);if(f)f.focus()}
 function send(a){if(NET.host)NET.apply(V.you,a);else NET.send({t:'do',a})}
@@ -591,7 +615,6 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.rule){const r={...NET.rule};if(d.rule=='ev')r.ev=!r.ev;else if(d.rule=='k'){r.k=r.k=='stars'?'regions':'stars';r.n=r.k=='stars'?8:3}else r.n+=d.rule=='+'?1:-1;NET.rule=okRule(r);store.set('rule',NET.rule);
   reSet(`[data-rule="${d.rule}"]`)}
- if(d.ac)pickCard(d.ac);
  if(d.time!=null){const i=TIMES.indexOf(NET.limit/1000),n=d.time=='0'?(NET.limit?0:30):TIMES[Math.max(0,Math.min(TIMES.length-1,i+ +d.time))];NET.limit=n*1000;store.set('clock',n);reSet(`[data-time="${d.time}"]`)}
  else if(d.card){sel={id:d.card};sheet()}
  else if(d.see){info={see:d.see};sheet()}
@@ -675,11 +698,11 @@ const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store
  away(id,off,go){const p=this.G&&P_(this.G,id);if(p&&!!p.off!=off){p.off=off;if(go)this.push()}},
  sub(id){const p=P_(this.G,id);p.off=!p.off;this.push()},
  lobby(){this.bump();for(const id in this.conns)this.give(id);lobbyView(this.lobbyMsg(),true)},
- start(){this.faces();seen=0;had.clear();shownWin=false;sel=info=null;const live=s=>s.bot||s.id=='p0'||this.conns[s.id];this.G=newGame(this.seats.map(s=>({...s,off:!live(s)})),this.rule);this.due=Date.now()+NET.limit;this.push()},
- apply(id,a){let e;try{e=act(this.G,id,a)}catch(x){e='That move did not work';console.error(x)}if(!e){this.due=Date.now()+NET.limit;this.push()}else if(id=='p0')render();else this.give(id)},
+ start(){this.faces();seen=0;had.clear();shownWin=false;sel=info=null;const live=s=>s.bot||s.id=='p0'||this.conns[s.id];this.G=newGame(this.seats.map(s=>({...s,off:!live(s)})),this.rule);const show=calm.matches||window.JK_FAST?0:2300+62*this.G.players.reduce((n,p)=>n+p.hand.length,0);this.hold=Date.now()+show;this.due=this.hold+NET.limit;this.push()},
+ apply(id,a){let e;const was=this.G.deck.length;try{e=act(this.G,id,a)}catch(x){e='That move did not work';console.error(x)}if(!e){const more=this.G.deck.length>was&&!calm.matches&&!window.JK_FAST?2600:0;this.hold=Date.now()+more;this.due=this.hold+NET.limit;this.push()}else if(id=='p0')render();else this.give(id)},
  push(){const G=this.G;this.bump();this.save();for(const id in this.conns)this.give(id);V=JSON.parse(JSON.stringify(this.view('p0')));this.tick();render();
   clearTimeout(this.timer);if(G.win)return;const auto=i=>{const p=P_(G,i);return p.bot||p.off},id=G.pend?Object.keys(G.pend.w).find(auto):auto(cur(G).id)?cur(G).id:null;
-  if(id)this.timer=setTimeout(()=>this.apply(id,bot(G,id)),window.JK_FAST||(G.pend?900:1500))},
+  if(id)this.timer=setTimeout(()=>this.apply(id,bot(G,id)),window.JK_FAST||(G.pend?900:1500)+Math.max(0,(this.hold||0)-Date.now()))},
  async join(code){ // guest side
   this.host=false;this.code=code;this.ver=0;const cid=rid(),hello=()=>this.link.send('h',{t:'join',name:me.name,ava:me.ava,pic:me.pic,token:me.token});let last=0,got,bad;const first=new Promise((y,n)=>{got=y;bad=n});first.catch(()=>{});
   this.link=await relay(code,cid,(f,m)=>{
@@ -702,7 +725,7 @@ const mk=()=>[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0
 const addBot=()=>{const used=NET.seats.map(s=>s.ava),a=[1,2,3,5,6,4,0].find(i=>!used.includes(i))??1;let n=0;while(NET.seats.some(s=>s.id=='p'+n))n++;NET.seats.push({id:'p'+n,name:AVN[a]+' bot',ava:a,bot:true})};
 function lobbyView(L,host){
  show('lobby');const link=location.protocol.startsWith('http')?location.origin+location.pathname+'#'+L.code:'';
- $('lobby').innerHTML=`<div><h2>${host?'Your room is open':'You are in'}</h2><div class="code">${esc(L.code)}</div>${host&&link?'<button class="b2" id="copy">Copy invite link</button>':''}${L.seats.map(s=>`<div class="seat"><span class="av">${head(s)}</span><b>${esc(s.name)}</b>${host&&s.id!='p0'?`<button class="b2" data-kick="${esc(s.id)}">Remove</button>`:''}</div>`).join('')}${host?setBox():`<p>First to ${ruleTxt(okRule(L.rule))} wins. Timer: ${timeTxt(L.limit|0).toLowerCase()}. Round events: ${okRule(L.rule).ev?'on':'off'}.${(c=>{const d=PICKS.filter(k=>c[k]!=STOCK[k]);return d.length?` Changed cards: ${d.map(k=>pickName(k)+' x'+c[k]).join(', ')}.`:''})(okRule(L.rule).cnt)}</p>`}${host?`<div class="row"><button class="teal" id="addbot" ${L.seats.length>4?'disabled':''}>Add a bot</button><button id="start" style="flex:1" ${L.seats.length<2?'disabled':''}>${L.seats.length<2?'Waiting for friends':'Start the trip'}</button></div><p>Keep this page open.</p>`:'<p>Waiting for the host to start.</p>'}<button class="link" data-do="quit">Leave room</button></div>`;
+ $('lobby').innerHTML=`<div><h2>${host?'Your room is open':'You are in'}</h2><div class="code">${esc(L.code)}</div>${host&&link?'<button class="b2" id="copy">Copy invite link</button>':''}${L.seats.map(s=>`<div class="seat"><span class="av">${head(s)}</span><b>${esc(s.name)}</b>${host&&s.id!='p0'?`<button class="b2" data-kick="${esc(s.id)}">Remove</button>`:''}</div>`).join('')}${host?setBox():`<p>First to ${ruleTxt(okRule(L.rule))} wins. Timer: ${timeTxt(L.limit|0).toLowerCase()}. Round events: ${okRule(L.rule).ev?'on':'off'}.</p>`}${host?`<div class="row"><button class="teal" id="addbot" ${L.seats.length>4?'disabled':''}>Add a bot</button><button id="start" style="flex:1" ${L.seats.length<2?'disabled':''}>${L.seats.length<2?'Waiting for friends':'Start the trip'}</button></div><p>Keep this page open.</p>`:'<p>Waiting for the host to start.</p>'}<button class="link" data-do="quit">Leave room</button></div>`;
  if(!host)return;
  if($('copy'))$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copy').textContent='Link copied'}catch{$('copy').textContent=link}};
  $('addbot').onclick=()=>{addBot();NET.lobby()};$('start').onclick=()=>NET.start();
