@@ -21,11 +21,10 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 <style>
 #home{min-height:100%;display:flex;flex-direction:column;background:var(--cream)}
 #poster{height:min(64vw,440px);flex:none;background:#ffc800}#poster img{width:100%;height:100%}
-#menu{max-width:760px;width:100%;margin:-30px auto 0;padding:0 16px 32px;position:relative}
-#menu h1{font-weight:800;font-size:clamp(46px,9vw,68px);line-height:.95;color:var(--red);text-align:center;text-shadow:0 4px 0 #fff,3px 0 0 #fff,-3px 0 0 #fff,0 -3px 0 #fff}
-#menu>p{text-align:center;margin:10px auto 18px;max-width:46ch}
+#menu{max-width:760px;width:100%;margin:0 auto;padding:22px 16px 32px;position:relative}
+#menu h1{font:800 26px/1.1 Archivo,Arial,sans-serif;color:var(--ink);text-align:center;letter-spacing:-.01em;margin-bottom:18px}
 .who{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:16px}
-.avs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.avs button{padding:0;width:48px;height:48px;border-radius:50%;overflow:hidden;background:none;box-shadow:none;border:3px solid transparent}.avs img,.av img{width:100%;height:100%}#own{background:#fff;border:2px dashed #b9a78a;font-size:28px;color:var(--red);line-height:1}#own[aria-pressed=true]{border-style:solid;border-width:3px}.avs button[aria-pressed=true]{border-color:var(--red)}
+.avs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:440px;width:100%;margin:0 auto}.avs button{padding:0;width:100%;height:auto;min-height:0;aspect-ratio:1;border-radius:50%;overflow:hidden;background:none;box-shadow:none;border:3px solid transparent}.avs img,.av img{width:100%;height:100%}#own{background:#fff;border:2px dashed #b9a78a;font-size:28px;color:var(--red);line-height:1}#own[aria-pressed=true]{border-style:solid;border-width:3px}.avs button[aria-pressed=true]{border-color:var(--red)}
 .go{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.go>div{background:#fff;border-radius:20px;padding:16px;display:grid;gap:10px;align-content:start}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>input{flex:1}.sm{font-size:14px;color:var(--soft)}
 #lobby{min-height:100%;padding:28px 16px;display:grid;place-items:center;color:#fff}#lobby>div{width:100%;max-width:520px;display:grid;gap:16px}
@@ -34,7 +33,7 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 </style>
 <main id="home">
  <div id="poster"><img src="img/poster.webp" alt="A tapir in a batik shirt lounging on coins while a monkey, cat, elephant and onion auntie fight over property"></div>
- <div id="menu"><h1>Sapu Semua</h1><p>Road-trip around Malaysia, grab everything, and leave your friends broke.</p>
+ <div id="menu"><h1>Sapu Semua</h1>
   <div class="who"><div class="avs" id="avs"></div><input type="file" id="ownfile" accept="image/*" hidden><input id="nick" maxlength="14" placeholder="Your nickname" aria-label="Your nickname" autocomplete="off"></div>
   <div class="go">
    <div><h3>Play with friends</h3><button id="host">Host a room</button><div class="row"><input id="code" maxlength="5" placeholder="Room code" aria-label="Room code" autocomplete="off" style="text-transform:uppercase"><button id="join" class="teal">Join</button></div><p class="sm" id="netmsg" role="status"></p></div>
