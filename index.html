@@ -117,7 +117,7 @@ const ACT={
  toll:['Tol!',1,10,'Every rival pays the toll for one of your regions.'],
  saman:['Saman',3,3,'Fine one rival RM5.'],
  sapu:['Sapu Semua!',5,2,'Take a whole finished region from a rival.'],
- teh:['Teh Tarik',1,8,'Draw 3 cards.'],
+ teh:['Teh Tarik',1,8,'Draw 2 cards.'],
  rempit:['Cilok',3,4,'Steal one place. Finished regions are safe.'],
  bawang:['Makcik Bawang',3,3,"See a rival's hand. Take one card."],
  swap:['Tukar Tempat',3,3,'Swap one place with a rival. Finished regions are safe.'],
@@ -256,9 +256,9 @@ function act(s,pid,a){ // returns an error string, or nothing when the move is d
  if(k=='monyet'){if(!to.bank.length)return'Their bank is empty';d.txt='sets a monkey on '+to.name}
  if(['rempit','swap','bawang','monyet','gajah','sapu'].includes(k))w[to.id]={need:'ok'};
  if(k=='pasar'){if(!REG[a.r]||!full(p,a.r)||p.mkt[a.r])return'Pick a finished region';d.txt='opens a night market in '+REG[a.r].n}
- if(k=='teh')d.txt='orders teh tarik and draws 3';
+ if(k=='teh')d.txt='orders teh tarik and draws 2';
  pull(p.hand,c.id);s.left--;if(k=='pasar')p.mkt[a.r]=c;else s.disc.push(c);
- say(s,p,d.txt,k);if(k=='teh')draw(s,p,3);
+ say(s,p,d.txt,k);if(k=='teh')draw(s,p,2);
  if(Object.keys(w).length){
   s.pend={src:pid,k,d,w};
   for(const id in w){const o=P_(s,id),no=o.hand.some(x=>x.k=='taknak');
