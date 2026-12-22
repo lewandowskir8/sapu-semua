@@ -124,7 +124,7 @@ const ACT={
  bawang:['Makcik Bawang',3,3,"See a rival's hand. Take one card."],
  swap:['Tukar Tempat',3,3,'Swap one place with a rival. Finished regions are safe.'],
  monyet:['Monyet',2,3,"Take the biggest card in a rival's bank."],
- gajah:['Gajah',4,3,"Break a rival's finished region. One place goes back to their hand."],
+ gajah:['Gajah',4,3,"Break a rival's finished region. One place and any spares go back to their hand."],
  pasar:['Pasar Malam',3,3,'+RM3 toll on a finished region.'],
  taknak:['Tak Nak!',4,6,'Cancel an action against you.']
 };
@@ -262,7 +262,8 @@ function settle(s,o){ // the target did not cancel
  const {k,d,src,w}=s.pend,p=P_(s,src);delete w[o.id];
  if(k=='rempit')gain(p,pullReg(o,d.card));
  if(k=='swap'){const x=pullReg(o,d.card),y=pullReg(p,d.mine);gain(p,x);gain(o,y)}
- if(k=='gajah')o.hand.push(pullReg(o,d.card));
+ if(k=='gajah'){ // the chosen place goes back to hand, and so does every spare, so the region always breaks
+  const r=whereReg(o,d.card);o.hand.push(pullReg(o,d.card));while(o.reg[r].length>=REG[r].size)o.hand.push(o.reg[r].pop())}
  if(k=='sapu'){ // the region and its night market move over
   p.reg[d.r].push(...o.reg[d.r].splice(0));if(o.mkt[d.r]){p.mkt[d.r]=o.mkt[d.r];delete o.mkt[d.r]}
   say(s,p,'sweeps up '+REG[d.r].n+' from '+o.name,'sapu')}
@@ -290,7 +291,7 @@ function reply(s,p,a){
 }
 function viewFor(s,pid){ // hides what this player must not see
  const w=s.pend&&s.pend.w[pid],peek=w&&w.need=='pick'?w.from:0;
- return{you:pid,rule:okRule(s.rule),turn:s.turn,round:s.round,event:s.event,left:s.left,log:s.log,win:s.win,deck:s.deck.length,disc:s.disc.map(({t,k,v})=>({t,k,v})),pend:s.pend,
+ return{you:pid,rule:okRule(s.rule),turn:s.turn,round:s.round,event:s.event,left:s.left,log:s.log,win:s.win,deck:s.deck.length,disc:s.disc.map(({t,k,r,v})=>({t,k,r,v})),pend:s.pend,
   players:s.players.map(p=>({...p,hc:p.hand.length,hand:p.id==pid||p.id==peek||s.win?p.hand:null}))};
 }
 function suggestPay(p,due){ // cheapest sensible payment: bank first, then loose places
@@ -491,7 +492,7 @@ const last=V.log[V.log.length-1];
  // announce what just happened
  const fresh=V.log.filter(l=>l.n>seen);if(fresh.length){const big=[...fresh].reverse().find(l=>l.k=='event'||l.k=='taknak'||ACT[l.k]&&l.p!=V.you);if(seen&&big&&!w&&!sel&&!info)toast(big);
   if(fresh.some(l=>l.k=='taknak'))beep(300,200);else if(fresh.some(l=>l.k=='cash'))coins();seen=V.log[V.log.length-1].n}
- if(before!==V)moveCards(was,before);
+ if(before!==V)try{moveCards(was,before)}catch(e){prev=V;console.error(e)} // an animation must never stop the game
  if(w){if(!sel||sel.k!='w'||sel.n!=w.need){sel={k:'w',n:w.need};picks=new Set(w.need=='pay'?suggestPay(p,w.due):[]);info=null}}
  else if(sel&&(sel.k=='w'||sel.id&&!p.hand.some(c=>c.id==sel.id)))sel=null;
  if(V.win&&!shownWin){shownWin=true;info='win';sel=null;beep(523,659,784,1047)}
