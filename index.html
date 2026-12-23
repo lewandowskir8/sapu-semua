@@ -48,7 +48,7 @@ html.room #lobby{min-height:0;padding-bottom:12px}#chat{background:var(--cream);
 #quick{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}#quick button{min-height:42px;padding:2px 12px;font-size:16px;flex:none}#chatform{display:flex;gap:8px}#chatform input{flex:1;font-size:16px}#chatform button{flex:none}
 html.in #chat{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:10;margin:0;width:min(520px,calc(100% - 12px));box-shadow:0 10px 30px #0006}html.in #chatx{display:block;min-height:40px;padding:2px 14px;font-size:15px}html.in #chatlog{height:min(170px,22dvh)}.un{display:inline-block;min-width:20px;margin-left:6px;padding:1px 6px;border-radius:10px;background:var(--red,#d92f4b);color:#fff;font-style:normal;font-size:13px;line-height:18px}
 #say{position:fixed;top:64px;right:10px;z-index:10;max-width:min(320px,82vw);display:flex;gap:8px;align-items:center;text-align:left;background:#fff;color:var(--ink);border-radius:16px;padding:7px 12px 7px 7px;font-size:15px;font-weight:600;line-height:1.25;box-shadow:0 6px 18px #0005;min-height:0;animation:up .2s}#say[hidden]{display:none}#say .av{width:32px;height:32px;flex:none}#say>span:last-child{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-#top{display:flex;gap:10px;align-items:center;background:var(--deep);padding:6px 12px}#top>div{flex:1;line-height:1.2}#top b{font-size:17px}#top p{font-size:13px}#top button{min-height:44px;padding:4px 12px;font-size:15px}
+#top{display:flex;gap:10px;align-items:center;background:var(--deep);padding:6px 12px}#top>div{flex:1;line-height:1.2}#top b{font-size:17px}#top p{font-size:13px}#top button{min-height:44px;padding:4px 12px;font-size:15px}#top .spk{width:46px;padding:0;display:grid;place-items:center;flex:none}.spk[aria-label*=off\.]{color:var(--red)}
 .st{background:var(--sun);border-radius:10px;padding:1px 8px;font:800 17px Archivo,Arial,sans-serif;color:var(--ink);flex:none}
 #ruleHome{display:grid;gap:8px}.rule{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--cream);color:var(--ink);border-radius:14px;padding:8px 10px}.rule b{font-size:24px;min-width:1.3em;text-align:center;line-height:1}.rule button{min-width:44px;padding:4px 12px}.rule .kd{flex:1;min-width:84px;padding:4px 8px;font-size:15px;white-space:nowrap}
 .pips{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:12px}.pip{display:flex;gap:1px;padding:2px;border-radius:4px;background:#efe7dc}.pip.f{background:var(--sun)}.pip i{width:6px;height:9px;border-radius:2px;background:#d6cabb}
@@ -448,12 +448,19 @@ $('home').insertAdjacentHTML('beforebegin',DEFS);
 document.addEventListener('error',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){PHOTO.delete(k);e.target.outerHTML=paint({k})}},true);
 const keep=[];setTimeout(()=>[...PHOTO,'ava-4','ava-5','ava-6'].forEach(k=>{const i=new Image();i.src=`img/${k}.webp`;keep.push(i)}),400); // load ahead so cards never pop in
 // --- sound: tiny synth notes, off with the speaker button
-let ac;const beep=(...ns)=>{if(mute)return;try{ac=ac||new AudioContext();ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch{}};
+// Phones pause a page's sound after a call, a locked screen or an app switch. Every tap checks it, and rebuilds it if it will not restart.
+let ac,nb,stuck=false;const fresh_ac=()=>{ac=new(window.AudioContext||window.webkitAudioContext)();nb=null;stuck=false};
+const wake=()=>{if(mute)return;try{
+ if(!ac||ac.state=='closed')fresh_ac();else if(stuck&&ac.state!='running'){const old=ac;fresh_ac();old.close().catch(()=>{})}
+ if(ac.state=='running'){stuck=false;return}const a=ac,b=a.createBufferSource();b.buffer=a.createBuffer(1,1,22050);b.connect(a.destination);b.start();a.resume().catch(()=>{});setTimeout(()=>{if(a===ac&&!document.hidden)stuck=a.state!='running'},600)}catch{}};
+for(const n of['pointerup','touchend','click','keydown'])addEventListener(n,wake,{capture:true,passive:true});
+for(const n of['pageshow','focus'])addEventListener(n,()=>ac&&wake());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac)wake()});
+const play=f=>{if(mute||document.hidden)return;try{if(!ac)fresh_ac();if(ac.state=='running')return f();const a=ac,t=Date.now();a.resume().then(()=>{if(a===ac&&a.state=='running'&&Date.now()-t<500)f()}).catch(()=>{})}catch{}};
+const beep=(...ns)=>play(()=>ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)}));
 
 // card sounds are made from short bursts of filtered noise: a flick, a riffle shuffle, and coins
-let nb;const hush=(at,dur,freq,vol)=>{const b=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+at;if(!nb){nb=ac.createBuffer(1,ac.sampleRate/2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+const hush=(at,dur,freq,vol)=>{const b=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+at;if(!nb){nb=ac.createBuffer(1,ac.sampleRate/2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  b.buffer=nb;f.type='bandpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(freq*.45,t+dur);f.Q.value=.9;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*.18);g.gain.exponentialRampToValueAtTime(.0001,t+dur);b.connect(f).connect(g).connect(ac.destination);b.start(t,Math.random()*.2,dur+.02)};
-const play=f=>{if(mute||document.hidden)return;try{ac=ac||new AudioContext();if(ac.state=='suspended')ac.resume();f()}catch{}};
 const flick=(at=0)=>play(()=>{hush(at,.11,3200,.5);hush(at+.07,.035,1500,.35)});
 const riffle=(at=0,k=1)=>play(()=>{for(let i=0;i<22;i++)hush(at+i*.027*k,.03,2200+Math.random()*1800,.12+.2*Math.sin(i/22*3.1));hush(at+.74*k,.16,1800,.4)});
 // time is running out: a short buzz each second from 5, getting sharper, and one long buzzer at zero
@@ -490,7 +497,7 @@ function shuffleShow(x,y,scale,home,wait=0){
 const DEAL=130;
 function moveCards(was,old,lead=0){
  const v=V,me_=v.you;prev=v;if(old&&(old.round>v.round||old.win&&!v.win||old.you!=me_))old=null;const mixed=old&&v.deck>old.deck;
- if(calm.matches||document.hidden||v.win){if(!old||mixed)riffle();return}
+ if(calm.matches||document.hidden||v.win){if(!old||mixed)riffle();else if(!v.win&&v.log.length&&v.log[v.log.length-1].n!=(old.log[old.log.length-1]||{}).n)flick();return}
  const now=spots(),map=s=>{const m={};if(s)for(const p of s.players){(p.id==me_?p.hand:[]).forEach(c=>m[c.id]=[c,'hand',p.id]);p.bank.forEach(c=>m[c.id]=[c,'bank',p.id]);Object.values(p.reg).flat().forEach(c=>m[c.id]=[c,'reg',p.id])}return m};
  const A=map(old),B=map(v),hc=(s,id)=>s?P_(s,id).hc:0,at=(m,id,l)=>l[2]!=me_?m['@'+l[2]]:l[1]=='bank'?m.bank:m[id],kind=l=>l[2]!=me_?'seat':l[1]=='bank'?'bank':0;let n=0,base=lead;const t=()=>base+Math.min(n++,12)*S_(260);
  if(!old&&now.deck){ // new game: shuffle in the middle of the table, then deal round the table one card at a time
@@ -544,7 +551,7 @@ for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>{i
 
 function render(){
  if(!V)return;show('game');keepRecap();if(V.clock!=null&&V.at!==1){endAt=Date.now()+V.clock;V={...V,at:1}}const was=spots(),before=prev,p=my(),c=cur(V),mine=c===p,w=V.pend&&V.pend.w[V.you],ev=EVENT[V.event];
- $('top').innerHTML=`<div>${V.rule.ev?`<b>${ev[0]}</b><p>Round ${V.round} of ${LAST}. ${ev[1]}</p>`:`<b>Round ${V.round}</b><p>of ${LAST}</p>`}</div>${NET.code?`<button class="b2" data-do="chat">${chatLbl()}</button>`:`<button class="b2" data-do="mute">${mute?'Sound off':'Sound on'}</button>`}<button class="b2" data-do="menu">Menu</button>`;CHAT.paint();
+ $('top').innerHTML=`<div>${V.rule.ev?`<b>${ev[0]}</b><p>Round ${V.round} of ${LAST}. ${ev[1]}</p>`:`<b>Round ${V.round}</b><p>of ${LAST}</p>`}</div><button class="b2 spk" data-do="mute" aria-label="${mute?'Sound is off. Turn on':'Sound is on. Turn off'}">${SPK(mute)}</button>${NET.code?`<button class="b2" data-do="chat">${chatLbl()}</button>`:''}<button class="b2" data-do="menu">Menu</button>`;CHAT.paint();
 const last=V.log[V.log.length-1];
  $('opps').innerHTML=V.players.filter(o=>o!==p).map(o=>`<button class="opp ${o===c?'on':''}" data-opp="${o.id}"><div><span class="av">${head(o)}</span><b>${esc(o.name)}</b><small><span>${o.off?'away, ':''}${o.hc} cards</span> <span>RM${sum(o.bank)}</span></small><span class="st">${badge(o)}</span></div><div class="pips">${pips(o)}</div></button>`).join('');
  const top=V.disc[V.disc.length-1];$('piles').innerHTML=`<span class="pl"><span class="cb" id="deckp"><b>${V.deck}</b></span>Draw pile</span><span class="pl"><span class="up" id="usedp">${top?pic(top):''}</span>Used</span>`;
@@ -603,7 +610,7 @@ function sheet(){
   if(info=='rules')h=RULES(V.rule)+close;
   if(info=='recap'&&recaps[recapAt])h=recapView(recaps[recapAt])+(V.win?'<button class="b2" data-do="towin">Back</button>':close);
   if(info=='log')h=`<h2>History</h2><div id="log">${[...V.log].reverse().map(l=>`<p>${line(l)}</p>`).join('')}</div>${close}`;
-  if(info=='menu')h=`<h2>Menu</h2><h3>Speed</h3><div class="pace">${Object.keys(PACES).map(k=>`<button class="b2" data-pace="${k}" aria-pressed="${k==pace}">${PACES[k][0]}</button>`).join('')}</div>${NET.host?'<p class="sm">You are the host, so this also sets how fast bots play.</p>':''}${NET.code?`<button class="b2" data-do="mute">${mute?'Sound off':'Sound on'}</button>`:''}<button class="teal" data-do="rules">How to play</button><button data-do="quit">Leave game</button>${close}`;
+  if(info=='menu')h=`<h2>Menu</h2><h3>Speed</h3><div class="pace">${Object.keys(PACES).map(k=>`<button class="b2" data-pace="${k}" aria-pressed="${k==pace}">${PACES[k][0]}</button>`).join('')}</div>${NET.host?'<p class="sm">You are the host, so this also sets how fast bots play.</p>':''}<button class="teal" data-do="rules">How to play</button><button data-do="quit">Leave game</button>${close}`;
   if(info=='win'){const a=[...V.players].sort((a,b)=>(b.id==V.win)-(a.id==V.win)||score(V,b)-score(V,a));h=`<h2>${V.win==V.you?'You win! Sapu semua!':esc(a[0].name)+' wins!'}</h2>${a.map(x=>`<div class="seat"><span class="av">${head(x)}</span><b>${esc(x.name)}</b><span class="st">${badge(x)}</span></div>`).join('')}${NET.host?setBox()+'<button data-do="again">Play again</button>':'<p>The host can start another game.</p>'}${V.recap?'<button class="b2" data-do="recap">Last round recap</button>':''}<button class="b2" data-do="quit">Leave</button>`}
   if(info.opp){const o=P_(V,info.opp),own=o===p,pl=Object.values(o.reg).flat();h=`<div class="row"><span class="av">${head(o)}</span><h2 style="flex:1">${own?'Your table':esc(o.name)}</h2><span class="st">${badge(o)}</span></div>${own?'':`<div class="row">${backs(o.hc)}<span>${o.hc} card${o.hc==1?'':'s'} in hand, face down</span></div>`}${o.bank.length?`<div class="pgs">${group('',`RM${sum(o.bank)}`,'',[...o.bank].sort((a,b)=>b.v-a.v).map(c=>card(c,`data-see="${c.id}"`)).join(''))}</div>`:'<p>Bank is empty.</p>'}${pl.length?byReg(o,pl,c=>card(c,`data-see="${c.id}"`)):'<p>No places yet.</p>'}${NET.host&&!o.bot&&!own?`<button class="b2" data-do="sub">${o.off?'Give the seat back':'Let a bot play for them'}</button>`:''}${close}`}
   if(info.see){const c=V.players.flatMap(assets).find(c=>c.id==info.see);if(!c){info=null;return sheet()}const own=whereReg(p,c.id);h=`<div class="big">${card(c)}<div><h2>${cardName(c)}</h2><p>${desc(c)}</p></div></div>${own&&c.t=='wild'&&cur(V)===p&&!V.pend&&room(p,c).some(r=>r!=own)?`<h3>Move for free to</h3><div class="opts">${room(p,c).filter(r=>r!=own).map(r=>`<button class="teal" data-act='${JSON.stringify({t:'move',id:c.id,r})}'>${REG[r].n} (${p.reg[r].length}/${REG[r].size})</button>`).join('')}</div>`:''}${close}`}
@@ -673,7 +680,7 @@ document.addEventListener('click',e=>{
   if(k=='close'){sel=info=null;if(V)sheet();else $('veil').hidden=true}
   if(['menu','log','rules'].includes(k)){info=k;sheet()}
   if(k=='towin'){info='win';sheet()}if(k=='recap'){recapAt=V.recap.r;recapNew=false;info=k;$('sheet').scrollTop=0;render();$('sheet').scrollTop=0}if(k=='rprev'||k=='rnext'){recapAt+=k=='rnext'?1:-1;$('sheet').scrollTop=0;sheet()}
-  if(k=='mute'){mute=!mute;store.set('mute',mute);render()}if(k=='chat')CHAT.toggle(!CHAT.open)
+  if(k=='mute'){mute=!mute;store.set('mute',mute);if(!mute){wake();beep(660,880)}render()}if(k=='chat')CHAT.toggle(!CHAT.open)
   if(k=='end')send({t:'end'});if(k=='ok')send({t:'reply',ok:1});if(k=='nope')send({t:'reply',nope:1});
   if(k=='pay')send({t:'reply',pay:[...picks]});if(k=='discard')send({t:'reply',discard:[...picks]});
   if(k=='quit'){store.del('save');store.del('seat');NET.close();history.replaceState(null,'',location.pathname);setTimeout(()=>location.reload(),350)}
@@ -793,6 +800,7 @@ const CHAT={list:[],wait:[],open:false,unread:0,n:0,
   const b=document.querySelector('[data-do=chat]');if(b)b.innerHTML=chatLbl();if(!on)return;const L=$('chatlog'),end=L.scrollHeight-L.scrollTop-L.clientHeight<60||!L.childElementCount,me_=this.mine();
   L.innerHTML=this.list.map(m=>`<div class="cm${m.p==me_?' my':''}"><span class="av">${head({id:m.p,ava:m.ava})}</span><p><b>${esc(m.name)}</b>${esc(m.x)}</p></div>`).join('')+this.wait.map(w=>`<div class="cm my wt"><p>${esc(w.x)}${w.bad?`<button class="link" data-resend="${w.i}">Not sent. Try again</button>`:''}</p></div>`).join('')||'<p class="none">No messages yet.</p>';
   if(end||this.wait.length)L.scrollTop=L.scrollHeight}};
+const SPK=off=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>${off?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/>'}</svg>`;
 const chatLbl=()=>`Chat${CHAT.unread?`<i class="un" aria-label="${CHAT.unread} new">${CHAT.unread>9?'9+':CHAT.unread}</i>`:''}`;
 $('quick').innerHTML=QUICK.map(q=>`<button type="button" class="b2">${q}</button>`).join('');
 $('quick').onclick=e=>{const b=e.target.closest('button');if(b)CHAT.say(b.textContent)};
