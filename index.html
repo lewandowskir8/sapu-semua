@@ -98,13 +98,14 @@ html.in #chat{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index
 .why{background:#ffe9a8;border-radius:14px;padding:10px 14px}ul{margin:0;padding-left:20px;display:grid;gap:6px}#log{display:grid;gap:4px;font-size:15px}
 #low{position:fixed;inset:0;z-index:12;pointer-events:none;transition:opacity .25s linear}#low i{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,#ff14336e 80%,#f0082bf2 100%);box-shadow:inset 0 0 44px #ff1433b0;animation:beat .5s infinite alternate ease-in-out}@keyframes beat{from{opacity:.78}}
 #clock{position:fixed;top:0;left:0;height:6px;background:var(--sun);z-index:8;transition:width .25s linear}#clock.low{background:#ff5a6e}.sec{display:inline-block;min-width:2.2em;font-variant-numeric:tabular-nums}
-#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;background:#fff;color:var(--ink);border-radius:22px;padding:12px;width:min(270px,76vw);text-align:center;box-shadow:0 10px 0 #0003;animation:bam .3s}#toast svg,#toast img{border-radius:14px;width:100%;aspect-ratio:4/3}#toast b{display:block;font-size:19px;line-height:1.15;margin-top:8px}#toast p{font-size:15px;line-height:1.25;margin-top:6px;color:var(--soft)}#toast p b{display:inline;font-size:inherit;margin:0}#toast.txt{padding:16px 14px;top:37%}#toast.txt b{margin:0}.pace{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pace [aria-pressed=true]{background:var(--deep);color:#fff}@keyframes bam{from{transform:translate(-50%,-50%) scale(.5) rotate(-8deg)}}
+#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;background:#fff;color:var(--ink);border-radius:22px;padding:12px;width:min(270px,76vw);text-align:center;box-shadow:0 10px 0 #0003;animation:bam .3s}#toast svg,#toast img{border-radius:14px;width:100%;aspect-ratio:4/3}#toast b{display:block;font-size:19px;line-height:1.15;margin-top:8px}#toast p{font-size:15px;line-height:1.25;margin-top:6px;color:var(--soft)}#turn{position:fixed;left:50%;bottom:275px;transform:translateX(-50%);z-index:11;pointer-events:none;display:flex;align-items:center;gap:9px;max-width:84vw;background:#fff;color:var(--ink);border-radius:30px;padding:6px 18px 6px 7px;font-size:17px;box-shadow:0 6px 18px #0005;animation:tin .28s cubic-bezier(.34,1.56,.64,1)}#turn[hidden]{display:none}#turn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#turn .av{width:34px;height:34px;flex:none}#turn.me{background:var(--sun);font-size:30px;gap:14px;padding:12px 30px 12px 13px;border-radius:44px;box-shadow:0 0 0 5px #fff,0 12px 28px #0007}#turn.me .av{width:58px;height:58px}@keyframes tin{from{transform:translateX(-50%) scale(.4);opacity:0}}
+#toast p b{display:inline;font-size:inherit;margin:0}#toast.txt{padding:16px 14px;top:37%}#toast.txt b{margin:0}.pace{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pace [aria-pressed=true]{background:var(--deep);color:#fff}@keyframes bam{from{transform:translate(-50%,-50%) scale(.5) rotate(-8deg)}}
 @media(min-width:900px){#hand{font-size:12.5px}#game{grid-template-columns:minmax(0,1fr)}#opps,#mid,#top,#bar{padding-inline:max(16px,calc(50vw - 600px))}#mine{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.slot{height:76px}#veil{place-items:center}#sheet{border-radius:26px}.grid{font-size:11px}}
 @media(min-width:900px) and (max-height:900px){#hand{font-size:11px}}
 @media(max-height:700px){#hand{font-size:8.5px}}
 </style>
 <section id="game" hidden><header id="top"></header><div id="opps"></div><div id="mid"><div id="strip"><div id="piles"></div><div id="news" role="status"></div></div><div id="mine"></div></div><footer id="foot"><div id="bar"></div><div id="hand"></div></footer></section>
-<div id="air" aria-hidden="true"></div><div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="toast" hidden></div><div id="clock" hidden></div><div id="low" hidden aria-hidden="true"><i></i></div>
+<div id="air" aria-hidden="true"></div><div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="toast" hidden></div><div id="turn" hidden role="status"></div><div id="clock" hidden></div><div id="low" hidden aria-hidden="true"><i></i></div>
 <script>
 {
 // ===== Rules engine. The host runs it; everyone else only sends moves. =====
@@ -603,7 +604,7 @@ const last=V.log[V.log.length-1];
  if(w){if(!sel||sel.k!='w'||sel.n!=w.need){sel={k:'w',n:w.need};picks=new Set();info=null}}
  else if(sel&&(sel.k=='w'||sel.id&&!p.hand.some(c=>c.id==sel.id)))sel=null;
  if(V.win&&!shownWin){shownWin=true;info='win';sel=null;beep(523,659,784,1047)}
- sheet();REP.sync();if(!$('veil').hidden){said=[];$('toast').hidden=true}
+ sheet();turnPop(before);REP.sync();if(!$('veil').hidden){said=[];$('toast').hidden=true}
 }
 // the choice screen when someone comes for you: what you lose, what it does for them, then give it up or say Tak Nak!
 function attack(p,src,no){
@@ -617,6 +618,13 @@ function attack(p,src,no){
  const warn=left<=0?`${name} wins the game with this!`:[fin&&k!='sapu'?`This finishes ${REG[fin.r].n} for ${name}.`:'',brk&&k!='sapu'?`Your ${REG[brk.r].n} will be broken${p.mkt[brk.r]?', and its Pasar Malam goes too':''}.`:'',`${name} ${x.them[0]==x.them[1]?'needs':'will need'} ${left} more ${goal} to win.`].filter(Boolean).join(' ');
  const note=k=='bawang'?'Then they take one card. ':k=='monyet'?'It is your biggest card. ':'';
  return`<div class="atk"><span class="ap">${pic({k})}</span><div><small>${ACT[k][0]}</small><h2>${T[0]}</h2></div></div><p class="wrn${left<=0||fin?' hot':''}">${note}${warn}</p>${L.length?`<div class="lg"><div><h3>${x.get.length?'You give':'You lose'}</h3>${cards(L)}</div>${x.get.length?`<div><h3>You get</h3>${cards(x.get)}</div>`:''}</div>`:''}<div class="stk">${x.rows.map(q=>row(q.who==p.id?p:src,q)).join('')}${st(src,x.them)}${x.me[0]!=x.me[1]?st(p,x.me):''}</div><div class="ask"><button class="teal" data-do="nope" ${no?'':'disabled'}>${no?'Tak Nak!':'No Tak Nak! card'}</button><button data-do="ok">${T[1]}</button></div>`}
+// a short banner and tone when the turn passes on: bright for you, small and soft for the others
+let turnAt='',turnT=0,turnW=0;
+function turnPop(before){const k=V.win?'':V.round+':'+V.turn;if(k==turnAt)return;turnAt=k;clearTimeout(turnW);document.title='Sapu Semua';if(!k){$('turn').hidden=true;return}
+ const c=cur(V),me_=c.id==V.you,deal=!before&&!V.log.length&&!calm.matches&&!window.JK_FAST?S_(3400+DEAL*V.players.reduce((n,p)=>n+p.hc,0)):0;
+ turnW=setTimeout(()=>{if(turnAt!=k||!V||V.win)return;const t=$('turn');clearTimeout(turnT);t.hidden=true;void t.offsetWidth;t.className=me_?'me':'';t.innerHTML=`<span class="av">${head(c)}</span><b>${me_?'Your turn!':esc(c.name)+"'s turn"}</b>`;t.hidden=false;turnT=setTimeout(()=>t.hidden=true,S_(me_?1700:1100));
+  if(me_){beep(587,784,1047);if(document.hidden)document.title='Your turn! - Sapu Semua';else try{navigator.vibrate&&navigator.vibrate(90)}catch{}}else beep(392)},deal)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title='Sapu Semua'});
 // say what a rival just did, one thing at a time: the card and who played it, then what came of it. Returns how long the cards wait before moving
 let tt,said=[];
 function announce(fresh){const L=[];for(const l of fresh){const art=l.k=='event'||(ART[l.k]||DUO[l.k])&&l.k!='cash';if(!art&&l.p==V.you&&!L.length)continue;if(art&&l.p==V.you&&l.k!='taknak')continue;if(art||!L.length)L.push({l,art,sub:[]});else L[L.length-1].sub.push(l)}
