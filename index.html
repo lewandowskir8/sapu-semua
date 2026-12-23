@@ -107,7 +107,7 @@ const REG={
 const PLACE={
  klcc:['kl','Twin Towers',4],kltower:['kl','KL Tower',3],batu:['kl','Batu Caves',3],merdeka:['kl','Dataran Merdeka',3],
  george:['pg','George Town',3],bridge:['pg','Penang Bridge',2],hill:['pg','Penang Hill',2],
- kb:['kn','Kota Bharu',3],pcb:['kn','PCB',2],machang:['kn','Machang',2],
+ kb:['kn','Rantau Panjang',3],pcb:['kn','PCB',2],machang:['kn','Machang',2],
  kellie:['pk',"Kellie's Castle",2],ipoh:['pk','Ipoh Old Town',2],taiping:['pk','Taiping Lake',2],
  sky:['is','Langkawi',4],turtle:['is','Perhentian',3],tioman:['is','Tioman',3],
  kinabalu:['sb','Mount Kinabalu',4],sipadan:['sb','Sipadan',3],sepilok:['sb','Sepilok',3],
@@ -119,7 +119,7 @@ const ACT={
  saman:['Saman',3,3,'Fine one rival RM5.'],
  sapu:['Sapu Semua!',5,2,'Take a whole finished region from a rival.'],
  teh:['Teh Tarik',1,6,'Draw 2 cards.'],
- rempit:['Cilok',3,4,'Steal one place. Finished regions are safe.'],
+ rempit:['Rompak',3,4,'Steal one place. Finished regions are safe.'],
  bawang:['Makcik Bawang',3,3,"See a rival's hand. Take one card."],
  swap:['Kelentong',3,3,'Swap one place with a rival. Finished regions are safe.'],
  monyet:['Monyet',2,3,"Take the biggest card in a rival's bank."],
@@ -134,7 +134,7 @@ const EVENT={
  cuti:['School holidays','Tolls are RM2 higher this round.'],
  banjir:['Flash flood','Roads closed. No Tol! cards this round.'],
  durian:['Durian season','Draw 3 cards at the start of your turn.'],
- jem:['Massive jam','Nobody gets through. No Cilok or Kelentong this round.'],
+ jem:['Massive jam','Nobody gets through. No Rompak or Kelentong this round.'],
  gaji:['Payday','Everyone has cash. Saman collects RM2 more this round.']
 };
 const MOVES=3,HAND=7,LAST=20;
@@ -254,7 +254,7 @@ function act(s,pid,a){ // returns an error string, or nothing when the move is d
   if((k=='gajah')!=full(to,r))return k=='gajah'?'Region is not finished':'Finished regions are safe';
   d.card=a.card;const nm=cardName(to.reg[r].find(x=>x.id==a.card));
   if(k=='swap'){const m=whereReg(p,a.mine);if(!m||full(p,m))return'Pick one of your places';d.mine=a.mine}
-  d.txt=k=='rempit'?'ciloks '+to.name+"'s "+nm:k=='swap'?'tries to kelentong '+to.name+"'s "+nm:'sends an elephant to '+to.name+"'s "+REG[r].n;
+  d.txt=k=='rempit'?'robs '+to.name+"'s "+nm:k=='swap'?'tries to kelentong '+to.name+"'s "+nm:'sends an elephant to '+to.name+"'s "+REG[r].n;
  }
  if(k=='sapu'){const r=whereReg(to,a.card);if(!r||!full(to,r))return'Pick a finished region';if(full(p,r))return'You already finished that region';d.r=r;d.txt='wants to sweep up all of '+to.name+"'s "+REG[r].n}
  if(k=='bawang'){if(!to.hand.length)return'Their hand is empty';d.txt='gossips about '+to.name}
