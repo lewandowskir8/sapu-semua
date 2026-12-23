@@ -426,7 +426,7 @@ const ART={
 const CASH={1:'#5b9bd8',2:'#a77bd0',3:'#3fae8c',5:'#4aa86a',10:'#e2574c'};
 ART.cash=c=>R(0,0,120,90,CASH[c.v])+C(60,46,60,'#ffffff18')+C(60,46,44,'#ffffff22')+[[14,16],[106,16],[14,76],[106,76]].map(([x,y])=>[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${y-5}" rx="3.200" ry="5" fill="#ffffff66" transform="rotate(${a} ${x} ${y})"/>`).join('')).join('')+C(60,46,29,'#fff')+`<text x="60" y="53" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="34" fill="${CASH[c.v]}">${c.v}</text>`+face(60,63,1);
 // photos live in img/<card>.webp; if one is missing, the drawn version is shown instead
-const PHOTO=new Set('klcc kltower batu merdeka george bridge hill kellie ipoh taiping sky turtle tioman kinabalu sipadan sepilok mulu kuching cameron genting toll saman teh rempit bawang swap monyet gajah pasar taknak wild'.split(' '));
+const PHOTO=new Set('kb pcb machang klcc kltower batu merdeka george bridge hill kellie ipoh taiping sky turtle tioman kinabalu sipadan sepilok mulu kuching cameron genting toll saman teh rempit bawang swap monyet gajah pasar taknak wild'.split(' '));
 const DUOPIC={pgkn:['bridge','kb'],issb:['turtle','sepilok'],pkhl:['kellie','cameron'],klsw:['klcc','mulu']};
 const pic=c=>DUOPIC[c.k]?`<span class="duo">${DUOPIC[c.k].map(k=>pic({k})).join('')}</span>`:PHOTO.has(c.k)?`<img src="img/${c.k}.webp" data-k="${c.k}" alt="" decoding="sync" draggable="false">`:paint(c);
 const paint=c=>`<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[c.k](c)}</svg>`;
