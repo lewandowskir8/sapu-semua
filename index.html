@@ -22,7 +22,7 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 <style>
 #home{min-height:100%;display:flex;flex-direction:column;background:var(--cream)}
 #menu{max-width:760px;width:100%;margin:0 auto;padding:clamp(40px,8vh,84px) 16px 32px;position:relative}
-#menu h1{font-weight:900;font-stretch:115%;font-size:clamp(42px,11.4vw,78px);line-height:.95;letter-spacing:-.035em;color:var(--red);text-align:center;margin-bottom:26px;white-space:nowrap}
+#menu h1{font-weight:900;font-stretch:115%;font-size:clamp(30px,11.4vw,78px);line-height:.95;letter-spacing:-.035em;color:var(--red);text-align:center;margin-bottom:26px;white-space:nowrap}
 .who{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:16px}
 .avs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:440px;width:100%;margin:0 auto}.avs button{padding:0;width:100%;height:auto;min-height:0;aspect-ratio:1;border-radius:50%;overflow:hidden;background:none;box-shadow:none;border:3px solid transparent}.avs img,.av img{width:100%;height:100%}#own{background:#fff;border:2px dashed #b9a78a;font-size:28px;color:var(--red);line-height:1}#own[aria-pressed=true]{border-style:solid;border-width:3px}.avs button[aria-pressed=true]{border-color:var(--red)}
 .go{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.go>div{background:#fff;border-radius:20px;padding:16px;display:grid;gap:10px;align-content:start}
@@ -32,7 +32,7 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 .seat{display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);border-radius:16px;padding:8px 12px}.seat b{flex:1;font-size:18px;overflow-wrap:anywhere}.av{width:42px;height:42px;border-radius:50%;overflow:hidden;flex:none}
 </style>
 <main id="home">
- <div id="menu"><h1>Sapu Semua</h1>
+ <div id="menu"><h1>Sapu Semua!</h1>
   <div class="who"><div class="avs" id="avs"></div><input type="file" id="ownfile" accept="image/*" hidden><input id="nick" maxlength="14" placeholder="Your nickname" aria-label="Your nickname" autocomplete="off"></div>
   <div class="go">
    <div><h3>Play with friends</h3><button id="host">Host a room</button><div class="row"><input id="code" maxlength="5" placeholder="Room code" aria-label="Room code" autocomplete="off" style="text-transform:uppercase"><button id="join" class="teal">Join</button></div><p class="sm" id="netmsg" role="status"></p><button id="upd" class="teal" hidden>Refresh the game</button></div>
