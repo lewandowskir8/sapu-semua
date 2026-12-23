@@ -12,7 +12,7 @@ body{margin:0;background:var(--sea);color:var(--ink);font:600 16px/1.4 Archivo,A
 h1,h2,h3,button,.card,b{font-family:Archivo,Arial,sans-serif}h1,h2,h3,p{margin:0}h2{font-size:26px;line-height:1.1}h3{font-size:18px;line-height:1.15}
 button{border:0;border-radius:14px;min-height:46px;padding:6px 18px;font-size:17px;font-weight:700;color:#fff;background:var(--red);box-shadow:0 3px 0 #a01d35;cursor:pointer}
 button:active{transform:translateY(2px);box-shadow:none}button:disabled{background:#d8cfd6;color:#6d5c74;box-shadow:none;cursor:default}
-button.b2{background:#fff;color:var(--ink);box-shadow:0 3px 0 #dccfbd}button.teal{background:var(--deep);box-shadow:0 3px 0 #075758}
+button.b2{background:#fff;color:var(--ink);box-shadow:0 3px 0 #dccfbd}button.teal{background:var(--deep);box-shadow:0 3px 0 #075758}button.teal:disabled{background:#d8cfd6;color:#6d5c74;box-shadow:none}
 button.link{background:none;box-shadow:none;color:inherit;text-decoration:underline;padding:6px 10px;font-size:15px}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 input{font:700 18px Archivo,Arial,sans-serif;color:var(--ink);background:#fff;border:2px solid #e3d5bd;border-radius:14px;height:50px;padding:0 14px;width:100%}
@@ -58,7 +58,7 @@ html.in #chat{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index
 .opp>div:first-child{gap:6px}.opp .st{padding:1px 6px;font-size:16px}.st{margin-left:auto;background:var(--sun);border-radius:10px;padding:1px 8px;font:800 17px Archivo,Arial,sans-serif;color:var(--ink);flex:none}
 .pips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;min-height:14px}.pip{display:flex;gap:2px;padding:2px;border-radius:5px;background:#efe7dc}.pip.f{background:var(--sun)}.pip i{width:9px;height:10px;border-radius:2px;background:#d6cabb}
 #mid{overflow-y:auto;padding:4px 12px 10px}#mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
-#news{display:flex;gap:10px;align-items:center;background:#0b7f80;border-radius:14px;padding:6px 12px;margin-bottom:8px;min-height:48px;font-size:15px}#news .th{width:52px;border-radius:8px;overflow:hidden;flex:none}#news button{margin-left:auto;flex:none}.lk{margin-left:auto;flex:none;display:grid;justify-items:end;gap:2px}.link.new{background:var(--sun);color:var(--ink);text-decoration:none;border-radius:10px;padding:3px 9px}.rn{justify-content:space-between}.rn .b2{min-width:52px}.rn .b2:disabled{opacity:.3}#sheet [data-do=pay]{position:sticky;bottom:0;z-index:2}#sheet [data-do=pay]:disabled{opacity:1;background:#d9cdb8;color:#7a6c5c;box-shadow:none}.rp{background:#fff;border-radius:14px;padding:10px 12px}.rp .row{flex-wrap:nowrap}.rp .av{width:34px;height:34px;flex:none}.rp .row b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rp ul{margin:6px 0 0;padding-left:20px;font-size:15px}.rp p{font-size:15px;color:var(--soft);margin-top:4px}.df{font-size:14px;font-weight:800;white-space:nowrap;background:#f1e8d8;border-radius:9px;padding:3px 8px}.df i{font-style:normal;font-weight:600}.df.more{background:#d5efdc;color:#17633a}.df.less{background:#fbdcdc;color:#a01f35}
+#news{display:flex;gap:10px;align-items:center;background:#0b7f80;border-radius:14px;padding:6px 12px;margin-bottom:8px;min-height:48px;font-size:15px}#news .th{width:52px;border-radius:8px;overflow:hidden;flex:none}#news button{margin-left:auto;flex:none}.lk{margin-left:auto;flex:none;display:grid;justify-items:end;gap:2px}.link.new{background:var(--sun);color:var(--ink);text-decoration:none;border-radius:10px;padding:3px 9px}.stk{display:grid;gap:6px}.sr{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:6px 12px}.sr .av{width:30px;height:30px;flex:none}.sn{flex:1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sn b{overflow-wrap:anywhere}.sn em{font-style:normal;color:#fff;font-size:13px;font-weight:700;border-radius:8px;padding:1px 8px}.sv{font-weight:800;font-size:17px;white-space:nowrap}.sv i{font-style:normal;font-weight:600;font-size:13px;color:var(--soft)}.sv small{font-size:13px;color:var(--soft)}.sr.dn{background:#fbdcdc}.sr.br{background:#ffe9c4}.wrn{font-weight:700}.wrn.hot{color:#b01f38}.ask{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--cream);padding:8px 0 calc(20px + env(safe-area-inset-bottom,0px));margin-bottom:calc(-20px - env(safe-area-inset-bottom,0px))}.atk{display:flex;gap:14px;align-items:center}.ap{width:104px;height:78px;border-radius:12px;overflow:hidden;flex:none}.ap img,.ap svg{width:100%;height:100%;object-fit:cover;display:block}.atk small{font-weight:700;font-size:14px;color:var(--soft)}.lg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px}.lg h3{margin-bottom:6px}.lg .grid{font-size:9px}.ask button{padding:6px 8px}.rn{justify-content:space-between}.rn .b2{min-width:52px}.rn .b2:disabled{opacity:.3}#sheet [data-do=pay]{position:sticky;bottom:0;z-index:2}#sheet [data-do=pay]:disabled{opacity:1;background:#d9cdb8;color:#7a6c5c;box-shadow:none}.rp{background:#fff;border-radius:14px;padding:10px 12px}.rp .row{flex-wrap:nowrap}.rp .av{width:34px;height:34px;flex:none}.rp .row b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rp ul{margin:6px 0 0;padding-left:20px;font-size:15px}.rp p{font-size:15px;color:var(--soft);margin-top:4px}.df{font-size:14px;font-weight:800;white-space:nowrap;background:#f1e8d8;border-radius:9px;padding:3px 8px}.df i{font-style:normal;font-weight:600}.df.more{background:#d5efdc;color:#17633a}.df.less{background:#fbdcdc;color:#a01f35}
 .reg{background:var(--cream);color:var(--ink);border-radius:16px;overflow:hidden;border:3px solid var(--cream)}.reg.f{border-color:var(--sun)}
 .reg h3{display:flex;justify-content:space-between;color:#fff;padding:5px 9px 3px;font-size:15px}.slots{display:flex;gap:4px;padding:5px}.slot{flex:1;height:52px;border-radius:8px;overflow:hidden;background:#efe4d0;padding:0;min-height:0;box-shadow:none}.slot svg,.slot img{width:100%;height:100%}.slot.sp{flex:.45;outline:2px dashed #b9a98d;outline-offset:-2px}.slot.sp>*{opacity:.45}
 .reg p{font-size:13px;padding:0 8px 5px;color:var(--soft)}.none{grid-column:1/-1;text-align:center;padding:18px;border:2px dashed #ffffff88;border-radius:16px}
@@ -271,12 +271,19 @@ function act(s,pid,a){ // returns an error string, or nothing when the move is d
  pull(p.hand,c.id);s.left--;if(k=='pasar')p.mkt[a.r]=c;else s.disc.push(c);
  say(s,p,d.txt,k);if(k=='teh')draw(s,p,2);
  if(Object.keys(w).length){
-  s.pend={src:pid,k,d,w};
-  for(const id in w){const o=P_(s,id),no=o.hand.some(x=>x.k=='taknak');
-   if(w[id].need=='pay'&&!assets(o).length&&!no){delete w[id];say(s,o,'is broke and pays nothing')}
-   else if(w[id].need=='ok'&&!no)settle(s,o)}
+  s.pend={src:pid,k,d,w}; // everyone hit is asked, with or without a Tak Nak!, so a pause never gives the card away
  }
  tidy(s);
+}
+function stake(s,o){
+ const {k,d,src}=s.pend,p=P_(s,src),cp=x=>({...x,reg:Object.fromEntries(Object.entries(x.reg).map(([r,l])=>[r,[...l]]))}),a=cp(p),b=cp(o),rows=[],lose=[],get=[],move=(x,to)=>{if(x.t=='place')to.reg[x.r].push(x)};
+ const row=(r,who)=>{if(!rows.some(q=>q.r==r&&q.who==who.id))rows.push({r,who:who.id})};
+ if(k=='rempit'||k=='swap'||k=='gajah'){const r=whereReg(b,d.card),x=pullReg(b,d.card);lose.push(x);row(r,o);
+  if(k=='gajah')while(b.reg[r].length>=REG[r].size)lose.push(b.reg[r].pop());else{move(x,a);if(x.t=='place')row(x.r,p)}
+  if(k=='swap'){const m=whereReg(a,d.mine),y=pullReg(a,d.mine);get.push(y);move(y,b);row(m,p);if(y.t=='place')row(y.r,o)}}
+ if(k=='sapu'){lose.push(...b.reg[d.r]);a.reg[d.r].push(...b.reg[d.r].splice(0));row(d.r,o);row(d.r,p)}
+ const n=(x,r)=>Math.min(x.reg[r].length,REG[r].size);
+ return{lose,get,rows:rows.map(({r,who})=>{const[x,y]=who==src?[p,a]:[o,b];return{r,who,was:n(x,r),now:n(y,r),size:REG[r].size,done:full(y,r)&&!full(x,r),broke:full(x,r)&&!full(y,r)}}),them:[score(s,p),score(s,a)],me:[score(s,o),score(s,b)]};
 }
 function settle(s,o){ // the target did not cancel
  const {k,d,src,w}=s.pend,p=P_(s,src);delete w[o.id];
@@ -301,7 +308,7 @@ function reply(s,p,a){
   const ids=[...new Set(Array.isArray(a.pay)?a.pay:[])],all=assets(p),pay=all.filter(c=>ids.includes(c.id));
   if(sum(pay)<w.due&&pay.length<all.length)return'Not enough yet';
   const to=P_(s,s.pend.src);for(const c of pay)gain(to,pull(p.bank,c.id)||pullReg(p,c.id));
-  delete s.pend.w[p.id];say(s,p,'pays '+to.name+' RM'+sum(pay),'cash');
+  delete s.pend.w[p.id];pay.length?say(s,p,'pays '+to.name+' RM'+sum(pay),'cash'):say(s,p,'is broke and pays nothing');
  }else if(w.need=='ok')settle(s,p);
  else if(w.need=='pick'){const c=pull(P_(s,w.from).hand,a.pick);if(!c)return'Pick a card';p.hand.push(c);delete s.pend.w[p.id]}
  else if(w.need=='discard'){
@@ -571,6 +578,18 @@ const last=V.log[V.log.length-1];
  if(V.win&&!shownWin){shownWin=true;info='win';sel=null;beep(523,659,784,1047)}
  sheet();if(!$('veil').hidden){said=[];$('toast').hidden=true}
 }
+// the choice screen when someone comes for you: what you lose, what it does for them, then give it up or say Tak Nak!
+function attack(p,src,no){
+ const k=V.pend.k,d=V.pend.d,x=stake(V,p),N=V.rule.n,name=esc(src.name),unit=V.rule.k=='stars'?'★ ':'✓ ',L=x.lose,step=(a,b,u='')=>`${u}${a}${a==b?'':` <i>to</i> ${u}${b}`}`;
+ const big=Math.max(0,...p.bank.map(b=>b.v)),T={rempit:[`${name} wants your ${esc(cardName(L[0]||{t:'wild'}))}`,'Give it'],swap:[`${name} wants to trade`,'Take the trade'],gajah:[`${name}'s Gajah is about to sit`,'Let it sit'],sapu:[`${name} wants all of ${d.r?REG[d.r].n:''}`,'Give it all'],
+  monyet:[`${name}'s Monyet wants your RM${big}`,`Give RM${big}`],bawang:[`${name} wants to see your hand`,'Show my hand']}[k];
+ const cards=l=>`<div class="grid">${l.map(c=>card(c)).join('')}</div>`,left=N-x.them[1];
+ const row=(o,q)=>`<div class="sr${q.done?' dn':q.broke?' br':''}"><span class="av">${head(o)}</span><span class="sn"><b>${o===p?'You':esc(o.name)}</b> <em style="background:${REG[q.r].c}">${REG[q.r].n}</em></span><span class="sv">${step(q.was+'/'+q.size,q.now+'/'+q.size)}</span></div>`;
+ const st=(o,v)=>`<div class="sr"><span class="av">${head(o)}</span><span class="sn"><b>${o===p?'You':esc(o.name)}</b></span><span class="sv">${step(v[0],v[1],unit)}<small>/${N}</small></span></div>`;
+ const fin=x.rows.find(q=>q.done&&q.who==src.id),brk=x.rows.find(q=>q.broke&&q.who==p.id),goal=V.rule.k=='stars'?`star${left==1?'':'s'}`:`region${left==1?'':'s'}`;
+ const warn=left<=0?`${name} wins the game with this!`:[fin&&k!='sapu'?`This finishes ${REG[fin.r].n} for ${name}.`:'',brk&&k!='sapu'?`Your ${REG[brk.r].n} will be broken${p.mkt[brk.r]?', and its Pasar Malam goes too':''}.`:'',`${name} ${x.them[0]==x.them[1]?'needs':'will need'} ${left} more ${goal} to win.`].filter(Boolean).join(' ');
+ const note=k=='bawang'?'Then they take one card. ':k=='monyet'?'It is your biggest card. ':'';
+ return`<div class="atk"><span class="ap">${pic({k})}</span><div><small>${ACT[k][0]}</small><h2>${T[0]}</h2></div></div><p class="wrn${left<=0||fin?' hot':''}">${note}${warn}</p>${L.length?`<div class="lg"><div><h3>${x.get.length?'You give':'You lose'}</h3>${cards(L)}</div>${x.get.length?`<div><h3>You get</h3>${cards(x.get)}</div>`:''}</div>`:''}<div class="stk">${x.rows.map(q=>row(q.who==p.id?p:src,q)).join('')}${st(src,x.them)}${x.me[0]!=x.me[1]?st(p,x.me):''}</div><div class="ask"><button class="teal" data-do="nope" ${no?'':'disabled'}>${no?'Tak Nak!':'No Tak Nak! card'}</button><button data-do="ok">${T[1]}</button></div>`}
 // say what a rival just did, one thing at a time: the card and who played it, then what came of it. Returns how long the cards wait before moving
 let tt,said=[];
 function announce(fresh){const L=[];for(const l of fresh){const art=l.k=='event'||(ART[l.k]||DUO[l.k])&&l.k!='cash';if(!art&&l.p==V.you&&!L.length)continue;if(art&&l.p==V.you&&l.k!='taknak')continue;if(art||!L.length)L.push({l,art,sub:[]});else L[L.length-1].sub.push(l)}
@@ -619,7 +638,7 @@ function sheet(){
   const w=V.pend.w[V.you],src=P_(V,V.pend.src),no=p.hand.some(c=>c.k=='taknak'),nope=no&&w.need!='pick'&&w.need!='discard'?'<button class="teal" data-do="nope">Tak Nak!</button>':'',head=V.pend.k!='discard'?`<div class="big">${card({t:'act',k:V.pend.k,v:ACT[V.pend.k][1]})}<div>`:'';
   if(w.need=='pay'){const all=assets(p),got=sum(all.filter(c=>picks.has(c.id))),ok=got>=w.due||picks.size==all.length;
    h=`${head}<h2>Pay ${esc(src.name)} RM${w.due}</h2></div></div><div class="paid"><b>RM${got} of RM${w.due}</b><span>${got>w.due?`RM${got-w.due} over`:got==w.due?'Exact':all.length==picks.size?'All in':`RM${w.due-got} short`}</span></div>${payGroups(p,src)}<button data-do="pay" ${ok?'':'disabled'}>${all.length?`Pay RM${got}`:'I have nothing'}</button>${nope}`}
-  if(w.need=='ok')h=`${head}<h2>${esc(src.name)} is coming for you</h2><p>${esc(src.name)} ${esc(V.pend.d.txt)}.</p></div></div>${nope}<button data-do="ok">Let it happen</button>`;
+  if(w.need=='ok')h=attack(p,src,no);
   if(w.need=='pick')h=`<h2>${esc(P_(V,w.from).name)}'s secrets</h2><div class="grid">${P_(V,w.from).hand.map(c=>card(c,`data-take="${c.id}"`)).join('')}</div>`;
   if(w.need=='discard')h=`<h2>Discard ${w.n}</h2><div class="grid">${p.hand.map(c=>card(c,`data-pick="${c.id}" aria-pressed="${picks.has(c.id)}"`,picks.has(c.id)?'pick':'')).join('')}</div><button data-do="discard" ${picks.size==w.n?'':'disabled'}>Throw away ${picks.size}/${w.n}</button>`;
  }else{
