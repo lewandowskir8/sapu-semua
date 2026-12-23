@@ -777,7 +777,7 @@ const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store
 const mk=()=>[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
 const addBot=()=>{const used=NET.seats.map(s=>s.ava),a=[1,2,3,5,6,4,0].find(i=>!used.includes(i))??1;let n=0;while(NET.seats.some(s=>s.id=='p'+n))n++;NET.seats.push({id:'p'+n,name:AVN[a]+' bot',ava:a,bot:true})};
 // ===== Chat: rooms only. The host passes messages on, so everyone sees them in the same order =====
-const QUICK=['😂','😭','😡','👏','GG','Hurry up!'],cleanChat=x=>String(x??'').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]+/g,' ').trim().slice(0,140);
+const QUICK=['😂','😭','😡','👏','GG','Awal lah!'],cleanChat=x=>String(x??'').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]+/g,' ').trim().slice(0,140);
 const CHAT={list:[],wait:[],open:false,unread:0,n:0,
  reset(){this.list=[];this.wait=[];this.open=false;this.unread=0;this.n=0;this.paint()},
  mine(){return NET.host?'p0':V?V.you:NET.L&&NET.L.you},
