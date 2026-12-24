@@ -243,7 +243,7 @@ html body #game,html.night body #game{background:repeating-linear-gradient(0deg,
 @media(min-width:700px) and (min-height:650px){#opps:has(.opp:nth-child(3)) .opp:is(:first-child,:last-child){margin-top:28px}#game #opps{max-height:32vh;overflow:auto}}
 @media(max-width:699px){#game #opps{max-height:29dvh;overflow:auto}#game .opp .av{width:43px}#game .opp .st{font-size:10px;padding:2px 4px}#game #hand{font-size:clamp(8px,1.25dvh,11px)}#game #mid{padding-inline:7px}#mine .reg{width:min(47%,182px)}#mine .reg h3{font-size:12px}#mine .slot{height:39px}#mine .reg p{font-size:11px}#game #news{font-size:13px}}
 @media(max-height:650px){#game #opps{max-height:24dvh;overflow:auto}#game .opp>div:first-child{display:grid;grid-template-columns:auto 1fr}#game .opp .av{width:30px}#game .opp .st{left:0;top:23px;font-size:10px}#game .backFan{display:none}#game #hand{font-size:8px;padding-block:7px}#game #hand .card{rotate:0deg;translate:0 0}#game #top,#game #bar{padding-block:1px}}
-@media(max-height:490px){#game{grid-template-columns:55% 45%;grid-template-rows:auto auto minmax(0,1fr)}#top{grid-column:1/-1}#game #foot{grid-column:2;grid-row:2/4;overflow:auto}#game #opps{max-height:32dvh}#game #mid{grid-column:1}#game .opp>div:first-child{display:flex}#game #bar{grid-template-columns:1fr}#bar>[data-do=end]{grid-row:auto;grid-column:1}}
+@media(max-height:490px) and (orientation:landscape){#game{grid-template-columns:55% 45%;grid-template-rows:auto auto minmax(0,1fr)}#top{grid-column:1/-1}#game #foot{grid-column:2;grid-row:2/4;overflow:auto}#game #opps{max-height:32dvh}#game #mid{grid-column:1}#game .opp>div:first-child{display:flex}#game #bar{grid-template-columns:1fr}#bar>[data-do=end]{grid-row:auto;grid-column:1}}
 .placeHand{position:absolute;width:170px;left:37%;top:54%;pointer-events:none;filter:drop-shadow(2px 6px 5px #0005);transform-origin:20% 15%}
 .placeHand.far{rotate:180deg;left:24%;top:41%}
 @media(min-width:700px) and (max-height:820px){#game #opps .opp{margin-top:0}#mine .slot{height:48px}#game .opp .av{width:46px}#game #mid{gap:3px}}
@@ -285,10 +285,48 @@ html body #game,html.night body #game{background:repeating-linear-gradient(0deg,
  #game #opps .lot i{height:19px}
  #game #opps .opp{gap:3px}
 }
-@media(max-height:490px){
+@media(max-height:490px) and (orientation:landscape){
  #game #opps{padding-block:5px 8px}
  #game #opps .lot i{height:14px}
  #game #opps .opp small{line-height:1}
+}
+html.in #chat{top:calc(var(--visible-top,0px) + 5px);max-height:calc(min(100dvh,var(--visible-h,100dvh)) - 10px);grid-template-rows:auto minmax(0,1fr) auto auto;overflow:auto}
+html.in #chatlog{height:auto;min-height:0;max-height:min(170px,22dvh)}
+html.in #chat{height:min(380px,calc(min(100dvh,var(--visible-h,100dvh)) - 10px))}
+html.in.kbd #chat #quick{display:none}
+html.in.kbd #chat{padding:7px;gap:4px;grid-template-rows:auto minmax(0,1fr) auto}
+html.in.kbd #chatlog{max-height:none}
+@media(max-width:600px){
+ #game #top{padding:3px 6px;gap:5px}
+ #game #top button{padding-inline:8px;font-size:14px}
+ #game #top p{font-size:12px}
+ #game #bar{padding-inline:6px}
+ #game #bar [data-do=end]{font-size:14px;padding-inline:9px}
+ #game #bar #bankp{font-size:13px;padding-inline:5px;min-height:34px}
+ #game #bar .mychips{gap:4px}
+}
+@media(max-height:490px) and (orientation:landscape) and (max-width:600px){
+ #game{grid-template-columns:minmax(0,1fr) 40%}
+ #game #opps{padding-inline:4px;gap:3px;justify-content:space-evenly}
+ #game #opps .opp{min-width:0}
+ #game #opps .opp .st{font-size:9px;padding:2px}
+ #game #opps .opp .av{width:23px}
+ #game #opps .opp small{font-size:9px}
+ #game #opps .lots{gap:4px 2px}
+ #game #opps .lot{padding:0}
+ #game #bar .mychips{flex-wrap:wrap}
+}
+@media(max-height:580px) and (orientation:portrait){
+ #game #hand{font-size:7px;padding-block:4px}
+ #game #opps{padding-block:4px 7px}
+ #game #opps .lot i{height:14px}
+ #game #opps .opp small{font-size:9px}
+ #game #top p{max-height:42px;overflow:auto}
+ #game #bar>div>b{font-size:14px}
+ #game #strip{gap:6px}
+ #game #news{padding:4px 6px}
+ #game #piles{gap:5px}
+ #game #deckp,#game #usedp{width:32px;height:43px}
 }
 </style><section id="game" hidden><header id="top"></header><div id="opps"></div><div id="mid"><div id="strip"><div id="piles"></div><div id="news" role="status"></div></div><div id="mine"></div></div><footer id="foot"><div id="bar"></div><div id="hand"></div></footer></section>
 <div id="rw" hidden role="dialog" aria-label="Rewind"><div><span id="rwt"></span><button class="b2" id="rwp">Pause</button><button id="rwx">Close</button></div></div><div id="air" aria-hidden="true"></div><div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="toast" hidden></div><div id="turn" hidden role="status"></div><div id="clock" hidden></div><div id="low" hidden aria-hidden="true"><i></i></div>
@@ -809,7 +847,11 @@ const TIMES=[0,10,15,20,30,45,60,90,120],timeTxt=l=>l?l/1000+'s':'Off';
 const timeBox=()=>{const i=TIMES.indexOf(NET.limit/1000);return`<div class="rule"><span>Timer</span><button class="b2" data-time="-1" aria-label="Shorter timer" ${i<1?'disabled':''}>-</button><b>${timeTxt(NET.limit)}</b><button class="b2" data-time="1" aria-label="Longer timer" ${i==TIMES.length-1?'disabled':''}>+</button><button class="b2 kd" data-time="0">${NET.limit?'Turn off':'Turn on'}</button></div>`},evBox=()=>`<div class="rule"><span>Round events</span><b>${NET.rule.ev?'On':'Off'}</b><button class="b2 kd" data-rule="ev">${NET.rule.ev?'Turn off':'Turn on'}</button></div>`,setBox=()=>ruleBox()+timeBox()+evBox();
 const show=id=>{['home','lobby','game'].forEach(x=>$(x).hidden=x!=id);const on=id=='game',m=document.querySelector('meta[name=viewport]'),w='width=device-width,initial-scale=1'+(on?',maximum-scale=1':'');document.documentElement.classList.toggle('in',on);if(m.content!=w)m.content=w;level()};
 // the table is one fixed screen: if a phone ever slides it, put it back
-const level=()=>{const z=window.visualViewport;if(document.documentElement.classList.contains('in')&&(scrollX||scrollY||z&&z.scale<1.01&&z.offsetLeft>0))scrollTo(0,0)};
+const level=()=>{const z=window.visualViewport;
+ if(z){const root=document.documentElement;
+ root.style.setProperty('--visible-h',z.height+'px');root.style.setProperty('--visible-top',z.offsetTop+'px');
+ root.classList.toggle('kbd',z.height<innerHeight-80||z.height<300)}
+ if(document.documentElement.classList.contains('in')&&(scrollX||scrollY||z&&z.scale<1.01&&z.offsetLeft>0))scrollTo(0,0)};
 for(const t of[window,window.visualViewport])if(t)for(const n of['scroll','resize'])t.addEventListener(n,level);
 for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>{if(document.documentElement.classList.contains('in'))e.preventDefault()},{passive:false}); // iPhone pinch, table only
 
@@ -1066,7 +1108,7 @@ async function relay(code,mine,onmsg){
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
-const BUILD=2026122404;
+const BUILD=2026122405;
 const VER=6,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
