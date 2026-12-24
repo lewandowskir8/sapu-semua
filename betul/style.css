@@ -1,0 +1,48 @@
+#lepak .bq-cover,#lepak .bq-brand{background-color:#ffcd43;background-image:radial-gradient(#e68f2e 16%,transparent 18%);background-size:10px 10px}
+#lepak .bq-cover strong,#lepak .bq-brand{font:400 76px/1 'Lilita One',Arial,sans-serif;color:#fff8df;-webkit-text-stroke:3px #231936;text-shadow:3px 5px #231936;transform:rotate(-10deg)}
+#lepak .bq-brand{width:112px;height:112px;margin:14px auto -20px;border:3px solid #241936;border-radius:26px;display:grid;place-items:center;box-shadow:0 5px #241936}
+#lepak .bq-room{border:2px dashed var(--rim);padding:12px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border-radius:12px;margin-bottom:18px}
+#lepak .bq-room small{grid-column:1/-1;font-weight:800}
+#lepak .bq-room strong{font:400 clamp(26px,7vw,42px) 'Lilita One',Arial,sans-serif;letter-spacing:3px}
+#lepak .bq-join{display:flex;gap:8px;align-items:center}
+#lepak .bq-join input{min-width:0;flex:1}
+#lepak .bq-join button{white-space:nowrap}
+#lepak .bq-board{margin:8px 0 14px}
+#lepak .bq-row{display:flex;align-items:center;gap:6px;min-height:45px;border-bottom:1px solid var(--rim)}
+#lepak .bq-row .person{flex:1;min-width:0}
+#lepak .bq-row small{max-width:42%;overflow-wrap:anywhere;text-align:right}
+#lepak .bq-row strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+#lepak .bq-rank{font-weight:800;width:24px;text-align:center}
+#lepak .bq-small{font:700 12px Archivo,Arial,sans-serif;padding:5px 8px;min-height:32px}
+#lepak .bq-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#lepak .bq-cats label{display:flex;align-items:center;gap:6px;font-size:14px}
+#lepak .bq-muted{font-size:13px;opacity:.8;text-align:center}
+#lepak .bq-error{color:#d42d4a;font-weight:700;opacity:1}
+#lepak .bq-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+#lepak #bqClock{font-size:22px;color:var(--label)}
+#lepak .bq-track{background:var(--field);height:10px;border:1px solid var(--rim);border-radius:8px;overflow:hidden;margin:8px 0 14px}
+#lepak #bqProgress{height:100%;background:#15ad80;transition:width .15s linear}
+#lepak .bq-question{font-size:clamp(25px,6vw,39px);margin:18px 0 22px;line-height:1.15;overflow-wrap:anywhere}
+#lepak .bq-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#lepak .bq-answer{min-height:100px;display:flex;align-items:center;text-align:left;gap:8px;font:700 clamp(16px,4vw,21px)/1.15 Archivo,Arial,sans-serif;overflow-wrap:anywhere;color:#241936;border:3px solid #241936;padding:12px}
+#lepak .bq-answer span{font:400 22px 'Lilita One',Arial,sans-serif;background:#fff8df;color:#241936;border:2px solid;border-radius:8px;padding:3px 6px;flex:none}
+#lepak .bq-color-0{background:#ff7477}#lepak .bq-color-1{background:#70b7ff}#lepak .bq-color-2{background:#ffe060}#lepak .bq-color-3{background:#70dfad}
+#lepak .bq-answer.chosen{outline:4px solid var(--label);opacity:1}
+#lepak .bq-answer.correct{background:#70dfad;outline:3px solid #11824f;opacity:1}
+#lepak .bq-answer.wrong{background:#ff7477;outline:3px solid #b3183c;opacity:1}
+#lepak .bq-answer.dim{opacity:.55}
+#lepak .bq-wait{text-align:center;font-weight:800}
+#lepak .bq-explain{border:2px solid var(--rim);border-radius:12px;padding:12px;margin:12px 0}
+#lepak .bq-explain h3{margin:0}
+#lepak .bq-source{color:var(--label);font-size:13px;text-decoration:underline}
+#lepak .bq-stat{display:block;margin:3px 0 10px 30px;font-size:12px}
+#lepak .bq-review{border-top:1px solid var(--rim);padding:12px 0}
+#lepak .bq-win{position:relative;overflow:hidden;padding:25px 0 0}
+#lepak .bq-win h1{font-size:clamp(36px,8.5vw,68px);margin-top:12px}
+#lepak .bq-pop h1{animation:bqPop .6s both}
+@keyframes bqPop{from{transform:scale(.5) rotate(-10deg);opacity:0}to{transform:scale(1) rotate(-3deg);opacity:1}}
+#lepak .bq-confetti{pointer-events:none;position:absolute;inset:0;overflow:hidden}
+#lepak .bq-confetti i{position:absolute;left:var(--x);width:9px;height:14px;top:-20px;background:hsl(var(--h) 90% 58%);animation:bqFall 1.6s var(--delay) both}
+@keyframes bqFall{to{transform:translateY(240px) rotate(560deg);opacity:0}}
+@media(max-width:420px){#lepak .bq-answer{min-height:99px;padding:10px 8px;gap:5px}#lepak .bq-answer span{font-size:17px;padding:2px 4px}#lepak .bq-answers{gap:9px}#lepak .bq-room strong{letter-spacing:1px}#lepak .bq-cover strong{font-size:48px}}
+@media(prefers-reduced-motion:reduce){#lepak .bq-pop h1,#lepak .bq-confetti i{animation:none}#lepak .bq-confetti{display:none}#lepak #bqProgress{transition:none}}
