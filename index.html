@@ -172,7 +172,62 @@ html.in #chat{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index
 @media(min-width:900px) and (max-height:900px){#hand{font-size:11px}}
 @media(max-height:700px){#hand{font-size:8.5px}}
 </style>
-<section id="game" hidden><header id="top"></header><div id="opps"></div><div id="mid"><div id="strip"><div id="piles"></div><div id="news" role="status"></div></div><div id="mine"></div></div><footer id="foot"><div id="bar"></div><div id="hand"></div></footer></section>
+<style>
+#chat .cm p,#say{background:#fff;color:#251c35}
+#chat .cm p b{color:#655478}
+#chat .cm.my p{background:#07676a;color:white}
+#chat .cm.wt p{opacity:1;border:2px dashed #95e5dd}
+#chat .cm .link{color:inherit}
+.night #chat .cm:not(.my) p,.night #say{background:#393955;color:#fff}
+.night #chat .cm p b{color:#ffdb79}
+.night #chat .none,.night #chatin{color:#fff}
+.night #chatin{background:#15162e}
+#game{position:relative;isolation:isolate;--felt:#138377;--rimfelt:#064742;background:linear-gradient(#14112c,#473348 42%,#181629);grid-template-columns:minmax(0,1fr)}
+.night #game{--felt:#164b57;--rimfelt:#092431;background:linear-gradient(#08091b,#252344 50%,#0a0b20)}
+#game:before,#game:after{content:"";position:absolute;pointer-events:none;z-index:-1;border-radius:45% 45% 18% 18%/22% 22% 12% 12%}
+#game:before{inset:13% -6% 1%;background:radial-gradient(#fff1 .75px,transparent 1px) 0 0/4px 4px,radial-gradient(ellipse at 50% 32%,var(--felt),var(--rimfelt) 78%);border:4px solid #d8aa63;box-shadow:0 0 0 7px #432336,0 0 0 11px #91604b,0 0 0 15px #281924,inset 0 12px 25px #0008}
+#game:after{inset:16% -4% 4%;border:1px solid #fff4bf50}
+#game #top{background:#12132ac9;border-bottom:1px solid #ffffff24}
+#game #opps{justify-content:safe center;align-items:start;padding-block:9px 6px;gap:clamp(3px,1vw,18px);padding-inline:5px}
+#game #opps .opp{flex:1 1 0;max-width:235px;min-width:73px;background:transparent;box-shadow:none;border:0;padding:0;color:white;align-items:center;gap:4px}
+#game .opp>div:first-child{display:flex;flex-direction:column;width:100%;gap:2px;position:relative}
+#game .opp .av{width:clamp(44px,7vh,74px);height:auto;aspect-ratio:1;border:3px solid #faf0d6;box-shadow:0 4px 0 #110e21,0 8px 10px #0006;position:relative}
+#game .opp.on .av{border-color:#ffdf60;box-shadow:0 0 0 3px #ffae29,0 0 20px #ffbd36}
+#game .opp b{background:#1b182e;padding:3px 9px;border-radius:14px;max-width:100%;font-size:clamp(12px,1.6vw,16px);border:1px solid #ffffff40}
+#game .opp small{color:white;font-size:clamp(10px,1.2vw,13px);text-shadow:0 1px 3px #000;display:flex;flex-wrap:wrap;justify-content:center}
+#game .opp small span{margin:0 2px}
+#game .opp .st{position:absolute;top:0;left:54%;font-size:12px;box-shadow:0 2px 3px #0005}
+.backFan{height:22px;display:flex;justify-content:center;margin-top:2px;position:relative}
+.backFan i{width:17px;height:22px;margin:0 -4px;border-radius:3px;border:1px solid white;background:repeating-linear-gradient(45deg,#aa163a 0 3px,#e72c4f 3px 5px);transform:rotate(var(--deg));transform-origin:50% 110%;box-shadow:0 2px 2px #0007}
+.lots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:100%;transform:perspective(440px) rotateX(19deg);transform-origin:top}
+.lot{display:flex;background:var(--band);border:1px solid #fff9;border-top-width:4px;border-top-color:var(--band);padding:1px 2px 1px 0;border-radius:5px;box-shadow:0 3px #ddd1bb,0 6px 5px #00151988}
+.lot.done{outline:2px solid gold}
+.lot i{display:block;width:clamp(22px,3vw,37px);height:clamp(29px,4vw,49px);margin-left:-13px;background:white;border:1px solid white;border-radius:4px;box-shadow:-1px 0 3px #0006;overflow:hidden}
+.lot i:first-child{margin-left:2px}.lot :is(img,svg,.duo){width:100%;height:100%}
+#game #mid{display:flex;flex-direction:column;gap:8px}
+#game #strip{margin:auto auto 0;flex:none;width:min(100%,650px);align-items:center}
+#game #piles{transform:perspective(380px) rotateX(18deg);padding-bottom:4px}
+#game #deckp{box-shadow:0 2px #aaa,0 4px #fff,0 6px #999,0 8px #f5ead4,0 12px 9px #0008}
+#game:not(.rw) #news{background:#061e29a8;color:white;box-shadow:inset 0 2px 6px #00172160}
+#game #mine{flex:none;display:flex;flex-wrap:wrap;justify-content:center;margin:auto 0 4px;gap:10px}
+#mine .reg{width:clamp(155px,21vw,216px);transform:perspective(550px) rotateX(12deg);box-shadow:0 3px #c9bda6,0 6px #968570,0 10px 12px #00111980}
+#mine .reg.f{box-shadow:0 4px #d99027,0 0 16px #ffde46}
+#mine .slot{box-shadow:inset 0 3px 4px #24192d35}
+#game #foot{background:linear-gradient(transparent,#060e23db);box-shadow:none}
+#game #bar{background:#10142cbb;padding-block:5px;border-block:1px solid #ffffff36}
+#game.mine #bar{border-top:2px solid #ffda51}
+#game #hand{padding-inline:22px;padding-top:18px;padding-bottom:15px;gap:0}
+#hand .card{transform-origin:50% 100%;rotate:var(--fan);translate:0 var(--drop);box-shadow:0 3px #cbbdab,-3px 6px 9px #0006;transition:translate .15s}
+#hand .card+.card{margin-left:-.9em}
+@media(hover:hover){#hand .card:hover{translate:0 -10px;z-index:1}}
+@media(min-width:700px) and (min-height:650px){#opps:has(.opp:nth-child(3)) .opp:is(:first-child,:last-child){margin-top:28px}#game #opps{max-height:32vh;overflow:auto}}
+@media(max-width:699px){#game #opps{max-height:29dvh;overflow:auto}#game .opp .av{width:43px}#game .opp .st{font-size:10px;padding:2px 4px}#game #hand{font-size:clamp(8px,1.25dvh,11px)}#game #mid{padding-inline:7px}#mine .reg{width:min(47%,182px)}#mine .reg h3{font-size:12px}#mine .slot{height:39px}#mine .reg p{font-size:11px}#game #news{font-size:13px}}
+@media(max-height:650px){#game #opps{max-height:24dvh;overflow:auto}#game .opp>div:first-child{display:grid;grid-template-columns:auto 1fr}#game .opp .av{width:30px}#game .opp .st{left:0;top:23px;font-size:10px}#game .backFan{display:none}#game #hand{font-size:8px;padding-block:7px}#game #hand .card{rotate:0deg;translate:0 0}#game #top,#game #bar{padding-block:1px}}
+@media(max-height:490px){#game{grid-template-columns:55% 45%;grid-template-rows:auto auto minmax(0,1fr)}#top{grid-column:1/-1}#game #foot{grid-column:2;grid-row:2/4;overflow:auto}#game #opps{max-height:32dvh}#game #mid{grid-column:1}#game .opp>div:first-child{display:flex}#game #bar{grid-template-columns:1fr}#bar>[data-do=end]{grid-row:auto;grid-column:1}}
+.placeHand{position:absolute;width:170px;left:37%;top:54%;pointer-events:none;filter:drop-shadow(2px 6px 5px #0005);transform-origin:20% 15%}
+.placeHand.far{rotate:180deg;left:24%;top:41%}
+@media(min-width:700px) and (max-height:820px){#game #opps .opp{margin-top:0}#mine .slot{height:48px}#game .opp .av{width:46px}#game #mid{gap:3px}}
+</style><section id="game" hidden><header id="top"></header><div id="opps"></div><div id="mid"><div id="strip"><div id="piles"></div><div id="news" role="status"></div></div><div id="mine"></div></div><footer id="foot"><div id="bar"></div><div id="hand"></div></footer></section>
 <div id="rw" hidden role="dialog" aria-label="Rewind"><div><span id="rwt"></span><button class="b2" id="rwp">Pause</button><button id="rwx">Close</button></div></div><div id="air" aria-hidden="true"></div><div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="toast" hidden></div><div id="turn" hidden role="status"></div><div id="clock" hidden></div><div id="low" hidden aria-hidden="true"><i></i></div>
 <script>
 {
@@ -593,7 +648,7 @@ const coins=()=>play(()=>{[2400,3100,2750].forEach((f,i)=>{const o=ac.createOsci
 const PACES={slow:['Slow',1.5],normal:['Normal',1],fast:['Fast',.55]};let pace=PACES[store.get('pace')]?store.get('pace'):'normal';const S_=ms=>ms*PACES[pace][1];
 let prev=null;const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const spots=()=>{const m={},q=(s,f)=>document.querySelectorAll(s).forEach(e=>{const r=e.getBoundingClientRect();if(r.width)m[f(e)]={x:r.x+r.width/2,y:r.y+r.height/2,w:r.width,e}});
- q('#hand .card',e=>e.dataset.card);q('#mine .slot[data-see]',e=>e.dataset.see);q('.opp',e=>'@'+e.dataset.opp);q('.opp .av',e=>'@'+e.closest('.opp').dataset.opp);q('#deckp',()=>'deck');q('#usedp',()=>'used');q('#bankp',()=>'bank');return m};
+ q('#hand .card',e=>e.dataset.card);q('#mine .slot[data-see]',e=>e.dataset.see);q('.opp',e=>'@'+e.dataset.opp);q('.opp .av',e=>'@'+e.closest('.opp').dataset.opp);q('[data-prop]',e=>e.dataset.prop);q('#deckp',()=>'deck');q('#usedp',()=>'used');q('#bankp',()=>'bank');return m};
 const CW=88,SPRING='cubic-bezier(.34,1.56,.64,1)',BACK='<span class="cb"></span>';
 const bump=(e,s=1.08)=>e&&e.isConnected&&e.animate([{transform:`scale(${s})`},{transform:'scale(1)'}],{duration:S_(420),easing:SPRING});
 // one card in flight: a curved path, a slight tilt, an optional flip, then a soft landing. kind says what it lands on.
@@ -603,6 +658,10 @@ function fly(a,b,html,at,o={}){
  for(let i=0;i<=N;i++){const t=i/N,e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,h=Math.sin(Math.PI*e),x=a.x+dx*e,y=a.y+dy*e-lift*h,s=(s0+(s1-s0)*e)*(1+.1*h);
   F.push({transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) rotate(${(side*7*h).toFixed(1)}deg) scale(${s.toFixed(3)})`,opacity:o.to&&t>.85?Math.max(0,(1-t)/.15):1});
   const f=Math.min(1,Math.max(0,(e-.2)/.6));I.push({transform:`rotateY(${o.flip?(180-180*f).toFixed(0):0}deg)`})}
+ if(o.put){
+ const palm=document.createElement('div');palm.className='placeHand '+o.put;
+ palm.innerHTML='<svg viewBox="0 0 170 235"><g stroke="#43283c" stroke-width="2.8" stroke-linejoin="round"><path fill="#bd7454" d="M60 79Q43 74 38 59L15 26Q9 12 19 9Q25 7 31 15L52 35L45 19Q42 8 51 8Q56 8 61 17Q66 6 75 15L82 24Q90 19 96 30L111 62L120 96L152 155L95 179Z"/><path fill="#f5b883" d="M84 115L63 85Q46 74 43 60L15 26Q10 16 17 12Q23 9 30 18L53 42L46 20Q44 10 51 10Q57 10 62 21L71 39L62 19Q68 9 76 20L86 37L83 26Q92 21 97 37L108 68L110 90L117 102"/><path fill="#ffdbb8" stroke="none" d="M17 19Q22 12 27 19L32 25Q30 31 23 28Z"/><path fill="#fff4d2" d="M72 117L125 89L139 113L87 146Z"/><path fill="#464580" d="M74 139L139 102L170 162V235H128Z"/><path stroke="#9494c9" d="M86 144L144 111"/></g></svg>';
+ d.append(palm);palm.animate([{opacity:0},{opacity:1,offset:.14},{opacity:1,offset:.78},{opacity:0,transform:'translate(38px,50px)'}],{duration:dur,delay:at,fill:'both'})}
  const hide=o.hide;if(hide)hide.style.visibility='hidden';let over=0;const done=()=>{if(over)return;over=1;d.remove();if(hide)hide.style.visibility='';bump(hide||(o.to=='bank'||o.to=='seat'||o.pile?b.e:null),o.to=='seat'?1.12:1.06)};
  const m=d.animate(F,{duration:dur,delay:at,fill:'backwards'});if(o.flip)d.firstChild.animate(I,{duration:dur,delay:at,fill:'both'});d.style.visibility='hidden';setTimeout(()=>d.style.visibility='',at);
  m.onfinish=m.oncancel=done;setTimeout(done,at+dur+300);flick(at/1000+.04)}
@@ -619,7 +678,7 @@ function moveCards(was,old,lead=0){
  const v=V,me_=v.you;prev=v;if(old&&(old.round>v.round||old.win&&!v.win||old.you!=me_))old=null;const mixed=old&&v.deck>old.deck;
  if(calm.matches||document.hidden||v.win){if(!old||mixed)riffle();else if(!v.win&&v.log.length&&v.log[v.log.length-1].n!=(old.log[old.log.length-1]||{}).n)flick();return}
  const now=spots(),map=s=>{const m={};if(s)for(const p of s.players){(p.id==me_?p.hand:[]).forEach(c=>m[c.id]=[c,'hand',p.id]);p.bank.forEach(c=>m[c.id]=[c,'bank',p.id]);Object.values(p.reg).flat().forEach(c=>m[c.id]=[c,'reg',p.id])}return m};
- const A=map(old),B=map(v),hc=(s,id)=>s?P_(s,id).hc:0,at=(m,id,l)=>l[2]!=me_?m['@'+l[2]]:l[1]=='bank'?m.bank:m[id],kind=l=>l[2]!=me_?'seat':l[1]=='bank'?'bank':0;let n=0,base=lead;const t=()=>base+Math.min(n++,12)*S_(260);
+ const A=map(old),B=map(v),hc=(s,id)=>s?P_(s,id).hc:0,at=(m,id,l)=>l[1]=='reg'&&m[id]?m[id]:l[2]!=me_?m['@'+l[2]]:l[1]=='bank'?m.bank:m[id],kind=l=>l[1]=='reg'?0:l[2]!=me_?'seat':l[1]=='bank'?'bank':0;let n=0,base=lead;const t=()=>base+Math.min(n++,12)*S_(260);
  if(!old&&now.deck){ // new game: shuffle in the middle of the table, then deal round the table one card at a time
   base=shuffleShow(innerWidth/2,innerHeight*.42,1.25,now.deck);const i=v.players.findIndex(p=>p.id==me_),order=[...v.players.slice(i+1),...v.players.slice(0,i+1)],mine=v.players[i].hand;
   for(let k=0;k<Math.max(...v.players.map(p=>p.hc));k++)for(const p of order){if(k>=p.hc)continue;const when=base+n++*S_(DEAL);if(p.id==me_)fly(now.deck,now[mine[k].id],card(mine[k],'','',p),when,{flip:1,hide:now[mine[k].id]&&now[mine[k].id].e});else fly(now.deck,now['@'+p.id],'',when,{to:'seat'})}
@@ -632,7 +691,8 @@ function moveCards(was,old,lead=0){
  const top=v.disc[v.disc.length-1];if(v.disc.length>old.disc.length&&lost&&top)fly(now['@'+lost.id],now.used,card(top),t(),{from:'seat',pile:1});
  if(mixed&&now.deck&&now.used){base=t()+S_(200);n=0;for(let i=0;i<6;i++)fly(now.used,now.deck,'',base+i*S_(110),{pile:1});base=shuffleShow(now.deck.x+70,now.deck.y+20,.62,now.deck,base+S_(1300));n=0}
  for(const id in B){const b=B[id],a=A[id];if(a&&a[1]==b[1]&&a[2]==b[2])continue;const to=at(now,id,b),k=kind(b),hide=!k&&to?to.e:null;
-  if(a)fly(at(was,id,a),to,card(a[0]),t(),{from:kind(a),to:k,hide});
+  if(a)fly(at(was,id,a),to,card(a[0]),t(),{from:kind(a),to:k,hide,put:b[1]=='reg'&&a[1]=='hand'?'near':''});
+  else if(b[1]=='reg'&&b[2]!=me_)fly(now['@'+b[2]],to,card(b[0]),t(),{from:'seat',hide,put:'far'});
   else if(b[1]=='hand')drew||!lost?fly(now.deck,to,card(b[0],'','',my()),t(),{flip:1,hide}):fly(now['@'+lost.id],to,card(b[0],'','',my()),t(),{from:'seat',flip:1,hide});
   else if(b[2]!=me_)fly(now['@'+b[2]],now.used&&{...now.used,x:now.used.x+90},card(b[0]),t(),{from:'seat',to:'seat'})}
  for(const p of v.players)if(p.id!=me_&&drew){const g=Math.min(hc(v,p.id)-hc(old,p.id),5);for(let i=0;i<g;i++)fly(now.deck,now['@'+p.id],'',t(),{to:'seat'})}
@@ -673,19 +733,24 @@ function ssFeedback(old,v){
  if(msg&&!won){const el=document.createElement('div');el.className='flashSS';el.textContent=msg;if(msg==='TAK NAK!'){el.style.background='#cc1945';el.style.color='white'}document.body.append(el);el.animate([{opacity:0,marginLeft:msg.includes('🧹')?'-35vw':'0',scale:1.3},{opacity:1,scale:1,marginLeft:'0',offset:.2},{opacity:1,offset:.75},{opacity:0,marginTop:'-24px'}],{duration:950}).onfinish=()=>el.remove()}
  if(won||complete)for(let i=0;i<(won?56:16);i++){const bit=document.createElement('i');bit.style.cssText='position:fixed;pointer-events:none;z-index:21;top:'+(won?0:40)+'%;left:'+Math.random()*100+'%;color:'+['#ffce34','#ff4264','#39dfcf'][i%3];bit.textContent='★';document.body.append(bit);bit.animate([{transform:'translateY(-30px)'},{transform:'translateY('+(won?105:22)+'vh) rotate(480deg)',opacity:0}],{duration:800+Math.random()*950,delay:i*8,fill:'backwards'}).onfinish=()=>bit.remove()}
 }
+function pokerSeat(o){
+ const n=Math.min(7,o.hc),fan=Array.from({length:n},(_,j)=>'<i style="--deg:'+((j-(n-1)/2)*8)+'deg"></i>').join('');
+ const lots=Object.keys(REG).filter(r=>o.reg[r].length).map(r=>'<span class="lot '+(full(o,r)?'done':'')+'" style="--band:'+REG[r].c+'" title="'+REG[r].n+'">'+laid(o,r).map(c=>'<i data-prop="'+c.id+'" aria-label="'+esc(cardName(c))+'">'+pic(c)+'</i>').join('')+'</span>').join('');
+ return (n?'<span class="backFan" aria-hidden="true">'+fan+'</span>':'')+'<span class="lots">'+lots+'</span>'
+}
 function render(){
  if(!V)return;if(RW.on&&V!==RW.v){if(V.win){RW.full=V;V=RW.v}else RW.stop(false)}show('game');if(V.clock!=null&&V.at!==1){endAt=Date.now()+V.clock;V={...V,at:1}}const was=spots(),before=prev,p=my(),c=cur(V),mine=c===p,w=V.pend&&V.pend.w[V.you],ev=EVENT[V.event];
  $('top').innerHTML=`<div>${V.rule.ev?`<b>${ev[0]}</b><p>Round ${V.round} of ${LAST}. ${ev[1]}</p>`:`<b>Round ${V.round}</b><p>of ${LAST}</p>`}</div><button class="b2 spk" data-do="mute" aria-label="${mute?'Sound is off. Turn on':'Sound is on. Turn off'}">${SPK(mute)}</button>${NET.code?`<button class="b2" data-do="chat">${chatLbl()}</button>`:''}<button class="b2" data-do="menu">Menu</button>`;CHAT.paint();
 $('game').classList.toggle('mine',mine);try{ssFeedback(before,V)}catch(err){console.warn(err)}
 const last=V.log[V.log.length-1];
- $('opps').innerHTML=V.players.filter(o=>o!==p).map(o=>`<button class="opp ${o===c?'on':''}" data-opp="${o.id}"><div><span class="av">${head(o)}</span><b>${esc(o.name)}</b><small><span>${o.off?'away</span> <span>':''}${o.hc} card${o.hc==1?'':'s'}</span> <span>RM${sum(o.bank)}</span></small><span class="st">${badge(o)}</span></div><div class="pips">${pips(o)}</div></button>`).join('');
+ $('opps').innerHTML=V.players.filter(o=>o!==p).map(o=>`<button class="opp ${o===c?'on':''}" data-opp="${o.id}"><div><span class="av">${head(o)}</span><b>${esc(o.name)}</b><small><span>${o.off?'away</span> <span>':''}${o.hc} card${o.hc==1?'':'s'}</span> <span>RM${sum(o.bank)}</span></small><span class="st">${badge(o)}</span></div>${pokerSeat(o)}</button>`).join('');
  const top=V.disc[V.disc.length-1];$('piles').innerHTML=`<span class="pl"><span class="cb" id="deckp"><b>${V.deck}</b></span>Draw pile</span><span class="pl"><span class="up" id="usedp">${top?pic(top):''}</span>Used</span>`;
  $('news').innerHTML=RW.on?`<span>${RW.say()}</span>`:last?`<span>${line(last)}</span><span class="lk"><button class="link" data-do="log">History</button></span>`:'<span>Game on.</span>';
  $('mine').innerHTML=regs(p);
  const wait=V.pend?Object.keys(V.pend.w).map(i=>nm(P_(V,i))).join(', '):'';
  const T=V.clock!=null?' <span class="sec"></span>':'';
  $('bar').innerHTML=`<div><b>${mine?(V.pend?'Waiting for '+wait+T:V.left?`Your turn: ${V.left} move${V.left>1?'s':''} left`+T:'No moves left.<span id="cd"></span>'):esc(c.name)+"'s turn"+T}</b></div><div class="mychips"><span class="st">${badge(p)}</span><button id="bankp" data-opp="${p.id}">My bank <b>RM${sum(p.bank)}</b></button></div>${mine?`<button data-do="end" ${V.pend?'disabled':''}>End turn</button>`:''}`;
- const x=$('hand').scrollLeft;$('hand').innerHTML=p.hand.map(c=>card(c,`data-card="${c.id}"`,'',p)).join('');$('hand').scrollLeft=x;had=new Set(p.hand.map(c=>c.id));
+ const x=$('hand').scrollLeft;$('hand').innerHTML=p.hand.map(c=>card(c,`data-card="${c.id}"`,'',p)).join('');Array.from($('hand').children).forEach((el,i)=>{const f=(i-(p.hand.length-1)/2)/Math.max(1,(p.hand.length-1)/2);el.style.setProperty('--fan',f*5+'deg');el.style.setProperty('--drop',f*f*8+'px')});$('hand').scrollLeft=x;had=new Set(p.hand.map(c=>c.id));
  // announce what just happened
  const fresh=V.log.filter(l=>l.n>seen);let lead=0;if(fresh.length){if(before&&!w&&!sel&&!info&&!V.win)lead=announce(fresh);
   if(fresh.some(l=>l.k=='taknak'))beep(300,200);else if(fresh.some(l=>l.k=='cash'))coins();seen=V.log[V.log.length-1].n}
