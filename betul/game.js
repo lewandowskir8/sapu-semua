@@ -23,7 +23,7 @@ function entry(){
  '<div id="avatars">'+[4,5,6,7,8,9].map(i=>'<button data-bq="av-'+i+'" aria-label="Avatar '+i+'" aria-pressed="'+(me.ava===i)+'">'+ava(i)+'</button>').join('')+'</div>'+
  '<label for="bqName">Nickname</label><input id="bqName" maxlength="14" placeholder="Your nickname" value="'+esc(me.name||'')+'">'+
  button('quick','Quick Play · Solo','wide red')+button('create','Create Room','wide yellow')+
- '<div class="bq-join"><input id="bqCode" maxlength="6" aria-label="Room code" placeholder="6-letter code" value="'+(codeOK(invite)?invite:'')+'" style="text-transform:uppercase">'+button('join','Join Room')+'</div>'+
+ '<div class="bq-join"><input id="bqCode" maxlength="6" aria-label="Room code" placeholder="6-letter code" value="'+esc(codeOK(room)?room:codeOK(invite)?invite:'')+'" style="text-transform:uppercase">'+button('join','Join Room')+'</div>'+
  button('practice','Solo Practice','wide')+
  '<details><summary>How to Play</summary><p>Choose an answer before time runs out. Correct answers earn points, with more for faster answers. Build streaks for bonus points. Highest score wins!</p><p>For multiplayer, create a room, share its code and keep the host tab open. Quick Play is an instant offline game.</p></details>'+
  '<p class="bq-muted">Classic · '+bank.length+' starter questions · 2–12 players</p>');
@@ -113,7 +113,7 @@ function accept(m){
  render(d);
 }
 function receive(from,m){
- if(!m||m.version!==1)return;
+ if(connecting||!m||m.version!==1)return;
  if(!host){if(from==='host'){
   if(m.type==='error'){notice(m.text);link?.close();link=null;connecting=false;v=null;try{sessionStorage.removeItem(key(room))}catch{}entry();return}
   accept(m);
@@ -133,10 +133,10 @@ function receive(from,m){
  // Echoing latest state provides acknowledgement and refresh recovery without writing timers.
  if(m.rev===g.rev&&!move)link.send(from,{version:1,type:'heartbeat',rev:g.rev});else sendView(from);
 }
-function ping(){if(link&&!host)link.send('host',{version:1,type:'hello',name:me.name,ava:me.ava,move:pending,rev})}
+function ping(){if(link&&!host&&!connecting&&joinStarted>0)link.send('host',{version:1,type:'hello',name:me.name,ava:me.ava,move:pending,rev})}
 async function connect(asHost,resume=null){
  if(connecting)return;
- connecting=true;host=asHost;solo=false;
+ connecting=true;host=asHost;solo=false;joinStarted=0;lastPing=0;seenHost=0;rev=-1;v=null;pending=null;
  if(!resume){
   if(!getName()){connecting=false;return}
   room=host?codeGen():$('bqCode').value.trim().toUpperCase();
@@ -150,11 +150,13 @@ async function connect(asHost,resume=null){
   const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),2400);
   try{const url=new URL(location.pathname,location.origin);url.searchParams.set('release',Date.now());const res=await fetch(url,{cache:'no-store',signal:ctl.signal});const page=await res.text();const release=Number(page.match(/const BUILD=(\d+);/)?.[1]);if(release>build){connecting=false;return notice('A newer release is available. Refresh before opening a room.')}}catch{}finally{clearTimeout(timeout)}
  }
- try{link=await relay('betul1-'+room,seat,receive);await wait(link.ready,15000,'Could not connect. Check internet and try again.')}
- catch(e){link?.close();link=null;connecting=false;notice(e.message);return}
+ let transport=null;
+ try{transport=await relay('betul1-'+room,seat,receive);await wait(transport.ready,15000,'Could not connect. Check internet and try again.');link=transport}
+ catch(e){transport?.close();link=null;connecting=false;notice(e.message);return}
  history.replaceState(null,'','#'+room);save();
+ if(!host){joinStarted=Date.now();desk.innerHTML=panel('<h2>Joining '+esc(room)+'…</h2><p>Looking for the host. Keep both devices online.</p>'+button('exit','Cancel','wide'));lastPing=joinStarted}
  connecting=false;
- if(host)publish();else {joinStarted=Date.now();desk.innerHTML=panel('<h2>Joining '+esc(room)+'…</h2>'+button('exit','Cancel','wide'));ping()}
+ if(host)publish();else ping()
 }
 function local(quick){
  if(!getName())return;
@@ -200,10 +202,10 @@ desk.addEventListener('click',e=>{
 });
 let lastPresence='';
 setInterval(()=>{
- if(host&&g){if(E.advance(g,Date.now()))publish();else if(link&&g.phase===P.LOBBY){const stamp=JSON.stringify(online());if(stamp!==lastPresence){lastPresence=stamp;publish()}}}
- if(!host&&link&&Date.now()-lastPing>2500){lastPing=Date.now();ping();
+ if(host&&g&&!connecting&&(solo||link)){if(E.advance(g,Date.now()))publish();else if(link&&g.phase===P.LOBBY){const stamp=JSON.stringify(online());if(stamp!==lastPresence){lastPresence=stamp;publish()}}}
+ if(!host&&link&&!connecting&&joinStarted>0&&Date.now()-lastPing>2500){lastPing=Date.now();ping();
   if(v&&Date.now()-seenHost>14000)notice('Host connection lost. Keep this tab open while they reconnect.');
-  else if(!v&&Date.now()-joinStarted>18000){notice('No room found. Check your code or ask the host to stay online.');link.close();link=null;entry()}
+  else if(!v&&Date.now()-joinStarted>18000){notice('No room found. Check your code or ask the host to stay online.');link.close();link=null;joinStarted=0;try{sessionStorage.removeItem(key(room))}catch{}entry()}
  }
  clock();
 },200);
