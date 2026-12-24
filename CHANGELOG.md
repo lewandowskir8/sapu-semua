@@ -1,5 +1,8 @@
 # Changelog
 
+## 24 Dec 2026 — Betul Ke? join fix
+- **2026122432** — Wait for relay subscription readiness before starting the guest room timeout; retry hello after readiness, preserve room code on timeout, clear stale resume data, and gate host/guest ticks during connection. Regression test reproduces the old premature closure and passes after the fix. Question bank and other games unchanged.
+
 ## 24 Dec 2026 — Betul Ke? Phase 1 public testing preview
 - **2026122431 (public testing preview)** — Isolated Classic quiz, lobby and join link, 91-question starter bank, timed answers, scoring/streaks, results/replay, local solo settings and bests. Eight engine scenarios passed including 100 randomized matches. Browser integration test prepared but could not run because Chromium is unavailable; live relay, refresh/reconnection and mobile/desktop smoke tests remain pending. Approved for Pages deployment for testing; Phase 2/3 remain pending.
 
