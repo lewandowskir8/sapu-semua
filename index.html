@@ -41,7 +41,7 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
   gtag('event',name,{...fields,page_location:page.url,page_title:page.title,page_referrer:ref});
  }
  function mount(game){
-  page={url:location.origin+location.pathname+(game==='hub'?'':'?game='+game),title:game==='sapu'?'Sapu Semua!':game==='sus'?'Siapa Sus?':'Lepak Lah!'};
+  page={url:location.origin+location.pathname+(game==='hub'?'':'?game='+game),title:game==='sapu'?'Sapu Semua!':game==='sus'?'Siapa Sus?':game==='betul'?'Betul Ke?':'Lepak Lah!'};
   const root=document.querySelector(game==='sapu'?'#menu':'#lepak .wrap');
   if(!root)return;
   const foot=document.createElement('div');foot.className='analytics-choice';root.append(foot);
@@ -75,7 +75,7 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 .analytics-choice button{display:inline-block;margin:2px 4px;padding:4px 10px;min-height:34px;border-radius:8px;font:700 12px Archivo,Arial,sans-serif;background:#29213e;color:#fff;box-shadow:none}
 #lepak:has(.sus-playing) .analytics-choice{display:none}
 </style>
-</head><body>
+<link rel="stylesheet" href="betul/style.css"></head><body>
 <style>
 #home{min-height:100%;display:flex;flex-direction:column;background:var(--cream)}
 #menu{max-width:760px;width:100%;margin:0 auto;padding:clamp(40px,8vh,84px) 16px 32px;position:relative}
@@ -269,6 +269,7 @@ html.night{color-scheme:dark;--paper:#242441;--field:#14162d;--label:#fff6e1;--r
 <path fill="#ff5460" d="M134 94L146 82L194 125Q200 139 183 142Z"/>
 <circle cx="111" cy="68" r="45" fill="#31d6c4"/><circle cx="111" cy="68" r="36" fill="#ffeb9d"/>
 <path fill="white" d="M80 68Q110 35 143 64Q114 94 80 68Z"/><circle cx="120" cy="64" r="10" fill="#251936"/><path stroke="white" stroke-linecap="round" d="M170 24L179 10M181 37L202 31M187 51L199 56"/></g></svg></div><div class="copy"><b>3–20 PLAYERS</b><h2>Siapa Sus?</h2>Give a clue. Catch the impostor before they fool your friends.<strong>Open case</strong></div></a>
+<a class="box paper" href="?game=betul"><div class="cover bq-cover"><strong aria-hidden="true">?!</strong></div><div class="copy"><b>2–12 PLAYERS · SOLO</b><h2>Betul Ke?</h2>Race your geng through Malaysian and world trivia.<strong>Play quiz</strong></div></a>
 </div></div></div></main>
 <main id="home" hidden>
  <div id="menu"><button id="llBack">‹ Lepak Lah!</button><div class="mast">2–5 PLAYERS<button id="theme"></button></div><div class="hero"><img alt="" src="img/klcc.webp"><img alt="" src="img/sapu.webp"><h1>Sapu Semua!<svg aria-hidden="true" viewBox="0 0 200 22" style="width:64%;position:absolute;left:7%;top:87%;overflow:visible"><g stroke="#281a40" stroke-width="3" stroke-linejoin="round"><path fill="#ffc947" d="M6 3Q18 11 38 7L41 17Q22 23 0 17L9 15L4 13L12 12Z"/><path fill="#ff934a" d="M39 9L196 1Q201 4 196 7L39 15Z"/><path fill="#4cd9bf" d="M33 6L43 6L44 17L34 18Z"/></g></svg><small>Beta</small></h1><button id="how" class="b2">How to play</button><p>Collect places. Charge tolls. Sapu semua!</p></div>
@@ -1593,7 +1594,7 @@ async function relay(code,mine,onmsg){
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
-const BUILD=2026122430;
+const BUILD=2026122431;
 const VER=7,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
@@ -1809,14 +1810,15 @@ if(INAPP){$('host').disabled=$('join').disabled=$('code').disabled=true;$('netms
 else{const h=location.hash.slice(1).toUpperCase()||store.get('seat')||'';if(/^[A-Z]{5}$/.test(h)){$('code').value=h;$('joinRow').hidden=false;$('openJoin').setAttribute('aria-expanded','true');}}
 const launchParams=new URLSearchParams(location.search);
 const susMode=launchParams.get('game')==='sus';
-const cardsMode=!susMode&&(launchParams.get('game')==='sapu'||location.hash||launchParams.has('launch')||launchParams.has('release'));
+const betulMode=launchParams.get('game')==='betul';
+const cardsMode=!susMode&&!betulMode&&(launchParams.get('game')==='sapu'||location.hash||launchParams.has('launch')||launchParams.has('release'));
 $('home').hidden=!!(!cardsMode);
 $('lepak').hidden=!!cardsMode;
 $('llHome').onclick=$('llBack').onclick=()=>location.assign(location.pathname);
 $('llMode').textContent=$('theme').textContent;
 $('llMode').onclick=()=>{$('theme').click();$('llMode').textContent=$('theme').textContent};
 if(cardsMode) document.title='Sapu Semua';
-window.lepakAnalytics.mount(susMode?'sus':cardsMode?'sapu':'hub');
+window.lepakAnalytics.mount(susMode?'sus':betulMode?'betul':cardsMode?'sapu':'hub');
 if(susMode){
  document.title='Siapa Sus? | Lepak Lah!';
  $('llHome').hidden=false;$('llTag').hidden=true;
@@ -1828,10 +1830,19 @@ if(susMode){
  window.lepakGame={relay,wait,esc,shuffle,ava,logo,profile:{me,save:()=>store.set('me',me)}};
  document.head.append(module);
 }
+if(betulMode){
+ document.title='Betul Ke? | Lepak Lah!';
+ $('llHome').hidden=false;$('llTag').hidden=true;
+ $('desk').textContent='Loading quiz…';
+ window.lepakGame={relay,wait,esc,shuffle,ava,build:BUILD,profile:{me,save:()=>store.set('me',me)}};
+ (async()=>{for(const file of ['engine','questions','game']){
+  await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='betul/'+file+'.js?v='+BUILD;script.onload=resolve;script.onerror=reject;document.head.append(script)});
+ }})().catch(()=>{$('desk').textContent='Could not load Betul Ke? Refresh to try again.'});
+}
 let resumeLaunch=false;
 try{
  const key=new URL(location.href).searchParams.get('launch');
- if(key){
+ if(key&&!susMode&&!betulMode){
   const req=JSON.parse(sessionStorage.getItem('ssLaunch'));
   if(req&&req.key===key){
    sessionStorage.removeItem('ssLaunch');
