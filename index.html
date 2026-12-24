@@ -340,6 +340,29 @@ html.in.kbd #chatlog{max-height:none}
 .qty{text-align:center;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 #sheet:has(.paybank) .paid{top:0;font-size:15px}
 #rw>div{gap:4px;padding:5px 6px}#rw button{padding:3px 8px;min-width:40px}#rw #rwprev,#rw #rwnext{font-size:24px}#rwt{font-size:14px}#game.rw #top{min-height:60px}#game.rw #news{background:#ffda57;color:#281f37;font-weight:700}#game.rw .lot.arrival,#game.rw .reg.arrival{outline:3px solid #ffb000;box-shadow:0 0 14px #ffed68}
+#sheet:has(.lesson){background:var(--paper);color:var(--label);padding:15px;max-height:94dvh}
+.lesson{display:grid;gap:14px;touch-action:pan-y}
+.lesson *{touch-action:pan-y}
+.learnTop,.learnNav,.learnFoot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.learnTop b{font-size:13px;letter-spacing:.06em}
+.lesson .plain{background:transparent;box-shadow:none;color:inherit;font-size:15px;padding:4px 8px;text-decoration:underline}
+.learnArt{display:flex;align-items:center;justify-content:center;gap:3%;padding:24px 8px;background:radial-gradient(#ffffff20 1px,transparent 1.5px) 0 0/8px 8px,linear-gradient(140deg,#137873,#123944);border-radius:18px;overflow:hidden}
+.learnCard{display:grid;width:29%;max-width:125px;border:4px solid #fffae9;background:#fffae9;box-shadow:0 4px #bca891,0 9px 10px #07152666;border-radius:10px;overflow:hidden;transform:rotate(-6deg)}
+.learnCard:nth-child(2){transform:translateY(-5px)}
+.learnCard:last-child{transform:rotate(6deg)}
+.learnCard :is(img,svg){width:100%;aspect-ratio:4/3;height:auto;object-fit:cover}
+.learnCard strong{background:var(--stripe);color:white;text-align:center;font-size:clamp(11px,3vw,15px);padding:5px 0}
+.learnCard em{font:900 clamp(28px,10vw,52px) Archivo,Arial,sans-serif;color:#422334;display:grid;place-items:center;aspect-ratio:4/3;background:#ffdc70}
+.learnText{display:grid;gap:9px;font-size:17px;line-height:1.45}
+.learnText h2{font:900 clamp(23px,6vw,30px)/1.12 Archivo,Arial,sans-serif}
+.learnTip{padding:10px 12px;border-radius:12px;background:#ffdf86;color:#362036;font-size:15px}
+.learnNav button{padding-inline:12px}.learnNav button:last-child{flex:1}
+.learnProgress{display:flex;gap:5px}.learnProgress i{width:13px;height:7px;border-radius:6px;background:var(--label);opacity:.25}.learnProgress i.current{width:24px;background:#ea4554;opacity:1}
+@media(max-height:520px) and (min-width:530px){.lesson{grid-template-columns:40% 1fr;gap:9px}.learnTop,.learnFoot{grid-column:1/-1}.learnArt{grid-row:2/4}.learnText{font-size:15px}.learnTip{font-size:14px}.learnCard strong{font-size:10px}}
+@media(max-height:640px){
+#sheet:has(.lesson){padding:9px}.lesson{gap:7px}.learnText{gap:6px;font-size:15px}.learnText h2{font-size:21px}.learnTip{padding:6px 9px;font-size:14px}.learnArt{padding:15px 7px}.lesson .plain{min-height:36px}
+}
+@media(max-height:440px) and (min-width:530px){.lesson{grid-template-columns:36% 1fr;gap:5px}.learnArt{padding-inline:2px}.learnText{font-size:14px}.learnTip{font-size:13px}.learnNav button{min-height:40px}}
 </style><section id="game" hidden><header id="top"></header><div id="opps"></div><div id="mid"><div id="strip"><div id="piles"></div><div id="news" role="status"></div></div><div id="mine"></div></div><footer id="foot"><div id="bar"></div><div id="hand"></div></footer></section>
 <div id="rw" hidden role="dialog" aria-label="Replay"><div><span id="rwt"></span><button class="b2" aria-label="Previous move" id="rwprev">‹</button><button class="b2" id="rwp">Pause</button><button class="b2" aria-label="Next move" id="rwnext">›</button><button id="rwx">Close</button></div></div><div id="air" aria-hidden="true"></div><div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="toast" hidden></div><div id="turn" hidden role="status"></div><div id="clock" hidden></div><div id="low" hidden aria-hidden="true"><i></i></div>
 <script>
@@ -992,10 +1015,42 @@ function matchNotes(v){
  const detail=rows.map(r=>'<div class="ledger"><strong>'+r.name+'</strong><span>RM'+r.got+' received · RM'+r.paid+' paid · RM'+r.bank+' banked at finish</span><span>'+r.stolen+' stolen · '+r.lost+' lost to theft · '+r.blocked+' blocked</span></div>').join('');
  return '<section class="recap"><h3>Table talk</h3><p>Game '+games+' · '+v.round+' round'+(v.round===1?'':'s')+' · RM'+money+' paid in tolls and fines</p>'+(v.sunset?'<p>Round limit reached. Ties go to stars, then total asset value, then seat order.</p>':'')+(games>1?'<p class="series">Room wins · '+rows.map(r=>r.name+' '+r.wins).join(' / ')+'</p>':'')+grudge+'<ul>'+show.slice(0,3).join('')+'</ul><details><summary>Everyone’s stats &amp; awards</summary><ul>'+show.slice(3).join('')+'</ul>'+detail+'<small>Payments include the value of places handed over. Steals exclude trades and payments.</small></details></section>'
 }
+let lessonIndex=0,lessonFull=false,lessonTouch=null;
+function lesson(rule){
+ const regions=rule.k==='regions',goal=rule.n+' '+(regions?'regions':'stars');
+ const steps=[
+ ['Get '+goal+' to win!', 'Collect places and fill every slot in a region. Only finished regions count.',regions?'All 3 Sabah cards count as 1 finished region.':rule.n===8?'Sabah gives 3 stars, Sarawak gives 2 and Penang gives 3. That’s 8 stars!':'Finish Sabah for 3 stars. Extra cards in Sabah give no extra stars.',[['kinabalu','Sabah','#36549b'],['mulu','Sarawak','#733e95'],['bridge','Penang','#b34811']]],
+ ['Remember 2, 3, 7','The game draws 2 cards for you. Make up to 3 moves, then tap End turn. Keep up to 7 cards in your hand.','Empty hand? You draw 5 instead.'+(rule.ev?' Round events can change the rules.':''),[[2,'Draw'],[3,'Moves'],[7,'Keep']]],
+ ['Match the colours','Play a place on your table. Put places with the same region name together. A Wildcard can fill a matching gap.','Got Kinabalu and Sipadan? Add Sepilok to finish Sabah!',[['kinabalu','Kinabalu','#36549b'],['sipadan','Sipadan','#36549b'],['sepilok','Sepilok','#36549b']]],
+ ['Save money. Charge tolls.','Each move lets you play a place, use an action or bank a money or action card. Play Tol! to collect money from your friends.','Owe RM3? Pay from your bank or give up places. Pay RM5 and you get no change!',[[3,'RM'],['toll','Tol!'],[5,'RM']]],
+ ['Kacau your friends!','Rompak steals one place from an unfinished region. Sapu Semua! takes a whole finished region.','Someone coming for your cards? Play Tak Nak! to stop the attack.',[['rempit','Rompak'],['sapu','Sapu Semua!'],['taknak','Tak Nak!']]]
+ ];
+ const [title,body,tip,cards]=steps[lessonIndex];
+ return `<section class="lesson" aria-label="How to play"><div class="learnTop"><b>HOW TO PLAY · ${lessonIndex+1} / 5</b><button class="plain" data-do="close">Close</button></div>
+ <div class="learnArt">${cards.map(([k,label,col])=>`<div class="learnCard" style="--stripe:${col||'#a22539'}">${typeof k=='number'?'<em>'+k+'</em>':pic({k})}<strong>${label}</strong></div>`).join('')}</div>
+ <div class="learnText" aria-live="polite"><h2>${title}</h2><p>${body}</p><p class="learnTip">${tip}</p></div>
+ <div class="learnNav"><button class="b2" data-learn="-1" ${lessonIndex?'':'disabled'}>Back</button>${lessonIndex===4?'<button data-do="close">Faham dah, jom main!</button>':'<button data-learn="1">Next →</button>'}</div>
+ <div class="learnFoot"><div class="learnProgress" aria-hidden="true">${steps.map((_,i)=>'<i class="'+(i===lessonIndex?'current':'')+'"></i>').join('')}</div><button class="plain" data-learn="all">Full rules</button></div></section>`
+}
+function helpScreen(rule){
+ return lessonFull?'<div class="learnTop"><button class="b2" data-learn="guide">← Tutorial</button><button data-do="close">Close</button></div>'+RULES(rule)+'<button class="b2" data-do="close">Close</button>':lesson(rule)
+}
+function learnStep(step){
+ if(step=='all'||step=='guide')lessonFull=step=='all';
+ else lessonIndex=Math.max(0,Math.min(4,lessonIndex+Number(step)));
+ const box=$('sheet');box.innerHTML=helpScreen(V?V.rule:NET.rule);box.scrollTop=0;
+}
+$('sheet').addEventListener('touchstart',e=>{lessonTouch=e.touches.length===1&&e.target.closest('.lesson')?e.touches[0]:null},{passive:true});
+$('sheet').addEventListener('touchend',e=>{
+ const start=lessonTouch;lessonTouch=null;if(!start||!$('sheet').querySelector('.lesson'))return;
+ const end=e.changedTouches[0],dx=end.clientX-start.clientX;
+ if(Math.abs(dx)>45&&Math.abs(dx)>1.5*Math.abs(end.clientY-start.clientY))learnStep(dx<0?1:-1)
+},{passive:true});
+document.addEventListener('keydown',e=>{if(!$('veil').hidden&&$('sheet').querySelector('.lesson')&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();learnStep(e.key==='ArrowRight'?1:-1)}});
 function sheet(){
  if(V.win&&shownWin&&!info)info='win';const on=!!(sel||info);$('veil').hidden=!on;autoEnd();if(!on)return;said=[];$('toast').hidden=true;const p=my(),X=$('sheet'),top=X.scrollTop,mine=cur(V)===p&&!V.pend&&V.left>0&&!V.win,close='<button class="b2" data-do="close">Close</button>';let h='';
  if(info){
-  if(info=='rules')h=RULES(V.rule)+close;
+  if(info=='rules')h=helpScreen(V.rule);
   if(info=='log')h=`<h2>History</h2><div id="log">${[...V.log].reverse().map(l=>`<p>${line(l)}</p>`).join('')}</div>${close}`;
   if(info=='menu')h=`<h2>Menu</h2><h3>Speed</h3><div class="pace">${Object.keys(PACES).map(k=>`<button class="b2" data-pace="${k}" aria-pressed="${k==pace}">${PACES[k][0]}</button>`).join('')}</div>${NET.host?'<p class="sm">You are the host, so this also sets how fast bots play.</p>':''}<button class="teal" data-do="rules">How to play</button>${FB.all().length?`<button class="b2" data-do="fblist">Feedback (${FB.all().length})</button>`:''}<button data-do="quit">Leave game</button>${close}${VTXT}`;
   if(info=='win'){const a=[...V.players].sort((a,b)=>(b.id==V.win)-(a.id==V.win)||score(V,b)-score(V,a));h=`<h2>${V.win==V.you?'🏆 Sapu habis! You win!':esc(a[0].name)+' wins! 🏆'}</h2>${a.map(x=>{const won=x.id==V.win,none=!won&&!Object.values(x.reg).flat().length;return`<div class="seat${won?' king':none?' lose':''}"><span class="avw">${won?CROWN:''}<span class="av">${head(x)}</span></span><b>${esc(x.name)}</b><span class="st">${badge(x)}</span></div>`}).join('')}${NET.host?'<button data-do="again">Play again</button>':''}${matchNotes(V)}${RW.can()?'<button class="link" data-do="rewind" >\u23EA Replay the finish</button>':''}${NET.host?setBox():'<p>The host can start another game.</p>'}<button class="b2" data-do="fb">Leave feedback</button><button class="b2" data-do="quit">Leave</button>`}
@@ -1074,7 +1129,7 @@ document.addEventListener('click',e=>{
  if(e.target==$('veil')&&info=='win')return RW.start();
  if(e.target==$('veil')&&(!sel||sel.k!='w')){sel=info=null;if(V)sheet();else $('veil').hidden=true;return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.rule){const r={...NET.rule};if(d.rule=='ev')r.ev=!r.ev;else if(d.rule=='k'){r.k=r.k=='stars'?'regions':'stars';r.n=r.k=='stars'?8:3}else r.n+=d.rule=='+'?1:-1;NET.rule=okRule(r);store.set('rule',NET.rule);
+ if(d.learn)return learnStep(d.learn);if(d.rule){const r={...NET.rule};if(d.rule=='ev')r.ev=!r.ev;else if(d.rule=='k'){r.k=r.k=='stars'?'regions':'stars';r.n=r.k=='stars'?8:3}else r.n+=d.rule=='+'?1:-1;NET.rule=okRule(r);store.set('rule',NET.rule);
   reSet(`[data-rule="${d.rule}"]`)}
  if(d.time!=null){const i=TIMES.indexOf(NET.limit/1000),n=d.time=='0'?(NET.limit?0:30):TIMES[Math.max(0,Math.min(TIMES.length-1,i+ +d.time))];NET.limit=n*1000;store.set('clock',n);reSet(`[data-time="${d.time}"]`)}
  else if(d.card){sel={id:d.card};sheet()}
@@ -1095,7 +1150,7 @@ document.addEventListener('click',e=>{
  else if(d.pace){pace=d.pace;store.set('pace',pace);sheet()}
  else if(d.do){const k=d.do;
   if(k=='close'){sel=info=null;if(V)sheet();else $('veil').hidden=true}
-  if(['menu','log','rules'].includes(k)){info=k;sheet()}
+  if(k=='rules'){lessonIndex=0;lessonFull=false;$('sheet').scrollTop=0}if(['menu','log','rules'].includes(k)){info=k;sheet()}
   if(k=='rewind')RW.start();
   if(k=='mute'){mute=!mute;store.set('mute',mute);if(!mute){wake();beep(660,880)}render()}if(k=='chat')CHAT.toggle(!CHAT.open);if(k=='fb')FB.ask();if(k=='fblist')FB.show()
   if(k=='end')send({t:'end'});if(k=='ok')send({t:'reply',ok:1});if(k=='nope')send({t:'reply',nope:1});
@@ -1138,7 +1193,7 @@ async function relay(code,mine,onmsg){
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
-const BUILD=2026122407;
+const BUILD=2026122408;
 const VER=6,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
@@ -1316,7 +1371,7 @@ $('ownfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
 $('ruleHome').innerHTML=setBox();avs();$('nick').value=me.name;
 $('solo').innerHTML=[1,2,3,4].map(n=>`<button class="teal" data-n="${n}" aria-label="Play against ${n} bot${n>1?'s':''}" style="flex:1;padding:6px">${n}</button>`).join('');
 $('solo').querySelectorAll('button').forEach(b=>b.onclick=()=>{ready();NET.begin();for(let i=0;i<+b.dataset.n;i++)addBot();NET.start()});
-$('how').onclick=()=>{$('sheet').innerHTML=RULES(NET.rule)+'<button class="b2" data-do="close">Close</button>';$('veil').hidden=false};
+$('how').onclick=()=>{lessonIndex=0;lessonFull=false;$('veil').hidden=false;learnStep(0)};
 // Only check on an explicit new room request. Never poll during play or rematches.
 async function checkRelease(code){
  if(!/^https?:$/.test(location.protocol)||INAPP||V||NET.code||(code&&store.get('seat')===code))return false;
