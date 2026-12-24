@@ -1,5 +1,8 @@
 # Changelog
 
+## 24 Dec 2026 — Betul Ke? personalized results
+- **2026122433** — Rotate 25 user-selected Malaysian end-game jokes across winner, defeat, close-defeat and draw states. Only sole winners get confetti and victory animation; solo practice has neutral results. Retain leaderboard/review and replay. Ten engine scenarios and guest join regression pass; no question or networking changes.
+
 ## 24 Dec 2026 — Betul Ke? join fix
 - **2026122432** — Wait for relay subscription readiness before starting the guest room timeout; retry hello after readiness, preserve room code on timeout, clear stale resume data, and gate host/guest ticks during connection. Regression test reproduces the old premature closure and passes after the fix. Question bank and other games unchanged.
 

@@ -12,4 +12,27 @@ test('timeout, streak resets, no double scoring, review',()=>{let g=game(true);f
 test('serialized state resumes and replay retains players, different sequence',()=>{let g=game();assert(move(g,'host'));g=JSON.parse(JSON.stringify(g));assert(!move(g,'host'));assert(move(g,'guest'));while(g.phase!==E.phases.GAME_OVER)E.advance(g,g.deadline);const old=g.previous;assert(E.start(g,'host',settings,bank,300000));assert.equal(g.players.length,2);assert.equal(g.match,2);assert(!g.previous.some(x=>old.includes(x)));assert.equal(g.players[0].score,0)});
 test('settings validation, insufficient question pool, wrong host',()=>{let g=E.create('host','Kir',4,true);assert(!E.start(g,'other',settings,bank,0));assert(!E.start(g,'host',{...settings,count:99},bank,0));assert(!E.start(g,'host',{...settings,categories:['Gaming']},bank,0));assert(!E.start(g,'host',{...settings,categories:['Fake']},bank,0));assert(E.start(g,'host',{...settings,difficulty:'Hard'},bank,0));assert(g.sequence.every(q=>q.difficulty==='Hard'))});
 test('randomization: 100 matches without repeats or fixed correct positions',()=>{const position=new Set();for(let i=0;i<100;i++){const q=E.sequence({...E.defaults,count:30},bank);assert.equal(new Set(q.map(x=>x.id)).size,30);q.forEach(x=>position.add(x.correctId));assert.equal(q.filter(x=>x.malaysia).length,12)}assert.equal(position.size,4)});
+test('end-game verdict matches score rank; only a sole winner celebrates',()=>{
+ const result=(scores,me,solo=false)=>E.endResult({players:scores.map((score,i)=>({id:'p'+i,score})),me:'p'+me,match:1,solo},'ABCDEF');
+ assert.equal(result([9007,8460],0).kind,'winner');assert.equal(result([9007,8460],0).celebrate,true);
+ assert.equal(result([9007,8460],1).kind,'close');assert.equal(result([9007,8460],1).subtitle,'You finished 2nd!');assert.equal(result([9007,8460],1).celebrate,false);
+ assert.equal(result([1000,900],1).kind,'close');assert.equal(result([1000,899],1).kind,'loser');
+ assert.equal(result([1000,1000,900],0).kind,'draw');assert.equal(result([1000,1000,900],1).subtitle,'You tied for 1st!');assert.equal(result([1000,1000,900],1).celebrate,false);
+ assert.equal(result([1000,1000,900],2).subtitle,'You finished 3rd!');
+ assert.equal(result(Array.from({length:12},(_,i)=>1200-i*100),10).subtitle,'You finished 11th!');
+ assert.equal(result([0,0],0).kind,'draw');assert.equal(result([2000],0,true).kind,'solo');assert.equal(result([2000],0,true).celebrate,false);
+});
+test('all 25 selected messages appear; same match selects same headline',()=>{
+ const expected={"winner":["Pandai jugak kau ni!","Otak kau pakai turbo ke?","Google pun insecure.","Member lain jadi NPC.","Satu Malaysia bangga.","Bukan calang-calang.","Kau study ke cheat ni?","Main-main pun menang.","Confirm budak kelas depan.","Okay professor, relax."],"loser":["Fikir sebelum jawab ❌\nJawab sebelum fikir ✅","Otak masih buffering.","Muka confident, jawapan kelaut.","SPM dulu macam mana?","Nasib baik bukan exam.","Banyak potensi, belum unlock.","Jangan salahkan WiFi.","Ilmu ada, cuma tak keluar.","Otak dalam airplane mode.","Esok cuba lagi, hari ni jangan."],"close":["Sikit lagi weh!","Kalah tipis, sakit tebal."],"draw":["Dua-dua pandai ke dua-dua hentam?","Settle next round.","Dua otak, satu takhta."]};
+ const groups={winner:[1000,900],loser:[800,1000],close:[900,1000],draw:[1000,1000]};
+ for(const [kind,scores] of Object.entries(groups)){
+  const seen=new Set();
+  for(let match=1;match<=1000;match++){
+   const v={players:scores.map((score,i)=>({id:'p'+i,score})),me:'p0',match,solo:false};
+   const a=E.endResult(v,'ABCDEF'),b=E.endResult(v,'ABCDEF');
+   assert.equal(a.kind,kind);assert.equal(a.headline,b.headline);assert(expected[kind].includes(a.headline));seen.add(a.headline);
+  }
+  assert.deepEqual([...seen].sort(),[...expected[kind]].sort());
+ }
+});
 console.log(cases.length+' deterministic/scenario tests passed');
