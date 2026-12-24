@@ -291,8 +291,8 @@ html body #game,html.night body #game{background:repeating-linear-gradient(0deg,
  #game #opps .opp small{line-height:1}
 }
 html.in #chat{top:calc(var(--visible-top,0px) + 5px);max-height:calc(min(100dvh,var(--visible-h,100dvh)) - 10px);grid-template-rows:auto minmax(0,1fr) auto auto;overflow:auto}
-html.in #chatlog{height:auto;min-height:0;max-height:min(170px,22dvh)}
-html.in #chat{height:min(380px,calc(min(100dvh,var(--visible-h,100dvh)) - 10px))}
+html.in #chatlog{height:auto;min-height:0;max-height:none}html.in #chat input{touch-action:manipulation;font-size:16px}html.in #chat #quick{min-height:0}
+html.in #chat{overscroll-behavior:contain;height:min(380px,calc(min(100dvh,var(--visible-h,100dvh)) - 10px))}
 html.in.kbd #chat #quick{display:none}
 html.in.kbd #chat{padding:7px;gap:4px;grid-template-rows:auto minmax(0,1fr) auto}
 html.in.kbd #chatlog{max-height:none}
@@ -881,13 +881,29 @@ const ruleBox=()=>{const r=NET.rule,[a,b]=LIMIT[r.k];return`<div class="rule"><s
 const TIMES=[0,10,15,20,30,45,60,90,120],timeTxt=l=>l?l/1000+'s':'Off';
 const timeBox=()=>{const i=TIMES.indexOf(NET.limit/1000);return`<div class="rule"><span>Timer</span><button class="b2" data-time="-1" aria-label="Shorter timer" ${i<1?'disabled':''}>-</button><b>${timeTxt(NET.limit)}</b><button class="b2" data-time="1" aria-label="Longer timer" ${i==TIMES.length-1?'disabled':''}>+</button><button class="b2 kd" data-time="0">${NET.limit?'Turn off':'Turn on'}</button></div>`},evBox=()=>`<div class="rule"><span>Round events</span><b>${NET.rule.ev?'On':'Off'}</b><button class="b2 kd" data-rule="ev">${NET.rule.ev?'Turn off':'Turn on'}</button></div>`,setBox=()=>ruleBox()+timeBox()+evBox();
 const show=id=>{['home','lobby','game'].forEach(x=>$(x).hidden=x!=id);const on=id=='game',m=document.querySelector('meta[name=viewport]'),w='width=device-width,initial-scale=1'+(on?',maximum-scale=1':'');document.documentElement.classList.toggle('in',on);if(m.content!=w)m.content=w;level()};
-// the table is one fixed screen: if a phone ever slides it, put it back
-const level=()=>{const z=window.visualViewport;
- if(z){const root=document.documentElement;
- root.style.setProperty('--visible-h',z.height+'px');root.style.setProperty('--visible-top',z.offsetTop+'px');
- root.classList.toggle('kbd',z.height<innerHeight-80||z.height<300)}
- if(document.documentElement.classList.contains('in')&&(scrollX||scrollY||z&&z.scale<1.01&&z.offsetLeft>0))scrollTo(0,0)};
-for(const t of[window,window.visualViewport])if(t)for(const n of['scroll','resize'])t.addEventListener(n,level);
+// Let mobile browsers pan to an input without competing with their scroll animation.
+let viewportFrame=0,settleChat=0;
+function level(){
+ if(viewportFrame)return;
+ viewportFrame=requestAnimationFrame(()=>{
+  viewportFrame=0;
+  const z=window.visualViewport,root=document.documentElement,h=Math.round(z?.height||innerHeight);
+  const typing=document.activeElement?.matches('input,textarea,[contenteditable=true]');
+  const keyboard=h<innerHeight-80;
+  root.style.setProperty('--visible-h',h+'px');
+  root.style.setProperty('--visible-top',Math.max(0,Math.round(z?.offsetTop||0))+'px');
+  root.classList.toggle('kbd',h<300);
+  if(!root.classList.contains('in')||typing||!$('chat').hidden||keyboard||settleChat)return;
+  if(scrollX||scrollY)scrollTo(0,0)
+ })
+}
+for(const t of [window,window.visualViewport])if(t)for(const n of ['scroll','resize'])t.addEventListener(n,level,{passive:true});
+function settleAfterInput(){
+ clearTimeout(settleChat);
+ settleChat=setTimeout(()=>{settleChat=0;level()},450)
+}
+$('chatin').addEventListener('blur',settleAfterInput);
+$('chatin').addEventListener('focus',level);
 for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>{if(document.documentElement.classList.contains('in'))e.preventDefault()},{passive:false}); // iPhone pinch, table only
 
 function ssFeedback(old,v){
@@ -1193,7 +1209,7 @@ async function relay(code,mine,onmsg){
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
-const BUILD=2026122409;
+const BUILD=2026122410;
 const VER=6,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
@@ -1312,7 +1328,7 @@ const CHAT={list:[],wait:[],open:false,unread:0,n:0,
  shown(){return this.open||$('game').hidden},
  say(x){x=cleanChat(x);if(!x)return;const i=rid();if(NET.host)return NET.talkIn('p0',{x,i});const w={i,x};this.wait.push(w);NET.send({t:'chat',x,i});setTimeout(()=>{if(this.wait.includes(w)){w.bad=true;this.paint()}},9000);this.paint()},
  pop(m){const s=$('say');clearTimeout(this.t);s.innerHTML=`<span class="av">${head({id:m.p,ava:m.ava})}</span><span><b>${esc(m.name)}</b> ${esc(m.x)}</span>`;s.hidden=true;void s.offsetWidth;s.hidden=false;this.t=setTimeout(()=>s.hidden=true,5000)},
- toggle(on){this.open=on;if(on){this.unread=0;$('say').hidden=true}this.paint();if(on)$('chatin').focus({preventScroll:true});else $('chatin').blur()},
+ toggle(on){this.open=on;if(on){this.unread=0;$('say').hidden=true}this.paint();if(!on){settleAfterInput();$('chatin').blur()}level()},
  paint(){const room=!!NET.code&&$('home').hidden,game=!$('game').hidden,on=room&&(!game||this.open);document.documentElement.classList.toggle('room',room);$('chat').hidden=!on;if(!room||on)$('say').hidden=true;
   const b=document.querySelector('[data-do=chat]');if(b)b.innerHTML=chatLbl();if(!on)return;const L=$('chatlog'),end=L.scrollHeight-L.scrollTop-L.clientHeight<60||!L.childElementCount,me_=this.mine();
   L.innerHTML=this.list.map(m=>`<div class="cm${m.p==me_?' my':''}"><span class="av">${head({id:m.p,ava:m.ava})}</span><p><b>${esc(m.name)}</b>${esc(m.x)}</p></div>`).join('')+this.wait.map(w=>`<div class="cm my wt"><p>${esc(w.x)}${w.bad?`<button class="link" data-resend="${w.i}">Not sent. Try again</button>`:''}</p></div>`).join('')||'<p class="none">No messages yet.</p>';
@@ -1345,6 +1361,8 @@ const SPK=off=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stro
 const chatLbl=()=>`Chat${CHAT.unread?`<i class="un" aria-label="${CHAT.unread} new">${CHAT.unread>9?'9+':CHAT.unread}</i>`:''}`;
 $('quick').innerHTML=QUICK.map(q=>`<button type="button" class="b2">${q}</button>`).join('');
 $('quick').onclick=e=>{const b=e.target.closest('button');if(b)CHAT.say(b.textContent)};
+// Do not dismiss the keyboard and move the button between pointer-down and click.
+for(const btn of [$('chatform').querySelector('button'),$('quick')])btn.addEventListener('mousedown',e=>{if(document.activeElement===$('chatin')&&e.target.closest('button'))e.preventDefault()});
 $('chatform').onsubmit=e=>{e.preventDefault();CHAT.say($('chatin').value);$('chatin').value=''};
 $('chatlog').onclick=e=>{const b=e.target.closest('[data-resend]'),w=b&&CHAT.wait.find(w=>w.i==b.dataset.resend);if(w){CHAT.wait=CHAT.wait.filter(x=>x!=w);CHAT.say(w.x)}};
 $('chatx').onclick=()=>CHAT.toggle(false);$('say').onclick=()=>CHAT.toggle(true);
