@@ -270,6 +270,7 @@ html.night{color-scheme:dark;--paper:#242441;--field:#14162d;--label:#fff6e1;--r
 <circle cx="111" cy="68" r="45" fill="#31d6c4"/><circle cx="111" cy="68" r="36" fill="#ffeb9d"/>
 <path fill="white" d="M80 68Q110 35 143 64Q114 94 80 68Z"/><circle cx="120" cy="64" r="10" fill="#251936"/><path stroke="white" stroke-linecap="round" d="M170 24L179 10M181 37L202 31M187 51L199 56"/></g></svg></div><div class="copy"><b>3–20 PLAYERS</b><h2>Siapa Sus?</h2>Give a clue. Catch the impostor before they fool your friends.<strong>Open case</strong></div></a>
 <a class="box paper" href="?game=betul"><div class="cover bq-cover"><strong aria-hidden="true">?!</strong></div><div class="copy"><b>SOLO OR MULTIPLAYER · 2–12 PLAYERS</b><h2>Betul Ke?</h2>Race your geng through Malaysian and world trivia.<strong>Play quiz</strong></div></a>
+<div class="box paper" id="siapa-buat"><div class="cover bq-cover" style="background:#355b63"><strong aria-hidden="true">🔎</strong></div><div class="copy"><b>COMING SOON · SOLO 3D ADVENTURE</b><h2>Siapa Buat?</h2>Explore a Malaysian town, investigate clues and solve crimes.<strong>In development</strong></div></div>
 </div></div></div></main>
 <main id="home" hidden>
  <div id="menu"><button id="llBack">‹ Lepak Lah!</button><div class="mast">2–5 PLAYERS<button id="theme"></button></div><div class="hero"><img alt="" src="img/klcc.webp"><img alt="" src="img/sapu.webp"><h1>Sapu Semua!<svg aria-hidden="true" viewBox="0 0 200 22" style="width:64%;position:absolute;left:7%;top:87%;overflow:visible"><g stroke="#281a40" stroke-width="3" stroke-linejoin="round"><path fill="#ffc947" d="M6 3Q18 11 38 7L41 17Q22 23 0 17L9 15L4 13L12 12Z"/><path fill="#ff934a" d="M39 9L196 1Q201 4 196 7L39 15Z"/><path fill="#4cd9bf" d="M33 6L43 6L44 17L34 18Z"/></g></svg><small>Beta</small></h1><button id="how" class="b2">How to play</button><p>Collect places. Charge tolls. Sapu semua!</p></div>
@@ -1594,7 +1595,7 @@ async function relay(code,mine,onmsg){
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
-const BUILD=2026122436;
+const BUILD=2026122437;
 const VER=7,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
