@@ -172,6 +172,17 @@ html.night{color-scheme:dark;--paper:#242441;--field:#14162d;--label:#fff6e1;--r
 #lepak .sus-winners .face{width:48px;border:2px solid white}
 #lepak .sus-finale [data-sus=exit]{background:#251936;min-width:130px}
 @media(prefers-reduced-motion:reduce){#lepak .sus-finale-main{animation:none}}
+
+#lepak .sus-discussion-notes{margin:8px 0;border:1px solid var(--rim);border-radius:12px;padding:0 10px}
+#lepak .sus-discussion-notes .clues{max-height:140px}
+#lepak .sus-discussion-notes p{font-size:14px;margin:5px 0}
+#lepak .sus-chat{background:var(--field);border:1px solid var(--rim);border-radius:13px;min-height:100px;max-height:clamp(110px,25dvh,245px);padding:8px 11px;overflow:auto;overscroll-behavior:contain}
+#lepak .sus-chat p{font-size:14px;margin:5px 0;overflow-wrap:anywhere}
+#lepak .sus-empty{opacity:.65}
+#lepak #talk{margin-top:7px}
+#lepak #talk input{flex:1;min-width:0}
+#lepak .sus-ready{margin-top:12px;text-align:center}
+#lepak .sus-ready button[data-sus=continue]{font:700 13px Archivo,Arial,sans-serif;min-height:35px;background:transparent;color:var(--label);box-shadow:none;border:1px solid var(--rim)}
 </style>
 <main id="lepak" hidden><div class="wrap">
 <nav><button id="llHome" hidden>All games</button><b id="llTag" style="color:white;text-shadow:0 2px #22193b">GAME NIGHT</b><button id="llMode"></button></nav>
@@ -1509,7 +1520,7 @@ async function relay(code,mine,onmsg){
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
-const BUILD=2026122425;
+const BUILD=2026122426;
 const VER=7,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
@@ -1738,7 +1749,7 @@ if(susMode){
  const logo=$('sleuth').outerHTML;
  $('desk').textContent='Opening case…';
  const module=document.createElement('script');
- module.src='sus-v5.js';
+ module.src='sus-v6.js';
  module.onerror=()=>{$('desk').textContent='Could not load Siapa Sus? Refresh to try again.'};
  window.lepakGame={relay,wait,esc,shuffle,ava,logo,profile:{me,save:()=>store.set('me',me)}};
  document.head.append(module);
