@@ -328,6 +328,17 @@ html.in.kbd #chatlog{max-height:none}
  #game #piles{gap:5px}
  #game #deckp,#game #usedp{width:32px;height:43px}
 }
+#sheet .paybank{grid-column:1/-1;border-radius:15px;background:var(--paper);color:var(--label);padding:8px;display:grid;gap:4px}
+.paybank h3{display:flex;justify-content:space-between;padding:0 6px;font-size:16px}
+.cashrow{display:grid;align-items:center;grid-template-columns:minmax(72px,1fr) 44px minmax(54px,74px) 44px;gap:3px;padding:2px 4px;border-radius:10px;border:1px solid transparent}
+.cashrow.chosen{background:#19bd9b24;border-color:#18ae94}
+.cashrow button{min-height:44px;padding:0;font:800 23px/1 Arial;box-shadow:none;border-radius:10px;background:#10635f;color:white}
+.cashrow button:disabled{opacity:.35}
+.cashrow .note,.cashrow .note:disabled{background:transparent;display:flex;align-items:center;padding-left:4px;opacity:1}
+.pile{display:grid;place-items:center;width:min(95%,94px);height:31px;color:#221934;background:linear-gradient(90deg,var(--note) 8%,#ffffffa8 8% 92%,var(--note) 92%),var(--note);border:2px solid var(--note);border-radius:6px;font:900 16px/1 Archivo,Arial,sans-serif}
+.pile.multi{box-shadow:0 2px var(--paper),0 4px var(--note),0 5px var(--paper),0 7px var(--note);margin-bottom:6px}
+.qty{text-align:center;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+#sheet:has(.paybank) .paid{top:0;font-size:15px}
 </style><section id="game" hidden><header id="top"></header><div id="opps"></div><div id="mid"><div id="strip"><div id="piles"></div><div id="news" role="status"></div></div><div id="mine"></div></div><footer id="foot"><div id="bar"></div><div id="hand"></div></footer></section>
 <div id="rw" hidden role="dialog" aria-label="Rewind"><div><span id="rwt"></span><button class="b2" id="rwp">Pause</button><button id="rwx">Close</button></div></div><div id="air" aria-hidden="true"></div><div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="toast" hidden></div><div id="turn" hidden role="status"></div><div id="clock" hidden></div><div id="low" hidden aria-hidden="true"><i></i></div>
 <script>
@@ -1029,8 +1040,20 @@ function trade(p,c){
  const fin=Object.keys(REG).find(r=>!full(o,r)&&full(t.them,r)),win=score(V,t.them)>=V.rule.n&&score(V,t.me)<V.rule.n,w=[t.x,t.y].some(x=>x.t=='wild');
  return`<h3>You take ${esc(cardName(t.x))}, you give ${esc(cardName(t.y))}</h3>${win?`<p class="wrn hot">${n} wins the game with this trade!</p>`:fin?`<p class="wrn hot">This finishes ${REG[fin].n} for ${n}.</p>`:''}${tbl(o,t.them,`${n} after the trade`)}${tbl(p,t.me,'You after the trade')}${w?'<p class="why">A traded Wildcard lands where it helps most. Its new owner can move it for free.</p>':''}<button data-act='${JSON.stringify({t:'play',id:c.id,to:o.id,card:sel.card,mine:sel.mine})}'>Trade</button>${back}`;
 }
+function bankStacks(bank){
+ const groups=new Map();
+ for(const c of bank){if(!groups.has(c.v))groups.set(c.v,[]);groups.get(c.v).push(c)}
+ return `<section class="paybank"><h3>Bank <span>RM${sum(bank)}</span></h3>${[...groups].sort(([a],[b])=>a-b).map(([v,cards])=>{
+  const n=cards.filter(c=>picks.has(c.id)).length,max=cards.length;
+  return `<div class="cashrow ${n?'chosen':''}" style="--note:${CASH[v]||'#df9d42'}">
+   <button class="note" data-plus="${v}" aria-label="Add RM${v}" ${n===max?'disabled':''}><span class="pile${max>1?' multi':''}">RM${v}</span></button>
+   <button data-minus="${v}" aria-label="Remove one RM${v} card" ${n?'':'disabled'}>−</button>
+   <span class="qty" aria-label="${n} of ${max} selected">${n} / ${max}</span>
+   <button data-plus="${v}" aria-label="Add one RM${v} card" ${n===max?'disabled':''}>+</button></div>`
+ }).join('')}</section>`
+}
 function payGroups(p,to){
- const f=c=>card(c,`data-pick="${c.id}" aria-pressed="${picks.has(c.id)}"`,picks.has(c.id)?'pick':''),out=p.bank.length?[group('',`RM${sum(p.bank)}`,'',p.bank.map(f).join(''))]:[];
+ const f=c=>card(c,`data-pick="${c.id}" aria-pressed="${picks.has(c.id)}"`,picks.has(c.id)?'pick':''),out=p.bank.length?[bankStacks(p.bank)]:[];
  const sim={...to,reg:Object.fromEntries(Object.entries(to.reg).map(([r,l])=>[r,[...l]])),bank:[]};for(const c of wildLast(assets(p).filter(c=>picks.has(c.id))))gain(sim,c);
  const ends=Object.keys(REG).filter(r=>full(sim,r)&&!full(to,r)).map(r=>REG[r].n);if(ends.length)out.unshift(`<p class="wrn hot" style="grid-column:1/-1">This finishes ${ends.join(' and ')} for ${esc(to.name)}.</p>`);
  for(const r in REG){const a=p.reg[r];if(!a.length)continue;const n=a.length,z=REG[r].size,give=a.filter(c=>picks.has(c.id)),rest=a.filter(c=>!picks.has(c.id)),was=full(p,r),still=rest.length>=z,
@@ -1059,6 +1082,12 @@ document.addEventListener('click',e=>{
  else if(d.first){sel={...sel,card:d.first,to:d.to};sheet();$('sheet').scrollTop=0}
  else if(d.mine){sel={...sel,mine:d.mine};sheet();$('sheet').scrollTop=0}
  else if(d.do=='back'){if(sel.mine)delete sel.mine;else delete sel.card;sheet();$('sheet').scrollTop=0}
+ else if(d.plus||d.minus){
+  if(V?.pend?.w[V.you]?.need!='pay')return;
+  const cards=my().bank.filter(c=>c.v===Number(d.plus||d.minus));
+  const c=d.plus?cards.find(x=>!picks.has(x.id)):cards.reverse().find(x=>picks.has(x.id));
+  if(c){if(d.plus)picks.add(c.id);else picks.delete(c.id);sheet()}
+ }
  else if(d.pick){const w=V.pend&&V.pend.w[V.you];if(!picks.delete(d.pick)){if(w&&w.need=='discard'&&picks.size>=w.n)picks.delete([...picks][0]);picks.add(d.pick)}sheet()}
  else if(d.take)send({t:'reply',pick:d.take});
  else if(d.act){sel=info=null;sheet();send(JSON.parse(d.act))}
@@ -1108,7 +1137,7 @@ async function relay(code,mine,onmsg){
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
-const BUILD=2026122405;
+const BUILD=2026122406;
 const VER=6,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
