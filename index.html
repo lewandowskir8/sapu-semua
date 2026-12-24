@@ -363,6 +363,15 @@ html.in.kbd #chatlog{max-height:none}
 #sheet:has(.lesson){padding:9px}.lesson{gap:7px}.learnText{gap:6px;font-size:15px}.learnText h2{font-size:21px}.learnTip{padding:6px 9px;font-size:14px}.learnArt{padding:15px 7px}.lesson .plain{min-height:36px}
 }
 @media(max-height:440px) and (min-width:530px){.lesson{grid-template-columns:36% 1fr;gap:5px}.learnArt{padding-inline:2px}.learnText{font-size:14px}.learnTip{font-size:13px}.learnNav button{min-height:40px}}
+.giveRisk{position:absolute;left:0;right:0;top:33%;background:#8c1236;color:white;padding:3px;font-size:12px;font-weight:800;text-align:center;line-height:1.15;z-index:1}#sheet .paySticky{position:sticky;top:-20px;z-index:3;background:var(--paper);padding:4px;border-radius:15px}
+#sheet .paySticky .paid{position:static;font-size:14px;padding:6px 10px}
+.reviewToggle{width:100%;min-height:40px;background:#0b6867;font-size:14px;padding:6px;box-shadow:none;overflow-wrap:anywhere}
+.winAlert{background:#a71d36;color:white;padding:6px 10px;border-radius:8px;font-size:14px;font-weight:800}
+.reviewBoard{background:var(--paper);color:var(--label);padding:10px;border-radius:12px;font-size:14px;overflow-wrap:anywhere}
+.reviewBoard>div{border-left:6px solid var(--region);padding-left:8px;margin-top:7px}
+#sheet:has(.paySticky) [data-do=pay]{bottom:-14px}
+.extra .slot{max-width:76px}
+@media(max-height:500px){#sheet:has(.paySticky){max-height:98dvh}.reviewToggle{min-height:32px}.paySticky .paid{display:flex}}
 </style><section id="game" hidden><header id="top"></header><div id="opps"></div><div id="mid"><div id="strip"><div id="piles"></div><div id="news" role="status"></div></div><div id="mine"></div></div><footer id="foot"><div id="bar"></div><div id="hand"></div></footer></section>
 <div id="rw" hidden role="dialog" aria-label="Replay"><div><span id="rwt"></span><button class="b2" aria-label="Previous move" id="rwprev">‹</button><button class="b2" id="rwp">Pause</button><button class="b2" aria-label="Next move" id="rwnext">›</button><button id="rwx">Close</button></div></div><div id="air" aria-hidden="true"></div><div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="toast" hidden></div><div id="turn" hidden role="status"></div><div id="clock" hidden></div><div id="low" hidden aria-hidden="true"><i></i></div>
 <script>
@@ -402,7 +411,7 @@ const ACT={
  bawang:['Makcik Bawang',3,3,"See a rival's hand. Take one card."],
  swap:['Kelentong',3,3,'Make a rival trade: you take one of their places and give them one of yours. Finished regions are safe.'],
  monyet:['Monyet',2,3,"Take the biggest card in a rival's bank."],
- gajah:['Gajah',4,3,"Break a rival's finished region. One place, any spares and its Pasar Malam go to the used pile."],
+ gajah:['Gajah',4,3,"Break a rival's finished region. Remove one main card. Spares stay separate. Any Pasar Malam closes."],
  pasar:['Pasar Malam',3,3,'+RM3 toll on a finished region.'],
  taknak:['Tak Nak!',4,5,'Cancel an action against you.']
 };
@@ -429,13 +438,22 @@ function makeDeck(){ // always the same cards
  return shuffle(d);
 }
 const cardName=c=>c.t=='place'?PLACE[c.k][1]:c.t=='wild'?'Wildcard':c.t=='cash'?'RM'+c.v:ACT[c.k][0];
-const tollRegs=(s,p,k)=>(TOLL[k]||Object.keys(REG)).filter(r=>p.reg[r].length).sort((a,b)=>feeOf(s,p,b)-feeOf(s,p,a)); // regions this card can charge for now, dearest first
-const full=(p,r)=>p.reg[r].length>=REG[r].size; // Wildcards alone are enough
-// cards beyond what a finished region needs: no star, no extra toll. Wildcards count as the spares first, since they can still move
-const laid=(p,r)=>p.reg[r].length>REG[r].size?[...p.reg[r]].sort((a,b)=>(a.t=='wild')-(b.t=='wild')):p.reg[r];
-const isSpare=(p,r,c)=>full(p,r)&&laid(p,r).indexOf(c)>=REG[r].size;
-const fits=c=>DUO[c.k]||Object.keys(REG),room=(p,c)=>fits(c).filter(r=>p.reg[r].length<REG[r].size); // where a Wildcard may go, and where there is still space
-const wildFor=(p,c)=>{const a=room(p,c);return a.length?a:fits(c)}; // all its regions full: it may go down as a spare
+const tollRegs=(s,p,k)=>(TOLL[k]||Object.keys(REG)).filter(r=>anchored(p,r)).sort((a,b)=>feeOf(s,p,b)-feeOf(s,p,a)); // regions this card can charge for now, dearest first
+const mainSet=(p,r)=>p.reg[r].filter(c=>!c.sp),anchored=(p,r)=>p.reg[r].some(c=>!c.sp&&c.t=='place');
+const activeCount=(p,r)=>anchored(p,r)?Math.min(mainSet(p,r).length,REG[r].size):0;
+const full=(p,r)=>activeCount(p,r)===REG[r].size;
+const laid=(p,r)=>[...mainSet(p,r),...p.reg[r].filter(c=>c.sp)];
+const isSpare=(p,r,c)=>!!c.sp;
+const fits=c=>DUO[c.k]||Object.keys(REG),room=(p,c)=>fits(c).filter(r=>anchored(p,r)&&!full(p,r));
+const wildFor=(p,c)=>{const a=room(p,c);return a.length?a:fits(c).filter(r=>anchored(p,r))};
+function insertPlace(p,r,c){
+ const a=p.reg[r],size=REG[r].size;
+ if(!anchored(p,r)&&c.t=='place'&&mainSet(p,r).length>=size){
+  const i=a.findIndex(x=>!x.sp);a[i]={...a[i],sp:true}
+ }
+ a.push({...c,sp:mainSet(p,r).length>=size})
+}
+const canRepair=(p,r,c)=>c.sp&&!full(p,r)&&(c.t=='place'||anchored(p,r));
 const stars=p=>Object.keys(REG).reduce((s,r)=>s+(full(p,r)?REG[r].size:0),0);
 // win target chosen by the host: a number of stars, or a number of finished regions
 const RULE={k:'stars',n:8,ev:false},LIMIT={stars:[4,12],regions:[2,4]};
@@ -443,7 +461,7 @@ const okRule=r=>{const k=r&&Object.hasOwn(LIMIT,r.k)?r.k:RULE.k,n=r&&Number.isIn
 const ruleTxt=r=>r.n+(r.k=='stars'?' stars':' finished regions');
 const score=(s,p)=>s.rule&&s.rule.k=='regions'?Object.keys(REG).filter(r=>full(p,r)).length:stars(p);
 const sum=a=>a.reduce((s,c)=>s+c.v,0);
-const feeOf=(s,p,r)=>{const n=Math.min(p.reg[r].length,REG[r].size);return n?REG[r].fee[n-1]+(p.mkt[r]&&full(p,r)?3:0)+(s.event=='cuti'?2:0):0};
+const feeOf=(s,p,r)=>{const n=activeCount(p,r);return n?REG[r].fee[n-1]+(p.mkt[r]&&full(p,r)?3:0)+(s.event=='cuti'?2:0):0};
 const assets=p=>[...p.bank,...Object.values(p.reg).flat()];
 const P_=(s,id)=>s.players.find(p=>p.id==id);
 const cur=s=>s.players[s.turn];
@@ -488,9 +506,13 @@ const pull=(a,id)=>{const i=a.findIndex(c=>c.id==id);return i<0?null:a.splice(i,
 const pullReg=(p,id)=>{for(const r in p.reg){const c=pull(p.reg[r],id);if(c)return c}return null};
 const whereReg=(p,id)=>Object.keys(p.reg).find(r=>p.reg[r].some(c=>c.id==id));
 // where a place or Wildcard lands on a new owner's table. A Wildcard goes to the region closest to finished; it can be moved for free later
-const landReg=(p,c)=>c.t=='place'?c.r:[...wildFor(p,c)].sort((a,b)=>!p.reg[a].length-!p.reg[b].length||(REG[a].size-p.reg[a].length)-(REG[b].size-p.reg[b].length)||REG[b].size-REG[a].size)[0];
-const gain=(p,c)=>c.t=='place'||c.t=='wild'?p.reg[landReg(p,c)].push(c):p.bank.push(c);
-const wildLast=l=>[...l].sort((a,b)=>(a.t=='wild')-(b.t=='wild')); // places first, so a Wildcard sees the regions they start
+const wildLast=l=>[...l].sort((a,b)=>(a.t=="wild")-(b.t=="wild"));
+const landReg=(p,c)=>c.t=='place'?c.r:[...wildFor(p,c)].sort((a,b)=>(REG[a].size-activeCount(p,a))-(REG[b].size-activeCount(p,b))||REG[b].size-REG[a].size)[0]||fits(c).find(r=>p.reg[r].length)||fits(c)[0];
+const gain=(p,c)=>c.t=='place'||c.t=='wild'?insertPlace(p,landReg(p,c),c):p.bank.push(c);
+function sweep(from,to,r){
+ const set=mainSet(from,r);from.reg[r]=from.reg[r].filter(c=>c.sp);
+ to.reg[r]=[...set,...to.reg[r].map(c=>({...c,sp:true}))];return set
+}
 function legal(s,me,c){ // can this action card be played at all right now?
  const o=s.players.filter(p=>p.id!=me.id),loose=p=>Object.keys(REG).some(r=>p.reg[r].length&&!full(p,r));
  switch(c.k){
@@ -532,7 +554,7 @@ function act(s,pid,a){
   if(s.win)s.series[s.win]=(s.series[s.win]||0)+1
  }
  const B=where(s),d=[],l=s.log.filter(x=>x.n>(s.us|0)).map(x=>[x.p||0,x.txt]),drew={};s.us=s.seq;
- for(const[id,[c,fr,r0]]of A){const[,to,r]=B.get(id);if(fr==to&&r0==r)continue;d.push([c,fr,r0||0,to,r||0]);if(fr=='d'&&to[0]=='h')drew[to.slice(1)]=(drew[to.slice(1)]||0)+1}
+ for(const[id,[c,fr,r0]]of A){const[,to,r]=B.get(id);if(fr==to&&r0==r&&!!c.sp===!!B.get(id)[0].sp)continue;d.push([c,fr,r0||0,to,r||0]);if(fr=='d'&&to[0]=='h')drew[to.slice(1)]=(drew[to.slice(1)]||0)+1}
  const next=(s.tn|0)!=tn,q=cur(s);
  if(a.t=='move')l.unshift([pid,'moves a Wildcard to '+REG[a.r].n]);
  if(a.t=='reply'&&need=='discard'&&a.discard){const k=d.filter(m=>m[1]=='h'+pid&&m[3]=='u').length;if(k)l.unshift([pid,'throws away '+k+' card'+(k>1?'s':'')])}
@@ -556,20 +578,25 @@ function act1(s,pid,a){ // returns an error string, or nothing when the move is 
   if(p.hand.length>HAND)s.pend={src:pid,k:'discard',w:{[pid]:{need:'discard',n:p.hand.length-HAND}}};else nextTurn(s);
   return;
  }
+ if(a.t=='repair'){
+  const r=whereReg(p,a.id),c=r&&p.reg[r].find(c=>c.id===a.id);
+  if(!c||!canRepair(p,r,c)||s.left<1)return'Cannot use this spare';
+  insertPlace(p,r,pullReg(p,c.id));s.left--;say(s,p,'uses a spare in '+REG[r].n);tidy(s);return
+ }
  if(a.t=='move'){
   const from=whereReg(p,a.id);if(!from||!REG[a.r]||from==a.r)return'Cannot move that';
   if(p.reg[from].find(c=>c.id==a.id).t!='wild')return'Only wildcards move';
   if(!fits(p.reg[from].find(c=>c.id==a.id)).includes(a.r))return'Not one of its regions';
-  if(p.reg[a.r].length>=REG[a.r].size)return'Region is full';
-  p.reg[a.r].push(pull(p.reg[from],a.id));tidy(s);return;
+  if(!anchored(p,a.r)||full(p,a.r))return'Choose a matching real place with space';
+  insertPlace(p,a.r,pull(p.reg[from],a.id));tidy(s);return;
  }
  if(s.left<1)return'No moves left';
  const c=p.hand.find(c=>c.id==a.id);if(!c)return'Card not found';
  if(a.t=='bank'){if(c.t=='place'||c.t=='wild')return'Places cannot be banked';p.bank.push(pull(p.hand,c.id));s.left--;say(s,p,'banks RM'+c.v,'cash');return}
  if(a.t=='place'){
   const r=c.t=='wild'?a.r:c.r;if(!['place','wild'].includes(c.t)||!Object.hasOwn(REG,r))return'Cannot place that';
-  const spare=full(p,r);if(c.t=='wild'&&!wildFor(p,c).includes(r))return fits(c).includes(r)?'Region is full':'Not one of its regions';
-  p.reg[r].push(pull(p.hand,c.id));s.left--;say(s,p,(c.t=='wild'?(spare?'keeps a spare Wildcard in ':'plays a Wildcard in '):(spare?'keeps a spare ':'visits ')+cardName(c)+', ')+REG[r].n,c.k);tidy(s);return;
+  const spare=full(p,r);if(c.t=='wild'&&!anchored(p,r))return'Play a real place first';if(c.t=='wild'&&!wildFor(p,c).includes(r))return fits(c).includes(r)?'Region is full':'Not one of its regions';
+  insertPlace(p,r,pull(p.hand,c.id));s.left--;say(s,p,(c.t=='wild'?(spare?'keeps a spare Wildcard in ':'plays a Wildcard in '):(spare?'keeps a spare ':'visits ')+cardName(c)+', ')+REG[r].n,c.k);tidy(s);return;
  }
  if(a.t!='play'||c.t!='act')return'Cannot play that';
  if(!legal(s,p,c))return'No valid target';
@@ -581,7 +608,7 @@ function act1(s,pid,a){ // returns an error string, or nothing when the move is 
  if(k=='saman'){w[to.id]={need:'pay',due:5+xtra};d.txt='gives '+to.name+' a saman of RM'+(5+xtra)}
  if(k=='rempit'||k=='swap'||k=='gajah'){
   const r=whereReg(to,a.card);if(!r)return'Pick a place';
-  if((k=='gajah')!=full(to,r))return k=='gajah'?'Region is not finished':'Finished regions are safe';
+  if(k=='gajah'&&to.reg[r].find(x=>x.id==a.card).sp)return'Choose a main set card';if((k=='gajah')!=full(to,r))return k=='gajah'?'Region is not finished':'Finished regions are safe';
   d.card=a.card;const nm=cardName(to.reg[r].find(x=>x.id==a.card));
   if(k=='swap'){const m=whereReg(p,a.mine);if(!m||full(p,m))return'Pick one of your places';d.mine=a.mine;d.give=cardName(p.reg[m].find(x=>x.id==a.mine))}
   d.txt=k=='rempit'?'tries to rompak '+to.name+"'s "+nm:k=='swap'?'tries to kelentong '+to.name+': takes '+nm+', gives '+d.give:'sends Gajah to '+to.name+"'s "+REG[r].n;
@@ -600,25 +627,22 @@ function act1(s,pid,a){ // returns an error string, or nothing when the move is 
  tidy(s);
 }
 function stake(s,o){
- const {k,d,src}=s.pend,p=P_(s,src),cp=x=>({...x,reg:Object.fromEntries(Object.entries(x.reg).map(([r,l])=>[r,[...l]]))}),a=cp(p),b=cp(o),rows=[],lose=[],get=[],row=(r,who)=>{if(!rows.some(q=>q.r==r&&q.who==who.id))rows.push({r,who:who.id})},move=(x,to,who)=>{const r=landReg(to,x);to.reg[r].push(x);row(r,who)};
+ const {k,d,src}=s.pend,p=P_(s,src),cp=x=>({...x,reg:Object.fromEntries(Object.entries(x.reg).map(([r,l])=>[r,[...l]]))}),a=cp(p),b=cp(o),rows=[],lose=[],get=[],row=(r,who)=>{if(!rows.some(q=>q.r==r&&q.who==who.id))rows.push({r,who:who.id})},move=(x,to,who)=>{const r=landReg(to,x);insertPlace(to,r,x);row(r,who)};
  if(k=='rempit'||k=='swap'||k=='gajah'){const r=whereReg(b,d.card),x=pullReg(b,d.card);lose.push(x);row(r,o);
-  if(k=='gajah')while(b.reg[r].length>=REG[r].size)lose.push(b.reg[r].pop());
-   else if(k=='rempit')move(x,a,p);
+  if(k=='rempit')move(x,a,p);
   if(k=='swap'){const m=whereReg(a,d.mine),y=pullReg(a,d.mine);get.push(y);row(m,p);move(x,a,p);move(y,b,o)}}
- if(k=='sapu'){lose.push(...b.reg[d.r]);a.reg[d.r].push(...b.reg[d.r].splice(0));row(d.r,o);row(d.r,p)}
- const n=(x,r)=>Math.min(x.reg[r].length,REG[r].size);
+ if(k=='sapu'){lose.push(...sweep(b,a,d.r));row(d.r,o);row(d.r,p)}
+ const n=(x,r)=>activeCount(x,r);
  return{lose,get,rows:rows.map(({r,who})=>{const[x,y]=who==src?[p,a]:[o,b];return{r,who,was:n(x,r),now:n(y,r),size:REG[r].size,done:full(y,r)&&!full(x,r),broke:full(x,r)&&!full(y,r)}}),them:[score(s,p),score(s,a)],me:[score(s,o),score(s,b)]};
 }
 function settle(s,o){ // the target did not cancel
  const {k,d,src,w}=s.pend,p=P_(s,src);delete w[o.id];
  if(k=='rempit'){const x=pullReg(o,d.card);gain(p,x);say(s,p,'gets '+cardName(x)+' from '+o.name)}
  if(k=='swap'){const x=pullReg(o,d.card),y=pullReg(p,d.mine);gain(p,x);gain(o,y);say(s,p,'gets '+cardName(x)+' and '+o.name+' gets '+cardName(y))}
- if(k=='gajah'){ // the chosen place goes to the used pile, and so does every spare, so the region always breaks
-  const r=whereReg(o,d.card),x=pullReg(o,d.card);let n=0;s.disc.push(x);while(o.reg[r].length>=REG[r].size){s.disc.push(o.reg[r].pop());n++}
-  say(s,o,'loses '+cardName(x)+(n?' and '+n+(n>1?' spares':' spare'):''))}
+ if(k=='gajah'){const x=pullReg(o,d.card);s.disc.push(x);say(s,o,'loses '+cardName(x))}
  if(k=='sapu'){ // the region and its night market move over
-  p.reg[d.r].push(...o.reg[d.r].splice(0));if(o.mkt[d.r]){p.mkt[d.r]=o.mkt[d.r];delete o.mkt[d.r]}
-  say(s,p,'takes all of '+REG[d.r].n+' from '+o.name)}
+  sweep(o,p,d.r);if(o.mkt[d.r]){p.mkt[d.r]=o.mkt[d.r];delete o.mkt[d.r]}
+  say(s,p,'takes the completed set of '+REG[d.r].n+' from '+o.name)}
  if(k=='monyet'){const b=[...o.bank].sort((a,b)=>b.v-a.v)[0];p.bank.push(pull(o.bank,b.id));say(s,p,'gets RM'+b.v+' from '+o.name,'cash')}
  if(k=='bawang')w[src]={need:'pick',from:o.id};
 }
@@ -658,7 +682,7 @@ function timeUp(s,ids){ // the clock ran out: play the default answer, or lose o
   else if(!s.pend&&!s.win&&cur(s)===p){if(s.left>0){s.left--;say(s,p,'ran out of time and loses a move')}if(s.left>0)continue;act(s,id,{t:'end'});if(s.pend&&s.pend.w[id])act(s,id,bot(s,id))}}
 }
 function bot(s,pid){ // one move for a computer player
- const p=P_(s,pid),w=s.pend&&s.pend.w[pid],R={t:'reply'},need=r=>REG[r].size-p.reg[r].length;
+ const p=P_(s,pid),w=s.pend&&s.pend.w[pid],R={t:'reply'},need=r=>REG[r].size-activeCount(p,r);
  if(w){
   const no=p.hand.some(c=>c.k=='taknak');
   if(w.need=='pay')return no&&(w.due>=4||sum(p.bank)<w.due)?{...R,nope:1}:{...R,pay:suggestPay(p,w.due)};
@@ -670,6 +694,7 @@ function bot(s,pid){ // one move for a computer player
  if(s.left<1)return{t:'end'};
  const h=p.hand,f=k=>h.find(c=>c.k==k&&legal(s,p,c)),o=s.players.filter(x=>x!==p).sort((a,b)=>stars(b)-stars(a)||sum(assets(b))-sum(assets(a)));
  let c;
+ for(const r in REG){const spare=p.reg[r].find(c=>canRepair(p,r,c));if(spare)return{t:'repair',id:spare.id}}
  const pl=h.filter(c=>c.t=='place'&&need(c.r)>0).sort((a,b)=>need(a.r)-need(b.r))[0];
  if(pl)return{t:'place',id:pl.id};
  const best=c=>room(p,c).filter(r=>p.reg[r].length).sort((a,b)=>need(a)-need(b)||REG[b].size-REG[a].size)[0];
@@ -677,7 +702,7 @@ function bot(s,pid){ // one move for a computer player
  for(const c of h.filter(c=>c.t=='wild').sort((a,b)=>(a.k=='wild')-(b.k=='wild')))if(best(c))return{t:'place',id:c.id,r:best(c)};
  if(c=f('pasar'))return{t:'play',id:c.id,r:Object.keys(REG).find(r=>full(p,r)&&!p.mkt[r])};
  if(c=f('sapu')){const L=[];for(const x of o)for(const r in REG)if(full(x,r)&&!full(p,r))L.push([x,r,REG[r].size]);L.sort((a,b)=>b[2]-a[2]);return{t:'play',id:c.id,to:L[0][0].id,card:L[0][0].reg[L[0][1]][0].id}}
- if(c=f('gajah')){const t=o.find(x=>stars(x)>1),r=Object.keys(REG).find(r=>full(t,r));return{t:'play',id:c.id,to:t.id,card:t.reg[r][0].id}}
+ if(c=f('gajah')){const t=o.find(x=>stars(x)>1),r=Object.keys(REG).find(r=>full(t,r));return{t:'play',id:c.id,to:t.id,card:mainSet(t,r)[0].id}}
  if((c=f('teh'))&&h.length<8)return{t:'play',id:c.id};
  const loot=[];for(const x of o)for(const r in REG)if(!full(x,r))for(const q of x.reg[r])if(q.t=='place'&&need(r)>0)loot.push({x,q,n:need(r)});
  loot.sort((a,b)=>a.n-b.n);
@@ -693,7 +718,7 @@ function bot(s,pid){ // one move for a computer player
  if(c=f('saman'))return{t:'play',id:c.id,to:o[0].id};
  if(c=h.find(c=>c.t=='cash')||(sum(p.bank)<6||h.length>5)&&h.find(c=>c.t=='act'&&c.k!='taknak'))return{t:'bank',id:c.id};
  if(c=h.find(c=>c.t=='place'))return{t:'place',id:c.id}; // only spares are left by now
- if(c=h.find(c=>c.t=='wild'&&(h.length>HAND||!room(p,c).length)))return{t:'place',id:c.id,r:wildFor(p,c)[0]};
+ if(c=h.find(c=>c.t=='wild'&&wildFor(p,c).length&&(h.length>HAND||!room(p,c).length)))return{t:'place',id:c.id,r:wildFor(p,c)[0]};
  return{t:'end'};
 }
 // ===== Artwork. Every picture is drawn here from simple shapes (card scene = 120 x 90). =====
@@ -865,12 +890,13 @@ const frac=t=>`<span class="fr">${t.replace(/(\d+)\/(\d+)/g,'<b>$1</b><i>/$2</i>
 const card=(c,at='',cls='',own)=>{const[t,k]=tag(c);
  if(c.t!='place')return`<button class="card ${cls}" ${at}>${pic(c)}<span class="v">${c.v}</span><span class="nm">${cardName(c)}</span>${DUO[c.k]||TOLL[c.k]?`<span class="two">${(DUO[c.k]||TOLL[c.k]).map(r=>`<span style="background:${REG[r].c}">${REG[r].n}</span>`).join('')}</span>`:`<span class="tag" style="background:${k}">${t}</span>`}</button>`;
  // place cards look like a plain bus ticket: photo, name, tear line, coloured stub with the tolls
- const h=own||V&&V.players.find(p=>whereReg(p,c.id)),z=REG[c.r].size,n=h?Math.min(h.reg[c.r].length,z):0;
+ const h=own||V&&V.players.find(p=>whereReg(p,c.id)),z=REG[c.r].size,n=h?activeCount(h,c.r):0;
  return`<button class="card tk ${cls}" ${at} style="--rc:${k}">${pic(c)}<span class="v"><small>RM</small>${c.v}</span><span class="nm">${cardName(c)}</span><span class="stub"><span class="rg"><span>${REG[c.r].sh&&own?REG[c.r].sh:t}</span>${own?frac(`${n}/${z}`):''}</span><span class="tl"><small>RM</small>${REG[c.r].fee.map((f,i)=>`<span class="${i+1==n?'on':''}">${f}</span>`).join('')}</span></span></button>`};
 const pips=p=>Object.keys(REG).filter(r=>p.reg[r].length).map(r=>`<span class="pip ${full(p,r)?'f':''}" title="${REG[r].n}">${[...Array(REG[r].size)].map((_,i)=>{const c=laid(p,r)[i];return c?c.t=='wild'?`<i class="w" style="--c:${REG[r].c}"></i>`:`<i style="background:${REG[r].c}"></i>`:'<i></i>'}).join('')}</span>`).join('');
 // what a region charges with 1, 2, 3 or 4 places, the price right now lit up. Includes a Pasar Malam and the round's event
-const ladder=(p,r)=>{const z=REG[r].size,n=Math.min(p.reg[r].length,z),x=V.event=='cuti'?2:0;return`<span class="ld" style="--rc:${REG[r].c}" aria-label="Toll now RM${feeOf(V,p,r)}"><small>Toll RM</small>${REG[r].fee.map((f,i)=>`<i class="${i+1==n?'on':''}">${f+x+(p.mkt[r]&&i+1==z?3:0)}</i>`).join('')}</span>${p.mkt[r]?' Pasar Malam +RM3':''}`};
-const regs=p=>Object.keys(REG).filter(r=>p.reg[r].length).map(r=>`<div class="reg ${full(p,r)?'f':''}"><h3 style="background:${REG[r].c}"><span>${REG[r].n}</span>${frac(count(p,r))}</h3><div class="slots">${laid(p,r).map(c=>`<button class="slot${isSpare(p,r,c)?' sp':''}" data-see="${c.id}" aria-label="${cardName(c)}">${pic(c)}${c.t=='wild'?'<span class="wl">Wild</span>':''}</button>`).join('')+'<span class="slot"></span>'.repeat(Math.max(0,REG[r].size-p.reg[r].length))}</div><p>${ladder(p,r)}</p></div>`).join('');
+const ladder=(p,r)=>{const z=REG[r].size,n=activeCount(p,r),x=V.event=='cuti'?2:0;return`<span class="ld" style="--rc:${REG[r].c}" aria-label="Toll now RM${feeOf(V,p,r)}"><small>Toll RM</small>${REG[r].fee.map((f,i)=>`<i class="${i+1==n?'on':''}">${f+x+(p.mkt[r]&&i+1==z?3:0)}</i>`).join('')}</span>${p.mkt[r]?' Pasar Malam +RM3':''}`};
+const spareLabel=(p,r)=>{const n=p.reg[r].filter(c=>c.sp).length;return n?' + '+n+' spare'+(n>1?'s':''):''};
+const regs=p=>Object.keys(REG).filter(r=>p.reg[r].length).map(r=>`<div class="reg ${full(p,r)?'f':''}"><h3 style="background:${REG[r].c}"><span>${REG[r].n}</span>${frac(count(p,r))}</h3><div class="slots">${mainSet(p,r).map(c=>`<button class="slot${isSpare(p,r,c)?' sp':''}" data-see="${c.id}" aria-label="${cardName(c)}">${pic(c)}${c.t=='wild'?'<span class="wl">Wild</span>':''}</button>`).join('')+'<span class="slot"></span>'.repeat(Math.max(0,REG[r].size-mainSet(p,r).length))}</div><p>${ladder(p,r)}${!anchored(p,r)?' · Inactive':''}</p>${p.reg[r].some(c=>c.sp)?`<p>Spare · ${p.reg[r].filter(c=>c.sp).length}/${REG[r].size}</p><div class="slots extra">${p.reg[r].filter(c=>c.sp).map(c=>`<button class="slot" data-see="${c.id}" aria-label="Spare ${cardName(c)}">${pic(c)}<span class="wl">Spare</span></button>`).join('')}</div>`:''}</div>`).join('');
 const my=()=>P_(V,V.you),nm=p=>p?(p.id==V.you?'You':esc(p.name)):'';
 const line=l=>{const p=V.players.find(p=>p.id==l.p);return(p?`<b>${esc(p.name)}</b> `:'')+esc(l.txt)};
 const backs=n=>`<span class="backs" aria-hidden="true">${'<i></i>'.repeat(Math.min(n,7))}</span>`;
@@ -910,7 +936,7 @@ function ssFeedback(old,v){
  if(!old||RW.on||calm.matches||document.hidden||!Element.prototype.animate)return;
  const recent=v.log.filter(l=>l.n>(old.log[old.log.length-1]?.n||0));
  const won=v.win&&!old.win, complete=v.players.some(p=>{const o=old.players.find(x=>x.id===p.id);return o&&Object.keys(p.reg).some(r=>full(p,r)&&!full(o,r))});
- const msg=recent.some(l=>l.k==='taknak')?'TAK NAK!':recent.some(l=>l.txt.startsWith('takes all of '))?'🧹 SAPU SEMUA!':complete?'★ Set complete!':recent.some(l=>l.txt.startsWith('is broke'))?'Pokai dah!':'';
+ const msg=recent.some(l=>l.k==='taknak')?'TAK NAK!':recent.some(l=>l.txt.startsWith('takes the completed set of '))?'🧹 SAPU SEMUA!':complete?'★ Set complete!':recent.some(l=>l.txt.startsWith('is broke'))?'Pokai dah!':'';
  if(msg&&!won){const el=document.createElement('div');el.className='flashSS';el.textContent=msg;if(msg==='TAK NAK!'){el.style.background='#cc1945';el.style.color='white'}document.body.append(el);el.animate([{opacity:0,marginLeft:msg.includes('🧹')?'-35vw':'0',scale:1.3},{opacity:1,scale:1,marginLeft:'0',offset:.2},{opacity:1,offset:.75},{opacity:0,marginTop:'-24px'}],{duration:950}).onfinish=()=>el.remove()}
  if(won||complete)for(let i=0;i<(won?56:16);i++){const bit=document.createElement('i');bit.style.cssText='position:fixed;pointer-events:none;z-index:21;top:'+(won?0:40)+'%;left:'+Math.random()*100+'%;color:'+['#ffce34','#ff4264','#39dfcf'][i%3];bit.textContent='★';document.body.append(bit);bit.animate([{transform:'translateY(-30px)'},{transform:'translateY('+(won?105:22)+'vh) rotate(480deg)',opacity:0}],{duration:800+Math.random()*950,delay:i*8,fill:'backwards'}).onfinish=()=>bit.remove()}
 }
@@ -948,7 +974,7 @@ function afterSwap(o,id,p,mine){
  if(x)gain(b,x);if(y)gain(a,y);return{them:a,me:b,x,y};
 }
 const tbl=(was,now,title)=>{const L=Object.keys(REG).filter(r=>was.reg[r].length||now.reg[r].length),sa=score(V,was),sb=score(V,now),u=V.rule.k=='stars'?'★ ':'✓ ';
- return`<div class="lt"><h3><span>${title}</span><span>${u}${sa}${sa==sb?'':` → ${sb}`}</span></h3>${L.map(r=>{const a=Math.min(was.reg[r].length,REG[r].size),b=Math.min(now.reg[r].length,REG[r].size),ch=was.reg[r].length!=now.reg[r].length||was.reg[r].some(c=>!now.reg[r].includes(c));
+ return`<div class="lt"><h3><span>${title}</span><span>${u}${sa}${sa==sb?'':` → ${sb}`}</span></h3>${L.map(r=>{const a=activeCount(was,r),b=activeCount(now,r),ch=was.reg[r].length!=now.reg[r].length||was.reg[r].some(c=>!now.reg[r].includes(c));
   return`<div class="${ch?'ch':''}"><em style="background:${REG[r].c}">${REG[r].n}</em><span>${now.reg[r].map(cardName).map(esc).join(', ')||'Nothing left'}</span><b>${a==b?'':a+' → '}${b}/${REG[r].size}${full(now,r)?' ★':''}</b></div>`}).join('')||'<p>No places left.</p>'}</div>`};
 // the choice screen when someone comes for you: what you lose, what it does for them, then give it up or say Tak Nak!
 function attack(p,src,no){
@@ -1037,7 +1063,7 @@ function lesson(rule){
  const steps=[
  ['Get '+goal+' to win!', 'Collect places and fill every slot in a region. Only finished regions count.',regions?'All 3 Sabah cards count as 1 finished region.':rule.n===8?'Sabah gives 3 stars, Sarawak gives 2 and Penang gives 3. That’s 8 stars!':'Finish Sabah for 3 stars. Extra cards in Sabah give no extra stars.',[['kinabalu','Sabah','#36549b'],['mulu','Sarawak','#733e95'],['bridge','Penang','#b34811']]],
  ['Remember 2, 3, 7','The game draws 2 cards for you. Make up to 3 moves, then tap End turn. Keep up to 7 cards in your hand.','Empty hand? You draw 5 instead.'+(rule.ev?' Round events can change the rules.':''),[[2,'Draw'],[3,'Moves'],[7,'Keep']]],
- ['Match the colours','Play a place on your table. Put places with the same region name together. A Wildcard can fill a matching gap.','Got Kinabalu and Sipadan? Add Sepilok to finish Sabah!',[['kinabalu','Kinabalu','#36549b'],['sipadan','Sipadan','#36549b'],['sepilok','Sepilok','#36549b']]],
+ ['Match the colours','Play a place on your table. Put places with the same region name together. Play a real place first. Then add a matching Wildcard.','Got Kinabalu and Sipadan? Add Sepilok to finish Sabah!',[['kinabalu','Kinabalu','#36549b'],['sipadan','Sipadan','#36549b'],['sepilok','Sepilok','#36549b']]],
  ['Save money. Charge tolls.','Each move lets you play a place, use an action or bank a money or action card. Play Tol! to collect money from your friends.','Owe RM3? Pay from your bank or give up places. Pay RM5 and you get no change!',[[3,'RM'],['toll','Tol!'],[5,'RM']]],
  ['Kacau your friends!','Rompak steals one place from an unfinished region. Sapu Semua! takes a whole finished region.','Someone coming for your cards? Play Tak Nak! to stop the attack.',[['rempit','Rompak'],['sapu','Sapu Semua!'],['taknak','Tak Nak!']]]
  ];
@@ -1071,11 +1097,13 @@ function sheet(){
   if(info=='menu')h=`<h2>Menu</h2><h3>Speed</h3><div class="pace">${Object.keys(PACES).map(k=>`<button class="b2" data-pace="${k}" aria-pressed="${k==pace}">${PACES[k][0]}</button>`).join('')}</div>${NET.host?'<p class="sm">You are the host, so this also sets how fast bots play.</p>':''}<button class="teal" data-do="rules">How to play</button>${FB.all().length?`<button class="b2" data-do="fblist">Feedback (${FB.all().length})</button>`:''}<button data-do="quit">Leave game</button>${close}${VTXT}`;
   if(info=='win'){const a=[...V.players].sort((a,b)=>(b.id==V.win)-(a.id==V.win)||score(V,b)-score(V,a));h=`<h2>${V.win==V.you?'🏆 Sapu habis! You win!':esc(a[0].name)+' wins! 🏆'}</h2>${a.map(x=>{const won=x.id==V.win,none=!won&&!Object.values(x.reg).flat().length;return`<div class="seat${won?' king':none?' lose':''}"><span class="avw">${won?CROWN:''}<span class="av">${head(x)}</span></span><b>${esc(x.name)}</b><span class="st">${badge(x)}</span></div>`}).join('')}${NET.host?'<button data-do="again">Play again</button>':''}${matchNotes(V)}${RW.can()?'<button class="link" data-do="rewind" >\u23EA Replay the finish</button>':''}${NET.host?setBox():'<p>The host can start another game.</p>'}<button class="b2" data-do="fb">Leave feedback</button><button class="b2" data-do="quit">Leave</button>`}
   if(info.opp){const o=P_(V,info.opp),own=o===p,pl=Object.values(o.reg).flat();h=`<div class="row"><span class="av">${head(o)}</span><h2 style="flex:1">${own?'Your table':esc(o.name)}</h2><span class="st">${badge(o)}</span></div>${own?'':`<div class="row">${backs(o.hc)}<span>${o.hc} card${o.hc==1?'':'s'} in hand, face down</span></div>`}${o.bank.length?`<div class="pgs">${group('',`RM${sum(o.bank)}`,'',[...o.bank].sort((a,b)=>b.v-a.v).map(c=>card(c,`data-see="${c.id}"`)).join(''))}</div>`:'<p>Bank is empty.</p>'}${pl.length?byReg(o,pl,c=>card(c,`data-see="${c.id}"`)):'<p>No places yet.</p>'}${NET.host&&!o.bot&&!own?`<button class="b2" data-do="sub">${o.off?'Give the seat back':'Let a bot play for them'}</button>`:''}${close}`}
-  if(info.see){const c=V.players.flatMap(assets).find(c=>c.id==info.see);if(!c){info=null;return sheet()}const own=whereReg(p,c.id);h=`<div class="big">${card(c)}<div><h2>${cardName(c)}</h2><p>${desc(c)}</p></div></div>${own&&c.t=='wild'&&cur(V)===p&&!V.pend&&room(p,c).some(r=>r!=own)?`<h3>Move for free to</h3><div class="opts">${room(p,c).filter(r=>r!=own).map(r=>`<button class="teal" data-act='${JSON.stringify({t:'move',id:c.id,r})}'>${REG[r].n} (${p.reg[r].length}/${REG[r].size})</button>`).join('')}</div>`:''}${close}`}
+  if(info.see){const c=V.players.flatMap(assets).find(c=>c.id==info.see);if(!c){info=null;return sheet()}const own=whereReg(p,c.id);h=`<div class="big">${card(c)}<div><h2>${cardName(c)}</h2><p>${desc(c)}</p></div></div>${own&&c.sp?(cur(V)===p&&!V.pend&&V.left>0&&canRepair(p,own,c)?`<button data-act='${JSON.stringify({t:'repair',id:c.id})}'>Use spare in ${REG[own].n} · 1 move</button>`:'<p>Spare · Tap on your turn to fill a gap for 1 move. Wildcards need a real place.</p>'):''}${own&&c.t=='wild'&&cur(V)===p&&!V.pend&&room(p,c).some(r=>r!=own)?`<h3>Move for free to</h3><div class="opts">${room(p,c).filter(r=>r!=own).map(r=>`<button class="teal" data-act='${JSON.stringify({t:'move',id:c.id,r})}'>${REG[r].n} (${count(p,r)})</button>`).join('')}</div>`:''}${close}`}
  }else if(sel.k=='w'){
   const w=V.pend.w[V.you],src=P_(V,V.pend.src),no=p.hand.some(c=>c.k=='taknak'),nope=no&&w.need!='pick'&&w.need!='discard'?'<button class="teal" data-do="nope">Tak Nak!</button>':'',head=V.pend.k!='discard'?`<div class="big">${card({t:'act',k:V.pend.k,v:ACT[V.pend.k][1]})}<div>`:'';
-  if(w.need=='pay'){const all=assets(p),got=sum(all.filter(c=>picks.has(c.id))),ok=got>=w.due||picks.size==all.length;
-   h=`${head}<h2>Pay ${esc(src.name)} RM${w.due}</h2></div></div><div class="paid"><b>RM${got} of RM${w.due}</b><span>${got>w.due?`RM${got-w.due} over`:got==w.due?'Exact':all.length==picks.size?'All in':`RM${w.due-got} short`}</span></div>${payGroups(p,src)}<button data-do="pay" ${ok?'':'disabled'}>${all.length?`Pay RM${got}`:'I have nothing'}</button>${nope}`}
+  if(w.need=='pay'){const all=assets(p),got=sum(all.filter(c=>picks.has(c.id))),ok=got>=w.due||picks.size==all.length,{sim,win,key}=paymentPreview(p,src),confirmed=sel.confirm===key;
+   h=`${head}<h2>Pay ${esc(src.name)} RM${w.due}</h2></div></div><div class="paySticky"><div class="paid"><b>RM${got} of RM${w.due}</b><span>${got>w.due?`RM${got-w.due} over`:got==w.due?'Exact':all.length==picks.size?'All in':`RM${w.due-got} short`}</span></div><button class="reviewToggle" data-review="1" aria-expanded="${!!sel.review}">${sel.review?'Hide':'View'} boards · ${esc(src.name)} ${badge(src)}${score(V,src)!=score(V,sim)?' → '+badge(sim):''}</button>${win?`<div role="alert" class="winAlert">${esc(src.name)} wins if you pay this way!</div>`:''}</div>
+ ${sel.review?reviewBoard(src,sim)+V.players.filter(q=>q!==src&&q!==p).map(q=>reviewBoard(q,q)).join(''):''}
+ ${payGroups(p,src,sim)}<button data-do="pay" ${ok?'':'disabled'}>${win&&confirmed?'Confirm winning payment':all.length?`Pay RM${got}`:'I have nothing'}</button>${nope}`}
   if(w.need=='ok')h=attack(p,src,no);
   if(w.need=='pick')h=`<h2>${esc(P_(V,w.from).name)}'s secrets</h2><div class="grid">${P_(V,w.from).hand.map(c=>card(c,`data-take="${c.id}"`)).join('')}</div>`;
   if(w.need=='discard')h=`<h2>Discard ${w.n}</h2><div class="grid">${p.hand.map(c=>card(c,`data-pick="${c.id}" aria-pressed="${picks.has(c.id)}"`,picks.has(c.id)?'pick':'')).join('')}</div><button data-do="discard" ${picks.size==w.n?'':'disabled'}>Throw away ${picks.size}/${w.n}</button>`;
@@ -1084,11 +1112,11 @@ function sheet(){
   const opt=(t,a,k='')=>`<button class="${k}" data-act='${JSON.stringify(a)}'>${t}</button>`;
   if(mine){
    if(c.t=='place')b+=full(p,c.r)?opt('Keep as a spare',{t:'place',id:c.id})+'<p class="why">'+REG[c.r].n+' is finished, so no extra star.</p>':opt('Visit '+cardName(c),{t:'place',id:c.id});
-   if(c.t=='wild')b+=`<div class="opts">${wildFor(p,c).sort((a,b)=>p.reg[b].length-p.reg[a].length).map(r=>opt(room(p,c).length?`${REG[r].n} (${count(p,r)})`:`Keep as a spare in ${REG[r].n}`,{t:'place',id:c.id,r},'teal')).join('')}</div>`;
+   if(c.t=='wild')b+=!wildFor(p,c).length?'<p class="why">Play a matching real place first.</p>':`<div class="opts">${wildFor(p,c).sort((a,b)=>p.reg[b].length-p.reg[a].length).map(r=>opt(room(p,c).length?`${REG[r].n} (${count(p,r)})`:`Keep as a spare in ${REG[r].n}`,{t:'place',id:c.id,r},'teal')).join('')}</div>`;
    if(c.t=='act'&&c.k!='taknak'){
     if(!legal(V,p,c))b+=`<p class="why">${whyNot(c)}</p>`;
     else if(['rempit','swap','gajah'].includes(c.k)){
-     const them=V.players.filter(x=>x!==p).map(x=>[x,Object.keys(REG).filter(r=>x.reg[r].length&&full(x,r)==(c.k=='gajah')).flatMap(r=>x.reg[r])]).filter(x=>x[1].length);
+     const them=V.players.filter(x=>x!==p).map(x=>[x,Object.keys(REG).filter(r=>x.reg[r].length&&full(x,r)==(c.k=='gajah')).flatMap(r=>c.k=='gajah'?mainSet(x,r):x.reg[r])]).filter(x=>x[1].length);
      if(c.k=='swap'&&!sel.card)b+='<h3>Pick a place to take</h3>';b+=sel.card?trade(p,c)
      :them.map(([x,cs])=>`<h3>${esc(x.name)}</h3>${byReg(x,cs,q=>card(q,c.k=='swap'?`data-first="${q.id}" data-to="${x.id}"`:`data-act='${JSON.stringify({t:'play',id:c.id,to:x.id,card:q.id})}'`))}`).join('');
     }else{const t=targets(c);b+=t?`<div class="opts">${t.map(([l,a])=>opt(l,a)).join('')}</div>`:opt('Play it',{t:'play',id:c.id})}
@@ -1102,9 +1130,9 @@ function sheet(){
  X.innerHTML=h;secs();X.scrollTop=top;
 }
 // a region's cards under one header showing how complete it is
-const count=(p,r)=>`${Math.min(p.reg[r].length,REG[r].size)}/${REG[r].size}`;
+const count=(p,r)=>`${activeCount(p,r)}/${REG[r].size}`;
 const group=(r,num,note,cards,cls='')=>`<div class="pg ${cls}"><h3 style="background:${r?REG[r].c:'#0b7f80'}"><span>${r?REG[r].n:'Bank'}</span><span class="num">${frac(num)}</span></h3>${note?`<p>${note}</p>`:''}<div class="grid">${cards}</div></div>`;
-const byReg=(x,cs,f)=>`<div class="pgs">${Object.keys(REG).filter(r=>cs.some(c=>x.reg[r].includes(c))).map(r=>group(r,count(x,r)+(full(x,r)?' ★':''),`${ladder(x,r)}${x.id!=V.you?` You have ${count(my(),r)}.`:''}`,cs.filter(c=>x.reg[r].includes(c)).map(f).join(''))).join('')}</div>`;
+const byReg=(x,cs,f)=>`<div class="pgs">${Object.keys(REG).filter(r=>cs.some(c=>x.reg[r].includes(c))).map(r=>group(r,count(x,r)+(full(x,r)?' ★':'')+spareLabel(x,r),`${ladder(x,r)}${x.id!=V.you?` You have ${count(my(),r)}.`:''}`,cs.filter(c=>x.reg[r].includes(c)).map(f).join(''))).join('')}</div>`;
 // Kelentong, after the first pick: choose what to give, then see both tables before the trade goes out
 function trade(p,c){
  const o=P_(V,sel.to),t=afterSwap(o,sel.card,p,sel.mine),n=esc(o.name),back='<button class="b2" data-do="back">Back</button>';
@@ -1124,19 +1152,34 @@ function bankStacks(bank){
    <button data-plus="${v}" aria-label="Add one RM${v} card" ${n===max?'disabled':''}>+</button></div>`
  }).join('')}</section>`
 }
-function payGroups(p,to){
- const f=c=>card(c,`data-pick="${c.id}" aria-pressed="${picks.has(c.id)}"`,picks.has(c.id)?'pick':''),out=p.bank.length?[bankStacks(p.bank)]:[];
- const sim={...to,reg:Object.fromEntries(Object.entries(to.reg).map(([r,l])=>[r,[...l]])),bank:[]};for(const c of wildLast(assets(p).filter(c=>picks.has(c.id))))gain(sim,c);
+function paymentPreview(p,to,chosen=picks){
+ const sim={...to,reg:Object.fromEntries(Object.entries(to.reg).map(([r,l])=>[r,[...l]])),bank:[...to.bank]};
+ for(const c of wildLast(assets(p).filter(c=>chosen.has(c.id))))gain(sim,c);
+ const win=score(V,sim)>=V.rule.n;
+ const key=JSON.stringify([V.pend.src,V.rule,[...picks],sim.reg]);
+ return {sim,win,key}
+}
+function reviewBoard(to,sim){
+ const list=Object.keys(REG).filter(r=>sim.reg[r].length);
+ return `<div class="reviewBoard"><b>${esc(to.name)} · Bank RM${sum(to.bank)}${sum(sim.bank)!=sum(to.bank)?' → RM'+sum(sim.bank):''}</b>
+ ${list.map(r=>`<div style="--region:${REG[r].c}"><b>${REG[r].n} · ${count(to,r)}${count(to,r)!=count(sim,r)?' → '+count(sim,r):''}${spareLabel(sim,r)}${full(sim,r)?' ★':!anchored(sim,r)?' · Inactive':''}</b><br>${laid(sim,r).map(c=>`${picks.has(c.id)?'+ ':''}${esc(cardName(c))}${c.sp?' (spare)':''}`).join(', ')}${sim.mkt[r]?' · Pasar Malam':''}</div>`).join('')||'<p>No places yet.</p>'}</div>`
+}
+function payGroups(p,to,sim){
+ const f=c=>{
+  const selected=picks.has(c.id),result=paymentPreview(p,to,new Set([...picks,c.id]));
+  const note=[c.sp?'Spare':'',result.win?'Winning payment':score(V,result.sim)>score(V,to)?'Completes set':''].filter(Boolean).join(' · ');
+  return card(c,`data-pick="${c.id}" aria-pressed="${selected}"`,selected?'pick':'').replace('</button>',note?`<span class="giveRisk">${note}</span></button>`:'</button>')
+ },out=p.bank.length?[bankStacks(p.bank)]:[];
  const ends=Object.keys(REG).filter(r=>full(sim,r)&&!full(to,r)).map(r=>REG[r].n);if(ends.length)out.unshift(`<p class="wrn hot" style="grid-column:1/-1">This finishes ${ends.join(' and ')} for ${esc(to.name)}.</p>`);
- for(const r in REG){const a=p.reg[r];if(!a.length)continue;const n=a.length,z=REG[r].size,give=a.filter(c=>picks.has(c.id)),rest=a.filter(c=>!picks.has(c.id)),was=full(p,r),still=rest.length>=z,
-  tn=Math.min(z,sim.reg[r].length),fin=give.length&&!full(to,r)&&full(sim,r);
-  out.push(group(r,give.length?`${n}/${z} → ${rest.length}/${z}`:`${n}/${z}${was?' ★':''}`,`${esc(to.name)} ${tn}/${z}`,a.map(f).join(''),was&&!still||fin?'bad':was?'ful':''))}
+ for(const r in REG){const a=p.reg[r];if(!a.length)continue;const n=activeCount(p,r),z=REG[r].size,give=a.filter(c=>picks.has(c.id)),rest=a.filter(c=>!picks.has(c.id)),was=full(p,r),remaining=activeCount({...p,reg:{[r]:rest}},r),still=remaining>=z,
+  tn=activeCount(sim,r),fin=give.length&&!full(to,r)&&full(sim,r);
+  out.push(group(r,give.length?`${n}/${z} → ${remaining}/${z}`:`${n}/${z}${was?' ★':''}`,`${esc(to.name)} ${tn}/${z}`,a.map(f).join(''),was&&!still||fin?'bad':was?'ful':''))}
  return`<div class="pgs">${out.join('')}</div>`;
 }
 const whyNot=c=>c.k in TOLL?(V.event=='banjir'?'Toll roads closed this round.':TOLL[c.k]?`You have no places in ${TOLL[c.k].map(r=>REG[r].n).join(' or ')}.`:'You have no places yet.'):({rempit:V.event=='jem'?'Blocked by the jam this round.':'Nothing to steal.',swap:V.event=='jem'?'Blocked by the jam this round.':'You both need a place in an unfinished region.',
  bawang:'All rival hands are empty.',monyet:'All rival banks are empty.',gajah:'No rival has a finished region.',sapu:'No finished region to take.',pasar:'No finished region.'})[c.k]||'No target.';
-const desc=c=>c.t=='place'?`${REG[c.r].n}. ${REG[c.r].size} places, ${REG[c.r].size} stars. Toll: ${REG[c.r].fee.map(f=>'RM'+f).join(', ')}.`:c.t=='wild'?(DUO[c.k]?`Counts for ${DUO[c.k].map(r=>REG[r].n).join(' or ')}.`:'Counts for any region.')+' Free to move on your turn.':c.t=='cash'?'Money.':ACT[c.k][3];
-const RULES=rule=>`<h2>How to play</h2><p><b>Goal:</b> first to ${ruleTxt(rule)}. The host can change this before the game. A finished region gives one star per place it needs. Extra places can go down as spares: no star, no extra toll, but you can pay with them. Pasar Malam raises a toll but gives no stars.</p><ul><li>Draw 2 cards at the start of your turn, or 5 if your hand is empty.</li><li>Make up to 3 moves, every turn: visit a place, play an action, or bank a money or action card.</li><li>Places and Wildcards can never go in the bank. They only go on the table.</li><li>Two-region Wildcards count for either region shown. The other Wildcards count for any region. Wildcards alone can finish a region. On your turn, switch them for free.</li><li>Payments come from your bank or your places. No change is given. If you are broke, you pay what you have.</li><li>Places and Wildcards that change hands go straight onto the new owner's table. A Wildcard lands where it helps most, and its owner can move it for free.</li><li>End your turn with at most 7 cards.</li><li>When the draw pile runs out, the used pile is shuffled and becomes the new draw pile.</li><li>The host can set a timer, or turn it off. If time runs out, you lose one move and the clock starts again. If you were asked something, the game answers for you, and it never spends your Tak Nak! card.</li><li>When you run out of moves, your turn ends by itself after 3 seconds. Opening a card pauses the countdown.</li>${rule.ev?`<li>Every round after the first brings new conditions, such as a flood that closes the toll roads. Each one comes up once before any repeats.</li>`:''}<li>If nobody reaches the target by the end of round ${LAST}, whoever is closest wins.</li></ul><h3>Action cards</h3><ul><li><b>Tol! x8</b> Every rival pays the toll for one region. Each card names the two regions it works for.</li>${Object.entries(ACT).filter(([k,a])=>a[2]&&!TOLL[k]).map(([,a])=>`<li><b>${a[0]} x${a[2]}</b> ${a[3]}</li>`).join('')}</ul>`;
+const desc=c=>c.t=='place'?`${REG[c.r].n}. ${REG[c.r].size} places, ${REG[c.r].size} stars. Toll: ${REG[c.r].fee.map(f=>'RM'+f).join(', ')}.`:c.t=='wild'?(DUO[c.k]?`Counts for ${DUO[c.k].map(r=>REG[r].n).join(' or ')}.`:'Counts for any region.')+' Needs a real place. Move to another matching active region for free.':c.t=='cash'?'Money.':ACT[c.k][3];
+const RULES=rule=>`<h2>How to play</h2><p><b>Goal:</b> first to ${ruleTxt(rule)}. The host can change this before the game. A finished region gives one star per place it needs. Extra places can go down as spares: no star, no extra toll, but you can pay with them. Pasar Malam raises a toll but gives no stars.</p><ul><li>Draw 2 cards at the start of your turn, or 5 if your hand is empty.</li><li>Make up to 3 moves, every turn: visit a place, play an action, or bank a money or action card.</li><li>Places and Wildcards can never go in the bank. They only go on the table.</li><li>Two-region Wildcards count for either region shown. The other Wildcards count for any region. Play a real place first. Wildcards alone earn no stars or tolls. Move a Wildcard to another eligible region for free. After Gajah, tap a spare on your turn to repair the main set for one move. Only one set per colour scores.</li><li>Payments come from your bank or your places. No change is given. If you are broke, you pay what you have.</li><li>Places and Wildcards that change hands go straight onto the new owner's table. A received Wildcard with no matching real place stays inactive. You can still pay with it or move it to a matching real place later.</li><li>End your turn with at most 7 cards.</li><li>When the draw pile runs out, the used pile is shuffled and becomes the new draw pile.</li><li>The host can set a timer, or turn it off. If time runs out, you lose one move and the clock starts again. If you were asked something, the game answers for you, and it never spends your Tak Nak! card.</li><li>When you run out of moves, your turn ends by itself after 3 seconds. Opening a card pauses the countdown.</li>${rule.ev?`<li>Every round after the first brings new conditions, such as a flood that closes the toll roads. Each one comes up once before any repeats.</li>`:''}<li>If nobody reaches the target by the end of round ${LAST}, whoever is closest wins.</li></ul><h3>Action cards</h3><ul><li><b>Tol! x8</b> Every rival pays the toll for one region. Each card names the two regions it works for.</li>${Object.entries(ACT).filter(([k,a])=>a[2]&&!TOLL[k]).map(([,a])=>`<li><b>${a[0]} x${a[2]}</b> ${a[3]}</li>`).join('')}</ul>`;
 
 function reSet(q){ // redraw the settings wherever they are showing
  $('ruleHome').innerHTML=setBox();const at=info=='win'?'sheet':$('lobby').hidden?'ruleHome':'lobby';if(at=='sheet')sheet();else if(at=='lobby'&&NET.host)NET.lobby();const f=document.querySelector(`#${at} ${q}`);if(f)f.focus()}
@@ -1145,6 +1188,8 @@ document.addEventListener('click',e=>{
  if(e.target==$('veil')&&info=='win')return RW.start();
  if(e.target==$('veil')&&(!sel||sel.k!='w')){sel=info=null;if(V)sheet();else $('veil').hidden=true;return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.review){sel.review=!sel.review;sel.confirm=null;sheet();$('sheet').scrollTop=0;return}
+ if(sel?.n=='pay'&&(d.pick||d.plus||d.minus))sel.confirm=null;
  if(d.learn)return learnStep(d.learn);if(d.rule){const r={...NET.rule};if(d.rule=='ev')r.ev=!r.ev;else if(d.rule=='k'){r.k=r.k=='stars'?'regions':'stars';r.n=r.k=='stars'?8:3}else r.n+=d.rule=='+'?1:-1;NET.rule=okRule(r);store.set('rule',NET.rule);
   reSet(`[data-rule="${d.rule}"]`)}
  if(d.time!=null){const i=TIMES.indexOf(NET.limit/1000),n=d.time=='0'?(NET.limit?0:30):TIMES[Math.max(0,Math.min(TIMES.length-1,i+ +d.time))];NET.limit=n*1000;store.set('clock',n);reSet(`[data-time="${d.time}"]`)}
@@ -1170,7 +1215,11 @@ document.addEventListener('click',e=>{
   if(k=='rewind')RW.start();
   if(k=='mute'){mute=!mute;store.set('mute',mute);if(!mute){wake();beep(660,880)}render()}if(k=='chat')CHAT.toggle(!CHAT.open);if(k=='fb')FB.ask();if(k=='fblist')FB.show()
   if(k=='end')send({t:'end'});if(k=='ok')send({t:'reply',ok:1});if(k=='nope')send({t:'reply',nope:1});
-  if(k=='pay')send({t:'reply',pay:[...picks]});if(k=='discard')send({t:'reply',discard:[...picks]});
+  if(k=='pay'&&V.pend?.w[V.you]?.need=='pay'){
+   const {win,key}=paymentPreview(my(),P_(V,V.pend.src));
+   if(win&&sel.confirm!==key){sel.confirm=key;sheet();return}
+   send({t:'reply',pay:[...picks]})
+  }if(k=='discard')send({t:'reply',discard:[...picks]});
   if(k=='quit'){store.del('save');store.del('seat');NET.close();history.replaceState(null,'',location.pathname);setTimeout(()=>location.reload(),350)}
   if(k=='again')NET.start();
   if(k=='sub'){NET.sub(info.opp);info=null;sheet()}
@@ -1209,8 +1258,8 @@ async function relay(code,mine,onmsg){
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
-const BUILD=2026122411;
-const VER=6,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
+const BUILD=2026122412;
+const VER=7,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
  talk:[],talkN:0,rate:{},
@@ -1419,7 +1468,8 @@ const guard=(f,code='')=>async()=>{if(checking)return;ready();$('host').disabled
 $('host').onclick=guard(()=>{NET.begin(mk());return NET.open()});
 $('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{5}$/.test(c))return $('netmsg').textContent='Room codes are 5 letters.';guard(()=>NET.join(c),c)()};
 $('code').onkeydown=e=>{if(e.key=='Enter')$('join').click()};
-const old=store.get('save');if(old&&old.G&&old.G.players.every(p=>REG.kn&&p.reg.kn)&&[...old.G.deck,...old.G.disc,...old.G.players.flatMap(p=>[...p.hand,...assets(p)])].every(c=>c.t=='cash'||c.t=='wild'&&(c.k=='wild'||DUO[c.k])||PLACE[c.k]&&REG[c.r]||ACT[c.k])){$('resume').hidden=false;$('resume').onclick=()=>{NET.host=true;Object.assign(NET,old);NET.talk=NET.talk||[];NET.talkN|=0;CHAT.all(NET.talk,NET.talkN);NET.faces();me.name=old.seats[0].name;for(const p of NET.G.players)if(!p.bot&&p.id!='p0')p.off=true;seen=NET.G.seq;NET.hold=Date.now()+(calm.matches||window.JK_FAST?0:S_(3700+DEAL*NET.G.players.reduce((n,p)=>n+p.hand.length,0)));NET.due=NET.hold+NET.limit;NET.push();if(NET.code&&!INAPP)NET.open().catch(()=>{})}}
+const old=store.get('save');if(old?.G?.players)for(const p of old.G.players)for(const r in p.reg)if(REG[r]&&p.reg[r].some(c=>c.sp===undefined)&&p.reg[r].length>REG[r].size){const oldCards=p.reg[r];p.reg[r]=[];for(const c of oldCards)insertPlace(p,r,c)}
+if(old&&old.G&&old.G.players.every(p=>REG.kn&&p.reg.kn)&&[...old.G.deck,...old.G.disc,...old.G.players.flatMap(p=>[...p.hand,...assets(p)])].every(c=>c.t=='cash'||c.t=='wild'&&(c.k=='wild'||DUO[c.k])||PLACE[c.k]&&REG[c.r]||ACT[c.k])){$('resume').hidden=false;$('resume').onclick=()=>{NET.host=true;Object.assign(NET,old);NET.talk=NET.talk||[];NET.talkN|=0;CHAT.all(NET.talk,NET.talkN);NET.faces();me.name=old.seats[0].name;for(const p of NET.G.players)if(!p.bot&&p.id!='p0')p.off=true;seen=NET.G.seq;NET.hold=Date.now()+(calm.matches||window.JK_FAST?0:S_(3700+DEAL*NET.G.players.reduce((n,p)=>n+p.hand.length,0)));NET.due=NET.hold+NET.limit;NET.push();if(NET.code&&!INAPP)NET.open().catch(()=>{})}}
 if(INAPP){$('host').disabled=$('join').disabled=$('code').disabled=true;$('netmsg').textContent='Online rooms work once this game is on its own web address. Bots work here now.'}
 else{const h=location.hash.slice(1).toUpperCase()||store.get('seat')||'';if(/^[A-Z]{5}$/.test(h)){$('code').value=h;$('joinRow').hidden=false;$('openJoin').setAttribute('aria-expanded','true');}}
 let resumeLaunch=false;
