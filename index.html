@@ -250,6 +250,46 @@ html body #game,html.night body #game{background:repeating-linear-gradient(0deg,
 .recap{border-radius:18px;background:#191934;color:#fff6ed;padding:15px;overflow-wrap:anywhere;font-size:14px}
 .recap h3{color:#ffdb63;font-size:22px}.recap ul{padding:0;margin:8px 0;list-style:none;display:grid;gap:6px}.recap li,.ledger{display:grid;gap:2px;padding:8px 10px;background:#ffffff10;border-radius:10px}.recap li b,.series{color:#8ef5db}.recap summary{cursor:pointer;font-weight:800;padding:10px 0}.ledger,.grudge,.series{margin-top:8px}.grudge{color:#ffcf76}.recap small{display:block;margin-top:10px;color:#e0ddff}
 #sheet:has(.recap) .seat b{overflow-wrap:anywhere}
+/* Keep each opponent's properties together, even with all eight regions. */
+#game #opps{max-height:none;overflow-y:hidden;padding:9px 6px 12px;gap:clamp(5px,calc(5vw - 17px),32px)}
+#game #opps .opp{min-width:71px;max-width:300px;margin:0;container-type:inline-size;gap:6px}
+#game #opps .opp>div:first-child{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;gap:3px 5px;align-items:center;width:100%}
+#game #opps .opp .av{grid-area:1/1/3/2;width:clamp(32px,5.5dvh,52px);margin:0 4px}
+#game #opps .opp b{grid-area:1/2/2/3;width:100%;text-align:center}
+#game #opps .opp .st{position:static;grid-area:1/3/2/4;justify-self:center;margin:0;padding:3px 6px}
+#game #opps .opp small{grid-area:2/2/3/4;gap:0 5px;border-radius:10px}
+#game #opps .lots{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));width:min(100%,calc(var(--cols)*68px));gap:8px 5px;transform:none;padding:1px 3px 3px;justify-items:center}
+#game .lot{width:min(100%,calc(18px + var(--cards)*15px));padding:1px;min-width:0;overflow:hidden;position:relative;justify-content:center}
+#game .lot i{flex:1 1 auto;min-width:0;margin:0;max-width:34px;height:clamp(22px,4.5dvh,43px);border-radius:3px}
+#game .lot i+i{margin-left:-4px}
+#game .backFan{margin:1px 0 0;height:16px}
+#game .backFan i{height:16px;width:13px}
+@container (max-width:190px){
+ #game #opps .opp>div:first-child{grid-template-columns:1fr 1fr;gap:3px 0}
+ #game #opps .opp .av{grid-area:1/1;justify-self:end;width:30px}
+ #game #opps .opp .st{grid-area:1/2;justify-self:start;font-size:10px;padding:2px 3px}
+ #game #opps .opp b{grid-area:2/1/3/3;font-size:12px;padding:3px}
+ #game #opps .opp small{grid-area:3/1/4/3;font-size:10px;gap:0;padding:2px 0}
+ #game .lot i{height:clamp(18px,3.2dvh,30px)}
+ #game .backFan{display:none}
+}
+@container (max-width:120px){
+ #game #opps .opp .av{width:26px}
+ #game #opps .opp small span{margin:0 2px}
+ #game #opps .lots{gap:6px 4px}
+ #game .lot:has(i:nth-child(2)):after{content:attr(data-count);position:absolute;inset:0;display:grid;place-items:center;font:900 11px Arial;color:white;text-shadow:0 1px 3px black;background:#120c2455}
+ #game .lot i+i{margin-left:0}
+}
+@media(max-height:700px){
+ #game #opps .backFan{display:none}
+ #game #opps .lot i{height:19px}
+ #game #opps .opp{gap:3px}
+}
+@media(max-height:490px){
+ #game #opps{padding-block:5px 8px}
+ #game #opps .lot i{height:14px}
+ #game #opps .opp small{line-height:1}
+}
 </style><section id="game" hidden><header id="top"></header><div id="opps"></div><div id="mid"><div id="strip"><div id="piles"></div><div id="news" role="status"></div></div><div id="mine"></div></div><footer id="foot"><div id="bar"></div><div id="hand"></div></footer></section>
 <div id="rw" hidden role="dialog" aria-label="Rewind"><div><span id="rwt"></span><button class="b2" id="rwp">Pause</button><button id="rwx">Close</button></div></div><div id="air" aria-hidden="true"></div><div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="toast" hidden></div><div id="turn" hidden role="status"></div><div id="clock" hidden></div><div id="low" hidden aria-hidden="true"><i></i></div>
 <script>
@@ -783,8 +823,8 @@ function ssFeedback(old,v){
 }
 function mamakSeat(o){
  const n=Math.min(7,o.hc),fan=Array.from({length:n},(_,j)=>'<i style="--deg:'+((j-(n-1)/2)*8)+'deg"></i>').join('');
- const lots=Object.keys(REG).filter(r=>o.reg[r].length).map(r=>'<span class="lot '+(full(o,r)?'done':'')+'" style="--band:'+REG[r].c+'" title="'+REG[r].n+'">'+laid(o,r).map(c=>'<i data-prop="'+c.id+'" aria-label="'+esc(cardName(c))+'">'+pic(c)+'</i>').join('')+'</span>').join('');
- return (n?'<span class="backFan" aria-hidden="true">'+fan+'</span>':'')+'<span class="lots">'+lots+'</span>'
+ const lots=Object.keys(REG).filter(r=>o.reg[r].length).map(r=>'<span class="lot '+(full(o,r)?'done':'')+'" data-count="'+o.reg[r].length+'" style="--band:'+REG[r].c+';--cards:'+o.reg[r].length+'" title="'+REG[r].n+'">'+laid(o,r).map(c=>'<i data-prop="'+c.id+'" aria-label="'+esc(cardName(c))+'">'+pic(c)+'</i>').join('')+'</span>').join('');
+ return (n?'<span class="backFan" aria-hidden="true">'+fan+'</span>':'')+'<span class="lots" style="--cols:'+Math.min(4,Object.values(o.reg).filter(a=>a.length).length||1)+'">'+lots+'</span>'
 }
 function render(){
  if(!V)return;if(RW.on&&V!==RW.v){if(V.win){RW.full=V;V=RW.v}else RW.stop(false)}show('game');if(V.clock!=null&&V.at!==1){endAt=Date.now()+V.clock;V={...V,at:1}}const was=spots(),before=prev,p=my(),c=cur(V),mine=c===p,w=V.pend&&V.pend.w[V.you],ev=EVENT[V.event];
@@ -1026,7 +1066,7 @@ async function relay(code,mine,onmsg){
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
-const BUILD=2026122403;
+const BUILD=2026122404;
 const VER=6,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
