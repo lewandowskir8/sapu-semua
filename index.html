@@ -484,8 +484,8 @@ const PHOTO=new Set('sapu kb pcb machang klcc kltower batu merdeka george bridge
 const DUOPIC={pgpk:['bridge','kellie'],sbsw:['sepilok','mulu'],klhl:['klcc','cameron'],knis:['kb','turtle']};
 const pic=c=>c.k!='toll'&&c.k in TOLL?pic({t:'act',k:'toll'}):DUOPIC[c.k]?`<span class="duo">${DUOPIC[c.k].map(k=>pic({k})).join('')}</span>`:PHOTO.has(c.k)?`<img src="img/${c.k}.webp" data-k="${c.k}" alt="" decoding="sync" draggable="false">`:paint(c);
 const paint=c=>`<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[c.k](c)}</svg>`;
-// PLAYER ICONS. To add one: upload img/ava-7.webp (then ava-8, ava-9...), then add its name at the end of AVN and a background colour at the end of AVC
-const AVA=['tapir','tiger','bird','orang','cat','monkey','turtle'],AVN=['Tapir','Tiger','Hornbill','Orangutan','Smiley Cat','Milk Kitten','Llama'],AVC=['#ffd35c','#8fd6c4','#ffb0a0','#bfe3a0','#b9a6ee','#8fd0f0','#ffc3d4'];
+// PLAYER ICONS. To add one: upload img/ava-10.webp (then ava-11, ava-12...), then add its name at the end of AVN and a background colour at the end of AVC
+const AVA=['tapir','tiger','bird','orang','cat','monkey','turtle'],AVN=['Tapir','Tiger','Hornbill','Orangutan','Smiley Cat','Milk Kitten','Llama','Penguin','Doll','Frog'],AVC=['#ffd35c','#8fd6c4','#ffb0a0','#bfe3a0','#ffd35c','#8fd6c4','#ffc3d4','#8fd0f0','#bfe3a0','#ffd35c'];
 const ava=i=>{i=(i|0)%AVN.length;if(i>3)return`<img src="img/ava-${i}.webp" alt="" style="background:${AVC[i]}">`;return`<svg viewBox="-20 -28 40 40" aria-hidden="true">${R(-20,-28,40,40,AVC[i])}${i==3?S[AVA[i]](0,-4,1):S[AVA[i]](0,3,1)}</svg>`};
 // ===== Screens =====
 const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
