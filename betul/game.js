@@ -19,7 +19,7 @@ const button=(a,t,cls='',disabled=false)=>'<button type="button" data-bq="'+a+'"
 const person=p=>'<span class="person"><span class="face">'+ava(p.ava)+'</span><b>'+esc(p.name)+'</b></span>';
 const opts=(list,selected,format=x=>x)=>list.map(x=>'<option value="'+esc(x)+'" '+(x===selected?'selected':'')+'>'+esc(format(x))+'</option>').join('');
 function entry(){
- viewKey='';desk.innerHTML='<div class="bq-brand">?!</div><h1>Betul Ke?</h1><p class="tag">Pandai sangat? Cuba jawab.</p>'+panel(
+ viewKey='';desk.innerHTML='<div class="bq-brand">?!</div><h1>Betul Ke?</h1><p class="tag">Pandai ke pandai hentam? Cuba jawab.</p>'+panel(
  '<div id="avatars">'+[4,5,6,7,8,9].map(i=>'<button data-bq="av-'+i+'" aria-label="Avatar '+i+'" aria-pressed="'+(me.ava===i)+'">'+ava(i)+'</button>').join('')+'</div>'+
  '<label for="bqName">Nickname</label><input id="bqName" maxlength="14" placeholder="Your nickname" value="'+esc(me.name||'')+'">'+
  button('quick','Quick Play · Solo','wide red')+button('create','Create Room','wide yellow')+
@@ -191,7 +191,7 @@ desk.addEventListener('click',e=>{
  if(a==='create'||a==='join')return connect(a==='create');
  if(a==='exit')return leave();
  if(a==='copy')return share(location.href);
- if(a==='share'){const p=v.players.find(p=>p.id===seat);return share('Betul Ke? | Lepak Lah! '+p.score.toLocaleString()+' points · '+p.correct+'/'+v.settings.count+' correct. Pandai sangat? Cuba jawab. '+location.origin+location.pathname+'?game=betul')}
+ if(a==='share'){const p=v.players.find(p=>p.id===seat);return share('Betul Ke? | Lepak Lah! '+p.score.toLocaleString()+' points · '+p.correct+'/'+v.settings.count+' correct. Pandai ke pandai hentam? Cuba jawab. '+location.origin+location.pathname+'?game=betul')}
  if(a==='ready'&&!host){const p=v.players.find(p=>p.id===seat);return link.send('host',{version:1,type:'hello',move:{kind:'ready',ready:!p.ready}})}
  if(!host)return;
  if(a==='start'||a==='replay')return start(a==='replay');
