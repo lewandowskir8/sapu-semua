@@ -1,3 +1,6 @@
+## 2026-12-25 — Siapa Buat? playable beta
+- Enabled the existing Siapa Buat? card to open the standalone GitHub Pages game. Build 2026122438. No changes to existing games or network protocol.
+
 ## 2026-12-25 — Siapa Buat? teaser
 - Added a non-playable coming-soon card to the Lepak Lah hub for the standalone 3D detective game. Build 2026122437.
 
