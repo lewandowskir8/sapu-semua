@@ -1,0 +1,93 @@
+/* Host-authoritative Classic game. Pure transitions, also used by Solo Practice. */
+(function(root,factory){const api=factory();if(typeof module==='object')module.exports=api;else root.BetulEngine=api})(globalThis,()=>{
+'use strict';
+const defaults={count:15,seconds:15,difficulty:'Mixed',categories:[],speed:true};
+const phases={LOBBY:'LOBBY',QUESTION:'QUESTION',ANSWER_REVEAL:'ANSWER_REVEAL',GAME_OVER:'GAME_OVER'};
+const clean=s=>typeof s==='string'?s.trim().replace(/\s+/g,' ').slice(0,14):'';
+const shuffle=(items,rng=Math.random)=>{const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function settings(s,bank){
+ if(!s||![10,15,20,30].includes(s.count)||![10,15,20,30].includes(s.seconds)||!['Easy','Medium','Hard','Mixed'].includes(s.difficulty)||typeof s.speed!=='boolean'||!Array.isArray(s.categories))return null;
+ const cats=new Set(bank.map(q=>q.category));if(s.categories.some(c=>!cats.has(c)))return null;
+ return {count:s.count,seconds:s.seconds,difficulty:s.difficulty,categories:[...new Set(s.categories)],speed:s.speed};
+}
+const eligible=(s,bank)=>bank.filter(q=>(s.difficulty==='Mixed'||q.difficulty===s.difficulty)&&(!s.categories.length||s.categories.includes(q.category)));
+function sequence(s,bank,previous=[],rng=Math.random){
+ const pool=eligible(s,bank);if(pool.length<s.count)return null;
+ // Prefer an approximately 40% Malaysian mix; fall back to available filtered questions.
+ const fresh=pool.filter(q=>!previous.includes(q.id)),old=pool.filter(q=>previous.includes(q.id));
+ let selected=[];
+ for(const batch of [fresh,old]){
+  for(const local of [true,false]){
+   const target=local?Math.round(s.count*.4):s.count-Math.round(s.count*.4);
+   const need=Math.max(0,target-selected.filter(q=>q.malaysia===local).length);
+   selected.push(...shuffle(batch.filter(q=>q.malaysia===local),rng).slice(0,need));
+  }
+  selected.push(...shuffle(batch.filter(q=>!selected.includes(q)),rng).slice(0,s.count-selected.length));
+  if(selected.length===s.count)break;
+ }
+ return shuffle(selected,rng).map(q=>{const options=shuffle(q.options,rng).map((o,i)=>({...o,id:String(i)}));const correctId=options.find(o=>o.text===q.options.find(a=>a.id===q.correctId).text).id;return {...q,options,correctId}});
+}
+function player(id,name,ava){return {id,name:clean(name),ava:Number.isInteger(ava)&&ava>=4&&ava<=9?ava:4,ready:false,score:0,correct:0,streak:0,bestStreak:0,answered:0,time:0}}
+function create(id,name,ava,solo=false){return {phase:phases.LOBBY,players:[player(id,name,ava)],host:id,solo,settings:{...defaults,categories:[]},rev:0,match:0,round:-1,sequence:[],answers:{},history:[],previous:[],blocked:[],deadline:0}}
+function join(g,id,name,ava){
+ if(g.players.some(p=>p.id===id))return false;
+ if(g.phase!==phases.LOBBY||g.solo||g.players.length>=12||g.blocked.includes(id)||!clean(name)||g.players.some(p=>p.name.toLowerCase()===clean(name).toLowerCase()))return false;
+ g.players.push(player(id,name,ava));return true;
+}
+function start(g,id,s,bank,now,rng=Math.random){
+ if(id!==g.host||![phases.LOBBY,phases.GAME_OVER].includes(g.phase)||(!g.solo&&(g.players.length<2||g.players.some(p=>p.id!==id&&!p.ready))))return false;
+ const valid=settings(s,bank);if(!valid)return false;
+ const qs=sequence(valid,bank,g.previous,rng);if(!qs)return false;
+ g.settings=valid;g.sequence=qs;g.previous=qs.map(q=>q.id);g.match++;g.round=-1;g.history=[];
+ g.players=g.players.map(p=>({...player(p.id,p.name,p.ava),ready:true}));next(g,now);return true;
+}
+function next(g,now){
+ g.round++;g.answers={};g.phase=phases.QUESTION;g.started=now+1800;g.deadline=g.started+g.settings.seconds*1000;
+}
+function points(correct,elapsed,total,streak,speed){
+ if(!correct)return 0;
+ const base=speed?500+Math.round(500*Math.max(0,Math.min(1,(total-elapsed)/total))):1000;
+ return base+({3:100,5:250,10:500}[streak]||0);
+}
+function answer(g,id,m,now){
+ if(g.phase!==phases.QUESTION||m.match!==g.match||m.round!==g.round||now<g.started||now>=g.deadline||Object.hasOwn(g.answers,id)||!g.players.some(p=>p.id===id))return false;
+ if(!g.sequence[g.round].options.some(o=>o.id===m.option))return false;
+ g.answers[id]={option:m.option,elapsed:now-g.started};
+ if(g.players.every(p=>Object.hasOwn(g.answers,p.id)))reveal(g,now);
+ return true;
+}
+function reveal(g,now){
+ if(g.phase!==phases.QUESTION)return false;
+ const q=g.sequence[g.round],rows=g.players.map(p=>{
+  const a=g.answers[p.id],correct=a?.option===q.correctId;
+  p.streak=correct?p.streak+1:0;p.bestStreak=Math.max(p.bestStreak,p.streak);
+  if(a){p.answered++;p.time+=a.elapsed}
+  if(correct)p.correct++;
+  const earned=points(correct,a?.elapsed||0,g.settings.seconds*1000,p.streak,g.settings.speed);
+  p.score+=earned;return {id:p.id,option:a?.option??null,earned,correct};
+ });
+ g.history.push({q,rows});g.phase=phases.ANSWER_REVEAL;g.deadline=now+6500;return true;
+}
+function advance(g,now,force=false){
+ if(g.phase===phases.QUESTION&&now>=g.deadline)return reveal(g,now);
+ if(g.phase!==phases.ANSWER_REVEAL||(!force&&now<g.deadline))return false;
+ if(g.round+1===g.sequence.length){g.phase=phases.GAME_OVER;g.deadline=0}else next(g,now);
+ return true;
+}
+function lobby(g,id){if(id!==g.host||g.phase!==phases.GAME_OVER)return false;g.phase=phases.LOBBY;g.deadline=0;return true}
+function view(g,id,online={}){
+ const active=g.phase===phases.QUESTION,revealQ=g.phase===phases.ANSWER_REVEAL,q=g.sequence[g.round];
+ const question=active||revealQ?(active?{text:q.text,category:q.category,options:q.options}:q):null;
+ return {phase:g.phase,match:g.match,round:g.round,settings:g.settings,host:g.host,solo:g.solo,me:id,players:g.players.map(p=>({...p,connected:online[p.id]!==false})),started:g.started,deadline:g.deadline,question,answered:Object.keys(g.answers).length,mine:g.answers[id]?.option??null,rows:revealQ?g.history.at(-1).rows:null,review:g.phase===phases.GAME_OVER?g.history.filter(h=>!h.rows.find(r=>r.id===id)?.correct).map(h=>({q:h.q,option:h.rows.find(r=>r.id===id)?.option??null})):null};
+}
+function validateBank(bank){
+ const ids=new Set(),texts=new Set();
+ for(const q of bank){
+  const key=q.text?.trim().toLowerCase();
+  if(!q.id||ids.has(q.id)||!key||texts.has(key)||!q.category||!['Easy','Medium','Hard'].includes(q.difficulty)||q.type!=='multiple-choice'||typeof q.malaysia!=='boolean'||!q.explanation||!q.source||q.options?.length!==4||new Set(q.options.map(o=>o.id)).size!==4||new Set(q.options.map(o=>o.text.trim().toLowerCase())).size!==4||q.options.filter(o=>o.id===q.correctId).length!==1)throw Error('Invalid question '+q.id);
+  ids.add(q.id);texts.add(key);
+ }
+ return true;
+}
+return {defaults,phases,clean,settings,eligible,sequence,create,join,start,answer,advance,lobby,view,points,validateBank};
+});

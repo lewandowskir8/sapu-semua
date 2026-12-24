@@ -1,5 +1,8 @@
 # Changelog
 
+## 24 Dec 2026 — Betul Ke? Phase 1 public testing preview
+- **2026122431 (public testing preview)** — Isolated Classic quiz, lobby and join link, 91-question starter bank, timed answers, scoring/streaks, results/replay, local solo settings and bests. Eight engine scenarios passed including 100 randomized matches. Browser integration test prepared but could not run because Chromium is unavailable; live relay, refresh/reconnection and mobile/desktop smoke tests remain pending. Approved for Pages deployment for testing; Phase 2/3 remain pending.
+
 ## 24 Dec 2026
 - **2026122430** — Equal opening deal: all players receive five cards; first player also draws two. Updated tutorial/rules. Tested 400 simulated games and 69,174 actions with card conservation.
 - **2026122429** — Optional Google Analytics for website visits and host-started/completed Sapu Semua / Siapa Sus matches; sanitized custom event fields and opt-out.
