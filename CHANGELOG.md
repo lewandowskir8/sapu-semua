@@ -1,5 +1,8 @@
 # Changelog
 
+## 24 Dec 2026 — Betul Ke? party-trivia refinement
+- **2026122435** — Refined 81 questions to reduce literal translations, giveaway prompts, implausible alternatives and repetitive basic calculations/device definitions. Preserved question IDs, 500 total, category allocations and difficulty/Malaysian balance. Clarified Sapu Semua and Betul Ke? homepage labels as solo or multiplayer. No gameplay or room protocol changes.
+
 ## 24 Dec 2026 — Betul Ke? 500-question release
 - **2026122434** — Expanded the Classic quiz from 91 to 500 questions across all 15 approved categories (200 Malaysian, 300 international; 250 easy, 175 medium, 75 hard). Replaced 33 specialist or overly niche questions with more approachable trivia; added source/calc references, familiar Malaysian culture and pop culture. Preserved room protocol, replay, scoring and other games. Added bank count/balance and shuffled-answer regression checks.
 
