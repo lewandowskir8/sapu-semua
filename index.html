@@ -24,7 +24,7 @@ svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 #menu{max-width:760px;width:100%;margin:0 auto;padding:clamp(40px,8vh,84px) 16px 32px;position:relative}
 #menu h1{font-weight:900;font-stretch:115%;font-size:clamp(30px,11.4vw,78px);line-height:.95;letter-spacing:-.035em;color:var(--red);text-align:center;margin-bottom:26px;white-space:nowrap}
 .who{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:16px}
-.avs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:440px;width:100%;margin:0 auto}.avs button{padding:0;width:100%;height:auto;min-height:0;aspect-ratio:1;border-radius:50%;overflow:hidden;background:none;box-shadow:none;border:3px solid transparent}.avs img,.av img{width:100%;height:100%}#own{background:#fff;border:2px dashed #b9a78a;font-size:28px;color:var(--red);line-height:1}#own[aria-pressed=true]{border-style:solid;border-width:3px}.avs button[aria-pressed=true]{border-color:var(--red)}
+.avs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:330px;width:100%;margin:0 auto}.avs button{padding:0;width:100%;height:auto;min-height:0;aspect-ratio:1;border-radius:50%;overflow:hidden;background:none;box-shadow:none;border:3px solid transparent}.avs img,.av img{width:100%;height:100%}#own{background:#fff;border:2px dashed #b9a78a;font-size:28px;color:var(--red);line-height:1}#own[aria-pressed=true]{border-style:solid;border-width:3px}.avs button[aria-pressed=true]{border-color:var(--red)}
 .go{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.go>div{background:#fff;border-radius:20px;padding:16px;display:grid;gap:10px;align-content:start}
 .ver{font-size:12px;opacity:.65;text-align:center;margin-top:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>input{flex:1}.sm{font-size:14px;color:var(--soft)}
 #lobby{min-height:100%;padding:28px 16px;display:grid;place-items:center;color:#fff}#lobby>div{width:100%;max-width:520px;display:grid;gap:16px}
@@ -484,13 +484,14 @@ const PHOTO=new Set('sapu kb pcb machang klcc kltower batu merdeka george bridge
 const DUOPIC={pgpk:['bridge','kellie'],sbsw:['sepilok','mulu'],klhl:['klcc','cameron'],knis:['kb','turtle']};
 const pic=c=>c.k!='toll'&&c.k in TOLL?pic({t:'act',k:'toll'}):DUOPIC[c.k]?`<span class="duo">${DUOPIC[c.k].map(k=>pic({k})).join('')}</span>`:PHOTO.has(c.k)?`<img src="img/${c.k}.webp" data-k="${c.k}" alt="" decoding="sync" draggable="false">`:paint(c);
 const paint=c=>`<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[c.k](c)}</svg>`;
-const AVA=['tapir','tiger','bird','orang','cat','monkey','turtle'],AVN=['Tapir','Tiger','Hornbill','Orangutan','Smiley Cat','Cowboy Cat','Llama'],AVC=['#ffd35c','#8fd6c4','#ffb0a0','#bfe3a0','#b9a6ee','#8fd0f0','#ffc3d4'];
-const ava=i=>{i=(i|0)%7;if(i>3)return`<img src="img/ava-${i}.webp" alt="" style="background:${AVC[i]}">`;return`<svg viewBox="-20 -28 40 40" aria-hidden="true">${R(-20,-28,40,40,AVC[i])}${i==3?S[AVA[i]](0,-4,1):S[AVA[i]](0,3,1)}</svg>`};
+const AVA=['tapir','tiger','bird','orang','cat','monkey','turtle'],AVN=['Tapir','Tiger','Hornbill','Orangutan','Smiley Cat','Milk Kitten','Llama','Friend'],AVC=['#ffd35c','#8fd6c4','#ffb0a0','#bfe3a0','#b9a6ee','#8fd0f0','#ffc3d4','#b9a6ee'];
+const ava=i=>{i=(i|0)%8;if(i>3)return`<img src="img/ava-${i}.webp" alt="" style="background:${AVC[i]}">`;return`<svg viewBox="-20 -28 40 40" aria-hidden="true">${R(-20,-28,40,40,AVC[i])}${i==3?S[AVA[i]](0,-4,1):S[AVA[i]](0,3,1)}</svg>`};
 // ===== Screens =====
 const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get:k=>{try{return JSON.parse(localStorage.getItem('jk-'+k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem('jk-'+k,JSON.stringify(v))}catch{}},del:k=>{try{localStorage.removeItem('jk-'+k)}catch{}}};
 const INAPP=!!window.claude||/claude/.test(location.hostname);
-let me=store.get('me')||{name:'',ava:Math.random()*7|0,token:Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)};
+let me=store.get('me')||{name:'',ava:4+(Math.random()*3|0),token:Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)};
+if(!(me.ava>=4&&me.ava<8))me.ava=4+(me.ava|0)%3; // the drawn animals are only for bots now
 let V=null,seen=0,had=new Set(),sel=null,picks=new Set(),info=null,mute=!!store.get('mute'),shownWin=false;
 $('home').insertAdjacentHTML('beforebegin',DEFS);
 document.addEventListener('error',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){PHOTO.delete(k);e.target.outerHTML=paint({k})}},true);
@@ -582,7 +583,7 @@ const my=()=>P_(V,V.you),nm=p=>p?(p.id==V.you?'You':esc(p.name)):'';
 const line=l=>{const p=V.players.find(p=>p.id==l.p);return(p?`<b>${esc(p.name)}</b> `:'')+esc(l.txt)};
 const backs=n=>`<span class="backs" aria-hidden="true">${'<i></i>'.repeat(Math.min(n,7))}</span>`;
 let PICS={};const okPic=x=>typeof x=='string'&&x.length<30000&&/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(x)?x:null;
-const head=o=>okPic(PICS[o.id])?`<img src="${PICS[o.id]}" alt="" style="background:${AVC[(o.ava|0)%7]}">`:ava(o.ava);
+const head=o=>okPic(PICS[o.id])?`<img src="${PICS[o.id]}" alt="" style="background:${AVC[(o.ava|0)%8]}">`:ava(o.ava);
 const badge=p=>V.rule.k=='stars'?`★ ${stars(p)}/${V.rule.n}`:`✓ ${score(V,p)}/${V.rule.n}`;
 const ruleBox=()=>{const r=NET.rule,[a,b]=LIMIT[r.k];return`<div class="rule"><span>First to</span><button class="b2" data-rule="-" aria-label="Lower target" ${r.n<=a?'disabled':''}>-</button><b>${r.n}</b><button class="b2" data-rule="+" aria-label="Higher target" ${r.n>=b?'disabled':''}>+</button><button class="b2 kd" data-rule="k" aria-label="Switch between stars and finished regions">${r.k=='stars'?'★ Stars':'✓ Regions'}</button></div>`};
 const TIMES=[0,10,15,20,30,45,60,90,120],timeTxt=l=>l?l/1000+'s':'Off';
@@ -831,7 +832,7 @@ const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store
    if(m.t!='join'){if(m.t!='bye')this.link.send(cid,{t:'who'});return}
    const no=msg=>this.link.send(cid,{t:'no',msg,ver:VER});if(m.ver!=VER)return no((m.ver|0)>VER?OLDHOST:OLDME);const tok=String(m.token).slice(0,60);let s=this.seats.find(s=>s.id!='p0'&&s.token&&s.token==tok);
    if(!s){if(this.G)return no('That game has already started.');if(this.seats.length>4)return no('That room is full.');
-    let n=0;while(this.seats.some(s=>s.id=='p'+n))n++;s={id:'p'+n,token:tok,name:String(m.name||'Friend').slice(0,14),ava:(m.ava|0)%7};this.seats.push(s)}
+    let n=0;while(this.seats.some(s=>s.id=='p'+n))n++;s={id:'p'+n,token:tok,name:String(m.name||'Friend').slice(0,14),ava:(m.ava|0)%8};this.seats.push(s)}
    s.pic=okPic(m.pic);
    this.conns[s.id]={cid,seen:Date.now()};this.faces();this.away(s.id,false);this.G?this.push():this.lobby();this.talkTo(s.id);
   });
@@ -871,7 +872,7 @@ const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store
  send(m){this.link.send('h',m)},close(){clearInterval(this.beat);if(this.link){const l=this.link;if(!this.host)l.send('h',{t:'bye'});setTimeout(()=>l.close(),250)}}
 };
 const mk=()=>[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
-const addBot=()=>{const used=NET.seats.map(s=>s.ava),a=[1,2,3,5,6,4,0].find(i=>!used.includes(i))??1;let n=0;while(NET.seats.some(s=>s.id=='p'+n))n++;NET.seats.push({id:'p'+n,name:AVN[a]+' bot',ava:a,bot:true})};
+const addBot=()=>{const used=NET.seats.map(s=>s.ava),a=[1,2,3,0,5,6,4].find(i=>!used.includes(i))??1;let n=0;while(NET.seats.some(s=>s.id=='p'+n))n++;NET.seats.push({id:'p'+n,name:AVN[a]+' bot',ava:a,bot:true})};
 // ===== Rewind: from the winner screen, the last lap of turns is undone on the real table, newest move first. Each player watches on their own screen =====
 const RW={on:false,full:null,v:null,x:null,i:0,t:0,run:false,
  can(){return!!(V&&V.win&&Array.isArray(V.un)&&V.un.length)},
@@ -896,7 +897,7 @@ const QUICK=['😂','😭','😡','👏','GG','Awal lah!'],cleanChat=x=>String(x
 const CHAT={list:[],wait:[],open:false,unread:0,n:0,
  reset(){this.list=[];this.wait=[];this.open=false;this.unread=0;this.n=0;this.paint()},
  mine(){return NET.host?'p0':V?V.you:NET.L&&NET.L.you},
- ok(m){return m&&typeof m=='object'&&typeof m.x=='string'?{n:m.n|0,i:String(m.i).slice(0,20),p:String(m.p).slice(0,4),name:String(m.name).slice(0,14),ava:(m.ava|0)%7,x:cleanChat(m.x)}:null},
+ ok(m){return m&&typeof m=='object'&&typeof m.x=='string'?{n:m.n|0,i:String(m.i).slice(0,20),p:String(m.p).slice(0,4),name:String(m.name).slice(0,14),ava:(m.ava|0)%8,x:cleanChat(m.x)}:null},
  all(l,n){this.list=(Array.isArray(l)?l:[]).map(m=>this.ok(m)).filter(Boolean).slice(-40);this.n=n|0;this.wait=this.wait.filter(w=>!this.list.some(m=>m.i==w.i));this.paint()},
  add(m){m=this.ok(m);if(!m||m.n<=this.n)return;this.n=m.n;const own=this.wait.some(w=>w.i==m.i)||m.p==this.mine();this.wait=this.wait.filter(w=>w.i!=m.i);this.list.push(m);this.list=this.list.slice(-40);
   if(!own){beep(720,960);if(!this.shown()){this.unread++;this.pop(m)}}this.paint()},
@@ -954,7 +955,7 @@ const fail=m=>{show('home');NET.code='';CHAT.reset();$('netmsg').textContent=m;$
 $('upd').onclick=()=>{const c=$('code').value.trim().toUpperCase();location.replace(location.pathname+'?v='+Date.now()+(/^[A-Z]{5}$/.test(c)?'#'+c:''))}; // a new address skips any saved copy of the page
 $('verHome').textContent='Version '+VER;
 const ready=()=>{me.name=$('nick').value.trim().slice(0,14)||AVN[me.ava];store.set('me',me)};
-const avs=()=>{$('avs').innerHTML=AVN.map((n,i)=>`<button data-av="${i}" aria-label="${n}" aria-pressed="${!me.pic&&i==me.ava}">${ava(i)}</button>`).join('')+`<button id="own" aria-label="Use my own picture" aria-pressed="${!!me.pic}">${me.pic?`<img src="${me.pic}" alt="" style="background:${AVC[me.ava]}">`:'<span>+</span>'}</button>`;
+const avs=()=>{$('avs').innerHTML=AVN.map((n,i)=>i<4?'':`<button data-av="${i}" aria-label="${n}" aria-pressed="${!me.pic&&i==me.ava}">${ava(i)}</button>`).join('')+`<button id="own" aria-label="Use my own picture" aria-pressed="${!!me.pic}">${me.pic?`<img src="${me.pic}" alt="" style="background:${AVC[me.ava]}">`:'<span>+</span>'}</button>`;
  $('avs').querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{me.ava=+b.dataset.av;delete me.pic;avs()});$('own').onclick=()=>$('ownfile').click()};
 $('ownfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const b=await createImageBitmap(f),q=document.createElement('canvas'),x=q.getContext('2d'),m=Math.min(b.width,b.height);q.width=q.height=112;
   const put=()=>x.drawImage(b,(b.width-m)/2,b.height>b.width?0:(b.height-m)/2,m,m,0,0,112,112);put();let u=q.toDataURL('image/webp',.8);if(!okPic(u)){x.fillStyle=AVC[me.ava];x.fillRect(0,0,112,112);put();u=q.toDataURL('image/jpeg',.8)}
