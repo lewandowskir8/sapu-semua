@@ -952,6 +952,8 @@ async function relay(code,mine,onmsg){
 }
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
+// Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
+const BUILD=2026122401;
 const VER=6,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
@@ -1109,12 +1111,53 @@ $('ruleHome').innerHTML=setBox();avs();$('nick').value=me.name;
 $('solo').innerHTML=[1,2,3,4].map(n=>`<button class="teal" data-n="${n}" aria-label="Play against ${n} bot${n>1?'s':''}" style="flex:1;padding:6px">${n}</button>`).join('');
 $('solo').querySelectorAll('button').forEach(b=>b.onclick=()=>{ready();NET.begin();for(let i=0;i<+b.dataset.n;i++)addBot();NET.start()});
 $('how').onclick=()=>{$('sheet').innerHTML=RULES(NET.rule)+'<button class="b2" data-do="close">Close</button>';$('veil').hidden=false};
-const guard=f=>()=>{ready();$('host').disabled=$('join').disabled=true;$('upd').hidden=true;$('netmsg').textContent='Connecting...';f().catch(e=>fail(e.message))};
+// Only check on an explicit new room request. Never poll during play or rematches.
+async function checkRelease(code){
+ if(!/^https?:$/.test(location.protocol)||INAPP||V||NET.code||(code&&store.get('seat')===code))return false;
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),2400);
+ try{
+  const url=new URL(location.pathname,location.origin);url.searchParams.set('release',Date.now());
+  const res=await fetch(url,{cache:'no-store',signal:ctl.signal});
+  if(!res.ok)return false;
+  const page=await res.text(),next=Number(page.match(/const BUILD=(\d+);/)?.[1]);
+  if(!(next>BUILD)||V||NET.code||$('home').hidden)return false;
+  // Preserve the exact request across one cache-busting reload.
+  const key=String(Date.now())+'-'+rid();
+  sessionStorage.setItem('ssLaunch',JSON.stringify({key,code,at:Date.now()}));
+  url.searchParams.set('launch',key);url.hash=code;
+  location.replace(url.href);return true
+ }catch{return false}finally{clearTimeout(timer)}
+}
+let checking=false;
+const guard=(f,code='')=>async()=>{if(checking)return;ready();$('host').disabled=$('join').disabled=true;$('upd').hidden=true;$('netmsg').textContent='Connecting...';
+ checking=true;
+ try{
+  if(!resumeLaunch&&await checkRelease(code))return;
+  if($('home').hidden||V)return;
+  await f()
+ }catch(e){fail(e.message)}finally{checking=false;resumeLaunch=false}
+};
 $('host').onclick=guard(()=>{NET.begin(mk());return NET.open()});
-$('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{5}$/.test(c))return $('netmsg').textContent='Room codes are 5 letters.';guard(()=>NET.join(c))()};
+$('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{5}$/.test(c))return $('netmsg').textContent='Room codes are 5 letters.';guard(()=>NET.join(c),c)()};
 $('code').onkeydown=e=>{if(e.key=='Enter')$('join').click()};
 const old=store.get('save');if(old&&old.G&&old.G.players.every(p=>REG.kn&&p.reg.kn)&&[...old.G.deck,...old.G.disc,...old.G.players.flatMap(p=>[...p.hand,...assets(p)])].every(c=>c.t=='cash'||c.t=='wild'&&(c.k=='wild'||DUO[c.k])||PLACE[c.k]&&REG[c.r]||ACT[c.k])){$('resume').hidden=false;$('resume').onclick=()=>{NET.host=true;Object.assign(NET,old);NET.talk=NET.talk||[];NET.talkN|=0;CHAT.all(NET.talk,NET.talkN);NET.faces();me.name=old.seats[0].name;for(const p of NET.G.players)if(!p.bot&&p.id!='p0')p.off=true;seen=NET.G.seq;NET.hold=Date.now()+(calm.matches||window.JK_FAST?0:S_(3700+DEAL*NET.G.players.reduce((n,p)=>n+p.hand.length,0)));NET.due=NET.hold+NET.limit;NET.push();if(NET.code&&!INAPP)NET.open().catch(()=>{})}}
 if(INAPP){$('host').disabled=$('join').disabled=$('code').disabled=true;$('netmsg').textContent='Online rooms work once this game is on its own web address. Bots work here now.'}
 else{const h=location.hash.slice(1).toUpperCase()||store.get('seat')||'';if(/^[A-Z]{5}$/.test(h)){$('code').value=h;$('joinRow').hidden=false;$('openJoin').setAttribute('aria-expanded','true');}}
+let resumeLaunch=false;
+try{
+ const key=new URL(location.href).searchParams.get('launch');
+ if(key){
+  const req=JSON.parse(sessionStorage.getItem('ssLaunch'));
+  if(req&&req.key===key){
+   sessionStorage.removeItem('ssLaunch');
+   history.replaceState(null,'',location.pathname+location.hash);
+   if(!INAPP&&Date.now()-req.at<30000&&BUILD&&(!req.code||/^[A-Z]{5}$/.test(req.code))){
+    resumeLaunch=true;
+    if(req.code)$('code').value=req.code;
+    $(req.code?'join':'host').click()
+   }
+  }
+ }
+}catch{}
 }
 </script></body></html>
