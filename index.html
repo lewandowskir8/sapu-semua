@@ -1347,18 +1347,22 @@ function reviewBoard(to, sim) {
  }</div>`;
 }
 function payGroups(p, to, sim) {
-  const cards = assets(p),
-    before = score(V, to);
+  const cards = assets(p);
+  const reward = r => V.rule.k === 'regions' ? '+1 set' : '+' + REG[r].size + '★';
   const f = (c) => {
+      // Compare the same payment with and without this card. Wildcards can change destinations.
       const selected = picks.has(c.id);
-      const projected = selected ? sim : previewPayment(cards, to, new Set([...picks, c.id]));
-      const after = score(V, projected);
-      const note = [
-        c.sp ? 'Spare' : '',
-        after >= V.rule.n ? 'Winning payment' : after > before ? 'Completes set' : '',
-      ]
-        .filter(Boolean)
-        .join(', ');
+      const alternate = new Set(picks);
+      if (selected) alternate.delete(c.id);
+      else alternate.add(c.id);
+      const other = previewPayment(cards, to, alternate);
+      const before = selected ? other : sim;
+      const after = selected ? sim : other;
+      const wins = score(V, before) < V.rule.n && score(V, after) >= V.rule.n;
+      const gains = Object.keys(REG).filter(r => full(after,r) && !full(before,r));
+      const note = wins ? 'Opponent wins!' : gains.length
+        ? gains.map(r => (REG[r].sh || REG[r].n) + ' ' + reward(r)).join(', ')
+        : c.sp ? 'Spare' : '';
       return card(c, `data-pick="${c.id}" aria-pressed="${selected}"`, selected ? 'pick' : '').replace(
         '</button>',
         note ? `<span class="giveRisk">${note}</span></button>` : '</button>',
@@ -1367,10 +1371,10 @@ function payGroups(p, to, sim) {
     out = p.bank.length ? [bankStacks(p.bank)] : [];
   const ends = Object.keys(REG)
     .filter((r) => full(sim, r) && !full(to, r))
-    .map((r) => REG[r].n);
+    .map(r => REG[r].n + " " + reward(r));
   if (ends.length)
     out.unshift(
-      `<p class="wrn hot" style="grid-column:1/-1">This finishes ${ends.join(' and ')} for ${esc(to.name)}.</p>`,
+      `<p class="wrn hot" style="grid-column:1/-1">${esc(to.name)} gets ${ends.join(' and ')}.</p>`,
     );
   for (const r in REG) {
     const a = p.reg[r];
@@ -1478,7 +1482,7 @@ async function relay(code,mine,onmsg){
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
-const BUILD=2026122420;
+const BUILD=2026122421;
 const VER=7,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
