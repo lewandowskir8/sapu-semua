@@ -1,0 +1,11 @@
+# Changelog
+
+## 24 Dec 2026
+- **2026122430** — Equal opening deal: all players receive five cards; first player also draws two. Updated tutorial/rules. Tested 400 simulated games and 69,174 actions with card conservation.
+- **2026122429** — Optional Google Analytics for website visits and host-started/completed Sapu Semua / Siapa Sus matches; sanitized custom event fields and opt-out.
+- **2026122428** — Replaced Kellie's Castle with Gua Tempurung; updated artwork and Penang/Perak wildcard while retaining the original card key and RM2 value.
+- **2026122427** — Siapa Sus discussion after clue passes, online chat/reactions, tie-break flow, victory screen and session awards/scoreboard.
+
+Earlier changes (summarized; not a complete commit history): Lepak Lah hub, original Malaysian comic card art and meme avatars, light/dark modes, mamak table layout, simplified tutorials, payment and opponent board previews, grouped money, rewind, wildcard anchors, Gajah/spare rules, clearer chat and mobile improvements.
+
+The actual Git history remains the detailed record. This file is the concise handover history; add entries for future runtime releases.
