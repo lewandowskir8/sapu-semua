@@ -1,0 +1,30 @@
+// Tests the guest connection lifecycle with a delayed transport and fake clock.
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const src=fs.readFileSync(process.argv[2]||path.join(__dirname,'../betul/game.js'),'utf8');
+const flush=()=>new Promise(r=>setImmediate(r));
+(async()=>{
+ let time=1_000_000,tick,handler,ready,closed=0,sends=[],sessions=new Map(),calls=0;
+ const elements={desk:{innerHTML:'',addEventListener(type,fn){if(type==='click')handler=fn}},notice:{textContent:''},llHome:{},bqName:{value:'Guest'},bqCode:{value:'ABCDEF'}};
+ const engine={defaults:{},phases:{},validateBank(){},clean:s=>s.trim()};
+ const profile={me:{name:'',ava:4},save(){}};
+ const context={window:{BetulEngine:engine,BetulQuestions:[],lepakGame:{relay:async()=>{calls++;return {ready:new Promise(r=>ready=r),send:(to,m)=>sends.push([to,m]),close:()=>closed++}},wait:p=>p,esc:s=>String(s),ava:()=>'',profile}},document:{getElementById:id=>elements[id]},crypto:{getRandomValues:a=>a.fill(1)},location:{hash:'',pathname:'/',origin:'https://test.invalid'},history:{replaceState(){}},sessionStorage:{getItem:k=>sessions.get(k),setItem:(k,v)=>sessions.set(k,v),removeItem:k=>sessions.delete(k)},Date:{now:()=>time},setInterval:fn=>tick=fn,console};
+ await vm.runInNewContext(src,context);
+ const click=()=>handler({target:{closest:selector=>selector==='[data-bq]'?{dataset:{bq:'join'}}:null}});
+ click();await flush();
+ assert.equal(calls,1);
+ time+=3000;tick();
+ assert.equal(closed,0,'Do not close transport before readiness');
+ assert.equal(sends.length,0,'No hello before readiness');
+ assert.equal(elements.notice.textContent,'Connecting…');
+ ready();await flush();
+ assert.match(elements.desk.innerHTML,/Joining ABCDEF/);
+ assert.equal(sends.length,1,'Send first hello after readiness');
+ time+=2600;tick();assert.equal(sends.length,2,'Retry hello while waiting');
+ time+=16000;tick();assert.equal(closed,1,'Close only after real join timeout');
+ assert.match(elements.notice.textContent,/No room found/);
+ assert.match(elements.desk.innerHTML,/value="ABCDEF"/,'Keep code for retry');
+ assert.equal(sessions.size,0,'Remove stale guest resume');
+ click();await flush();time+=3000;tick();assert.equal(closed,1,'Retry must not inherit previous deadline');
+ ready();await flush();assert.equal(sends.length,4);
+ console.log('PASS delayed readiness, first hello, retry, post-readiness timeout, preserved code, clean reconnect');
+})().catch(e=>{console.error(e);process.exitCode=1});
