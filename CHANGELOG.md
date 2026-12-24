@@ -1,5 +1,8 @@
 # Changelog
 
+## 24 Dec 2026 — Betul Ke? tagline
+- **2026122436** — Updated the quiz menu and shared results tagline to “Pandai ke pandai hentam? Cuba jawab.” No gameplay changes.
+
 ## 24 Dec 2026 — Betul Ke? party-trivia refinement
 - **2026122435** — Refined 81 questions to reduce literal translations, giveaway prompts, implausible alternatives and repetitive basic calculations/device definitions. Preserved question IDs, 500 total, category allocations and difficulty/Malaysian balance. Clarified Sapu Semua and Betul Ke? homepage labels as solo or multiplayer. No gameplay or room protocol changes.
 
