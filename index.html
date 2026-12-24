@@ -339,8 +339,9 @@ html.in.kbd #chatlog{max-height:none}
 .pile.multi{box-shadow:0 2px var(--paper),0 4px var(--note),0 5px var(--paper),0 7px var(--note);margin-bottom:6px}
 .qty{text-align:center;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 #sheet:has(.paybank) .paid{top:0;font-size:15px}
+#rw>div{gap:4px;padding:5px 6px}#rw button{padding:3px 8px;min-width:40px}#rw #rwprev,#rw #rwnext{font-size:24px}#rwt{font-size:14px}#game.rw #top{min-height:60px}#game.rw #news{background:#ffda57;color:#281f37;font-weight:700}#game.rw .lot.arrival,#game.rw .reg.arrival{outline:3px solid #ffb000;box-shadow:0 0 14px #ffed68}
 </style><section id="game" hidden><header id="top"></header><div id="opps"></div><div id="mid"><div id="strip"><div id="piles"></div><div id="news" role="status"></div></div><div id="mine"></div></div><footer id="foot"><div id="bar"></div><div id="hand"></div></footer></section>
-<div id="rw" hidden role="dialog" aria-label="Rewind"><div><span id="rwt"></span><button class="b2" id="rwp">Pause</button><button id="rwx">Close</button></div></div><div id="air" aria-hidden="true"></div><div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="toast" hidden></div><div id="turn" hidden role="status"></div><div id="clock" hidden></div><div id="low" hidden aria-hidden="true"><i></i></div>
+<div id="rw" hidden role="dialog" aria-label="Replay"><div><span id="rwt"></span><button class="b2" aria-label="Previous move" id="rwprev">‹</button><button class="b2" id="rwp">Pause</button><button class="b2" aria-label="Next move" id="rwnext">›</button><button id="rwx">Close</button></div></div><div id="air" aria-hidden="true"></div><div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="toast" hidden></div><div id="turn" hidden role="status"></div><div id="clock" hidden></div><div id="low" hidden aria-hidden="true"><i></i></div>
 <script>
 {
 // ===== Rules engine. The host runs it; everyone else only sends moves. =====
@@ -514,8 +515,8 @@ function act(s,pid,a){
  if(a.t=='reply'&&need=='discard'&&a.discard){const k=d.filter(m=>m[1]=='h'+pid&&m[3]=='u').length;if(k)l.unshift([pid,'throws away '+k+' card'+(k>1?'s':'')])}
  if(a.t=='reply'&&need=='pick'&&a.pick){const f=d.find(m=>m[3]=='h'+pid);if(f)l.unshift([pid,'takes a card from '+P_(s,f[1].slice(1)).name])}
  if(next&&!s.win&&drew[q.id])l.push([q.id,'draws '+drew[q.id]]);
- if(d.length||l.length)(s.un=s.un||[]).push({tn,p:pid,turn,left,round,event,l,d});
- s.un=(s.un||[]).filter(x=>x.tn>(s.tn|0)-s.players.length); // one lap: everyone's latest turn
+ if(next||d.length||l.length)(s.un=s.un||[]).push({tn,p:pid,turn,left,round,event,l,d});
+ s.un=(s.un||[]).filter(x=>x.round>=s.round-1); // previous complete round plus the final round
 }
 function undo(v,x){ // the table as it was before step x
  const o={...v,turn:x.turn,left:x.left,round:x.round,event:x.event,pend:null,disc:[...v.disc],players:v.players.map(p=>({...p,hand:[...p.hand],bank:[...p.bank],mkt:{...p.mkt},reg:Object.fromEntries(Object.entries(p.reg).map(([r,l])=>[r,[...l]]))}))};
@@ -997,7 +998,7 @@ function sheet(){
   if(info=='rules')h=RULES(V.rule)+close;
   if(info=='log')h=`<h2>History</h2><div id="log">${[...V.log].reverse().map(l=>`<p>${line(l)}</p>`).join('')}</div>${close}`;
   if(info=='menu')h=`<h2>Menu</h2><h3>Speed</h3><div class="pace">${Object.keys(PACES).map(k=>`<button class="b2" data-pace="${k}" aria-pressed="${k==pace}">${PACES[k][0]}</button>`).join('')}</div>${NET.host?'<p class="sm">You are the host, so this also sets how fast bots play.</p>':''}<button class="teal" data-do="rules">How to play</button>${FB.all().length?`<button class="b2" data-do="fblist">Feedback (${FB.all().length})</button>`:''}<button data-do="quit">Leave game</button>${close}${VTXT}`;
-  if(info=='win'){const a=[...V.players].sort((a,b)=>(b.id==V.win)-(a.id==V.win)||score(V,b)-score(V,a));h=`<h2>${V.win==V.you?'🏆 Sapu habis! You win!':esc(a[0].name)+' wins! 🏆'}</h2>${a.map(x=>{const won=x.id==V.win,none=!won&&!Object.values(x.reg).flat().length;return`<div class="seat${won?' king':none?' lose':''}"><span class="avw">${won?CROWN:''}<span class="av">${head(x)}</span></span><b>${esc(x.name)}</b><span class="st">${badge(x)}</span></div>`}).join('')}${NET.host?'<button data-do="again">Play again</button>':''}${matchNotes(V)}${RW.can()?'<button class="link" data-do="rewind" >\u23EA Tap here or outside this box to rewind the last round</button>':''}${NET.host?setBox():'<p>The host can start another game.</p>'}<button class="b2" data-do="fb">Leave feedback</button><button class="b2" data-do="quit">Leave</button>`}
+  if(info=='win'){const a=[...V.players].sort((a,b)=>(b.id==V.win)-(a.id==V.win)||score(V,b)-score(V,a));h=`<h2>${V.win==V.you?'🏆 Sapu habis! You win!':esc(a[0].name)+' wins! 🏆'}</h2>${a.map(x=>{const won=x.id==V.win,none=!won&&!Object.values(x.reg).flat().length;return`<div class="seat${won?' king':none?' lose':''}"><span class="avw">${won?CROWN:''}<span class="av">${head(x)}</span></span><b>${esc(x.name)}</b><span class="st">${badge(x)}</span></div>`}).join('')}${NET.host?'<button data-do="again">Play again</button>':''}${matchNotes(V)}${RW.can()?'<button class="link" data-do="rewind" >\u23EA Replay the finish</button>':''}${NET.host?setBox():'<p>The host can start another game.</p>'}<button class="b2" data-do="fb">Leave feedback</button><button class="b2" data-do="quit">Leave</button>`}
   if(info.opp){const o=P_(V,info.opp),own=o===p,pl=Object.values(o.reg).flat();h=`<div class="row"><span class="av">${head(o)}</span><h2 style="flex:1">${own?'Your table':esc(o.name)}</h2><span class="st">${badge(o)}</span></div>${own?'':`<div class="row">${backs(o.hc)}<span>${o.hc} card${o.hc==1?'':'s'} in hand, face down</span></div>`}${o.bank.length?`<div class="pgs">${group('',`RM${sum(o.bank)}`,'',[...o.bank].sort((a,b)=>b.v-a.v).map(c=>card(c,`data-see="${c.id}"`)).join(''))}</div>`:'<p>Bank is empty.</p>'}${pl.length?byReg(o,pl,c=>card(c,`data-see="${c.id}"`)):'<p>No places yet.</p>'}${NET.host&&!o.bot&&!own?`<button class="b2" data-do="sub">${o.off?'Give the seat back':'Let a bot play for them'}</button>`:''}${close}`}
   if(info.see){const c=V.players.flatMap(assets).find(c=>c.id==info.see);if(!c){info=null;return sheet()}const own=whereReg(p,c.id);h=`<div class="big">${card(c)}<div><h2>${cardName(c)}</h2><p>${desc(c)}</p></div></div>${own&&c.t=='wild'&&cur(V)===p&&!V.pend&&room(p,c).some(r=>r!=own)?`<h3>Move for free to</h3><div class="opts">${room(p,c).filter(r=>r!=own).map(r=>`<button class="teal" data-act='${JSON.stringify({t:'move',id:c.id,r})}'>${REG[r].n} (${p.reg[r].length}/${REG[r].size})</button>`).join('')}</div>`:''}${close}`}
  }else if(sel.k=='w'){
@@ -1137,7 +1138,7 @@ async function relay(code,mine,onmsg){
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
-const BUILD=2026122406;
+const BUILD=2026122407;
 const VER=6,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
@@ -1207,20 +1208,41 @@ const addBot=()=>{const used=NET.seats.map(s=>s.ava),a=[1,2,3,0,5,6,4].find(i=>!
 // ===== Rewind: from the winner screen, the last lap of turns is undone on the real table, newest move first. Each player watches on their own screen =====
 const RW={on:false,full:null,v:null,x:null,i:0,t:0,run:false,
  can(){return!!(V&&V.win&&Array.isArray(V.un)&&V.un.length)},
- start(){if(!this.on){if(!this.can())return;this.full=V}this.on=true;this.i=this.full.un.length;this.x=null;info=sel=null;$('veil').hidden=true;$('rw').hidden=false;$('game').classList.add('rw');this.v=V=this.full;this.run=true;render();this.wait(900)},
+ start(){
+  if(!this.on){if(!this.can())return;this.full=V}
+  const moves=this.full.un;this.frames=[this.full];
+  for(let i=moves.length-1;i>=0;i--)this.frames.unshift(undo(this.frames[0],moves[i]));
+  this.on=true;this.run=true;info=sel=null;$('veil').hidden=true;$('rw').hidden=false;$('game').classList.add('rw');
+  this.seek(0);this.wait(900)
+ },
  wait(ms){clearTimeout(this.t);this.t=setTimeout(()=>this.step(),S_(ms))},
- step(){if(!this.on||!this.run)return;if(!this.i){this.run=false;this.x=null;render();return}
-  const x=this.x=this.full.un[--this.i],o=document.querySelector(`.opp[data-opp="${x.p}"]`),O=$('opps');if(o)O.scrollLeft+=o.getBoundingClientRect().left-O.getBoundingClientRect().left-(O.clientWidth-o.offsetWidth)/2;const was=spots();this.v=V=undo(V,x);render();try{this.fly(x,was)}catch(e){console.error(e)}
-  this.wait(1300+Math.min(x.d.length,8)*100+Math.max(0,x.l.length-1)*400)},
- // the same cards travel back the way they came
- fly(x,was){if(calm.matches||document.hidden)return;const now=spots(),me_=V.you,at=(m,w,id)=>w=='d'?m.deck:w=='u'?m.used:w.slice(1)!=me_?m['@'+w.slice(1)]:w[0]=='b'?m.bank:m[id],kind=w=>w=='d'||w=='u'?0:w.slice(1)!=me_?'seat':w[0]=='b'?'bank':0;let n=0;
-  for(const[c,fr,,to]of x.d){if(n>7)break;if(fr[0]=='m'||to[0]=='m'||fr==to&&fr.slice(1)!=me_)continue;const shut=w=>w=='d'||w[0]=='h'&&w.slice(1)!=me_,b=at(now,fr,c.id),own=!kind(fr)&&fr!='d'&&fr!='u';
-   fly(at(was,to,c.id),b,shut(fr)&&shut(to)?'':card(c),S_(130)*n++,{from:kind(to),to:kind(fr),hide:own&&b?b.e:null,pile:!own})}},
- say(){const x=this.x;return x?x.l.map(([p,t])=>line({p,txt:t})).join('<br>')||`<b>${esc(P_(V,x.p).name)}</b> ends the turn`:this.i?'Rewinding...':'This is how the last round began.'},
- bar(){const n=this.full.un.length;$('rwt').textContent=this.i?`\u23EA Rewind ${n-this.i} of ${n}`:'\u23EA Back at the start';$('rwp').textContent=this.run?'Pause':this.i?'Play':'Again'},
+ step(){if(!this.on||!this.run)return;this.seek(this.i+1,true);
+  if(this.run)this.wait(1750+Math.min(this.x.d.length,8)*120+Math.max(0,this.x.l.length-1)*600)},
+ seek(index,animate=false){
+  clearTimeout(this.t);const was=spots(),n=this.frames.length-1;
+  this.i=Math.max(0,Math.min(n,index));if(this.i===n)this.run=false;
+  const x=this.x=this.full.un[this.i-1]||null;
+  this.v=V=this.frames[this.i];render();$('mid').scrollTop=0;
+  if(!x)return;
+  const moved=new Set(x.d.filter(m=>m[3][0]=='r').map(m=>m[0].id));
+  document.querySelectorAll('[data-prop],#mine [data-see]').forEach(el=>{if(moved.has(el.dataset.prop||el.dataset.see))el.closest('.lot,.reg')?.classList.add('arrival')});
+  if(animate)try{this.fly(x,was)}catch(e){console.error(e)}
+ },
+ fly(x,was){if(calm.matches||document.hidden)return;
+  const now=spots(),me_=V.you,at=(m,w,id)=>w=='d'?m.deck:w=='u'?m.used:w[0]=='r'?m[id]:w.slice(1)!=me_?m['@'+w.slice(1)]:w[0]=='b'?m.bank:m[id],kind=w=>w=='d'||w=='u'||w[0]=='r'?0:w.slice(1)!=me_?'seat':w[0]=='b'?'bank':0;let n=0;
+  for(const[c,fr,,to]of x.d){if(n>7)break;if(fr[0]=='m'||to[0]=='m')continue;
+   const shut=w=>w=='d'||w[0]=='h'&&w.slice(1)!=me_,b=at(now,to,c.id),own=!kind(to)&&to!='d'&&to!='u';
+   fly(at(was,fr,c.id),b,shut(fr)&&shut(to)?'':card(c),S_(100)*n++,{from:kind(fr),to:kind(to),hide:own&&b?b.e:null,pile:!own})}},
+ say(){const x=this.x;return x?x.l.map(([p,t])=>line({p,txt:t})).join('<br>')||('<b>'+esc(P_(V,x.p).name)+'</b> ends the turn'):'Start of replay'},
+ bar(){const n=this.frames.length-1;$('rwt').textContent='Round '+(this.x?.round||V.round)+' · '+this.i+'/'+n;
+  $('rwprev').disabled=!this.i;$('rwnext').disabled=this.i===n;
+  $('rwp').textContent=this.run?'Pause':this.i===n?'Again':'Play'},
  // keep=false: a new game has arrived, so leave the table to it
- stop(keep=true){if(!this.on)return;this.on=this.run=false;clearTimeout(this.t);$('rw').hidden=true;$('game').classList.remove('rw');if(keep){V=prev=this.full;info='win';render()}this.full=this.v=this.x=null}};
-$('rwx').onclick=()=>RW.stop();$('rwp').onclick=()=>{if(!RW.i&&!RW.run)return RW.start();RW.run=!RW.run;clearTimeout(RW.t);RW.bar();if(RW.run)RW.step()};
+ stop(keep=true){if(!this.on)return;this.on=this.run=false;clearTimeout(this.t);$('rw').hidden=true;$('game').classList.remove('rw');if(keep){V=prev=this.full;info='win';render()}this.frames=null;this.full=this.v=this.x=null}};
+$('rwx').onclick=()=>RW.stop();
+$('rwprev').onclick=()=>{RW.run=false;RW.seek(RW.i-1)};
+$('rwnext').onclick=()=>{RW.run=false;RW.seek(RW.i+1)};
+$('rwp').onclick=()=>{if(RW.i===RW.frames.length-1)return RW.start();RW.run=!RW.run;clearTimeout(RW.t);RW.bar();if(RW.run)RW.step()};
 addEventListener('keydown',e=>{if(RW.on&&e.key=='Escape'){e.stopPropagation();RW.stop()}},true);
 
 // ===== Chat: rooms only. The host passes messages on, so everyone sees them in the same order =====
