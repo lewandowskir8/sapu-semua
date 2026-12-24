@@ -1594,7 +1594,7 @@ async function relay(code,mine,onmsg){
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
-const BUILD=2026122433;
+const BUILD=2026122434;
 const VER=7,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
