@@ -81,7 +81,7 @@ html.night{color-scheme:dark;--paper:#242441;--field:#14162d;--label:#fff6e1;--r
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.go button:hover,.avs button:hover{transform:translateY(-3px);filter:brightness(1.09)}}
 @media(prefers-reduced-motion:reduce){.avs button{transition:none}}
 #menu h1{font-weight:900}#menu h3{font-weight:800}
-#menu #how{background:var(--field);border-color:var(--rim)}
+#menu #how{display:block;margin:0 auto 12px;background:#ffda49;color:#261834;border:2px solid var(--edge);border-radius:28px;box-shadow:0 4px var(--edge);font-weight:900;padding:6px 26px;position:relative}
 #menu #nick{background:var(--field)}
 #game:not(.rw) #news{border:1px solid #ffffff33}
 #home .hero img{background:#ffce49}
@@ -95,11 +95,11 @@ html.night{color-scheme:dark;--paper:#242441;--field:#14162d;--label:#fff6e1;--r
 #menu .go{align-items:start}
 @media(min-width:641px){#menu .go{align-items:stretch}#menu .go>div:first-child{align-content:center}}
 </style><main id="home">
- <div id="menu"><div class="mast">2–5 PLAYERS<button id="theme"></button></div><div class="hero"><img alt="" src="img/klcc.webp"><img alt="" src="img/sapu.webp"><h1>Sapu Semua!<svg aria-hidden="true" viewBox="0 0 200 22" style="width:64%;position:absolute;left:7%;top:87%;overflow:visible"><g stroke="#281a40" stroke-width="3" stroke-linejoin="round"><path fill="#ffc947" d="M6 3Q18 11 38 7L41 17Q22 23 0 17L9 15L4 13L12 12Z"/><path fill="#ff934a" d="M39 9L196 1Q201 4 196 7L39 15Z"/><path fill="#4cd9bf" d="M33 6L43 6L44 17L34 18Z"/></g></svg><small>Beta</small></h1><p>Collect places. Charge tolls. Sapu semua!</p></div>
+ <div id="menu"><div class="mast">2–5 PLAYERS<button id="theme"></button></div><div class="hero"><img alt="" src="img/klcc.webp"><img alt="" src="img/sapu.webp"><h1>Sapu Semua!<svg aria-hidden="true" viewBox="0 0 200 22" style="width:64%;position:absolute;left:7%;top:87%;overflow:visible"><g stroke="#281a40" stroke-width="3" stroke-linejoin="round"><path fill="#ffc947" d="M6 3Q18 11 38 7L41 17Q22 23 0 17L9 15L4 13L12 12Z"/><path fill="#ff934a" d="M39 9L196 1Q201 4 196 7L39 15Z"/><path fill="#4cd9bf" d="M33 6L43 6L44 17L34 18Z"/></g></svg><small>Beta</small></h1><button id="how" class="b2">How to play</button><p>Collect places. Charge tolls. Sapu semua!</p></div>
   <div class="who"><div class="avs" id="avs"></div><input type="file" id="ownfile" accept="image/*" hidden><input id="nick" maxlength="14" placeholder="Your nickname" aria-label="Your nickname" autocomplete="off"></div>
   <div class="go">
    <div><h3>Play with friends</h3><button id="host">Host a room</button><button id="openJoin" aria-expanded="false" aria-controls="joinRow">Join a room</button><div class="row" id="joinRow" hidden><input id="code" maxlength="5" placeholder="Room code" aria-label="Room code" autocomplete="off" style="text-transform:uppercase"><button id="join" class="teal">Join</button></div><p class="sm" id="netmsg" role="status"></p><button id="upd" class="teal" hidden>Refresh the game</button></div>
-   <div><h3>Play against bots</h3><label>Choose how many bots to face</label><div class="row" id="solo"></div><details><summary>Game settings</summary><div id="ruleHome"></div></details><button id="resume" class="teal" hidden>Resume last game</button><button id="how" class="b2">How to play</button></div>
+   <div><h3>Play against bots</h3><label>Choose how many bots to face</label><div class="row" id="solo"></div><details><summary>Game settings</summary><div id="ruleHome"></div></details><button id="resume" class="teal" hidden>Resume last game</button></div>
   </div><button id="fbHome" class="b2" hidden></button><p class="ver" id="verHome"></p></div>
 </main>
 <script>
@@ -1193,7 +1193,7 @@ async function relay(code,mine,onmsg){
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
-const BUILD=2026122408;
+const BUILD=2026122409;
 const VER=6,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
