@@ -49,3 +49,12 @@ Optional round events: school holidays (+RM2 toll), flood (no toll), durian seas
 - Vote privately. A tie gives tied suspects a defence and one runoff; a second tie eliminates nobody. Caught players spectate.
 - Detectives win when all impostors are caught. Impostors win when their remaining number matches/exceeds detectives. No last-chance guess.
 - Full-screen team victory, revealed word/roles, awards and session scoreboard. The host can start another case.
+
+## Betul Ke? — Phase 1 preview (Classic)
+2–12 players; host creates a room, shares the six-letter code, and starts after guests are ready. Solo Practice and Quick Play run locally without a relay. Quick Play starts a default solo match (not public matchmaking). Classic settings: 10/15/20/30 questions, 10/15/20/30 seconds, mixed/easy/medium/hard, category filter, speed bonus toggle. Insufficient question pools must be expanded before starting.
+
+- Host chooses a unique randomized sequence and shuffles options; matches target about 40% Malaysian questions when available. Replay prioritizes unused questions. There is a short get-ready countdown before opening answers.
+- Lock one answer per question. Host determines deadline and receipt time. Only answer count and your own selection are visible before reveal. Correct score = 500 + rounded speed bonus up to 500; speed disabled = 1,000. Incorrect/timeout = zero and resets streak. At 3/5/10 consecutive correct, add 100/250/500 once per streak.
+- Reveal explanation, individual answers/points and standings; advance automatically after 6.5 seconds or by host action. Highest score wins; tied scores share rank and victory. Final stats include accuracy, best streak and mean submitted-answer response time. Review missed questions and replay. Local personal bests are grouped by settings.
+- Host authority and relay encryption are casual-game protections, not anti-cheat guarantees. Question answers exist in downloadable client files; do not use for high-stakes competition. Refresh resume is scoped to the same tab/session for six hours. An unavailable host pauses clients; automatic host migration is not supported by the current relay design.
+- Preview: 91 starter questions (38 Malaysian), all 15 categories represented; source/calc references are in the bank. Selected category combinations can have limited depth. The 500-question release bank, bots, Survival, discussion/chat, power-ups, awards, Speedrun, Team Battle, Daily Challenge and additional question types remain pending.
