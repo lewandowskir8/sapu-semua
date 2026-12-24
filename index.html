@@ -453,6 +453,10 @@ html:not(.night) #game #top .b2{background:#28203e;color:white}
 html:not(.night) #game #foot{background:linear-gradient(transparent,#04abac66)}
 html:not(.night) #game #foot #bar [data-do=end]{background:#ffd44a;color:#28203e;box-shadow:0 3px #28203e}
 html:not(.night) #game:not(.rw) #strip #news{border-left-color:#d82f4c;border-radius:12px}
+.swapBrief{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.swapBrief>div{display:grid;gap:3px;padding:10px;background:var(--field);border:1px solid var(--rim);border-radius:12px;overflow-wrap:anywhere}
+.swapBrief small{font-weight:900;text-transform:uppercase}
+.swapBrief span{font-size:13px}
 </style><section id="game" hidden><div class="slip" aria-hidden="true"><strong>KEDAI MAMAK<br>SAPU SEMUA</strong><span>Teh Tarik<b>RM2.00</b></span><span>Roti Canai<b>RM20.00</b></span><span>TOTAL<b>RM22.00</b></span></div><header id="top"></header><div id="opps"></div><div id="mid"><div id="strip"><div id="piles"></div><div id="news" role="status"></div></div><div id="mine"></div></div><footer id="foot"><div id="bar"></div><div id="hand"></div></footer></section>
 <div id="rw" hidden role="dialog" aria-label="Replay"><div><span id="rwt"></span><button class="b2" aria-label="Previous move" id="rwprev">‹</button><button class="b2" id="rwp">Pause</button><button class="b2" aria-label="Next move" id="rwnext">›</button><button id="rwx">Close</button></div></div><div id="air" aria-hidden="true"></div><div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="toast" hidden></div><div id="turn" hidden role="status"></div><div id="clock" hidden></div><div id="low" hidden aria-hidden="true"><i></i></div>
 <script>
@@ -1119,13 +1123,26 @@ function afterSwap(o, id, p, mine) {
   if (y) gain(a, y);
   return { them: a, me: b, x, y };
 }
-const tbl=(was,now,title)=>{const L=Object.keys(REG).filter(r=>was.reg[r].length||now.reg[r].length),sa=score(V,was),sb=score(V,now),u=V.rule.k=='stars'?'★ ':'✓ ';
- return`<div class="lt"><h3><span>${title}</span><span>${u}${sa}${sa==sb?'':` → ${sb}`}</span></h3>${L.map(r=>{const a=activeCount(was,r),b=activeCount(now,r),ch=was.reg[r].length!=now.reg[r].length||was.reg[r].some(c=>!now.reg[r].includes(c));
-  return`<div class="${ch?'ch':''}"><em style="background:${REG[r].c}">${REG[r].n}</em><span>${now.reg[r].map(cardName).map(esc).join(', ')||'Nothing left'}</span><b>${a==b?'':a+' → '}${b}/${REG[r].size}${full(now,r)?' ★':''}</b></div>`}).join('')||'<p>No places left.</p>'}</div>`};
+function swapBrief(o,t,initiator){
+ const n=esc(o.name),goal=V.rule.n;
+ const wins=score(V,t.them)>=goal&&(!initiator||score(V,t.me)<goal);
+ const finished=Object.keys(REG).find(r=>!full(o,r)&&full(t.them,r));
+ const warning=wins?n+' would win!':finished?n+' completes '+REG[finished].n+'!':'';
+ const item=(label,c,owner)=>{
+  const r=whereReg(owner,c.id);
+  return `<div><small>${label}</small><b>${esc(cardName(c))}</b><span>${REG[r].n} ${count(owner,r)}</span></div>`;
+ };
+ return `<h3>Swap with ${n}</h3><div class="swapBrief">${item('You give',t.y,t.them)}${item('You get',t.x,t.me)}</div>${warning?'<p class="wrn hot">'+warning+'</p>':''}`;
+}
 // the choice screen when someone comes for you: what you lose, what it does for them, then give it up or say Tak Nak!
 function attack(p,src,no){
+ if(V.pend.k==='swap'){
+  const {card,mine}=V.pend.d;
+  return swapBrief(src,afterSwap(src,mine,p,card),false)+
+   `<div class="ask"><button class="teal" data-do="nope" ${no?'':'disabled'}>${no?'Tak Nak!':'No Tak Nak! card'}</button><button data-do="ok">Accept</button></div>`;
+ }
  const k=V.pend.k,d=V.pend.d,x=stake(V,p),N=V.rule.n,name=esc(src.name),unit=V.rule.k=='stars'?'★ ':'✓ ',L=x.lose,step=(a,b,u='')=>`${u}${a}${a==b?'':` <i>to</i> ${u}${b}`}`;
- const big=Math.max(0,...p.bank.map(b=>b.v)),T={rempit:[`${name} wants your ${esc(cardName(L[0]||{t:'wild'}))}`,'Give it'],swap:[`${name} wants to trade`,'Take the trade'],gajah:[`${name}'s Gajah is about to sit`,'Let it sit'],sapu:[`${name} wants all of ${d.r?REG[d.r].n:''}`,'Give it all'],
+ const big=Math.max(0,...p.bank.map(b=>b.v)),T={rempit:[`${name} wants your ${esc(cardName(L[0]||{t:'wild'}))}`,'Give it'],gajah:[`${name}'s Gajah is about to sit`,'Let it sit'],sapu:[`${name} wants all of ${d.r?REG[d.r].n:''}`,'Give it all'],
   monyet:[`${name}'s Monyet wants your RM${big}`,`Give RM${big}`],bawang:[`${name} wants to see your hand`,'Show my hand']}[k];
  const cards=l=>`<div class="grid">${l.map(c=>card(c)).join('')}</div>`,left=N-x.them[1];
  const row=(o,q)=>`<div class="sr${q.done?' dn':q.broke?' br':''}"><span class="av">${head(o)}</span><span class="sn"><b>${o===p?'You':esc(o.name)}</b> <em style="background:${REG[q.r].c}">${REG[q.r].n}</em></span><span class="sv">${step(q.was+'/'+q.size,q.now+'/'+q.size)}</span></div>`;
@@ -1133,7 +1150,7 @@ function attack(p,src,no){
  const fin=x.rows.find(q=>q.done&&q.who==src.id),brk=x.rows.find(q=>q.broke&&q.who==p.id),goal=V.rule.k=='stars'?`star${left==1?'':'s'}`:`region${left==1?'':'s'}`;
  const warn=left<=0?`${name} wins the game with this!`:[fin&&k!='sapu'?`This finishes ${REG[fin.r].n} for ${name}.`:'',brk&&k!='sapu'?`Your ${REG[brk.r].n} will be broken${p.mkt[brk.r]?', and its Pasar Malam goes too':''}.`:'',`${name} ${x.them[0]==x.them[1]?'needs':'will need'} ${left} more ${goal} to win.`].filter(Boolean).join(' ');
  const note=k=='bawang'?'Then they take one card. ':k=='monyet'?'It is your biggest card. ':'';
- return`<div class="atk"><span class="ap">${pic({k})}</span><div><small>${ACT[k][0]}</small><h2>${T[0]}</h2></div></div><p class="wrn${left<=0||fin?' hot':''}">${note}${warn}</p>${L.length?`<div class="lg"><div><h3>${x.get.length?'You give':'You lose'}</h3>${cards(L)}</div>${x.get.length?`<div><h3>You get</h3>${cards(x.get)}</div>`:''}</div>`:''}${k=='swap'?(()=>{const t=afterSwap(p,d.card,src,d.mine);return tbl(src,t.me,name+' after the trade')+tbl(p,t.them,'You after the trade')})():`<div class="stk">${x.rows.map(q=>row(q.who==p.id?p:src,q)).join('')}${st(src,x.them)}${x.me[0]!=x.me[1]?st(p,x.me):''}</div>`}<div class="ask"><button class="teal" data-do="nope" ${no?'':'disabled'}>${no?'Tak Nak!':'No Tak Nak! card'}</button><button data-do="ok">${T[1]}</button></div>`}
+ return`<div class="atk"><span class="ap">${pic({k})}</span><div><small>${ACT[k][0]}</small><h2>${T[0]}</h2></div></div><p class="wrn${left<=0||fin?' hot':''}">${note}${warn}</p>${L.length?`<div class="lg"><div><h3>${x.get.length?'You give':'You lose'}</h3>${cards(L)}</div>${x.get.length?`<div><h3>You get</h3>${cards(x.get)}</div>`:''}</div>`:''}<div class="stk">${x.rows.map(q=>row(q.who==p.id?p:src,q)).join('')}${st(src,x.them)}${x.me[0]!=x.me[1]?st(p,x.me):''}</div><div class="ask"><button class="teal" data-do="nope" ${no?'':'disabled'}>${no?'Tak Nak!':'No Tak Nak! card'}</button><button data-do="ok">${T[1]}</button></div>`}
 // a short banner and tone when the turn passes on: bright for you, small and soft for the others
 let turnAt='',turnT=0,turnW=0;
 function turnPop(before){const k=V.win?'':V.round+':'+V.turn;if(k==turnAt)return;turnAt=k;clearTimeout(turnW);document.title='Sapu Semua';if(!k){$('turn').hidden=true;return}
@@ -1270,7 +1287,7 @@ function sheet(){
    if(['cash','act'].includes(c.t)&&!sel.card)b+=opt(`Bank RM${c.v}`,{t:'bank',id:c.id},c.t=='cash'?'':'b2');
   }
   else if(!V.win)b+=`<p class="why">${cur(V)!==p?`It is ${esc(cur(V).name)}'s turn.`:V.pend?'Waiting for a reply.':'No moves left.'}</p>`;
-  h=`<div class="big">${card(c)}<div><h2>${cardName(c)}</h2><p>${desc(c)}</p></div></div>${b}${close}`;
+  h=c.k==="swap"&&mine&&legal(V,p,c)?b+close:`<div class="big">${card(c)}<div><h2>${cardName(c)}</h2><p>${desc(c)}</p></div></div>${b}${close}`;
  }
  if(sel&&sel.k=='w'&&V.clock!=null)h=`<p class="why"><b class="sec"></b></p>`+h;
  X.innerHTML=h;secs();X.scrollTop=top;
@@ -1279,12 +1296,15 @@ function sheet(){
 const count=(p,r)=>`${activeCount(p,r)}/${REG[r].size}`;
 const group=(r,num,note,cards,cls='')=>`<div class="pg ${cls}"><h3 style="background:${r?REG[r].c:'#0b7f80'}"><span>${r?REG[r].n:'Bank'}</span><span class="num">${frac(num)}</span></h3>${note?`<p>${note}</p>`:''}<div class="grid">${cards}</div></div>`;
 const byReg=(x,cs,f)=>`<div class="pgs">${Object.keys(REG).filter(r=>cs.some(c=>x.reg[r].includes(c))).map(r=>group(r,count(x,r)+(full(x,r)?' ★':'')+spareLabel(x,r),`${ladder(x,r)}${x.id!=V.you?` You have ${count(my(),r)}.`:''}`,cs.filter(c=>x.reg[r].includes(c)).map(f).join(''))).join('')}</div>`;
-// Kelentong, after the first pick: choose what to give, then see both tables before the trade goes out
 function trade(p,c){
- const o=P_(V,sel.to),t=afterSwap(o,sel.card,p,sel.mine),n=esc(o.name),back='<button class="b2" data-do="back">Back</button>';
- if(!sel.mine)return`<h3>You take ${esc(cardName(t.x))}</h3>${tbl(o,t.them,`${n} will have left`)}<h3>Now pick one of yours to give</h3>${byReg(p,Object.keys(REG).filter(r=>!full(p,r)).flatMap(r=>p.reg[r]),m=>card(m,`data-mine="${m.id}"`))}${back}`;
- const fin=Object.keys(REG).find(r=>!full(o,r)&&full(t.them,r)),win=score(V,t.them)>=V.rule.n&&score(V,t.me)<V.rule.n,w=[t.x,t.y].some(x=>x.t=='wild');
- return`<h3>You take ${esc(cardName(t.x))}, you give ${esc(cardName(t.y))}</h3>${win?`<p class="wrn hot">${n} wins the game with this trade!</p>`:fin?`<p class="wrn hot">This finishes ${REG[fin].n} for ${n}.</p>`:''}${tbl(o,t.them,`${n} after the trade`)}${tbl(p,t.me,'You after the trade')}${w?'<p class="why">A traded Wildcard lands where it helps most. Its new owner can move it for free.</p>':''}<button data-act='${JSON.stringify({t:'play',id:c.id,to:o.id,card:sel.card,mine:sel.mine})}'>Trade</button>${back}`;
+ const o=P_(V,sel.to),back='<button class="b2" data-do="back">Back</button>';
+ if(!sel.mine){
+  const take=assets(o).find(x=>x.id===sel.card);
+  const choices=Object.keys(REG).filter(r=>!full(p,r)).flatMap(r=>p.reg[r]);
+  return `<h3>Get ${esc(cardName(take))} from ${esc(o.name)}</h3><p>Pick one to give</p>${byReg(p,choices,m=>card(m,`data-mine="${m.id}"`))}${back}`;
+ }
+ const action={t:'play',id:c.id,to:o.id,card:sel.card,mine:sel.mine};
+ return swapBrief(o,afterSwap(o,sel.card,p,sel.mine),true)+`<div class="ask">${back}<button data-act='${JSON.stringify(action)}'>Swap</button></div>`;
 }
 function bankStacks(bank){
  const groups=new Map();
@@ -1458,7 +1478,7 @@ async function relay(code,mine,onmsg){
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
-const BUILD=2026122419;
+const BUILD=2026122420;
 const VER=7,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
