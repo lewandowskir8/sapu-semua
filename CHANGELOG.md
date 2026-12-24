@@ -1,5 +1,8 @@
 # Changelog
 
+## 24 Dec 2026 — Betul Ke? 500-question release
+- **2026122434** — Expanded the Classic quiz from 91 to 500 questions across all 15 approved categories (200 Malaysian, 300 international; 250 easy, 175 medium, 75 hard). Replaced 33 specialist or overly niche questions with more approachable trivia; added source/calc references, familiar Malaysian culture and pop culture. Preserved room protocol, replay, scoring and other games. Added bank count/balance and shuffled-answer regression checks.
+
 ## 24 Dec 2026 — Betul Ke? personalized results
 - **2026122433** — Rotate 25 user-selected Malaysian end-game jokes across winner, defeat, close-defeat and draw states. Only sole winners get confetti and victory animation; solo practice has neutral results. Retain leaderboard/review and replay. Ten engine scenarios and guest join regression pass; no question or networking changes.
 

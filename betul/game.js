@@ -26,7 +26,7 @@ function entry(){
  '<div class="bq-join"><input id="bqCode" maxlength="6" aria-label="Room code" placeholder="6-letter code" value="'+esc(codeOK(room)?room:codeOK(invite)?invite:'')+'" style="text-transform:uppercase">'+button('join','Join Room')+'</div>'+
  button('practice','Solo Practice','wide')+
  '<details><summary>How to Play</summary><p>Choose an answer before time runs out. Correct answers earn points, with more for faster answers. Build streaks for bonus points. Highest score wins!</p><p>For multiplayer, create a room, share its code and keep the host tab open. Quick Play is an instant offline game.</p></details>'+
- '<p class="bq-muted">Classic · '+bank.length+' starter questions · 2–12 players</p>');
+ '<p class="bq-muted">Classic · '+bank.length+' questions · 2–12 players</p>');
 }
 function getName(){
  const name=E.clean($('bqName')?.value);if(!name){notice('Nickname dulu, boss.');return false}
