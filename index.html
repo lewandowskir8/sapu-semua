@@ -789,7 +789,7 @@ function reply(s,p,a){
   const ids=[...new Set(Array.isArray(a.pay)?a.pay:[])],all=assets(p),pay=all.filter(c=>ids.includes(c.id));
   if(sum(pay)<w.due&&pay.length<all.length)return'Not enough yet';
   const to=P_(s,s.pend.src);for(const c of wildLast(pay))gain(to,pull(p.bank,c.id)||pullReg(p,c.id));
-  delete s.pend.w[p.id];pay.length?say(s,p,'pays '+to.name+' RM'+sum(pay),'cash'):say(s,p,'is broke and pays nothing');
+  delete s.pend.w[p.id];pay.length?say(s,p,'pays '+to.name+' RM'+sum(pay),'cash'):say(s,p,'is pokai and pays nothing');
  }else if(w.need=='ok')settle(s,p);
  else if(w.need=='pick'){const c=pull(P_(s,w.from).hand,a.pick);if(!c)return'Pick a card';p.hand.push(c);delete s.pend.w[p.id]}
  else if(w.need=='discard'){
@@ -1458,7 +1458,7 @@ async function relay(code,mine,onmsg){
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
-const BUILD=2026122418;
+const BUILD=2026122419;
 const VER=7,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
