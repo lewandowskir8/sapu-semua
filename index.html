@@ -185,10 +185,13 @@ html.in #chat{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index
 #game{position:relative;isolation:isolate;grid-template-columns:minmax(0,1fr);--metal:#cecac0;--shine:#fffdf3;--grain:#67441d0a;--sign:#902b25;--trim:#ebba67;--labelbg:#fff7df;--labelink:#4c2921}
 .night #game{--metal:#474446;--shine:#736e66;--grain:#180e1315;--sign:#53262a;--trim:#bc8650;--labelbg:#32252a;--labelink:#fff0d0}
 html body #game,html.night body #game{background:repeating-linear-gradient(0deg,var(--grain) 0 1px,transparent 1px 3px),linear-gradient(106deg,var(--metal),var(--shine) 30%,var(--metal) 53%,var(--shine) 82%,var(--metal));box-shadow:inset 0 0 35px #321b1738}
-#game:before,#game:after{position:absolute;pointer-events:none;z-index:-1;content:""}
+#game:before,#game .slip{position:absolute;pointer-events:none;z-index:-1;content:""}
 #game:before{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%0A%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%3E%3Cstop%20stop-color%3D%22%23823f1c%22%2F%3E%3Cstop%20offset%3D%22.22%22%20stop-color%3D%22%23e29b58%22%2F%3E%3Cstop%20offset%3D%22.75%22%20stop-color%3D%22%23c77936%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23773614%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%3Cellipse%20cx%3D%2280%22%20cy%3D%22108%22%20rx%3D%2268%22%20ry%3D%2239%22%20fill%3D%22%23372019%22%20opacity%3D%22.21%22%2F%3E%0A%3Cellipse%20cx%3D%2274%22%20cy%3D%22102%22%20rx%3D%2267%22%20ry%3D%2239%22%20fill%3D%22%23c1beb0%22%20stroke%3D%22%237b6c60%22%20stroke-width%3D%222%22%2F%3E%0A%3Cellipse%20cx%3D%2274%22%20cy%3D%2298%22%20rx%3D%2267%22%20ry%3D%2238%22%20fill%3D%22%23fff9df%22%20stroke%3D%22%23fff%22%2F%3E%0A%3Cellipse%20cx%3D%2274%22%20cy%3D%2298%22%20rx%3D%2259%22%20ry%3D%2232%22%20fill%3D%22none%22%20stroke%3D%22%23b44530%22%20stroke-width%3D%223%22%2F%3E%0A%3Cellipse%20cx%3D%2278%22%20cy%3D%22103%22%20rx%3D%2243%22%20ry%3D%2220%22%20fill%3D%22%23a69982%22%20opacity%3D%22.6%22%2F%3E%0A%3Cpath%20d%3D%22M107%2054Q151%2025%20143%2067Q138%2088%20107%2089%22%20fill%3D%22none%22%20stroke%3D%22%23828886%22%20stroke-width%3D%2212%22%2F%3E%0A%3Cpath%20d%3D%22M107%2053Q151%2024%20143%2066Q138%2087%20107%2088%22%20fill%3D%22none%22%20stroke%3D%22%23fdfbf2%22%20stroke-width%3D%228%22%2F%3E%0A%3Cpath%20d%3D%22M31%2035L38%20101C39%20124%20108%20124%20109%20101L116%2035Z%22%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%23dddac8%22%20stroke-width%3D%225%22%2F%3E%0A%3Cpath%20d%3D%22M39%2046L45%2099Q66%20114%20101%20101L104%2049M49%2055L53%2093M94%2055L91%2096%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20opacity%3D%22.39%22%20stroke-width%3D%224%22%2F%3E%0A%3Cellipse%20cx%3D%2273%22%20cy%3D%2236%22%20rx%3D%2243%22%20ry%3D%2223%22%20fill%3D%22%23ffde9c%22%20stroke%3D%22%23fffbee%22%20stroke-width%3D%224%22%2F%3E%0A%3Cellipse%20cx%3D%2273%22%20cy%3D%2237%22%20rx%3D%2236%22%20ry%3D%2217%22%20fill%3D%22%23cd7936%22%2F%3E%0A%3Cpath%20d%3D%22M42%2038Q55%2017%2087%2025T97%2044Q95%2029%2070%2031T42%2038%22%20fill%3D%22%23ffe6aa%22%2F%3E%0A%3Cg%20fill%3D%22%23ffdfa0%22%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2243%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2238%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2274%22%20cy%3D%2244%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%2282%22%20cy%3D%2240%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%2247%22%20r%3D%224%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat;width:clamp(90px,12vw,175px);aspect-ratio:1;top:44%;right:2%;transform:translateY(-50%) rotate(9deg);filter:drop-shadow(4px 8px 5px #25100030)}
-#game:after{content:"KEDAI MAMAK\A SAPU SEMUA\A ─────────\A 1  Teh tarik\A 2  Roti canai\A ─────────\A Terima kasih!";white-space:pre;font:700 clamp(11px,1vw,16px)/1.36 monospace;text-align:center;color:#53352d;background:linear-gradient(120deg,#fff9e9,#f2e7d0);border-top:5px solid #a93224;padding:1em;top:45%;left:3%;transform:translateY(-50%) rotate(-11deg);box-shadow:1px 4px 7px #27110933}
-.night #game:before,.night #game:after{filter:brightness(.76)}
+#game .slip{display:grid;gap:.45em;position:absolute;pointer-events:none;z-index:-1;font:700 clamp(10px,.82vw,14px)/1.35 monospace;color:#2a2341;background:linear-gradient(120deg,#fffef9,#fff5de);border-top:5px solid #da304c;padding:.9em;top:45%;left:2%;transform:translateY(-50%) rotate(-9deg);box-shadow:1px 4px 7px #27110933}
+.slip strong{text-align:center;border-bottom:1px dashed;padding-bottom:.45em}
+.slip span{display:flex;justify-content:space-between;gap:1em;white-space:nowrap}
+.slip span:last-child{border-top:1px dashed;padding-top:.45em}
+.night #game:before,.night #game .slip{filter:brightness(.76)}
 #game #top{background:var(--sign);border-bottom:4px solid var(--trim);box-shadow:0 3px 6px #260e1233}
 #game #top:before{content:"KEDAI MAMAK  •  SAPU SEMUA";font:700 16px Archivo,Arial,sans-serif;letter-spacing:.06em;color:#ffe6a8;border:1px solid #ffde9c;border-radius:5px;padding:5px 10px}
 #game #opps .opp{margin-top:0}
@@ -204,7 +207,7 @@ html body #game,html.night body #game{background:repeating-linear-gradient(0deg,
 #game #foot{background:linear-gradient(transparent,#26151542);box-shadow:none}
 #game #foot #bar{background:var(--sign);border-bottom:3px solid var(--trim)}
 #game #foot #bar [data-do=end]{background:#ffe6a8;color:#492320;box-shadow:0 3px #713820}
-@media(max-width:1040px){#game:after{display:none}#game:before{right:9px;top:36%;width:97px}}
+@media(max-width:1040px){#game .slip{display:none}#game:before{right:9px;top:36%;width:97px}}
 @media(max-width:760px){#game #top:before{display:none}#game:before{top:34%;width:78px;right:7px}}
 @media(max-height:699px) and (max-width:1040px){#game:before{display:none}}
 @media(max-height:650px){#game #opps .opp .st{left:0;top:24px}}
@@ -377,7 +380,14 @@ body:has(#veil:not([hidden]),#chat:not([hidden])) #turn{display:none}
 #game #bankp b{color:#116738}
 .night #game #bankp{background:#24243f;color:white}
 .night #game #bankp b{color:#8bf3be}
-</style><section id="game" hidden><header id="top"></header><div id="opps"></div><div id="mid"><div id="strip"><div id="piles"></div><div id="news" role="status"></div></div><div id="mine"></div></div><footer id="foot"><div id="bar"></div><div id="hand"></div></footer></section>
+html:not(.night) #game{--metal:#98e3db;--shine:#e3fff5;--grain:#1468800a;--sign:#7141c5;--trim:#ffd44a;--labelbg:#fff9e9;--labelink:#28203e;box-shadow:inset 0 0 35px #027a8522}
+html:not(.night) #game :is(#top,#foot #bar){background:radial-gradient(#2820521c 1px,transparent 1.5px) 0 0/8px 8px,linear-gradient(110deg,#088994,#00757f)}
+html:not(.night) #game #top:before{background:#d62e4a;border-color:#29203f;color:white;box-shadow:0 2px #29203f}
+html:not(.night) #game #top .b2{background:#28203e;color:white}
+html:not(.night) #game #foot{background:linear-gradient(transparent,#04abac66)}
+html:not(.night) #game #foot #bar [data-do=end]{background:#ffd44a;color:#28203e;box-shadow:0 3px #28203e}
+html:not(.night) #game:not(.rw) #strip #news{border-left-color:#d82f4c;border-radius:12px}
+</style><section id="game" hidden><div class="slip" aria-hidden="true"><strong>KEDAI MAMAK<br>SAPU SEMUA</strong><span>Teh Tarik<b>RM2.00</b></span><span>Roti Canai<b>RM20.00</b></span><span>TOTAL<b>RM22.00</b></span></div><header id="top"></header><div id="opps"></div><div id="mid"><div id="strip"><div id="piles"></div><div id="news" role="status"></div></div><div id="mine"></div></div><footer id="foot"><div id="bar"></div><div id="hand"></div></footer></section>
 <div id="rw" hidden role="dialog" aria-label="Replay"><div><span id="rwt"></span><button class="b2" aria-label="Previous move" id="rwprev">‹</button><button class="b2" id="rwp">Pause</button><button class="b2" aria-label="Next move" id="rwnext">›</button><button id="rwx">Close</button></div></div><div id="air" aria-hidden="true"></div><div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="toast" hidden></div><div id="turn" hidden role="status"></div><div id="clock" hidden></div><div id="low" hidden aria-hidden="true"><i></i></div>
 <script>
 {
@@ -1263,7 +1273,7 @@ async function relay(code,mine,onmsg){
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
-const BUILD=2026122414;
+const BUILD=2026122415;
 const VER=7,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
