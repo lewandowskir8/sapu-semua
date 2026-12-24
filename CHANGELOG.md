@@ -1,3 +1,6 @@
+## 2026-12-25 — Hide Siapa Buat? side project
+- Removed the Siapa Buat? card from the Lepak Lah hub while the standalone project is in development. Build 2026122439. Existing games and protocols unchanged.
+
 ## 2026-12-25 — Siapa Buat? playable beta
 - Enabled the existing Siapa Buat? card to open the standalone GitHub Pages game. Build 2026122438. No changes to existing games or network protocol.
 
