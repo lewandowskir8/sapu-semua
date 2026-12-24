@@ -80,6 +80,54 @@ function view(g,id,online={}){
  const question=active||revealQ?(active?{text:q.text,category:q.category,options:q.options}:q):null;
  return {phase:g.phase,match:g.match,round:g.round,settings:g.settings,host:g.host,solo:g.solo,me:id,players:g.players.map(p=>({...p,connected:online[p.id]!==false})),started:g.started,deadline:g.deadline,question,answered:Object.keys(g.answers).length,mine:g.answers[id]?.option??null,rows:revealQ?g.history.at(-1).rows:null,review:g.phase===phases.GAME_OVER?g.history.filter(h=>!h.rows.find(r=>r.id===id)?.correct).map(h=>({q:h.q,option:h.rows.find(r=>r.id===id)?.option??null})):null};
 }
+// End-game presentation only; scoring and shared ranks remain unchanged.
+const endMessages={
+ "winner": [
+  "Pandai jugak kau ni!",
+  "Otak kau pakai turbo ke?",
+  "Google pun insecure.",
+  "Member lain jadi NPC.",
+  "Satu Malaysia bangga.",
+  "Bukan calang-calang.",
+  "Kau study ke cheat ni?",
+  "Main-main pun menang.",
+  "Confirm budak kelas depan.",
+  "Okay professor, relax."
+ ],
+ "loser": [
+  "Fikir sebelum jawab ❌\nJawab sebelum fikir ✅",
+  "Otak masih buffering.",
+  "Muka confident, jawapan kelaut.",
+  "SPM dulu macam mana?",
+  "Nasib baik bukan exam.",
+  "Banyak potensi, belum unlock.",
+  "Jangan salahkan WiFi.",
+  "Ilmu ada, cuma tak keluar.",
+  "Otak dalam airplane mode.",
+  "Esok cuba lagi, hari ni jangan."
+ ],
+ "close": [
+  "Sikit lagi weh!",
+  "Kalah tipis, sakit tebal."
+ ],
+ "draw": [
+  "Dua-dua pandai ke dua-dua hentam?",
+  "Settle next round.",
+  "Dua otak, satu takhta."
+ ]
+};
+function endResult(v,room=''){
+ const me=v.players.find(p=>p.id===v.me),top=Math.max(...v.players.map(p=>p.score));
+ if(v.solo)return {kind:'solo',headline:'Practice complete!',subtitle:me.score.toLocaleString()+' pts',celebrate:false};
+ const rank=1+v.players.filter(p=>p.score>me.score).length,tied=v.players.filter(p=>p.score===top).length;
+ const kind=rank===1?(tied===1?'winner':'draw'):top>0&&(top-me.score)*10<=top?'close':'loser';
+ const suffix=rank%100>=11&&rank%100<=13?'th':({1:'st',2:'nd',3:'rd'}[rank%10]||'th');
+ const subtitle=kind==='winner'?'You win!':kind==='draw'?'You tied for 1st!':'You finished '+rank+suffix+'!';
+ // Stable pseudo-random choice per room/player/match, including refresh and repeat packets.
+ let hash=2166136261;for(const c of room+'|'+v.match+'|'+v.me+'|'+kind)hash=Math.imul(hash^c.charCodeAt(0),16777619);
+ const messages=endMessages[kind];
+ return {kind,headline:messages[(hash>>>0)%messages.length],subtitle,celebrate:kind==='winner'};
+}
 function validateBank(bank){
  const ids=new Set(),texts=new Set();
  for(const q of bank){
@@ -89,5 +137,5 @@ function validateBank(bank){
  }
  return true;
 }
-return {defaults,phases,clean,settings,eligible,sequence,create,join,start,answer,advance,lobby,view,points,validateBank};
+return {defaults,phases,clean,settings,eligible,sequence,create,join,start,answer,advance,lobby,view,points,validateBank,endResult};
 });
