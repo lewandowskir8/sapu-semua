@@ -18,64 +18,7 @@ button.link{background:none;box-shadow:none;color:inherit;text-decoration:underl
 input{font:700 18px Archivo,Arial,sans-serif;color:var(--ink);background:#fff;border:2px solid #e3d5bd;border-radius:14px;height:50px;padding:0 14px;width:100%}
 svg,img{display:block}img{object-fit:cover}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><script>try{document.documentElement.classList.toggle('night',(localStorage.getItem('ssTheme')|| (matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark')}catch{}</script><script>
-(()=>{
- const id='G-2GZQQVM68V',key='lepak-analytics',disable='ga-disable-'+id;
- let choice='',loaded=false,page,ref='',starts=new WeakSet(),ends=new WeakSet();
- try{choice=localStorage.getItem(key)||'';ref=document.referrer?new URL(document.referrer).origin+'/':''}catch{}
- window[disable]=true;
- window.dataLayer=window.dataLayer||[];
- window.gtag=function(){window.dataLayer.push(arguments)};
- function enable(){
-  if(loaded){window[disable]=false;return}
-  if(!page||choice!=='yes')return;
-  window[disable]=false;loaded=true;
-  gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-  gtag('js',new Date());
-  gtag('config',id,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:page.url,page_referrer:ref,page_title:page.title});
-  const script=document.createElement('script');script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.append(script);
-  event('page_view');
- }
- function event(name,fields={}){
-  if(choice!=='yes'||!loaded)return;
-  gtag('event',name,{...fields,page_location:page.url,page_title:page.title,page_referrer:ref});
- }
- function mount(game){
-  page={url:location.origin+location.pathname+(game==='hub'?'':'?game='+game),title:game==='sapu'?'Sapu Semua!':game==='sus'?'Siapa Sus?':game==='betul'?'Betul Ke?':'Lepak Lah!'};
-  const root=document.querySelector(game==='sapu'?'#menu':'#lepak .wrap');
-  if(!root)return;
-  const foot=document.createElement('div');foot.className='analytics-choice';root.append(foot);
-  function paint(){
-   foot.replaceChildren();
-   const button=(text,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;foot.append(b)};
-   if(!choice){
-    const p=document.createElement('p');p.textContent='Help improve Lepak Lah! Allow optional Google Analytics to count visits and games. No player names or chat are sent by our tracking code.';foot.append(p);
-    button('Allow analytics',()=>set('yes'));button('No thanks',()=>set('no'));
-   }else button(choice==='yes'?'Analytics: On · Turn off':'Analytics: Off · Turn on',()=>set(choice==='yes'?'no':'yes'));
-  }
-  function set(value){
-   choice=value;try{localStorage.setItem(key,value)}catch{}
-   window[disable]=choice!=='yes';
-   if(choice==='yes')enable();else if(loaded)gtag('consent','update',{analytics_storage:'denied'});
-   if(choice==='yes'&&loaded)gtag('consent','update',{analytics_storage:'granted'});
-   paint();
-  }
-  paint();enable();
- }
- window.lepakAnalytics={
-  mount,
-  start(game,match,mode,players){if(choice!=='yes'||!loaded||starts.has(match))return;starts.add(match);event(game+'_game_start',{game_mode:mode,player_count:players})},
-  finish(game,match,mode,players){if(!starts.has(match)||ends.has(match))return;ends.add(match);event(game+'_game_complete',{game_mode:mode,player_count:players})}
- };
-})();
-</script>
-<style>
-.analytics-choice{text-align:center;margin:18px auto 8px;padding:8px 6px;font-size:12px;color:inherit;max-width:560px}
-.analytics-choice p{margin:0 0 8px;line-height:1.5}
-.analytics-choice button{display:inline-block;margin:2px 4px;padding:4px 10px;min-height:34px;border-radius:8px;font:700 12px Archivo,Arial,sans-serif;background:#29213e;color:#fff;box-shadow:none}
-#lepak:has(.sus-playing) .analytics-choice{display:none}
-</style>
-<link rel="stylesheet" href="betul/style.css"></head><body>
+</style><script>try{document.documentElement.classList.toggle('night',(localStorage.getItem('ssTheme')|| (matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark')}catch{}</script><link rel="stylesheet" href="betul/style.css"></head><body>
 <style>
 #home{min-height:100%;display:flex;flex-direction:column;background:var(--cream)}
 #menu{max-width:760px;width:100%;margin:0 auto;padding:clamp(40px,8vh,84px) 16px 32px;position:relative}
@@ -1634,9 +1577,9 @@ const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store
  away(id,off,go){const p=this.G&&P_(this.G,id);if(p&&!!p.off!=off){p.off=off;if(go)this.push()}},
  sub(id){const p=P_(this.G,id);p.off=!p.off;this.push()},
  lobby(){this.bump();for(const id in this.conns)this.give(id);lobbyView(this.lobbyMsg(),true)},
- start(){const series=this.G?.win?this.G.series:null;this.faces();seen=0;had.clear();shownWin=false;sel=info=null;const live=s=>s.bot||s.id=='p0'||this.conns[s.id];this.G=newGame(this.seats.map(s=>({...s,off:!live(s)})),this.rule);if(series)this.G.series={...series};window.lepakAnalytics?.start('sapu',this.G,this.code?'friends':'bots',this.G.players.length);const show=calm.matches||window.JK_FAST?0:S_(3700+DEAL*this.G.players.reduce((n,p)=>n+p.hand.length,0));this.hold=Date.now()+show;this.due=this.hold+NET.limit;this.push()},
+ start(){const series=this.G?.win?this.G.series:null;this.faces();seen=0;had.clear();shownWin=false;sel=info=null;const live=s=>s.bot||s.id=='p0'||this.conns[s.id];this.G=newGame(this.seats.map(s=>({...s,off:!live(s)})),this.rule);if(series)this.G.series={...series};const show=calm.matches||window.JK_FAST?0:S_(3700+DEAL*this.G.players.reduce((n,p)=>n+p.hand.length,0));this.hold=Date.now()+show;this.due=this.hold+NET.limit;this.push()},
  apply(id,a){let e;const was=this.G.deck.length;try{e=act(this.G,id,a)}catch(x){e='That move did not work';console.error(x)}if(!e){const more=this.G.deck.length>was&&!calm.matches&&!window.JK_FAST?S_(4600):0;this.hold=Date.now()+more;this.due=this.hold+(window.JK_FAST?0:1500)+NET.limit;this.push()}else if(id=='p0')render();else this.give(id)},
- push(){const G=this.G;if(G.win)window.lepakAnalytics?.finish('sapu',G,this.code?'friends':'bots',G.players.length);this.bump();this.save();for(const id in this.conns)this.give(id);V=JSON.parse(JSON.stringify(this.view('p0')));this.tick();render();
+ push(){const G=this.G;if(G.win)this.bump();this.save();for(const id in this.conns)this.give(id);V=JSON.parse(JSON.stringify(this.view('p0')));this.tick();render();
   clearTimeout(this.timer);if(G.win)return;const auto=i=>{const p=P_(G,i);return p.bot||p.off},id=G.pend?Object.keys(G.pend.w).find(auto):auto(cur(G).id)?cur(G).id:null;
   if(id){const a=bot(G,id);this.timer=setTimeout(()=>this.apply(id,a),window.JK_FAST||S_(G.pend?2200:a.t=='end'?2300:3000)+Math.max(0,(this.hold||0)-Date.now()))}},
  async join(code){ // guest side
@@ -1819,7 +1762,6 @@ $('llHome').onclick=$('llBack').onclick=()=>location.assign(location.pathname);
 $('llMode').textContent=$('theme').textContent;
 $('llMode').onclick=()=>{$('theme').click();$('llMode').textContent=$('theme').textContent};
 if(cardsMode) document.title='Sapu Semua';
-window.lepakAnalytics.mount(susMode?'sus':betulMode?'betul':cardsMode?'sapu':'hub');
 if(susMode){
  document.title='Siapa Sus? | Lepak Lah!';
  $('llHome').hidden=false;$('llTag').hidden=true;
