@@ -1,6 +1,8 @@
 const {chromium,webkit}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path')
 const root=path.resolve(__dirname,'..')
+let originDown=false
 const server=http.createServer((req,res)=>{
+  if(originDown)return req.socket.destroy()
   const pathname=new URL(req.url,'http://localhost').pathname
   const file=path.join(root,pathname+(pathname.endsWith('/')?'index.html':''))
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file))return res.writeHead(404).end()
@@ -53,7 +55,12 @@ server.listen(0,'127.0.0.1',async()=>{
       await act(safari?'close':'copy','reset','close','home','start','reset','confirm','start','accuse','who:0','choose:4','choose:7','submit','spoil','reveal')
       await p.getByText('Ini yang berlaku.').waitFor()
       await p.evaluate(()=>Promise.race([navigator.serviceWorker.ready.then(()=>true),new Promise((_,fail)=>setTimeout(()=>fail(Error('Offline cache not ready')),8000))]))
-      await ctx.setOffline(true);await p.reload()
+      if(safari){
+        // Simulate actual origin failure instead of using WebKit automation offline mode.
+        await ctx.unrouteAll()
+        originDown=true
+      }else await ctx.setOffline(true)
+      await p.reload()
       await p.getByText('Ini yang berlaku.').waitFor()
       assert.deepEqual(errors,[])
       console.log('PASS '+width+' mobile/desktop, hints, interviews, board, storage, accusation, share, offline')
