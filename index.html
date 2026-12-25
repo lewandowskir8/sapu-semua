@@ -71,7 +71,7 @@ html.night{color-scheme:dark;--paper:#242441;--field:#14162d;--label:#fff6e1;--r
 #menu .ver{color:white;opacity:1}
 .night #news,.night #foot{background:#191b37}
 .night .opp.on,.opp.on{border:3px solid #ffce36;box-shadow:inset 0 0 12px #ffcc3955}
-.night :is(.why,.sm,.opp small,.link){color:#decdff}
+.night :is(.sm,.opp small,.link){color:#decdff}
 .night .card,.night .reg{color:#33223b;--soft:#604b70}
 .night .card .sm,.night .reg .sm{color:#523859}
 #game.mine #foot{box-shadow:inset 0 3px #ffcf3f}
@@ -288,6 +288,13 @@ html.in #chat{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index
 .paid{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:14px;padding:8px 14px;position:sticky;top:-20px;z-index:2}.paid b{font-size:21px}
 .cns{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.cn{display:flex;align-items:center;gap:6px;background:#fff;border-radius:10px;padding:6px 10px;font-size:14px}.cn i{width:10px;height:18px;border-radius:3px;flex:none}.cn span{flex:1;line-height:1.15}.cn b{font-size:20px;line-height:1}.cn.z{opacity:.55}
 .opts .sm{color:inherit;opacity:.92}
+.night #sheet .why{background:#ffe9a8;color:#33223b}
+.night #sheet .sr{background:#383858;color:#fff}
+.night #sheet .sr.dn{background:#632d46}
+.night #sheet .sr.br{background:#583e27}
+.night #sheet :is(.sv i,.sv small,.atk small){color:#f0e8ff}
+.night #sheet .ask{background:var(--paper)}
+.night #sheet .wrn.hot{color:#ffb6c2}
 .why{background:#ffe9a8;border-radius:14px;padding:10px 14px}ul{margin:0;padding-left:20px;display:grid;gap:6px}#log{display:grid;gap:4px;font-size:15px}
 #low{position:fixed;inset:0;z-index:12;pointer-events:none;transition:opacity .25s linear}#low i{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,#ff14336e 80%,#f0082bf2 100%);box-shadow:inset 0 0 44px #ff1433b0;animation:beat .5s infinite alternate ease-in-out}@keyframes beat{from{opacity:.78}}
 #clock{position:fixed;top:0;left:0;height:6px;background:var(--sun);z-index:8;transition:width .25s linear}#clock.low{background:#ff5a6e}.sec{display:inline-block;min-width:2.2em;font-variant-numeric:tabular-nums}
@@ -1545,7 +1552,7 @@ async function relay(code,mine,onmsg){
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
-const BUILD=2026122509;
+const BUILD=2026122510;
 const VER=7,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
