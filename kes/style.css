@@ -130,7 +130,7 @@ dialog::backdrop{background:#071716cf}
 dialog h2,dialog h3{margin:4px 32px 20px 0}
 .close{float:right;margin:-6px -5px 8px 6px;border:0;background:transparent;box-shadow:none}
 dialog.large{width:min(820px,98vw);font-size:clamp(19px,3vw,24px);padding:10px}
-dialog.large .doc{clear:both}
+dialog .doc{clear:both}
 body:has(dialog[open]){overflow:hidden}
 #toast:not(:empty){position:fixed;z-index:5;bottom:110px;left:50%;transform:translateX(-50%);background:#172828;color:white;border:1px solid white;max-width:90%;width:max-content;padding:12px 15px;border-radius:6px}
 @keyframes open{from{opacity:.75;transform:translateY(4px)}}
