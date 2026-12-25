@@ -6,6 +6,7 @@ Free Malaysian party games for friends. [Play now](https://lewandowskir8.github.
 - **Siapa Sus?** — 3–20 players; one-word clues, discussion and private voting to catch impostors.
 
 - **Betul Ke?** — Phase 1 preview; 2–12 players or solo, timed Malaysian general-knowledge Classic quiz.
+- **[Siapa Punya Kerja?](https://lewandowskir8.github.io/sapu-semua/kes/)** — solo, in Malay. The first case is Teh Tarik Terakhir.
 
 No account required. Host a room, share the invite, and keep the host tab open.
 
@@ -17,6 +18,7 @@ No account required. Host a room, share the invite, and keep the host tab open.
 | `sus-v7-analytics.js` | Active Siapa Sus engine and UI |
 | `sus-v7.js` | Prior compatible entry point, retained for cached clients |
 | `betul/` | Isolated quiz engine, UI, CSS and source-backed question bank |
+| `kes/` | Siapa Punya Kerja? · solo Malay mystery, case data, art, validator, offline cache |
 | `tests/betul-*.test.cjs` | Quiz engine and browser integration tests |
 | `img/` | Local WebP artwork and avatars |
 | `AGENTS.md` | Development workflow and guardrails |
@@ -36,3 +38,9 @@ For development, read AGENTS.md first and only inspect the code relevant to a re
 ### Betul Ke? preview checks
 
 Run `node tests/betul-engine.test.cjs` (no dependencies). Browser integration: `node tests/betul-browser.test.cjs` with Playwright and installed Chromium; optionally set `CHROMIUM` to its executable. The browser test uses a local BroadcastChannel stand-in for relays; real MQTT/Nostr testing still required. The curated bank contains 500 questions across 15 categories, including 200 Malaysian-related questions (250 easy, 175 medium and 75 hard). No server or new runtime dependency.
+
+### Siapa Punya Kerja?
+
+Serve the root over HTTP. Open `kes/` for the game. Run `node tests/kes.test.mjs` with Node 22+ for exhaustive case checks. For browser checks install Playwright, set CHROMIUM to a Chrome executable and run `node tests/kes-browser.test.cjs`. Test screenshots go to `shots/` locally.
+
+The case uses one-to-one assignments, an independent tasting order and a sample index. The engine renders Malay facts and checks their constraints. The validator enumerates every world without relying on the intended solution and checks the result against the authored ending. Interview claims and players’ notes never become evidence. Keep future shared case state separate from private notes and the existing games’ network protocols. The scoped service worker caches only the case. Bump its cache identifier with updates. Local Oswald and Caveat subsets are distributed with their OFL licenses.
