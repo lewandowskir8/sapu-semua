@@ -1,3 +1,6 @@
+## 2026-12-25 — 1v1 opening balance · 2026122508
+- In two-player games the starter plays five cards in hand with three moves available, skipping only the opening draw. Larger games and ongoing turns are unchanged.
+
 ## 2026-12-25 — Wildcard tolls · 2026122507
 - Wildcard-only regions can collect normal Tol! and Tol Kau! charges, with toll amounts and board counts reflected in previews. A real place is still required for completed-set stars and Pasar Malam. Updated the in-game rule list to include Tol Kau!. Network protocol unchanged.
 
