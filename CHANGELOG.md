@@ -1,3 +1,6 @@
+## 2026-12-25 — Betul Ke? · 2026122509
+- Added four questions per category and browser-local question rotation across solo and hosted matches. Recycle oldest eligible questions after exhausting fresh ones.
+
 ## 2026-12-25 — 1v1 opening balance · 2026122508
 - In two-player games the starter plays five cards in hand with three moves available, skipping only the opening draw. Larger games and ongoing turns are unchanged.
 
