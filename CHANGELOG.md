@@ -1,3 +1,6 @@
+## 2026-12-25 — Wildcard tolls · 2026122507
+- Wildcard-only regions can collect normal Tol! and Tol Kau! charges, with toll amounts and board counts reflected in previews. A real place is still required for completed-set stars and Pasar Malam. Updated the in-game rule list to include Tol Kau!. Network protocol unchanged.
+
 ## 2026-12-25 — Playable wildcards · 2026122506
 - Wildcards can be placed without a matching real place and used as RM2 payment assets immediately. Wildcard-only regions remain inactive until anchored; bots can play otherwise unusable wildcards. Existing card IDs, scoring and network protocol remain unchanged.
 
