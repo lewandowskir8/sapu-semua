@@ -4,11 +4,11 @@ function test(name,fn){fn();cases.push(name);console.log('PASS',name)}
 const settings={...E.defaults,count:10};
 function game(solo=false){const g=E.create('host','Kir',4,solo);if(!solo){assert(E.join(g,'guest','Member',5));g.players[1].ready=true}assert(E.start(g,'host',settings,bank,1000));return g}
 function move(g,id,correct=true,time=g.started+100){let q=g.sequence[g.round];return E.answer(g,id,{match:g.match,round:g.round,option:correct?q.correctId:q.options.find(x=>x.id!==q.correctId).id},time)}
-test('500 questions, requested category counts, difficulty and Malaysian balance',()=>{
- assert(E.validateBank(bank));assert.equal(bank.length,500);assert.equal(bank.filter(x=>x.malaysia).length,200);
+test('560 questions, requested category counts, difficulty and Malaysian balance',()=>{
+ assert(E.validateBank(bank));assert.equal(bank.length,560);assert.equal(bank.filter(x=>x.malaysia).length,226);
  const counts=(items,key)=>Object.fromEntries([...new Set(items.map(q=>q[key]))].sort().map(v=>[v,items.filter(q=>q[key]===v).length]));
- assert.deepEqual(counts(bank,'category'),{"Malaysia":60,"World Geography":35,"History":25,"Science":30,"Food & Drinks":45,"Sports":40,"Movies & TV":40,"Music":30,"Gaming":25,"Technology":25,"Malaysian Nostalgia":40,"Bahasa & Language":25,"Everyday Knowledge":35,"Logic & Common Sense":30,"Money & Finance":15});
- assert.deepEqual(counts(bank,'difficulty'),{Easy:250,Medium:175,Hard:75});
+ assert.deepEqual(counts(bank,'category'),{"Malaysia":64,"World Geography":39,"History":29,"Science":34,"Food & Drinks":49,"Sports":44,"Movies & TV":44,"Music":34,"Gaming":29,"Technology":29,"Malaysian Nostalgia":44,"Bahasa & Language":29,"Everyday Knowledge":39,"Logic & Common Sense":34,"Money & Finance":19});
+ assert.deepEqual(counts(bank,'difficulty'),{Easy:278,Medium:199,Hard:83});
  assert(bank.every(q=>/^https:\/\//.test(q.source)||q.source.startsWith('Calculation')));
 });
 test('all modes of difficulty can build maximum-length matches, correct IDs survive shuffle',()=>{
@@ -49,3 +49,9 @@ test('all 25 selected messages appear; same match selects same headline',()=>{
  }
 });
 console.log(cases.length+' deterministic/scenario tests passed');
+
+test('fresh solo rooms rotate through the whole bank',()=>{
+ let saved;globalThis.localStorage={getItem:()=>saved,setItem:(k,v)=>saved=v};
+ try{let used=new Set();for(let i=0;i<56;i++){let g=game(true);for(let id of g.previous){assert(!used.has(id));used.add(id)}}assert.equal(used.size,560);
+ let a=game(true),b=game(true);assert(!b.previous.some(id=>a.previous.includes(id)))}finally{delete globalThis.localStorage}
+});
