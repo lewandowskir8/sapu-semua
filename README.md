@@ -6,7 +6,7 @@ Free Malaysian party games for friends. [Play now](https://lewandowskir8.github.
 - **Siapa Sus?** — 3–20 players; one-word clues, discussion and private voting to catch impostors.
 
 - **Betul Ke?** — Phase 1 preview; 2–12 players or solo, timed Malaysian general-knowledge Classic quiz.
-- **[Siapa Punya Kerja?](https://lewandowskir8.github.io/sapu-semua/kes/)** — solo, in Manglish. The first case is Teh Tarik Terakhir.
+- **Siapa Punya Kerja?** — under development while the mystery game is reworked.
 
 No account required. Host a room, share the invite, and keep the host tab open.
 
