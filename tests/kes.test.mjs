@@ -15,13 +15,13 @@ for(const otai of [false,true]){
   const w=validate(d,file.expected)
   assert.deepEqual(w,{people:[2,0,1],jugs:[0,1,2],order:[1,2,0],sample:1})
   const entryTitles=d.toSorted((a,b)=>a.at.localeCompare(b.at)).map(x=>x.title)
-  assert.deepEqual(entryTitles,['CCTV kedai','Video asal Apit',otai?'Dua catatan':'Nota urus setia','Foto dua jag','Slip giliran','Laporan makmal'])
+  assert.deepEqual(entryTitles,['Mamak CCTV','Apit’s full video',otai?'Two notes':'Crew note','Photo of two jugs','Tasting slip','Lab report'])
   assert.deepEqual(d.map(x=>wording(x.rule)),[
-    'Racun yang membunuh Pak Din cuma ada dalam gelas nombor 2.',
-    'Gelas 1  ·  Meja tengah\nGelas 2  ·  Meja kanan\nGelas 3  ·  Meja kiri',
-    'Jag merah betul-betul di sebelah kiri jag biru.',
-    otai?'① Jag biru di meja kiri.\n② Jag kuning bukan di meja kiri.':'Jag kuning bukan di meja kiri.',
-    'Apit di meja tengah.','Lepas Ravi ambil tag dia, tag kuning masih tergantung.'
+    'Only glass 2 contained the poison that killed Pak Din.',
+    'Glass 1  ·  Middle table\nGlass 2  ·  Right table\nGlass 3  ·  Left table',
+    'The red jug was immediately to the left of the blue jug.',
+    otai?'① The blue jug was on the left table.\n② The yellow jug was not on the left table.':'The yellow jug was not on the left table.',
+    'Apit was at the middle table.','The yellow tag was still hanging there after Ravi took his tag.'
   ])
   const valid=verdict(w)
   for(let i=0;i<27;i++)assert.equal(equals(valid,[Math.floor(i/9),Math.floor(i/3)%3,i%3]),i===17)
@@ -38,4 +38,4 @@ for(let i=0;i<27;i++){
   assert.equal(b.filter((v,j)=>crosses(b,j)).length,4)
   assert.deepEqual(cycle(b,i,true),blank())
 }
-console.log('PASS both variants, 648 worlds, 27 accusations, 63 incomplete clue sets each, timeline, Malay clues and board')
+console.log('PASS both variants, 648 worlds, 27 accusations, 63 incomplete clue sets each, timeline, Manglish clues and board')

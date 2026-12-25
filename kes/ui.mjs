@@ -15,42 +15,42 @@ export const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${pat
 export const btn=(id,label,cls='',other='')=>`<button data-do="${id}" class="${cls}" ${other}>${label}</button>`
 export const pic=(id,desc='',lazy=false)=>`<img ${lazy?'loading="lazy"':''} alt="${desc}" src="art/${id}.webp">`
 export const modes=['Santai','Detektif','Otai']
-export const tips=['Ada panduan langkah demi langkah dan 4 petunjuk.','Panduan ringkas dan 2 petunjuk.','Dua catatan bercanggah. Tiada petunjuk.']
-export const portraits=(action,picked=-1,asked=[])=>`<div class="portraits">${people.map((p,i)=>btn(action+':'+i,pic(p.art)+`<span>${p.name}${picked===i?' ✓':''}</span>`+(action==='person'?`<small>${asked.filter(v=>Math.floor(v/3)===i).length}/3 soalan</small>`:''),'portrait '+(picked===i?'on':''))).join('')}</div>`
+export const tips=['Step-by-step help and 4 hints. Chill je.','A little guidance and 2 hints.','Two conflicting notes. No hints. Berani?']
+export const portraits=(action,picked=-1,asked=[])=>`<div class="portraits">${people.map((p,i)=>btn(action+':'+i,pic(p.art)+`<span>${p.name}${picked===i?' ✓':''}</span>`+(action==='person'?`<small>${asked.filter(v=>Math.floor(v/3)===i).length}/3 asked</small>`:''),'portrait '+(picked===i?'on':''))).join('')}</div>`
 export function home(s){
   return `<div class="poster">
-  <div class="top"><a href="../">${icon('back')} Lepak Lah!</a><span class="mono">SOLO &nbsp; / &nbsp; FAIL 001</span></div>
-  <div class="mast"><h1>Siapa Punya <em>Kerja?</em></h1><p>Semua ada alibi. Siapa yang sembang?</p></div>
-  <div class="jacket"><div class="scene">${pic('cover','Teh tumpah atas meja masa satu kedai bersorak.')}<span class="tag">PJ &nbsp; • &nbsp; 02:17 PAGI</span></div>
-  <section class="sheet"><div class="row"><b class="mono">KES PERTAMA &nbsp; / &nbsp; 3–5 MIN</b><b class="stamp">${s.result?'TUTUP':s.started?'DIBUKA':'SULIT'}</b></div>
+  <div class="top"><a href="../">${icon('back')} Lepak Lah!</a><span class="mono">SOLO &nbsp; / &nbsp; CASE 001</span></div>
+  <div class="mast"><h1>Siapa Punya <em>Kerja?</em></h1><p>Everyone’s got an alibi. Siapa yang sembang?</p></div>
+  <div class="jacket"><div class="scene">${pic('cover','Spilled teh tarik as the crowd cheers.')}<span class="tag">PJ &nbsp; • &nbsp; 2:17 AM</span></div>
+  <section class="sheet"><div class="row"><b class="mono">FIRST CASE &nbsp; / &nbsp; 3–5 MIN</b><b class="stamp">${s.result?'CLOSED':s.started?'OPEN':'SULIT'}</b></div>
   <h2>${file.title}</h2><p>${file.brief}</p>
-  <div class="lineup">${people.map(p=>pic(p.art,p.name)).join('')}<span>3 suspek. 6 bukti.<br>Siapa yang buat?</span></div>
+  <div class="lineup">${people.map(p=>pic(p.art,p.name)).join('')}<span>3 suspects. 6 clues.<br>Siapa yang buat?</span></div>
   ${s.started?'':`<div class="switch">${modes.map((m,i)=>btn('mode:'+i,m,s.mode===i?'on':'')).join('')}</div><p class="small">${tips[s.mode]}</p>`}
-  ${btn('start',(s.result?'Tengok kesudahan':s.started?'Sambung siasat':'Mula siasat')+icon('next'),'red wide')}
-  ${s.started?btn('reset','Mula semula · Tukar tahap','bare wide'):''}
-  </section></div><p class="credit">Kisah rekaan &nbsp; • &nbsp; ${s.started?modes[s.mode]+' &nbsp; • &nbsp; ':''}Disimpan pada peranti ini</p></div>`
+  ${btn('start',(s.result?'View ending':s.started?'Continue':'Jom investigate')+icon('next'),'red wide')}
+  ${s.started?btn('reset','Restart or change difficulty','bare wide'):''}
+  </section></div><p class="credit">Fictional case &nbsp; • &nbsp; ${s.started?modes[s.mode]+' &nbsp; • &nbsp; ':''}Saved on this device</p></div>`
 }
 export function paper(d,i){
   return `<article class="doc ${d.kind}">
     <div class="row mono"><span>${d.source}</span> <b>${d.at}</b></div>
     ${d.image?pic(d.image,d.title):''}
-    ${d.kind==='slip'?'<h3>PERTANDINGAN TEH TARIK</h3><div class="mono">NOMBOR PESANAN 093</div>':''}
-    ${d.kind==='report'?'<h3>Analisis sampel</h3><small>No. rujukan &nbsp; PJ / 1708 / 24</small>':''}
+    ${d.kind==='slip'?'<h3>PERTANDINGAN TEH TARIK</h3><div class="mono">ORDER NO. 093</div>':''}
+    ${d.kind==='report'?'<h3>Sample analysis</h3><small>Ref. &nbsp; PJ / 1708 / 24</small>':''}
     <p>${d.intro}</p><strong>${wording(d.rule)}</strong>
-    ${d.kind==='slip'?'<div class="barcode"></div>':d.kind==='report'?'<b class="stamp">DISAHKAN</b>':''}
+    ${d.kind==='slip'?'<div class="barcode"></div>':d.kind==='report'?'<b class="stamp">VERIFIED</b>':''}
     </article>`
 }
-export const thumb=(d,i)=>d.image?pic(d.image):`<span aria-hidden="true" class="mini ${d.kind}">${['MAKMAL','SLIP','', 'Nota'][i]}<i></i><i></i><i></i></span>`
-export const linkTags=['Giliran','Susunan jag','Peserta']
+export const thumb=(d,i)=>d.image?pic(d.image):`<span aria-hidden="true" class="mini ${d.kind}">${['LAB','SLIP','', 'Notes'][i]}<i></i><i></i><i></i></span>`
+export const linkTags=['Tasting order','Jug positions','Contestants']
 export const cards=(s,docs,ids,act='doc',selected=[])=>`<div class="cards">${ids.map(i=>{
   const d=docs[i]
-  return btn(act+':'+i,thumb(d,i)+`<span class="desc"><small>${String(i+1).padStart(2,'0')} &nbsp; / &nbsp; ${d.at} &nbsp; ${s.pins.includes(i)?'◆ PIN':''}</small><b>${d.title}</b><small>${s.read.includes(i)?linkTags[d.link]:'Belum dibuka'}</small></span>`+(act==='pickDoc'?(selected.includes(i)?'✓':'＋'):icon('next')),selected.includes(i)?'selected':'')
+  return btn(act+':'+i,thumb(d,i)+`<span class="desc"><small>${String(i+1).padStart(2,'0')} &nbsp; / &nbsp; ${d.at} &nbsp; ${s.pins.includes(i)?'◆ PIN':''}</small><b>${d.title}</b><small>${s.read.includes(i)?linkTags[d.link]:'Unopened'}</small></span>`+(act==='pickDoc'?(selected.includes(i)?'✓':'＋'):icon('next')),selected.includes(i)?'selected':'')
 }).join('')}</div>`
 export function top(s){
-  return `<header class="top">${btn('home',icon('back')+' Fail 001','bare')}<span class="mono">${modes[s.mode]}</span>${btn('help',icon('hint')+(s.mode===2?'Peraturan':'Bantuan'),'bare')}</header>`
+  return `<header class="top">${btn('home',icon('back')+' Case 001','bare')}<span class="mono">${modes[s.mode]}</span>${btn('help',icon('hint')+(s.mode===2?'Rules':'Help'),'bare')}</header>`
 }
 export function nav(s){
-  return `<nav>${[['file','Kes','file'],['list','Bukti','search'],['sus','Suspek','people'],['board','Nota','board'],['accuse','Tuduh','accuse']].map(([v,t,k])=>{
+  return `<nav>${[['file','Case','file'],['list','Clues','search'],['sus','Suspects','people'],['board','Notes','board'],['accuse','Accuse','accuse']].map(([v,t,k])=>{
     const active=({doc:'list',person:'sus',compare:'list',timeline:'board'})[s.view]||s.view
     return btn(v,icon(k)+t,(v===active?'active ':'')+(v==='accuse'?'charge':''))
   }).join('')}</nav>`

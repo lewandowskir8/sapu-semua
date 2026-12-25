@@ -1,3 +1,10 @@
+## 2026-12-25 — Siapa Punya Kerja? · 2026122502
+- Switched the solo mystery to conversational Manglish with clear English clues. Existing saves, answers, artwork and network protocols stay unchanged.
+
+## 2026-12-25 — Siapa Punya Kerja? · 2026122501
+- Added a SOLO hub card and the first illustrated Malay case, Teh Tarik Terakhir, under `kes/`. Includes evidence comparisons, interviews, three guidance levels, deduction tools, autosave, offline support and spoiler-free sharing.
+- Added exhaustive logic checks and browser scenarios. Existing game and network versions are unchanged.
+
 ## 2026-12-25 — Hide Siapa Buat? side project
 - Removed the Siapa Buat? card from the Lepak Lah hub while the standalone project is in development. Build 2026122439. Existing games and protocols unchanged.
 

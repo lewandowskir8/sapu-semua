@@ -27,11 +27,11 @@ server.listen(0,'127.0.0.1',async()=>{
       const act=async(...ids)=>{for(const id of ids){await el(id).click();await check(id)}}
       await p.goto(base);await shot('hub')
       await p.locator('[href="kes/"]').click()
-      await act('mode:'+mode);await shot('start');await act('start');await shot('overview');await act('help')
+      await p.getByText('Jom investigate').waitFor();await act('mode:'+mode);await shot('start');await act('start');await shot('overview');await act('help')
       for(let j=0;j<[4,2,0][mode];j++)await act('hint')
       assert.equal(await el('hint').count(),0)
       await act('close','list');await shot('list')
-      await act('doc:0','zoom:0','close','pin:0','pin:0','pin:0','compare:0','pickDoc:1')
+      await p.getByText('Lab report',{exact:true}).waitFor();await act('doc:0','zoom:0','close','pin:0','pin:0','pin:0','compare:0','pickDoc:1')
       await shot('compare')
       await act('zoom:1','close','compare','pickDoc:0','pickDoc:0','list','doc:4','present:4','showTo:0','person:0','ask:0','challenge:0','give:1','person:0','challenge:0','give:4','doc:5')
       await act('sus','person:1','ask:3','ask:4','ask:5');await shot('interview');await act('person:2','ask:6','ask:7','ask:8')
@@ -48,12 +48,12 @@ server.listen(0,'127.0.0.1',async()=>{
       await shot('board')
       await act('home','start','accuse','who:0','choose:3','choose:6','submit','close','who:1','choose:5','choose:8')
       await shot('accuse');await act('submit')
-      await p.getByText('Tepat sekali!').waitFor()
+      await p.getByText('Ngam! You cracked it.').waitFor()
       await shot('end');await act('share')
       const msg=await p.locator('dialog a').getAttribute('href')
-      assert(!/Lina|kuning|kanan/i.test(msg))
+      assert(!/Lina|yellow|right/i.test(msg))
       await act(safari?'close':'copy','reset','close','home','start','reset','confirm','start','accuse','who:0','choose:4','choose:7','submit','spoil','reveal')
-      await p.getByText('Ini yang berlaku.').waitFor()
+      await p.getByText('Here’s what happened.').waitFor()
       await p.evaluate(()=>Promise.race([navigator.serviceWorker.ready.then(()=>true),new Promise((_,fail)=>setTimeout(()=>fail(Error('Offline cache not ready')),8000))]))
       if(safari){
         // Simulate actual origin failure instead of using WebKit automation offline mode.
@@ -61,7 +61,7 @@ server.listen(0,'127.0.0.1',async()=>{
         originDown=true
       }else await ctx.setOffline(true)
       await p.reload()
-      await p.getByText('Ini yang berlaku.').waitFor()
+      await p.getByText('Here’s what happened.').waitFor()
       assert.deepEqual(errors,[])
       console.log('PASS '+width+' mobile/desktop, hints, interviews, board, storage, accusation, share, offline')
       await ctx.close()

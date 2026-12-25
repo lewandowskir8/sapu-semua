@@ -2,12 +2,12 @@ import {places,jugs,names} from './case.mjs'
 export const pairs=[[names,places],[places,jugs],[names,jugs]]
 export function wording([op,a,b]){
   switch(op){
-    case 'sample': return 'Racun yang membunuh Pak Din cuma ada dalam gelas nombor '+(a+1)+'.'
-    case 'order': return a.map((p,i)=>'Gelas '+(i+1)+'  ·  Meja '+places[p].toLowerCase()).join('\n')
-    case 'adjacent': return 'Jag '+jugs[a].toLowerCase()+' betul-betul di sebelah kiri jag '+jugs[b].toLowerCase()+'.'
-    case 'notAt': case 'jugAt': return 'Jag '+jugs[a].toLowerCase()+(op==='notAt'?' bukan':'')+' di meja '+places[b].toLowerCase()+'.'
-    case 'personAt':return names[a]+' di meja '+places[b].toLowerCase()+'.'
-    case 'remaining':return 'Lepas '+names[a]+' ambil tag dia, tag '+jugs[b].toLowerCase()+' masih tergantung.'
+    case 'sample': return 'Only glass '+(a+1)+' contained the poison that killed Pak Din.'
+    case 'order': return a.map((p,i)=>'Glass '+(i+1)+'  ·  '+places[p]+' table').join('\n')
+    case 'adjacent': return 'The '+jugs[a].toLowerCase()+' jug was immediately to the left of the '+jugs[b].toLowerCase()+' jug.'
+    case 'notAt': case 'jugAt': return 'The '+jugs[a].toLowerCase()+' jug was'+(op==='notAt'?' not':'')+' on the '+places[b].toLowerCase()+' table.'
+    case 'personAt':return names[a]+' was at the '+places[b].toLowerCase()+' table.'
+    case 'remaining':return 'The '+jugs[b].toLowerCase()+' tag was still hanging there after '+names[a]+' took his tag.'
     case 'xor': return '① '+wording(a)+'\n② '+wording(b)
     default: throw Error('Unknown evidence')
   }

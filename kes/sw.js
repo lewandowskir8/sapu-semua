@@ -1,5 +1,5 @@
 // Only cache this game. Prefer fresh responses, use saved files if offline.
-const cacheId="lepak-kes-001-v2"
+const cacheId="lepak-kes-001-v3"
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheId).then(cache=>cache.addAll([
   './','index.html','style.css','oswald.woff','caveat.woff',
   ...['board','case','dialogue','engine','game','save','ui','validator'].map(n=>n+'.mjs'),

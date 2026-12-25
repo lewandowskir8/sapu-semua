@@ -5,9 +5,9 @@ on:
 permissions:
   contents: read
 jobs:
-  verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 4
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,37 +16,30 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save playwright@1.56.1
-      - name: Verify deployed hub and open first case
-        run: |
-          CHROMIUM=$(which google-chrome) node <<'NODE'
-          const {chromium}=require('playwright'), fs=require('fs'), assert=require('node:assert/strict')
-          ;(async()=>{
-            const browser=await chromium.launch({executablePath:process.env.CHROMIUM})
-            try{
-              const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
-              const base='https://lewandowskir8.github.io/sapu-semua/'
-              const errs=[]
-              p.on('pageerror',err=>errs.push(err.message))
-              p.on('response',resp=>{if(resp.url().startsWith(base+'kes/')&&resp.status()>=400)errs.push(resp.status()+' '+resp.url())})
-              await p.goto(base,{waitUntil:'domcontentloaded'})
-              const link=p.locator('a[href="kes/"]')
-              await link.waitFor({timeout:10000})
-              assert((await link.textContent()).includes('SOLO'))
-              console.log('PASS published homepage links to SOLO')
-              await link.click()
-              await p.getByRole('button',{name:'Mula siasat'}).click({timeout:12000})
-              await p.getByText('Siapa bancuh teh tu?').waitFor({timeout:8000})
-              await p.locator('[data-do="doc:0"]').click()
-              await p.locator('article.report').waitFor()
-              await p.evaluate(()=>Promise.race([navigator.serviceWorker.ready.then(()=>true),new Promise((_,fail)=>setTimeout(()=>fail(Error('Offline cache not ready')),10000))]))
-              assert.deepEqual(errs,[])
-              console.log('PASS live investigation opens, evidence report and offline cache load')
-              for(const name of ['index.html','kes/index.html','kes/case.mjs','kes/style.css','kes/game.mjs','kes/sw.js','kes/art/cover.webp']){
-                const r=await p.request.get(base+name)
-                assert(r.ok(),name)
-                assert((await r.body()).equals(fs.readFileSync(name)),name)
-                console.log('Verified '+name)
-              }
-            }finally{await browser.close()}
-          })().catch(e=>{console.error(e);process.exitCode=1})
-          NODE
+      - run: node tests/kes.test.mjs && node tests/betul-engine.test.cjs
+      - run: CHROMIUM=$(which google-chrome) node tests/kes-browser.test.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layouts
+          path: shots/
+          retention-days: 1
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1.56.1
+      - run: npx playwright install --with-deps webkit
+      - run: WEBKIT=1 node tests/kes-browser.test.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: webkit
+          path: shots/
+          retention-days: 1
