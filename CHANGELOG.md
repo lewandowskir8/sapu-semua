@@ -1,5 +1,5 @@
 ## 2026-12-25 — Siapa Punya Kerja? · under development
-- Removed the playable hub link and marked the mystery game as under development while it is reworked. The current version did not hold the creator’s interest, so the public card explains it is taking a break. The standalone files remain in `kes/`; other games are unchanged.
+- Removed the playable hub link and marked the mystery game as under development while it is reworked. The public card now uses a vague “Something new is brewing. Stay tuned!” message. The standalone files remain in `kes/`; other games are unchanged.
 
 ## 2026-12-25 — Siapa Punya Kerja? · 2026122503
 - Refined the mystery into English-first, teen-friendly Manglish across interviews, case briefing, hints, notes and ending. Preserved clue rules, solution, saves, artwork and other games; refreshed the scoped offline cache.
