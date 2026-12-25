@@ -37,7 +37,7 @@ For development, read AGENTS.md first and only inspect the code relevant to a re
 
 ### Betul Ke? preview checks
 
-Run `node tests/betul-engine.test.cjs` (no dependencies). Browser integration: `node tests/betul-browser.test.cjs` with Playwright and installed Chromium; optionally set `CHROMIUM` to its executable. The browser test uses a local BroadcastChannel stand-in for relays; real MQTT/Nostr testing still required. The curated bank contains 500 questions across 15 categories, including 200 Malaysian-related questions (250 easy, 175 medium and 75 hard). No server or new runtime dependency.
+Run `node tests/betul-engine.test.cjs` (no dependencies). Browser integration: `node tests/betul-browser.test.cjs` with Playwright and installed Chromium; optionally set `CHROMIUM` to its executable. The browser test uses a local BroadcastChannel stand-in for relays; real MQTT/Nostr testing still required. The curated bank contains 560 questions across 15 categories, including 200 Malaysian-related questions (250 easy, 175 medium and 75 hard). No server or new runtime dependency.
 
 ### Siapa Punya Kerja?
 
