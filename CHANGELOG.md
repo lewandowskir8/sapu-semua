@@ -1,3 +1,6 @@
+## 2026-12-25 — Hub refresh control · 2026122504
+- Added a visible Refresh button to the Lepak Lah hub for Safari home screen shortcuts, reloading the page to fetch the latest hub version.
+
 ## 2026-12-25 — Siapa Punya Kerja? · under development
 - Removed the playable hub link and marked the mystery game as under development while it is reworked. The public card now uses a vague “Something new is brewing. Stay tuned!” message. The standalone files remain in `kes/`; other games are unchanged.
 
