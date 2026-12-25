@@ -9,7 +9,7 @@ export const interviews=[
    'Ada duit tak cukup, ya. Tapi jangan babitkan Ravi. Dia tak pernah sentuh buku tu.'],
   ['Saya berdiri depan meja sendiri. Bola pun saya tengok dari situ. Mana berani tinggal teh masa Din tengah bagi markah.',
    'Dua bulan dia tak bayar bahagian saya. Memang saya marah. Kalau dia mati, siapa nak bayar saya?',
-   'Saya koyak satu surat petang tadi. Surat nak keluar kongsi. Dah sejuk hati, saya menyesal pula.']
+   'Saya koyak satu surat petang tadi. Surat nak tarik diri daripada perniagaan ni. Dah sejuk hati, saya menyesal pula.']
 ]
 export const denial='Benda ni tak bercanggah dengan apa yang dia cakap. Cuba semak cerita pasal meja atau telefon.'
 export const confession='Alamak. Itu aku tengah buat siaran berbayar. Pak Long ingat aku keluar hantar makanan malam-malam. Kalau dia tahu, memang kena pulang motor. Nah, ambillah video penuh. Masa orang cabut tag pun ada.'

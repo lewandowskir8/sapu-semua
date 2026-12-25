@@ -54,9 +54,9 @@ function guide(){
 }
 function overview(){
   return `${title(file.date+' · '+file.town,file.title)}
-    <div class="strip">${pic('cover')}</div><p>${file.brief}</p>
+    <div class="strip">${pic('rasa','Pak Din sedang rasa teh.')}</div><p>Pak Din mati diracun. Mana satu teh yang bunuh dia? Cari gelasnya dulu, lepas tu jejak siapa yang bancuh.</p>
     ${stamp}<p>${file.rules}</p>
-    <h3>Siapa, meja mana, jag apa?</h3>
+    <h3>Siapa bancuh teh tu?</h3>
     ${guide()}${portraits('person',-1,s.asked)}
     ${btn('timeline','Semak garis masa','wide')}`
 }
@@ -74,7 +74,7 @@ function documentView(i){
   return `${btn('list',icon('back')+' Semua bukti','bare')} ${stamp}
     ${title('BUKTI 0'+(i+1)+' / 06',d.title)}
     ${btn('zoom:'+i,paper(d,i)+'<span>'+icon('zoom')+' Besarkan</span>','paperButton')}
-    <div class="row controls">${btn('pin:'+i,icon('pin')+(s.pins.includes(i)?'Buang pin':'Pin'),s.pins.includes(i)?'on':'')}${btn('compare:'+i,icon('compare')+' Banding')}${btn('present:'+i,'Tunjuk suspek')}</div>
+    <div class="row controls">${btn('pin:'+i,icon('pin')+(s.pins.includes(i)?'Buang pin':'Pin'),s.pins.includes(i)?'on':'')}${btn('compare:'+i,icon('compare')+' Banding')}${btn('present:'+i,'Tunjuk bukti')}</div>
     ${s.mode===0&&unlocked().includes(pair)?btn('pair:'+i,'Berkait dengan '+docs[pair].title+' '+next,'wide'):''}
     ${s.mode!==2?guide():btn('board','Catat dalam nota '+next,'wide teal')}`
 }
@@ -83,7 +83,7 @@ function comparison(){
     ${cards(s,docs,unlocked(),'pickDoc',compare)}${btn('list','Batal','wide')}`
   const [a,b]=compare.map(i=>docs[i])
   const message=['Semak nombor gelas pada kedua-duanya.','Cuba susun tiga warna dari kiri ke kanan.','Siapa di tengah? Siapa tak ambil tag yang tinggal?']
-  return `${title('BANDING BUKTI','Apa yang kena?')}
+  return `${title('BANDING BUKTI','Cuba bandingkan')}
     ${s.mode===0&&a.link===b.link?'<p class="tip">'+message[a.link]+'</p>':''}
     <div class="side">${compare.map(i=>btn('zoom:'+i,paper(docs[i],i)+icon('zoom'),'paperButton')).join('')}</div>
     ${btn('compare','Tukar pasangan','wide')}${btn('board','Catat dalam nota '+next,'wide red')}`
@@ -134,7 +134,7 @@ function reveal(){
     <ol><li>Makmal jumpa racun dalam gelas kedua saja. Pada slip, giliran kedua datang dari <b>meja kanan</b>.</li>
     <li>Jag merah mesti betul-betul di kiri jag biru. ${s.mode===2?'Biru tak boleh di hujung kiri. Jadi ayat kedua yang betul. ':''}Kuning tak boleh di kiri. Jadi susunannya <b>merah, biru, kuning</b>.</li>
     <li>CCTV letak Apit di tengah. Dalam video, tag kuning masih ada lepas Ravi ambil tag. Ravi tak mungkin di kanan. Jadi dia di kiri. Tinggal <b>Lina di kanan</b>.</li></ol>
-    <h3>Habis tu, yang lain?</h3><p>Apit tipu pasal meja sebab nak sorok siaran berbayar daripada pak cik dia. Ravi memang bergaduh pasal duit, tapi surat yang dia koyak tu cuma surat nak keluar kongsi. ${s.mode===2?'Dia silap ingat giliran ambil tag.':''}</p>
+    <h3>Habis tu, yang lain?</h3><p>Apit tipu pasal meja sebab nak sorok siaran berbayar daripada pak cik dia. Ravi memang bergaduh pasal duit, tapi surat yang dia koyak tu cuma surat nak tarik diri daripada perniagaan tu. ${s.mode===2?'Dia silap ingat giliran ambil tag.':''}</p>
     <h3>Yang kau terlepas</h3>
     ${docs.map((d,i)=>has(i)?'':'<p><b>'+d.title+'</b> · '+wording(d.rule)+'</p>').join('')||'<p>Semua enam bukti dah kau buka.</p>'}
     <p>${9-s.asked.length} soalan tak ditanya · ${s.attempts} cubaan · ${s.hints} petunjuk</p>
@@ -143,7 +143,7 @@ function reveal(){
 function render(keep=false){
   const y=scrollY
   const views={file:overview,doc:()=>documentView(s.item),list:listing,person:()=>suspect(s.item),compare:comparison,
-    sus:()=>title('3 SUSPEK','Siapa yang sembang?')+'<p>Tekan muka untuk tanya soalan. Kalau ceritanya tak kena, tunjuk bukti yang kau dah buka.</p>'+portraits('person',-1,s.asked)+
+    sus:()=>title('3 SUSPEK','Siapa yang sembang?')+'<p>Tekan gambar untuk tanya soalan. Kalau ceritanya tak kena, tunjuk bukti yang kau dah buka.</p>'+portraits('person',-1,s.asked)+
       (s.mode===0?guide():'')+btn('list','Semak bukti','wide'),
     timeline,board:()=>board(s,docs),accuse:accusation,end:reveal}
   app.innerHTML=s.view==='home'?home(s):`<div class="desk">${top(s)}<section class="sheet content">${views[s.view]()}</section>${s.result?'':nav(s)}</div>`

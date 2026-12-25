@@ -2,6 +2,7 @@
 @font-face{font-family:Caveat;src:url(caveat.woff);font-weight:700;font-display:swap}
 :root{--ink:#172828;--paper:#fff1cd;--edge:#1c2524;--sun:#ffca44;--red:#b42d1c;--teal:#126560;--line:#ad9870;--pale:#fff9e9;--head:Oswald,'Arial Narrow',sans-serif;--hand:Caveat,cursive}
 *{box-sizing:border-box}
+html{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 body{margin:0;background-color:#102829;background-image:url("data:image/svg+xml,%3Csvg width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.13' d='M0 0h160v160H0z'/%3E%3C/svg%3E");font:16px/1.46 Arial,sans-serif;color:var(--ink);-webkit-text-size-adjust:100%}
 button,a,textarea{font:inherit;color:inherit;touch-action:manipulation}
 button,a{cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:7px;text-decoration:none;min-height:44px;font-weight:700;line-height:1.24;font-size:14px}
@@ -55,6 +56,7 @@ small,.small{font-size:14px;line-height:1.4}
 .content{min-height:55vh;animation:open .15s ease-out}
 .eyebrow{margin-bottom:6px}
 .strip{margin:16px 0;border-radius:3px}
+.strip img{aspect-ratio:2.45;object-position:center 47%}
 .verified,.unverified{color:#12584f;display:inline-block;font-size:12px;border-bottom:2px solid}
 .unverified{color:var(--red)}
 nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);display:flex;z-index:4;background:var(--ink);border-top:2px solid #736443;color:var(--paper);width:min(100%,610px);box-shadow:0 -4px 18px #0002;padding:6px 6px calc(7px + env(safe-area-inset-bottom))}
@@ -161,3 +163,15 @@ body:has(dialog[open]){overflow:hidden}
   .mono,.verified,.unverified{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:849px){
+  .side .doc{padding:12px;margin:3px auto}
+  .side .doc img{max-height:130px;object-position:center}
+  .side .doc h3,.side .barcode,.side .doc.report small,.side .doc .stamp{display:none}
+  .side .doc p{font:14px/1.35 Arial,sans-serif;margin:8px 0}
+  .side .doc strong{padding-top:6px}
+  .side .doc.slip>.mono:not(.row){display:none}
+  .side .doc.slip{max-width:none}
+  .side .paperButton{margin:0}
+  .side .paperButton>svg{height:18px}
+  .side .doc.memo{font-size:21px}
+}

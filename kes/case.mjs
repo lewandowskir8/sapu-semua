@@ -3,7 +3,7 @@
 export const people = [
   {name:'Apit',age:23,job:'Penghantar makanan',role:'Anak saudara Pak Din',art:'apit',
    detail:'Mulut laju, mata asyik jeling telefon. Pak Din nak tarik balik motor yang dia pinjam buat kerja.'},
-  {name:'Lina',age:36,job:'Penyimpan kira-kira',role:'Anak sulung Pak Din',art:'lina',
+  {name:'Lina',age:36,job:'Kerani akaun',role:'Anak sulung Pak Din',art:'lina',
    detail:'Cakap sepatah-sepatah. Ayah dia baru minta buku akaun asal. Ada duit kedai yang tak cukup.'},
   {name:'Ravi',age:53,job:'Tukang masak',role:'Rakan kongsi Pak Din',art:'ravi',
    detail:'Selalu tenang. Tapi petang tadi satu kedai dengar dia tengking Pak Din pasal bahagian untung dia.'}
@@ -12,15 +12,15 @@ export const names=people.map(p=>p.name)
 export const places=['Kiri','Tengah','Kanan'], jugs=['Merah','Biru','Kuning']
 export const file={
   id:'teh-1',title:'Teh Tarik Terakhir',date:'17 Ogos 2024',town:'SS 2, Petaling Jaya',
-  brief:'Minit ke-93. Satu kedai mamak bangun jerit “GOL!” Pak Din je yang tak bangun. Tadi dia jadi juri pertandingan teh tarik. Tiga orang masuk. Tiga gelas dia rasa. Sekarang dia dah tak bernyawa. Dalam riuh satu kedai tu, siapa yang sempat racun dia?',
-  rules:'Tiga meja sebaris, ikut pandangan kamera. Seorang satu meja, satu jag, satu gelas. Warna tag ikut warna jag. Tak ada yang bertukar. Rakaman penuh sahkan cuma pembancuh sendiri boleh letak racun dalam teh dia. Seorang saja yang buat.',
+  brief:'Minit ke-93. Satu kedai mamak bangun jerit “GOL!” Pak Din je yang tak bangun. Tadi dia jadi juri pertandingan teh tarik. Tiga peserta, tiga gelas. Semua dia rasa. Sekarang dia dah tak bernyawa. Dalam riuh satu kedai tu, siapa yang sempat racun dia?',
+  rules:'Tiga meja sebaris, ikut pandangan kamera. Seorang satu meja, satu jag dan satu gelas. Setiap jag lain warna. Warna tag ikut warna jag. Tak ada yang bertukar. Polis dah semak rakaman. Tak ada orang lain sentuh teh tu lepas dibancuh. Orang yang bancuh teh beracun tu memang sengaja buat. Seorang saja yang buat.',
   culprit:1, motive:'Lina nak sorok duit kedai yang dia ambil untuk bayar hutang.',
   expected:[1,2,2]
 }
 export function evidence(otai=false){
   return [
     {at:'02:25',title:'Laporan makmal',kind:'report',source:'Unit toksikologi',link:0,
-     intro:'Sampel diambil selepas Pak Din rebah. Nombor gelas ikut giliran dia rasa.',rule:['sample',1]},
+     intro:'Sampel diambil jam 2.25 pagi. Nombor gelas ikut giliran dia rasa.',rule:['sample',1]},
     {at:'02:12',title:'Slip giliran',kind:'slip',source:'Kedai Din • SS 2',link:0,
      intro:'Salinan mesin kaunter. Rakaman sahkan gelas sampai ikut giliran ni.',rule:['order',[1,2,0]]},
     {at:'02:09',title:'Foto dua jag',kind:'print',image:'jag',source:'Kamera penganjur',link:1,
