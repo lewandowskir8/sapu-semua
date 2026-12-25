@@ -1,6 +1,6 @@
 # Current game rules
 
-Baseline: Sapu Semua build 2026122430 (24 Dec 2026). Source code is authoritative; update this document when rules change.
+Baseline: Sapu Semua build 2026122506 (25 Dec 2026). Source code is authoritative; update this document when rules change.
 
 ## Sapu Semua!
 2–5 players (friends or bots). Host chooses 4–12 stars or 2–4 finished regions. Everyone starts with five cards, then draws two at the start of their turn, including the first player. Empty hand draws five instead. Up to three moves per turn; discard down to seven at turn end. Play a property, bank an action/cash card, or play an action. The used pile is reshuffled when the draw pile empties. Up to 20 rounds; at sunset, highest score wins, then stars, then asset value.
@@ -18,7 +18,7 @@ Baseline: Sapu Semua build 2026122430 (24 Dec 2026). Source code is authoritativ
 | Highlands | 2 | 2, 4 |
 
 - A full set earns its set size in stars. Only one scoring set per region; extra cards are spares, not extra stars or toll.
-- Wildcards need a real place in the region before you play them. Two-region wildcards only fit the indicated regions; universal wildcards fit any. Received wildcards without an anchor remain inactive. Eligible wildcard moves are free; repairing a broken set with a spare costs one move on your turn.
+- Wildcards can be played for one move even without a real place in the region. Two-region wildcards only fit the indicated regions; universal wildcards fit any. Wildcard-only regions remain inactive (no tolls or stars) until a real place is added. Each wildcard on the table is worth RM2 for payments. Eligible wildcard moves are free; repairing a broken set with a spare costs one move on your turn.
 - Gajah removes ONE card from the main set, not from spares. A full 3-card region with a spare becomes an incomplete 2-card main set plus the spare; the spare does not auto-fill. Repair manually on your turn.
 - Property transfers go straight to the receiver's table. Properties and wildcards cannot be banked.
 - Payments use bank and property assets (not hand cards); no change. If unable to cover the debt, pay all assets. Show opponents' boards and warn players if proposed payments/swap complete an opponent's set or win.
