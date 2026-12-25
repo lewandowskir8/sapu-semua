@@ -60,6 +60,6 @@ Optional round events: school holidays (+RM2 toll), flood (no toll), durian seas
 - Preview: 500 questions (200 Malaysian; 250 easy, 175 medium, 75 hard), all 15 categories represented; source/calc references are in the bank. Selected category combinations can have limited depth. Bots, Survival, discussion/chat, power-ups, awards, Speedrun, Team Battle, Daily Challenge and additional question types remain pending.
 
 ## Siapa Punya Kerja? · Teh Tarik Terakhir
-Solo, in Malay, at `kes/`. Assign each of three entrants one distinct station and one distinct jug. The tasting order is independent of seating. Only verified evidence constrains a solution. An interview can lead to evidence, and a lie alone proves no crime.
+Solo, in Manglish, at `kes/`. Assign each of three entrants one distinct station and one distinct jug. The tasting order is independent of seating. Only verified evidence constrains a solution. An interview can lead to evidence, and a lie alone proves no crime.
 
 The board and interviews are optional for submitting an accusation. The three-part verdict is checked together. A failed attempt allows a spoiler-free retry or an explicit reveal. Santai offers four hints, Detektif two, Otai none and a conflicting pair of statements. No timer penalty. Local notes, checked evidence, interviews, marks and outcomes stay in this browser until the player confirms a restart.
