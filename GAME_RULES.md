@@ -1,9 +1,9 @@
 # Current game rules
 
-Baseline: Sapu Semua build 2026122507 (25 Dec 2026). Source code is authoritative; update this document when rules change.
+Baseline: Sapu Semua build 2026122508 (25 Dec 2026). Source code is authoritative; update this document when rules change.
 
 ## Sapu Semua!
-2–5 players (friends or bots). Host chooses 4–12 stars or 2–4 finished regions. Everyone starts with five cards, then draws two at the start of their turn, including the first player. Empty hand draws five instead. Up to three moves per turn; discard down to seven at turn end. Play a property, bank an action/cash card, or play an action. The used pile is reshuffled when the draw pile empties. Up to 20 rounds; at sunset, highest score wins, then stars, then asset value.
+2–5 players (friends or bots). Host chooses 4–12 stars or 2–4 finished regions. Everyone starts with five cards, then draws two at the start of their turn, except that in 1v1 the starting player skips the opening draw and keeps all three moves. Empty hand draws five instead. Up to three moves per turn; discard down to seven at turn end. Play a property, bank an action/cash card, or play an action. The used pile is reshuffled when the draw pile empties. Up to 20 rounds; at sunset, highest score wins, then stars, then asset value.
 
 ### Properties
 | Region | Main set size | Toll RM for 1, 2, ... main cards |
