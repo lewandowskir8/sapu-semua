@@ -16,7 +16,7 @@ function sequence(s,bank,previous=[],rng=Math.random){
  // Prefer an approximately 40% Malaysian mix; fall back to available filtered questions.
  const fresh=pool.filter(q=>!previous.includes(q.id)),old=pool.filter(q=>previous.includes(q.id));
  let selected=[];
- for(const batch of [fresh,old]){
+ for(const batch of [fresh]){
   for(const local of [true,false]){
    const target=local?Math.round(s.count*.4):s.count-Math.round(s.count*.4);
    const need=Math.max(0,target-selected.filter(q=>q.malaysia===local).length);
@@ -25,6 +25,9 @@ function sequence(s,bank,previous=[],rng=Math.random){
   selected.push(...shuffle(batch.filter(q=>!selected.includes(q)),rng).slice(0,s.count-selected.length));
   if(selected.length===s.count)break;
  }
+ // Exhaust unseen items before recycling the least recently selected IDs.
+ const rank=new Map(previous.map((id,i)=>[id,i]));
+ selected.push(...old.sort((a,b)=>rank.get(a.id)-rank.get(b.id)).slice(0,s.count-selected.length));
  return shuffle(selected,rng).map(q=>{const options=shuffle(q.options,rng).map((o,i)=>({...o,id:String(i)}));const correctId=options.find(o=>o.text===q.options.find(a=>a.id===q.correctId).text).id;return {...q,options,correctId}});
 }
 function player(id,name,ava){return {id,name:clean(name),ava:Number.isInteger(ava)&&ava>=4&&ava<=9?ava:4,ready:false,score:0,correct:0,streak:0,bestStreak:0,answered:0,time:0}}
@@ -37,8 +40,13 @@ function join(g,id,name,ava){
 function start(g,id,s,bank,now,rng=Math.random){
  if(id!==g.host||![phases.LOBBY,phases.GAME_OVER].includes(g.phase)||(!g.solo&&(g.players.length<2||g.players.some(p=>p.id!==id&&!p.ready))))return false;
  const valid=settings(s,bank);if(!valid)return false;
- const qs=sequence(valid,bank,g.previous,rng);if(!qs)return false;
- g.settings=valid;g.sequence=qs;g.previous=qs.map(q=>q.id);g.match++;g.round=-1;g.history=[];
+ const key='betul-question-rotation-v1';
+ let seen=g.rotation||g.previous;
+ try{const saved=JSON.parse(globalThis.localStorage.getItem(key));if(Array.isArray(saved))seen=saved}catch{}
+ const qs=sequence(valid,bank,seen,rng);if(!qs)return false;
+ g.settings=valid;g.sequence=qs;g.previous=qs.map(q=>q.id);g.rotation=[...new Set(seen.filter(id=>!g.previous.includes(id)&&bank.some(q=>q.id===id))),...g.previous];
+ try{globalThis.localStorage.setItem(key,JSON.stringify(g.rotation))}catch{}
+ g.match++;g.round=-1;g.history=[];
  g.players=g.players.map(p=>({...player(p.id,p.name,p.ava),ready:true}));next(g,now);return true;
 }
 function next(g,now){
