@@ -1,3 +1,6 @@
+## 2026-12-25 — Sapu Semua · 2026122510
+- Increase dark-mode contrast for warnings, timers, attack labels and player scores.
+
 ## 2026-12-25 — Betul Ke? · 2026122509
 - Added four questions per category and browser-local question rotation across solo and hosted matches. Recycle oldest eligible questions after exhausting fresh ones.
 
