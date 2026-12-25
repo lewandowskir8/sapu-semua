@@ -192,6 +192,7 @@ html.night{color-scheme:dark;--paper:#242441;--field:#14162d;--label:#fff6e1;--r
 #lepak .sus-react-static{font-size:13px}
 #lepak .sus-vote-row{background:var(--field);border:1px solid var(--rim);border-radius:12px;padding:9px;margin:7px 0;animation:susVote .35s both ease-out}
 @keyframes susVote{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+#lepak .hub-refresh{display:block;margin:12px auto 18px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #dccfbd}
 #lepak .sus-awards{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
 #lepak .sus-awards>div{flex:1 1 140px;min-width:0;background:#fff8e9;color:#251936;border-radius:12px;padding:9px;overflow-wrap:anywhere}
 #lepak .sus-awards p{color:#251936;font-weight:800;margin:5px 0}
@@ -204,7 +205,7 @@ html.night{color-scheme:dark;--paper:#242441;--field:#14162d;--label:#fff6e1;--r
 <nav><button id="llHome" hidden>All games</button><b id="llTag" style="color:white;text-shadow:0 2px #22193b">GAME NIGHT</b><button id="llMode"></button></nav>
 <div id="notice" role="status"></div>
 <div id="desk">
-<h1>LEPAK LAH!</h1><p class="tag">Gather your geng. Pick a game.</p>
+<h1>LEPAK LAH!</h1><p class="tag">Gather your geng. Pick a game.</p><button id="refreshHub" class="hub-refresh" type="button" aria-label="Refresh Lepak Lah games">↻ Refresh</button>
 <div class="shelf">
 <a class="box paper" href="?game=sapu"><div class="cover"><img src="img/klcc.webp" alt=""><img src="img/sapu.webp" alt=""></div><div class="copy"><b>SOLO OR MULTIPLAYER · 2–5 PLAYERS</b><h2>Sapu Semua!</h2>Collect places, charge tolls and steal a whole set.<strong>Play cards</strong></div></a>
 <a class="box paper" href="?game=sus"><div class="cover case"><svg id="sleuth" viewBox="0 0 220 170" aria-hidden="true">
@@ -1539,7 +1540,7 @@ async function relay(code,mine,onmsg){
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
-const BUILD=2026122503;
+const BUILD=2026122504;
 const VER=7,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
@@ -1762,6 +1763,7 @@ $('lepak').hidden=!!cardsMode;
 $('llHome').onclick=$('llBack').onclick=()=>location.assign(location.pathname);
 $('llMode').textContent=$('theme').textContent;
 $('llMode').onclick=()=>{$('theme').click();$('llMode').textContent=$('theme').textContent};
+$('refreshHub').onclick=()=>location.reload();
 if(cardsMode) document.title='Sapu Semua';
 if(susMode){
  document.title='Siapa Sus? | Lepak Lah!';
