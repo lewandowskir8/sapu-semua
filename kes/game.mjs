@@ -44,10 +44,10 @@ function guide(){
       [!has(5),'doc:5','Check Apit’s full video'],
       [!has(2),'doc:2','Check the jug photo'],
       [!has(3),'doc:3','Read the crew note'],
-      [true,'board','Clues dah cukup. Check your notes']
+      [true,'board','Got all the clues. Check your notes']
     ].find(row=>row[0])
     ;[,a,text]=step
-  }else if(s.read.length===6){a='accuse';text='Dah sure? Make your call'}
+  }else if(s.read.length===6){a='accuse';text='Ready? Make your call'}
   else if(s.read.length>=4&&!s.broken.includes(0)){a='sus';text='Challenge a suspect with a clue'}
   else if(s.view==='list'){a='sus';text='Hear their side'}
   return btn(a,text+next,'wide teal')
@@ -83,7 +83,7 @@ function comparison(){
     ${cards(s,docs,unlocked(),'pickDoc',compare)}${btn('list','Cancel','wide')}`
   const [a,b]=compare.map(i=>docs[i])
   const message=['Match the glass number on the report to the slip.','Try lining up all three colours from left to right.','Who’s in the middle? Which tag did Ravi leave behind?']
-  return `${title('COMPARE CLUES','What lines up?')}
+  return `${title('COMPARE CLUES','What matches?')}
     ${s.mode===0&&a.link===b.link?'<p class="tip">'+message[a.link]+'</p>':''}
     <div class="side">${compare.map(i=>btn('zoom:'+i,paper(docs[i],i)+icon('zoom'),'paperButton')).join('')}</div>
     ${btn('compare','Pick another pair','wide')}${btn('board','Open notes '+next,'wide red')}`
@@ -112,16 +112,16 @@ function timeline(){
 }
 function accusation(){
   const ready=!s.picks.includes(-1)
-  return `${title('OKAY DETECTIVE,','Siapa punya kerja?')}${portraits('who',s.picks[0])}
+  return `${title('OKAY DETECTIVE,','Who did it?')}${portraits('who',s.picks[0])}
     ${[places,jugs].map((list,i)=>'<h3>'+['Which table?','Which jug?'][i]+'</h3><div class="switch">'+list.map((v,j)=>btn('choose:'+((i+1)*3+j),v,s.picks[i+1]===j?'on':'')).join('')+'</div>').join('')}
-    <p class="small">${ready?'Salah pun takpe. You can try again.':'Pick one suspect, one table and one jug.'}</p>
+    <p class="small">${ready?'Don’t worry if you’re wrong. You can try again.':'Pick one suspect, one table and one jug.'}</p>
     ${btn('submit','Lock in my answer '+next,'wide red',ready?'':'disabled')}${btn('board','Check my notes first','wide')}`
 }
 function check(){
   s.attempts++
   if(equals(s.picks,solution)){finish('won');return}
   persist()
-  popup(`${title('ATTEMPT '+s.attempts,'Eh, something’s off.')}<p>That combo doesn’t fit all the clues. Nak check balik?</p>
+  popup(`${title('ATTEMPT '+s.attempts,'Eh, something’s off.')}<p>That answer doesn’t fit all the clues. Check again?</p>
     ${btn('board','Check notes','wide teal')}${btn('close','Try again','wide')}${btn('spoil','Just show me the answer','wide bare')}`)
 }
 function finish(result){s.result=result;go('end')}
@@ -134,7 +134,7 @@ function reveal(){
     <ol><li>Only glass 2 had poison in it. The tasting slip puts that glass at the <b>right table</b>.</li>
     <li>Red had to be immediately to the left of blue. ${s.mode===2?'So blue can’t be on the far left. That makes the first note false and the second one true. ':''}Yellow couldn’t be on the left. That leaves just one order, <b>red, blue, yellow</b>.</li>
     <li>CCTV puts Apit in the middle. The yellow tag was still there after Ravi took his, so he couldn’t be on the right. Ravi had to be on the left. That leaves <b>Lina on the right</b>.</li></ol>
-    <h3>Habis tu, what about the others?</h3><p>Apit lied about his table to hide the sponsored livestream from Pak Long. Ravi and Pak Din really did fight over money. But that letter he tore up? He’d been planning to leave the business. ${s.mode===2?'He also got the tag order mixed up.':''}</p>
+    <h3>What about the others?</h3><p>Apit lied about his table to hide the sponsored livestream from Pak Long. Ravi and Pak Din really did fight over money. But that letter he tore up? He’d been planning to leave the business. ${s.mode===2?'He also got the tag order mixed up.':''}</p>
     <h3>What you missed</h3>
     ${docs.map((d,i)=>has(i)?'':'<p><b>'+d.title+'</b> · '+wording(d.rule)+'</p>').join('')||'<p>You checked all six clues. Mantap.</p>'}
     <p>Questions skipped · ${9-s.asked.length} &nbsp; Attempts · ${s.attempts} &nbsp; Hints · ${s.hints}</p>
@@ -143,7 +143,7 @@ function reveal(){
 function render(keep=false){
   const y=scrollY
   const views={file:overview,doc:()=>documentView(s.item),list:listing,person:()=>suspect(s.item),compare:comparison,
-    sus:()=>title('3 SUSPECTS','Siapa yang sembang?')+'<p>Tap a face to ask questions. Kalau cerita tak ngam, show them a clue you’ve already opened.</p>'+portraits('person',-1,s.asked)+
+    sus:()=>title('3 SUSPECTS','Who’s telling the truth?')+'<p>Tap a suspect to ask questions. If their story doesn’t match the evidence, show them a clue you’ve opened.</p>'+portraits('person',-1,s.asked)+
       (s.mode===0?guide():'')+btn('list','Check the clues','wide'),
     timeline,board:()=>board(s,docs),accuse:accusation,end:reveal}
   app.innerHTML=s.view==='home'?home(s):`<div class="desk">${top(s)}<section class="sheet content">${views[s.view]()}</section>${s.result?'':nav(s)}</div>`
@@ -165,8 +165,8 @@ function change(board){
 }
 function help(){
   popup(`<h2>Case 001</h2><p>${file.rules}</p>
-    <p>Trust the verified clues. A suspect could be telling the truth, remembering it wrong or straight-up lying.</p>
-    <p>Notes are optional. Dah sure? Tap <b>Accuse</b> and pick the suspect, table and jug.</p>
+    <p>Trust the verified clues. Suspects might tell the truth, get details wrong or lie.</p>
+    <p>Notes are optional. Ready? Tap <b>Accuse</b> and pick the suspect, table and jug.</p>
     ${hints.slice(0,s.hints).map((t,i)=>'<p class="tip"><b>'+(i+1)+'.</b> '+t+'</p>').join('')}
     ${s.hints<limit()?btn('hint','Show hint '+(s.hints+1)+' / '+limit(),'wide teal'):''}${btn('close','Back to the case','wide')}`)
 }
@@ -204,13 +204,13 @@ const actions={
   ask:i=>{include(s.asked,i);render(true);app.querySelector('[data-do="ask:'+i+'"]').nextElementSibling.scrollIntoView({block:'nearest'})},
   challenge:i=>{if(!s.read.length){popup('<h2>No clues yet</h2>'+btn('list','Find clues','wide teal'));return}
     popup('<h3>Which clue will you show '+names[i]+'?</h3>'+cards(s,docs,s.read,'give'))},
-  present:i=>{lastQuestion=i;popup('<h3>Show this to who?</h3>'+portraits('showTo'))},
+  present:i=>{lastQuestion=i;popup('<h3>Who should see this clue?</h3>'+portraits('showTo'))},
   showTo:i=>challenge(i,lastQuestion),give:j=>challenge(s.item,j),
   mark:i=>change(cycle(s.board,i,s.auto)),
   section:i=>{s.tab=i;render(true)},
   format:()=>{s.grid=!s.grid;render(true)},
   auto:()=>{if(!s.auto&&s.board.some((v,i)=>v===2&&cycle(s.board,i,true)===s.board)){
-    notify('Some ✓ marks clash. Fix those first.');return}
+    notify('Some ✓ marks don’t match. Fix those first.');return}
     s.auto=!s.auto;render(true)},
   undo:()=>{s.future.push(s.board);s.board=s.past.pop();render(true)},
   redo:()=>{s.past.push(s.board);s.board=s.future.pop();render(true)},

@@ -1,17 +1,17 @@
 // Interview answers are claims only. They never constrain the solver.
-export const questions=['Which table were you at tadi?', 'What happened between you and Pak Din?', 'Anything you left out?']
+export const questions=['Which table were you at?', 'What happened between you and Pak Din?', 'Anything else we should know?']
 export const interviews=[
-  ['Left table, bro. From start to finish. My phone was under the seat of my motor. Macam mana nak record?',
-   'That motor belongs to Pak Long. He thinks I’m out doing deliveries every night. Kalau dia ambil balik, habis lah. How to cari makan?',
-   'Video? Mana ada. Anyway, last minute of the match, you think people want to watch me tarik teh ah?'],
-  ['I could see Ayah from my table. He waved at me just before we started. Itu je I remember.',
-   'I’ve handled the accounts here for twelve years. Suddenly last night he asked for the green book. Selama ni he never even checked.',
-   'Okay, some money’s missing. But jangan drag Ravi into this. He’s never even touched that book.'],
-  ['I stayed at my table. From there also can see the TV. Din was judging my tea, mana berani I walk off?',
-   'Two months already, Din still hadn’t paid me my share. Of course I was angry. But now he’s gone, who’s going to pay me?',
-   'I tore up a letter this afternoon. I was going to pull out of the business. Lepas dah cool down, I changed my mind.']
+  ['Left table, bro. I was there the whole time. My phone was under my motorbike seat. How to record like that?',
+   'That motorbike belongs to Pak Long. He thinks I’m doing deliveries every night. If he takes it back, habis lah. How am I supposed to earn money?',
+   'Video? What video? It was the last minute of the match, bro. Who’s going to watch me make teh tarik?'],
+  ['I could see Ayah from my table. He waved at me just before we started. That’s all I remember.',
+   'I’ve handled the accounts here for twelve years. Then last night, out of nowhere, he asked for the green book. He’s never checked it before.',
+   'Okay, some money is missing. But don’t involve Ravi lah. He’s never even touched that book.'],
+  ['I stayed at my table. I could see the TV from there also. Din was judging my tea. Why would I walk away?',
+   'Two months already and Din still hadn’t paid me my share. Of course I was angry. But now he’s gone, who’s going to pay me?',
+   'I tore up a letter this afternoon. I was planning to leave the business. After I cooled down, I changed my mind.']
 ]
-export const denial='That clue still fits the story. Try checking what they said against the footage.'
-export const confession='Aiyo, kantoi. I was doing a sponsored livestream. Pak Long thinks I’m out delivering food. If he finds out, memang kena pulang motor. Nah, here’s the full video. I got the tag draw on camera too.'
-export const secondClaim='The tags? I was the last one to take mine. Papan tu dah kosong when I left.'
-export const secondReply='Eh, still got one more ah? I thought all taken already. Sorry dik, I was watching the match.'
+export const denial='That clue doesn’t prove they lied. Try comparing their story with the footage.'
+export const confession='Aiyo, kantoi. Fine, I was doing a sponsored livestream. Pak Long thinks I’m out delivering food. If he finds out, I’ll have to give his motorbike back. Nah, here’s the full video. I recorded everyone picking their tags too.'
+export const secondClaim='The tags? I was the last one to take mine. The board was empty when I left.'
+export const secondReply='Eh, there was still one left ah? I thought everyone had taken theirs. Sorry, I was watching the match.'

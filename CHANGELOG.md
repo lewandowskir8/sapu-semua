@@ -1,3 +1,6 @@
+## 2026-12-25 — Siapa Punya Kerja? · 2026122503
+- Refined the mystery into English-first, teen-friendly Manglish across interviews, case briefing, hints, notes and ending. Preserved clue rules, solution, saves, artwork and other games; refreshed the scoped offline cache.
+
 ## 2026-12-25 — Siapa Punya Kerja? · 2026122502
 - Switched the solo mystery to conversational Manglish with clear English clues. Existing saves, answers, artwork and network protocols stay unchanged.
 

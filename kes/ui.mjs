@@ -15,16 +15,16 @@ export const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${pat
 export const btn=(id,label,cls='',other='')=>`<button data-do="${id}" class="${cls}" ${other}>${label}</button>`
 export const pic=(id,desc='',lazy=false)=>`<img ${lazy?'loading="lazy"':''} alt="${desc}" src="art/${id}.webp">`
 export const modes=['Santai','Detektif','Otai']
-export const tips=['Step-by-step help and 4 hints. Chill je.','A little guidance and 2 hints.','Two conflicting notes. No hints. Berani?']
+export const tips=['Step-by-step help and 4 hints. Chill je.','A little guidance and 2 hints.','Two conflicting notes. No hints. Dare to try?']
 export const portraits=(action,picked=-1,asked=[])=>`<div class="portraits">${people.map((p,i)=>btn(action+':'+i,pic(p.art)+`<span>${p.name}${picked===i?' ✓':''}</span>`+(action==='person'?`<small>${asked.filter(v=>Math.floor(v/3)===i).length}/3 asked</small>`:''),'portrait '+(picked===i?'on':''))).join('')}</div>`
 export function home(s){
   return `<div class="poster">
   <div class="top"><a href="../">${icon('back')} Lepak Lah!</a><span class="mono">SOLO &nbsp; / &nbsp; CASE 001</span></div>
-  <div class="mast"><h1>Siapa Punya <em>Kerja?</em></h1><p>Everyone’s got an alibi. Siapa yang sembang?</p></div>
+  <div class="mast"><h1>Siapa Punya <em>Kerja?</em></h1><p>Everyone has an alibi. But who’s lying?</p></div>
   <div class="jacket"><div class="scene">${pic('cover','Spilled teh tarik as the crowd cheers.')}<span class="tag">PJ &nbsp; • &nbsp; 2:17 AM</span></div>
-  <section class="sheet"><div class="row"><b class="mono">FIRST CASE &nbsp; / &nbsp; 3–5 MIN</b><b class="stamp">${s.result?'CLOSED':s.started?'OPEN':'SULIT'}</b></div>
+  <section class="sheet"><div class="row"><b class="mono">FIRST CASE &nbsp; / &nbsp; 3–5 MIN</b><b class="stamp">${s.result?'CLOSED':s.started?'OPEN':'CONFIDENTIAL'}</b></div>
   <h2>${file.title}</h2><p>${file.brief}</p>
-  <div class="lineup">${people.map(p=>pic(p.art,p.name)).join('')}<span>3 suspects. 6 clues.<br>Siapa yang buat?</span></div>
+  <div class="lineup">${people.map(p=>pic(p.art,p.name)).join('')}<span>3 suspects. 6 clues.<br>Can you crack the case?</span></div>
   ${s.started?'':`<div class="switch">${modes.map((m,i)=>btn('mode:'+i,m,s.mode===i?'on':'')).join('')}</div><p class="small">${tips[s.mode]}</p>`}
   ${btn('start',(s.result?'View ending':s.started?'Continue':'Jom investigate')+icon('next'),'red wide')}
   ${s.started?btn('reset','Restart or change difficulty','bare wide'):''}
@@ -35,7 +35,7 @@ export function paper(d,i){
     <div class="row mono"><span>${d.source}</span> <b>${d.at}</b></div>
     ${d.image?pic(d.image,d.title):''}
     ${d.kind==='slip'?'<h3>PERTANDINGAN TEH TARIK</h3><div class="mono">ORDER NO. 093</div>':''}
-    ${d.kind==='report'?'<h3>Sample analysis</h3><small>Ref. &nbsp; PJ / 1708 / 24</small>':''}
+    ${d.kind==='report'?'<h3>Lab results</h3><small>Ref. &nbsp; PJ / 1708 / 24</small>':''}
     <p>${d.intro}</p><strong>${wording(d.rule)}</strong>
     ${d.kind==='slip'?'<div class="barcode"></div>':d.kind==='report'?'<b class="stamp">VERIFIED</b>':''}
     </article>`
