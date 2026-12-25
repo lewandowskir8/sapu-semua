@@ -1,3 +1,6 @@
+## 2026-12-25 — Playable wildcards · 2026122506
+- Wildcards can be placed without a matching real place and used as RM2 payment assets immediately. Wildcard-only regions remain inactive until anchored; bots can play otherwise unusable wildcards. Existing card IDs, scoring and network protocol remain unchanged.
+
 ## 2026-12-25 — Hub refresh · 2026122505
 - Refresh requests a new hub URL on every tap to avoid stale shortcut pages. Hide it in games.
 
