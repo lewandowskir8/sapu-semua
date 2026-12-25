@@ -1,3 +1,6 @@
+## 2026-12-25 — Hub refresh · 2026122505
+- Refresh requests a new hub URL on every tap to avoid stale shortcut pages. Hide it in games.
+
 ## 2026-12-25 — Hub refresh control · 2026122504
 - Added a visible Refresh button to the Lepak Lah hub for Safari home screen shortcuts, reloading the page to fetch the latest hub version.
 
