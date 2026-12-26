@@ -15,20 +15,22 @@ function sequence(s,bank,previous=[],rng=Math.random){
  const pool=eligible(s,bank);if(pool.length<s.count)return null;
  // Prefer an approximately 40% Malaysian mix; fall back to available filtered questions.
  const fresh=pool.filter(q=>!previous.includes(q.id)),old=pool.filter(q=>previous.includes(q.id));
- let selected=[];
- for(const batch of [fresh]){
-  for(const local of [true,false]){
-   const target=local?Math.round(s.count*.4):s.count-Math.round(s.count*.4);
-   const need=Math.max(0,target-selected.filter(q=>q.malaysia===local).length);
-   selected.push(...shuffle(batch.filter(q=>q.malaysia===local),rng).slice(0,need));
-  }
-  selected.push(...shuffle(batch.filter(q=>!selected.includes(q)),rng).slice(0,s.count-selected.length));
-  if(selected.length===s.count)break;
+ const selected=[];
+ for(const local of [true,false]){
+  const target=local?Math.round(s.count*.4):s.count-Math.round(s.count*.4);
+  selected.push(...shuffle(fresh.filter(q=>q.malaysia===local),rng).slice(0,target));
  }
+ const remaining=fresh.filter(q=>!selected.includes(q));
+ selected.push(...shuffle(remaining,rng).slice(0,s.count-selected.length));
  // Exhaust unseen items before recycling the least recently selected IDs.
  const rank=new Map(previous.map((id,i)=>[id,i]));
  selected.push(...old.sort((a,b)=>rank.get(a.id)-rank.get(b.id)).slice(0,s.count-selected.length));
- return shuffle(selected,rng).map(q=>{const options=shuffle(q.options,rng).map((o,i)=>({...o,id:String(i)}));const correctId=options.find(o=>o.text===q.options.find(a=>a.id===q.correctId).text).id;return {...q,options,correctId}});
+ return shuffle(selected,rng).map(q=>{
+  const shuffled=shuffle(q.options,rng);
+  const correctId=String(shuffled.findIndex(o=>o.id===q.correctId));
+  const options=shuffled.map((o,i)=>({...o,id:String(i)}));
+  return {...q,options,correctId};
+ });
 }
 function player(id,name,ava){return {id,name:clean(name),ava:Number.isInteger(ava)&&ava>=4&&ava<=9?ava:4,ready:false,score:0,correct:0,streak:0,bestStreak:0,answered:0,time:0}}
 function create(id,name,ava,solo=false){return {phase:phases.LOBBY,players:[player(id,name,ava)],host:id,solo,settings:{...defaults,categories:[]},rev:0,match:0,round:-1,sequence:[],answers:{},history:[],previous:[],blocked:[],deadline:0}}

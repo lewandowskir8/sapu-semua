@@ -24,4 +24,4 @@
 
 ## Harga Berapa?
 - `harga/game.mjs` owns UI and room state. Keep decks and unrevealed guesses out of guest snapshots. Version the core import when changing it.
-- Use `node harga/test.mjs` and `node harga/audit.mjs`. Require Malaysian regular price evidence and photo rights before inclusion.
+- Use `node harga/test.mjs` and `node harga/audit.mjs`. For connection changes, run `node tests/harga-join.test.mjs` and `node tests/relay.test.cjs`; use `tests/harga-browser.test.cjs` for local two-tab checks. Require Malaysian regular price evidence and photo rights before inclusion.

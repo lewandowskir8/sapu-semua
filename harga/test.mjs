@@ -11,6 +11,9 @@ for(let [n,p] of [[0,1000],[1,950],[3,900],[5,850],[10,750],[15,650],[20,550],[3
 }
 for(let n of ['-1','0','0.00','3e3','1.001','x','Infinity','','1000000000'])assert.equal(parse(n),null)
 assert.equal(parse('999999999.99'),99999999999)
+assert.equal(parse(123),null)
+assert.equal(points(100,0),0)
+assert.equal(bot(99999999999,0,()=>.99),99999999998)
 assert.equal(parse('0.01'),1);assert.equal(parse('3.4'),340)
 assert.deepEqual(grade([{guess:90},{guess:110},{}],100).map(x=>x.score),[850,850,0])
 assert.equal(grade([{guess:1},{}],100)[0].score,0)
@@ -20,6 +23,7 @@ let w={total:500,exact:1,error:50}
 assert(rank(w,{...w,total:499})<0&&rank(w,{...w,exact:0})<0&&rank(w,{...w,error:51})<0&&!rank(w,w))
 let s={deck:['x','y'],match:'m',phase:'play',num:1,until:500,players:[{id:'a'},{id:'b'}]}
 let msg={match:'m',num:1,value:123}
+assert(!accept(s,'a',null,499))
 assert(!accept(s,'a',msg,500)&&!accept(s,'a',{...msg,num:2},499)&&!accept(s,'a',{...msg,value:0},499))
 assert(accept(s,'a',msg,499)&&!accept(s,'a',msg,499))
 assert(!('deck' in view(s,'b'))&&!('guess' in view(s,'b').players[0]))

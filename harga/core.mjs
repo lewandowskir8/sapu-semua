@@ -1,16 +1,18 @@
-export const valid=n=>Number.isSafeInteger(n)&&n>0&&n<=99999999999
+const MAX_SEN=99_999_999_999
+const SCORE_BANDS=[[0,1000],[1,950],[3,900],[5,850],[10,750],[15,650],[20,550],[30,400],[40,250],[50,100]]
+export const valid=n=>Number.isSafeInteger(n)&&n>0&&n<=MAX_SEN
 export function parse(s){
- if(!/^\d{1,9}(\.\d{0,2})?$/.test(s))return null
+ if(typeof s!=='string'||!/^\d{1,9}(\.\d{0,2})?$/.test(s))return null
  let [a,b='']=s.split('.'),n=Number(a+b.padEnd(2,'0'))
  return valid(n)?n:null
 }
 export const day=(now=Date.now())=>new Date(now+28800000).toISOString().slice(0,10)
 export const tier=n=>[1000,5000,20000,100000,Infinity].findIndex(v=>n<v)
 export function points(n,a){
- if(!valid(n))return 0
- let d=Math.abs(n-a)*100
- for(let [limit,p] of [[0,1000],[1,950],[3,900],[5,850],[10,750],[15,650],[20,550],[30,400],[40,250],[50,100]])
-  if(d<=limit*a)return p
+ if(!valid(n)||!valid(a))return 0
+ // Compare integer sen rather than a rounded percentage.
+ const error=Math.abs(n-a)*100
+ for(const [limit,score] of SCORE_BANDS)if(error<=limit*a)return score
  return 0
 }
 export function grade(players,actual){
@@ -30,7 +32,8 @@ export function bot(a,level,rand=Math.random){
  let n=Math.round(a*Math.exp((rand()+rand()+rand()-1.5)*[1.25,.64,.28][level]))
  let unit=a<1000?10:a<10000?50:100
  n=Math.max(1,Math.round(n/unit)*unit-(rand()<.35?1:0))
- return Math.min(99999999999,n===a?n+1:n)
+ n=Math.min(MAX_SEN,n)
+ return n===a?(a===MAX_SEN?a-1:a+1):n
 }
 export function select(pool,opt,history=[],seed=''){
  let h=17
@@ -53,12 +56,12 @@ export function select(pool,opt,history=[],seed=''){
 }
 export function accept(s,id,msg,now){
  let p=s.players.find(x=>x.id===id)
- if(!p||s.phase!=='play'||s.match!==msg.match||s.num!==msg.num||p.guess!=null||
+ if(!p||!msg||s.phase!=='play'||s.match!==msg.match||s.num!==msg.num||p.guess!=null||
  (s.until&&now>=s.until)||!valid(msg.value))return false
  p.guess=msg.value
  return true
 }
 export function view(s,id){
- let {deck,...snapshot}=s
+ const {deck,...snapshot}=s
  return {...snapshot,players:s.players.map(({guess,...p})=>({...p,answered:guess!=null,...(p.id===id?{guess}:{})}))}
 }

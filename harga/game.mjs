@@ -1,6 +1,8 @@
-import {valid,parse,day,points,grade,rank,life,bot,select,accept,view} from './core.mjs?v=2026122601'
-const {relay,build,esc:e,ava,me}=window.hargaHub
-const {products:pool}=await fetch('harga/products.json?v='+build).then(r=>r.json())
+import {parse,day,grade,rank,life,bot,select,accept,view} from './core.mjs?v=2026122606'
+const {relay,wait,build,esc:e,ava,me}=window.hargaHub
+const catalogueResponse=await fetch('harga/products.json?v='+build)
+if(!catalogueResponse.ok)throw new Error('Price catalogue unavailable')
+const {products:pool}=await catalogueResponse.json()
 const products=new Map(pool.map(p=>[p.id,p])),categories=[...new Set(pool.filter(p=>!p.retired).map(p=>p.category))]
 const root=document.querySelector('#desk')
 root.className='hb'
@@ -13,7 +15,7 @@ const invite=new URLSearchParams(location.search).get('room')?.toUpperCase()
 const modes=['Quick Play','Multiplayer','Survival','Bot Match','Daily Challenge']
 let id=read('id')||uid(),name=read('name')||me.name||'Guest '+Math.floor(Math.random()*999)
 save('id',id)
-let checking=false,s,link,host=false,code='',raw='',pending=null,last=0,offset=0,lastKey='',warning='',settings=read('settings',{}),online={},session=0
+let checking=false,s,link,host=false,code='',raw='',pending=null,last=0,offset=0,lastKey='',warning='',settings=read('settings',{}),online={},session=0,joinDeadline=0,opening=null
 const mine=()=>s?.players.find(p=>p.id===id)
 const player=(id,name)=>({id,name,total:0,exact:0,error:0,closest:0})
 const now=()=>Date.now()+offset
@@ -31,7 +33,8 @@ function persist(){
  else if(mine())save('resume',{code,build,guest:true})
 }
 function leave(){
- session++;link?.close();link=null;code='';s=null;lastKey='';offset=0;pending=null;warning='';host=false
+ releasePhoto()
+ session++;opening?.close();opening=null;joinDeadline=0;link?.close();link=null;code='';s=null;lastKey='';offset=0;pending=null;warning='';host=false
  save('resume',null);history.replaceState(null,'',address());menu()
 }
 const themes={
@@ -50,9 +53,9 @@ function menu(){
  '<details><summary>Quick themes · solo</summary><div class="pair">'+Object.entries(themes).map(([k,[label]])=>button(k,label,'plain')).join('')+'</div></details>'+
  button('custom','Custom solo','plain')+'<details><summary>How to play</summary>Enter the listed RM price. Exact gets 1,000 points. A smaller percentage error earns more. Closest scoring players share top honours and get 100 extra points each in group games. In Survival, stay within 20% or lose a life. Exact restores one.</details><small>Local records · Best '+read('best0',0)+' pts · Survival streak '+read('streak',0)+'<br>Daily · '+day()+' MY · '+(daily?.date===day()?'Attempt used':'5 items')+'</small></section>'
 }
-function multi(){
+function multi(message='',roomCode=invite||''){
  root.innerHTML='<section><h2>Play with friends</h2><label>Your name<input id="hbname" maxlength="18" value="'+e(name)+'"></label>'+
- button('host','Create room','yellow')+'<input aria-label="Room code" maxlength="6" placeholder="Room code" id="hbcode" value="'+e(invite||'')+'">'+button('join','Join room')+'<small id="hbwarn"></small>'+button('back','Back','plain')+'</section>'
+ button('host','Create room','yellow')+'<input aria-label="Room code" maxlength="6" placeholder="Room code" id="hbcode" value="'+e(roomCode)+'">'+button('join','Join room')+'<small id="hbwarn">'+e(message)+'</small>'+button('back','Back','plain')+'</section>'
 }
 function init(mode){
  host=true
@@ -86,8 +89,13 @@ function start(){
  let o=s.opts,mode=s.mode,d=day()
  if(mode===2||mode===4)o=s.opts={count:mode===4?5:pool.length,time:20}
  let deck=select(pool,o,mode===4?[]:read(historyKey,[]),mode===4?d:'')
- if(deck.length<o.count&&mode!==2)return $('warn').textContent='Only '+deck.length+' available. Widen your filters.'
+ if(!deck.length||(deck.length<o.count&&mode!==2)){
+  lobby()
+  $('warn').textContent='Only '+deck.length+' available. Widen your filters.'
+  return
+ }
  if(mode===1){
+ if(!link){$('warn').textContent='Connect to the room first.';return}
  s.players=s.players.filter(p=>p.id===id||Date.now()-online[p.id]<18000)
  people()
  if(s.players.length<2)return $('warn').textContent='Waiting for another player.'
@@ -164,29 +172,61 @@ function message(from,m){
  else link.send(from,{build,clock:Date.now()})
  }else if(from==='host'){
  last=Date.now()
- if(m.error){warning=m.error;return}
- if(m.build!==build){warning='Version mismatch. Rejoin with the latest build.';return}
+ if(m.error){if(!s)return joinFailed(m.error);warning=m.error;return}
+ if(m.build!==build){const message='Version mismatch. Rejoin with the latest build.';if(!s)return joinFailed(message);warning=message;return}
  offset=m.clock-last;warning=''
  if(m.state&&(!s||m.state.rev>s.rev)){
- s=m.state;persist();draw()
+ joinDeadline=0;s=m.state;persist();draw()
  }
  }
 }
 function hello(){
  link?.send('host',pending||{type:'hello',name,build,rev:s?.rev})
 }
+function joinFailed(message){
+ const attemptedCode=code
+ leave()
+ multi(message,attemptedCode)
+}
 async function connect(){
- let token=++session
- last=Date.now();warning=''
+ const token=++session
+ opening?.close()
+ opening=null
+ joinDeadline=0
+ link?.close()
+ link=null
+ last=Date.now()
+ warning=''
+ if($('warn'))$('warn').textContent=''
  history.replaceState(null,'',address()+'&room='+code)
- if(!host)root.innerHTML='<section><h2>Joining '+e(code)+'…</h2><small id="hbwarn"></small>'+button('exit','Cancel')+'</section>'
+ if(!host&&!s)root.innerHTML='<section><h2>Joining '+e(code)+'…</h2><small id="hbwarn"></small>'+button('exit','Cancel')+'</section>'
+ let pipe
  try{
- let pipe=await relay('harga-'+code,host?'host':id,message)
- if(token!==session)return pipe.close()
- link=pipe
- await pipe.ready
- if(token===session&&!host)hello()
- }catch{if(token===session)warning='Relay unavailable. Check connection and rejoin.'}
+  pipe=await relay('harga-'+code,host?'host':id,(from,packet)=>{
+   if(token===session&&pipe&&link===pipe)message(from,packet)
+  })
+  if(token!==session)return pipe.close()
+  opening=pipe
+  await wait(pipe.ready,15000,'Relay unavailable. Check connection and try again.')
+  if(token!==session)return pipe.close()
+  opening=null
+  link=pipe
+  if($('warn'))$('warn').textContent=''
+  if(!host){
+   if(!s)joinDeadline=Date.now()+20000
+   hello()
+  }
+ }catch(error){
+  pipe?.close()
+  if(token!==session)return
+  opening=null
+  link=null
+  if(!host&&!s)return joinFailed(error.message)
+  warning=error.message
+  if($('warn')&&!root.querySelector('[data-action=retry]')){
+   $('warn').insertAdjacentHTML('afterend',button('retry','Retry connection','plain'))
+  }
+ }
 }
 function check(){
  if(s.players.every(p=>p.guess!=null))reveal()
@@ -235,7 +275,11 @@ const avatar=p=>portrait(p)+e(p.name)
 // either the requested byte range or the entire file.
 const photoCache=new Map()
 async function fetchPhoto(p){
- if(!p.image.endsWith('.bin'))return fetch('harga/'+p.image).then(r=>r.blob())
+ if(!p.image.endsWith('.bin')){
+  const response=await fetch('harga/'+p.image)
+  if(!response.ok)throw new Error('Image unavailable')
+  return response.blob()
+ }
  const start=p.imageOffset, end=start+p.imageLength
  const r=await fetch('harga/'+p.image,{headers:{Range:'bytes='+start+'-'+(end-1)}})
  if(!r.ok)throw Error('Image unavailable')
@@ -252,11 +296,15 @@ function photo(p){
  return photoCache.get(p.id)
 }
 let shownURL
+function releasePhoto(){
+ if(shownURL)URL.revokeObjectURL(shownURL)
+ shownURL=null
+}
 async function displayPhoto(img,p){
  const blob=await photo(p)
  if(!img.isConnected)return
  if(!blob)return img.remove()
- if(shownURL)URL.revokeObjectURL(shownURL)
+ releasePhoto()
  img.onerror=()=>img.remove()
  img.onload=()=>img.classList.add('ready')
  img.src=shownURL=URL.createObjectURL(blob)
@@ -265,6 +313,7 @@ function draw(){
  const k=s.match+s.phase+s.num
  if(k===lastKey&&s.phase==='lobby')return people()
  if(k!==lastKey){
+ releasePhoto()
  raw='';pending=null;lastKey=k;window.scrollTo(0,0)
  if(s.phase==='play'||s.phase==='reveal'){
  remember(s.current)
@@ -375,6 +424,7 @@ root.onclick=async event=>{
  if(a==='host'){init(1);sync()}
  connect();return
  }
+ if(a==='retry'){b.remove();return connect()}
  if(a==='invite')return share(address()+'&room='+code)
  if(a==='share')return share(s?results():read('daily').result)
  if(a==='daily'&&read('daily')?.date===day())return dailyResult()
@@ -410,6 +460,7 @@ function tickClock(){
 setInterval(()=>{
  tickClock()
  let t=Date.now()
+ if(joinDeadline&&t>=joinDeadline)return joinFailed('No answer from the host. Check the code and try again.')
  if($('warn')&&code&&(!host||warning))$('warn').textContent=warning||((t-last)>10000?'Reconnecting… Check code and host connection.':'')
  if(host&&code&&s?.phase==='lobby'){
  let active=s.players.filter(p=>p.id===id||t-(online[p.id]||last)<30000)

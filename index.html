@@ -1527,13 +1527,48 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&(!sel||sel.k!='w')&&
 const RELAYS=window.SS_RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 // backup route on port 443, the port every website uses, for Wi-Fi that blocks the relays above
 const BACKUP=window.SS_BACKUP||['wss://nos.lol','wss://relay.primal.net','wss://nostr.mom'],KIND=25050; // a kind relays pass on but do not store
-const lib=(ok,src)=>ok()?Promise.resolve():new Promise((y,n)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/'+src;s.onload=y;s.onerror=()=>{s.remove();n(new Error('Could not load the online library. Check your connection.'))};document.head.append(s)});
+function lib(ok,src){
+ if(ok())return Promise.resolve();
+ return new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  const fail=()=>{
+   clearTimeout(timer);script.onload=script.onerror=null;script.remove();
+   reject(new Error('Could not load the online library. Check your connection.'));
+  };
+  const timer=setTimeout(fail,15000);
+  script.src='https://cdn.jsdelivr.net/npm/'+src;
+  script.onload=()=>{clearTimeout(timer);if(ok())resolve();else fail()};
+  script.onerror=fail;
+  document.head.append(script);
+ });
+}
 const rid=()=>Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,6);
 async function relay(code,mine,onmsg){
  const T=new TextEncoder(),hash=t=>crypto.subtle.digest('SHA-256',T.encode(t+code)),top='sapusemua2/'+[...new Uint8Array(await hash('room:'))].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')+'/';
- const key=await crypto.subtle.importKey('raw',await hash('key:'),'AES-GCM',false,['encrypt','decrypt']),seenIds=new Set(),route={},chan={};let out=Promise.resolve(),inn=Promise.resolve(),up,dead=false;
- const ready=new Promise(y=>up=y);
- const got=(via,b)=>{inn=inn.then(async()=>{if(dead)return;try{const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))));if(seenIds.has(o.i))return;seenIds.add(o.i);if(seenIds.size>600)seenIds.delete(seenIds.values().next().value);route[o.f]={via,at:Date.now()};onmsg(o.f,o.m)}catch(e){if(e.name!='OperationError')console.error(e)}})};
+ const key=await crypto.subtle.importKey('raw',await hash('key:'),'AES-GCM',false,['encrypt','decrypt']);
+ const seenIds=new Set(),route=new Map(),chan={};
+ let out=Promise.resolve(),inn=Promise.resolve(),up,dead=false;
+ const ready=new Promise(resolve=>up=resolve);
+ const got=(via,bytes)=>{
+  inn=inn.then(async()=>{
+   if(dead)return;
+   try{
+    const decrypted=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
+    const packet=JSON.parse(new TextDecoder().decode(decrypted));
+    if(dead||!packet||typeof packet.f!=='string'||typeof packet.i!=='string'||
+       !packet.m||typeof packet.m!=='object'||seenIds.has(packet.i))return;
+    seenIds.add(packet.i);
+    if(seenIds.size>600)seenIds.delete(seenIds.values().next().value);
+    // Keep the most recently heard routes; room traffic should not grow memory forever.
+    route.delete(packet.f);
+    route.set(packet.f,{via,at:Date.now()});
+    if(route.size>600)route.delete(route.keys().next().value);
+    onmsg(packet.f,packet.m);
+   }catch(error){
+    if(error.name!=='OperationError')console.error(error);
+   }
+  });
+ };
  const viaMqtt=async()=>{await lib(()=>window.mqtt,'mqtt@5.10.1/dist/mqtt.min.js');if(dead)return;
   const cs=RELAYS.map(u=>{const c=mqtt.connect(u,{clientId:'ss'+rid(),reconnectPeriod:3000,connectTimeout:10000,keepalive:30});
    c.on('connect',()=>c.subscribe(top+mine,{qos:1},e=>{if(!e)up()}));c.on('error',()=>{});c.on('message',(_,b)=>got('m',new Uint8Array(b)));return c});
@@ -1546,14 +1581,19 @@ async function relay(code,mine,onmsg){
   chan.b={up:()=>[...ws.values()].some(w=>w.readyState==1),pub(to,b){let t='';for(const x of b)t+=String.fromCharCode(x);const ev=JSON.stringify(['EVENT',NostrTools.finalizeEvent({kind:KIND,created_at:Date.now()/1000|0,tags:[['t',top+to]],content:btoa(t)},sk)]);for(const w of ws.values())if(w.readyState==1)w.send(ev)},close(){ws.forEach(w=>{w.onclose=null;w.close()})}}};
  const a=viaMqtt(),b=viaBackup();a.catch(()=>{});b.catch(()=>{});await Promise.any([a,b]).catch(()=>{throw new Error('Could not load the online library. Check your connection.')});
  return{ready,send(to,m){out=out.then(async()=>{if(dead)return;const iv=crypto.getRandomValues(new Uint8Array(12)),x=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,T.encode(JSON.stringify({f:mine,i:rid(),m})))),b=new Uint8Array(12+x.length);b.set(iv);b.set(x,12);
-   const r=route[to],good=r&&Date.now()-r.at<13000&&chan[r.via].up(); // reply the way they were last heard; if unsure, use every route
+   if(dead)return;
+   const r=route.get(to),good=r&&Date.now()-r.at<13000&&chan[r.via].up(); // reply the way they were last heard; if unsure, use every route
    for(const c of good?[chan[r.via]]:Object.values(chan))if(c.up())c.pub(to,b)}).catch(console.error);return out},
   close(){dead=true;Object.values(chan).forEach(c=>c.close())}};
 }
-const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
+function wait(promise,ms,message){
+ let timer;
+ const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(message)),ms)});
+ return Promise.race([promise,timeout]).finally(()=>clearTimeout(timer));
+}
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
-const BUILD=2026122605;
+const BUILD=2026122606;
 const VER=7,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
@@ -1789,7 +1829,7 @@ if(susMode){
  const logo=$('sleuth').outerHTML;
  $('desk').textContent='Opening case…';
  const module=document.createElement('script');
- module.src='sus-v7-analytics.js';
+ module.src='sus-v7-analytics.js?v='+BUILD;
  module.onerror=()=>{$('desk').textContent='Could not load Siapa Sus? Refresh to try again.'};
  window.lepakGame={relay,wait,esc,shuffle,ava,logo,profile:{me,save:()=>store.set('me',me)}};
  document.head.append(module);
@@ -1797,7 +1837,7 @@ if(susMode){
 if(hargaMode){
  document.title='Harga Berapa? | Lepak Lah!';
  $('llHome').hidden=false;$('llTag').hidden=true;$('desk').textContent='Loading prices…';
- window.hargaHub={relay,esc,ava,build:BUILD,me};
+ window.hargaHub={relay,wait,esc,ava,build:BUILD,me};
  const style=document.createElement('link');style.rel='stylesheet';style.href='harga/style.css?v='+BUILD;document.head.append(style);
  import('./harga/game.mjs?v='+BUILD).catch(e=>{console.error(e);$('desk').textContent='Could not load prices. Refresh to retry.'});
 }else if(betulMode){

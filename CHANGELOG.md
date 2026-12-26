@@ -1,3 +1,7 @@
+## 2026-12-26 — Maintenance · 2026122606
+- Bound library and Harga room connection waits; close cancelled transports and ignore stale callbacks. Preserve the entered room code on join failure.
+- Clean up relay timer and route bookkeeping, quiz selection and Harga scoring edge cases. Handle unavailable price/photo responses and insufficient question pools.
+
 ## 2026-12-26 — Harga Berapa? · 2026122605
 - Match reaction wording to displayed accuracy. Reserve roasts for guesses below 20%, celebrate near-exact guesses and keep 100% for exact prices.
 

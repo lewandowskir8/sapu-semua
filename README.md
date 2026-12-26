@@ -6,6 +6,7 @@ Free Malaysian party games for friends. [Play now](https://lewandowskir8.github.
 - **Siapa Sus?** — 3–20 players; one-word clues, discussion and private voting to catch impostors.
 
 - **Betul Ke?** — Phase 1 preview; 2–12 players or solo, timed Malaysian general-knowledge Classic quiz.
+- **Harga Berapa?** — Malaysian retail price guessing; solo, friends, bots, survival and daily challenge.
 - **Siapa Punya Kerja?** — under development. Stay tuned for updates.
 
 No account required. Host a room, share the invite, and keep the host tab open.
@@ -18,6 +19,7 @@ No account required. Host a room, share the invite, and keep the host tab open.
 | `sus-v7-analytics.js` | Active Siapa Sus engine and UI |
 | `sus-v7.js` | Prior compatible entry point, retained for cached clients |
 | `betul/` | Isolated quiz engine, UI, CSS and source-backed question bank |
+| `harga/` | Price guessing engine, UI, catalogue, images and checks |
 | `kes/` | Siapa Punya Kerja? · solo Manglish mystery, case data, art, validator, offline cache |
 | `tests/betul-*.test.cjs` | Quiz engine and browser integration tests |
 | `img/` | Local WebP artwork and avatars |
@@ -27,7 +29,7 @@ No account required. Host a room, share the invite, and keep the host tab open.
 
 ## Run and deploy
 
-Serve the repository root with a local static HTTP server (for example `python -m http.server 8000`); visit the local URL. GitHub Pages serves the main branch. The root URL opens the hub; `?game=sapu` opens Sapu Semua; `?game=sus` opens Siapa Sus; `?game=betul` opens the Betul Ke? preview.
+Serve the repository root with a local static HTTP server (for example `python -m http.server 8000`); visit the local URL. GitHub Pages serves the main branch. The root URL opens the hub; `?game=sapu` opens Sapu Semua; `?game=sus` opens Siapa Sus; `?game=betul` opens the Betul Ke? preview; `?game=harga` opens Harga Berapa?
 
 The host owns game state. Room networking uses encrypted messages over public MQTT relays via MQTT.js, with Nostr relays as fallback; no dedicated Firebase backend. Room hosting needs network access, a live host and available relays. Local bot play doesn't need a relay.
 
@@ -51,4 +53,4 @@ Guess the price in RM. Quick Play, friends (2–12), Survival, bots and the dail
 ### Catalogue maintenance
 Append verified records to `harga/products.json`, preserving existing IDs and family keys. Update sen, region, basis, direct product link and verification date together. Set retired to true to remove a product from play. Use a relative WebP path with permission details or null for text cards. Listed prices are snapshots from the named retailer, not a nationwide promise. Exclusion counts describe screened candidate listings, including repeated listings across collections.
 
-Run `node harga/audit.mjs > harga/audit.json` and `node harga/test.mjs`. The audit checks local structure, URL formats, dates and assets. Recheck prices and live links manually. Review food and restaurant prices after 90 days, others after 180. Bump BUILD on release.
+Run `node harga/audit.mjs > harga/audit.json`, `node harga/test.mjs` and `node tests/harga-join.test.mjs`. The last check uses a controlled transport, not live relays. Run `node tests/relay.test.cjs` for the shared relay and `node tests/harga-browser.test.cjs` with Playwright and Chromium for local two-tab integration. The audit checks local structure, URL formats, dates and assets. Recheck prices and live links manually. Review food and restaurant prices after 90 days, others after 180. Bump BUILD on release.
