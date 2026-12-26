@@ -211,9 +211,23 @@ function keypad(k){
  $('amount').textContent='RM '+Number(a).toLocaleString('en-MY')+(b===undefined?'':'.'+b)
  $('submit').disabled=!parse(raw)
 }
+function accuracy(r){
+ // Round to the same precision shown to players, but reserve 100% for an exact guess.
+ return r.diff===0?100:Math.min(99.99,Number(Math.max(0,100-r.error).toFixed(2)))
+}
 function reaction(r){
- let list=r.diff===null?['Time’s up!']:!r.diff?['Weh, kau kerja cashier ke?','Ngam ngam!','Harga dalam kepala!']:r.error<=10?['Sikit je lagi!','Okay lah, selalu shopping ni.']:r.guess>products.get(s.current).sen?['Kau beli dekat airport ke?','Kayangan betul harga kau.']:['Harga zaman sekolah ke ni?','Mana kau beli murah sangat?']
- return list[s.num%list.length]
+ if(r.diff===null)return 'Time’s up!'
+ const acc=accuracy(r)
+ let list
+ if(r.diff===0)list=['Weh, kau kerja cashier ke?','Ngam ngam!','Harga dalam kepala!','Confirm kaki shopping!']
+ else if(acc>=99)list=['Fuh, hampir perfect!','Sikit je lagi nak ngam!','Weh, almost exact!','So close to a perfect score!']
+ else if(acc>=95)list=['Mantap! Dekat gila.','Okay, that’s impressive!','Power lah, memang tahu harga.','Almost kena, nice one!']
+ else if(acc>=80)list=['Not bad lah!','Solid guess, weh.','Okay lah, close juga!','Nice estimate!']
+ else if(acc>=60)list=['Decent effort!','Boleh tahan, lagi sikit.','You’re getting warmer!','Okay, ada chance.']
+ else if(acc>=40)list=['Getting there!','Hmm, boleh improve lagi.','Next one confirm better.','Keep going, masih boleh kejar.']
+ else if(acc>=20)list=['Yang ni lari jauh, try lagi.','Next round, comeback!','Takpe, masih ada peluang.','A bit off, let’s go again.']
+ else list=r.guess>products.get(s.current).sen?['Kau beli dekat airport ke?','Kayangan betul harga kau!','Harga sekali dengan kedai ke?','Weh, harga VIP ke ni?']:['Harga zaman sekolah ke ni?','Mana kau beli murah sangat?','Kau ingat ni harga borong ke?','Harga macam kedai RM2!']
+ return list[(s.num-1)%list.length]
 }
 const portrait=p=>'<span class="face">'+ava(s.players.findIndex(x=>x.id===p.id)%4)+'</span>'
 const avatar=p=>portrait(p)+e(p.name)
@@ -272,7 +286,7 @@ function draw(){
  '</div><div class="submitrow">'+button('clear','Clear','plain')+'<button id="hbsubmit" class="yellow" data-action="submit">Lock in</button></div>'
  }else{
  let r=s.rows.find(x=>x.id===id)
- body+='<small>ACTUAL PRICE</small><h2 class="price">'+rm(p.sen)+'</h2><h3>'+reaction(r)+'</h3><div>Your guess '+rm(r.guess)+' · Off by '+rm(r.diff)+'<br>Accuracy '+Math.max(0,100-r.error).toFixed(2)+'% · +'+r.score+' pts</div>'+
+ body+='<small>ACTUAL PRICE</small><h2 class="price">'+rm(p.sen)+'</h2><h3>'+reaction(r)+'</h3><div>Your guess '+rm(r.guess)+' · Off by '+rm(r.diff)+'<br>Accuracy '+accuracy(r).toFixed(2)+'% · +'+r.score+' pts</div>'+
  s.rows.map(x=>'<div class="line rowHB"><span>'+avatar(x)+(x.closest?' ★':'')+'</span><span>'+rm(x.guess)+'<small>Off '+rm(x.diff)+'</small></span><b>+'+x.score+'</b></div>').join('')+
  '<small>★ Closest · <a target="_blank" rel="noopener" href="'+e(p.url)+'">Source · '+p.verified+'</a> · <a target="_blank" rel="noopener" href="https://github.com/lewandowskir8/sapu-semua/issues/new?title='+encodeURIComponent('Price check '+p.id+' '+p.name)+'">Report price</a></small>'+
  (host?button('next',(s.mode===2?!s.lives:s.num===s.opts.count)?'See results':'Next item','yellow'):'Waiting for host…')

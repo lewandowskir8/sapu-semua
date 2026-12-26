@@ -1,3 +1,6 @@
+## 2026-12-26 — Harga Berapa? · 2026122605
+- Match reaction wording to displayed accuracy. Reserve roasts for guesses below 20%, celebrate near-exact guesses and keep 100% for exact prices.
+
 ## 2026-12-26 — Harga Berapa? · 2026122604
 - Animate the Raja Harga crown and confetti, share tied wins and show personal result reactions. Add 44 product images and 11 labelled illustrations.
 
