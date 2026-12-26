@@ -208,6 +208,36 @@ function reaction(r){
  return list[s.num%list.length]
 }
 const avatar=p=>'<span class="face">'+ava(s.players.findIndex(x=>x.id===p.id)%4)+'</span>'+e(p.name)
+// Content-addressed packs contain concatenated WebPs. Pages may return
+// either the requested byte range or the entire file.
+const photoCache=new Map()
+async function fetchPhoto(p){
+ if(!p.image.endsWith('.bin'))return fetch('harga/'+p.image).then(r=>r.blob())
+ const start=p.imageOffset, end=start+p.imageLength
+ const r=await fetch('harga/'+p.image,{headers:{Range:'bytes='+start+'-'+(end-1)}})
+ if(!r.ok)throw Error('Image unavailable')
+ const data=await r.blob()
+ const blob=r.status===206?data.slice(0,p.imageLength,'image/webp'):data.slice(start,end,'image/webp')
+ if(blob.size!==p.imageLength)throw Error('Incomplete photo')
+ return blob
+}
+function photo(p){
+ if(!photoCache.has(p.id)){
+  if(photoCache.size>=5)photoCache.delete(photoCache.keys().next().value)
+  photoCache.set(p.id,fetchPhoto(p).catch(()=>{photoCache.delete(p.id);return null}))
+ }
+ return photoCache.get(p.id)
+}
+let shownURL
+async function displayPhoto(img,p){
+ const blob=await photo(p)
+ if(!img.isConnected)return
+ if(!blob)return img.remove()
+ if(shownURL)URL.revokeObjectURL(shownURL)
+ img.onerror=()=>img.remove()
+ img.onload=()=>img.classList.add('ready')
+ img.src=shownURL=URL.createObjectURL(blob)
+}
 function draw(){
  const k=s.match+s.phase+s.num
  if(k===lastKey&&s.phase==='lobby')return people()
@@ -215,8 +245,8 @@ function draw(){
  raw='';pending=null;lastKey=k;window.scrollTo(0,0)
  if(s.phase==='play'||s.phase==='reveal'){
  remember(s.current)
- let img=products.get(s.deck?.[s.num])?.image
- if(img)new Image().src='harga/'+img
+ let upcoming=products.get(s.deck?.[s.num])
+ if(upcoming?.image&&s.phase==='reveal')photo(upcoming)
  }
  }
  if(s.phase==='lobby')return lobby()
@@ -224,7 +254,7 @@ function draw(){
  let p=products.get(s.current),own=mine(),playing=s.phase==='play',locked=own.guess??pending?.value
  if(own.guess!=null)pending=null
  let body='<div class="line"><b>'+(s.mode===2?'♥ '+s.lives+' · Streak '+s.run:'Item '+s.num+' / '+s.opts.count)+'</b><b>'+own.total+' pts</b><b class="badge" id="hbclock"></b></div>'+
- '<article><small>'+e(p.category)+'</small>'+(p.image?'<img loading="lazy" alt="" src="harga/'+e(p.image)+'">':'')+
+ '<article><small>'+e(p.category)+'</small>'+(p.image?'<img loading="lazy" decoding="async" alt="">':'')+
  '<h2>'+e(p.name)+'</h2><small>'+e(p.retailer)+' · '+e(p.region)+' · '+e(p.type)+'</small></article>'
  if(playing){
  body+=locked!=null?'<h2>'+rm(locked)+'</h2>'+(pending?'Sending…':'Locked in')+' · '+s.players.filter(x=>host?x.guess!=null:x.answered).length+'/'+s.players.length+' answered'+
@@ -239,7 +269,7 @@ function draw(){
  (host?button('next',(s.mode===2?!s.lives:s.num===s.opts.count)?'See results':'Next item','yellow'):'Waiting for host…')
  }
  root.innerHTML='<section>'+body+'<small id="hbwarn"></small>'+button('exit','Leave','plain')+'</section>'
- let img=root.querySelector('article img');if(img)img.onerror=()=>img.remove()
+ let img=root.querySelector('article img');if(img)displayPhoto(img,p)
  keypad('');tickClock()
 }
 function results(){

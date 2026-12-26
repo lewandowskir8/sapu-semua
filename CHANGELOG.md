@@ -1,3 +1,6 @@
+## 2026-12-26 — Harga Berapa? · 2026122602
+- Add 478 local retailer WebP photos, responsive cards, on-demand loading and byte-range validation. Reuse permissions unverified. Keep text cards for the 13 items without matching photos.
+
 ## 2026-12-26 — Harga Berapa? · 2026122601
 - Add five price-guessing modes, separate rooms, local history, audit and simulations. Launch with 491 text questions and an original supermarket cover.
 
