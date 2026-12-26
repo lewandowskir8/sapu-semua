@@ -215,7 +215,8 @@ function reaction(r){
  let list=r.diff===null?['Time’s up!']:!r.diff?['Weh, kau kerja cashier ke?','Ngam ngam!','Harga dalam kepala!']:r.error<=10?['Sikit je lagi!','Okay lah, selalu shopping ni.']:r.guess>products.get(s.current).sen?['Kau beli dekat airport ke?','Kayangan betul harga kau.']:['Harga zaman sekolah ke ni?','Mana kau beli murah sangat?']
  return list[s.num%list.length]
 }
-const avatar=p=>'<span class="face">'+ava(s.players.findIndex(x=>x.id===p.id)%4)+'</span>'+e(p.name)
+const portrait=p=>'<span class="face">'+ava(s.players.findIndex(x=>x.id===p.id)%4)+'</span>'
+const avatar=p=>portrait(p)+e(p.name)
 // Content-addressed packs contain concatenated WebPs. Pages may return
 // either the requested byte range or the entire file.
 const photoCache=new Map()
@@ -262,7 +263,7 @@ function draw(){
  let p=products.get(s.current),own=mine(),playing=s.phase==='play',locked=own.guess??pending?.value
  if(own.guess!=null)pending=null
  let body='<div class="line"><b>'+(s.mode===2?'♥ '+s.lives+' · Streak '+s.run:'Item '+s.num+' / '+s.opts.count)+'</b><b>'+own.total+' pts</b><b class="badge" id="hbclock"></b></div>'+
- '<article><small>'+e(p.category)+'</small>'+(p.image?'<img loading="lazy" decoding="async" alt="">':'')+
+ '<article><small>'+e(p.category)+(p.illustration?' · Illustration':'')+'</small>'+(p.image?'<img loading="lazy" decoding="async" alt="">':'')+
  '<h2>'+e(p.name)+'</h2><small>'+e(p.retailer)+' · '+e(p.region)+' · '+e(p.type)+'</small></article>'
  if(playing){
  body+=locked!=null?'<h2>'+rm(locked)+'</h2>'+(pending?'Sending…':'Locked in')+' · '+s.players.filter(x=>host?x.guess!=null:x.answered).length+'/'+s.players.length+' answered'+
@@ -287,6 +288,17 @@ function dailyResult(){
  let d=read('daily')
  root.innerHTML='<section><h2>Daily Challenge</h2>'+(d.result?e(d.result.split(' · http')[0])+button('share','Share result'):'Attempt used. Resume from the menu if available.')+button('back','Back','plain')+'</section>'
 }
+function finale(sorted,winners){
+ const solo=sorted.length===1,win=winners.includes(mine()),gap=sorted[0].total-mine().total
+ const place=1+sorted.filter(p=>rank(p,mine())<0).length
+ const message=solo?(mine().exact?'Ngam ngam!':'Shopping selesai!'):win?(winners.length>1?'Seri lah!':'Kau menang!'):
+  gap===0?'Same points! Tiebreak je.':gap<=300?'Aduh, tinggal '+gap+' mata je!':place===sorted.length?'Alamak, kena belanja teh tarik!':'Lagi sekali, boleh menang!'
+ const crown='<svg class="hbCrown" viewBox="0 0 100 66" aria-hidden="true"><g stroke="#241536" stroke-width="4" stroke-linejoin="round" fill="#ffcf32"><path d="M17 56 7 17 32 32 50 7 68 32 93 17 83 56Z"/><rect x="15" y="47" width="70" height="13" rx="6" fill="#ff952f"/><circle cx="8" cy="17" r="5"/><circle cx="92" cy="17" r="5"/><circle cx="50" cy="8" r="6"/><path fill="#ff4d72" d="m50 22 9 10-9 10-9-10Z"/></g></svg>'
+ const bits=Array.from({length:32},(_,i)=>'<i style="left:'+((i*37)%100)+'%;--fall:'+(1.3+i%7*.16)+'s;--delay:'+((i%9)*.09)+'s;background:'+['#ffda45','#ff5578','#6ffbd3','#fff'][i%4]+'"></i>').join('')
+ const heads=winners.map(p=>'<div class="hbChamp"><div>'+crown+portrait(p)+'</div><strong>'+e(p.name)+'</strong></div>').join('')
+ return '<div class="hbFinal"><div class="hbBits" aria-hidden="true">'+bits+'</div><h2>'+(solo?'Shopping done!':winners.length>1?'Raja Harga · Seri!':'Raja Harga!')+'</h2><div class="hbChamps">'+heads+'</div><strong class="hbPoints">'+sorted[0].total.toLocaleString('en-MY')+' pts</strong></div>'+
+ '<div class="hbReaction '+(win?'happy':'oops')+'">'+(solo?'':avatar(mine())+' · #'+place+'<br>')+message+'</div>'
+}
 function end(){
  let sorted=[...s.players].sort(rank),bestKey='best'+s.mode,best=Math.max(mine().total,read(bestKey,0)),stats=s.stats[id]||{}
  save(bestKey,best)
@@ -296,9 +308,8 @@ function end(){
  let t=s.stats[p.id]
  return p.exact?'Otak Cashier':p.error/s.num<=5?'Menteri Kewangan':winners.includes(p)&&sorted.length>1?'Raja Harga':p.error/s.num<=10?'Almost Ngam':p.error/s.num<=20?'Kaki Shopping':!p.total?'Main Hentam':(t?.over?.delta||0)>Math.abs(t?.under?.delta||0)?'Harga Kayangan':'Kaki Bargain'
  }
- root.innerHTML='<section><h2>'+(sorted.length===1?'Receipt total':winners.length>1?'Shared win!':'Raja Harga')+'</h2><h2 class="price">'+(sorted.length===1?mine().total+' pts':winners.map(p=>e(p.name)).join(' & '))+'</h2>'+
- '<div class="pair podium">'+sorted.slice(0,3).map(p=>'<b>'+avatar(p)+'<br>'+p.total+'</b>').join('')+'</div>'+
- sorted.map(p=>'<div class="rowHB"><div class="line"><b>'+e(p.name)+'</b>'+p.total+' pts</div><small>'+award(p)+' · '+p.exact+' exact · '+p.closest+' closest · '+(p.error/s.num).toFixed(2)+'% avg error</small></div>').join('')+
+ root.innerHTML='<section>'+finale(sorted,winners)+
+ sorted.map(p=>'<div class="rowHB"><div class="line"><b>#'+(1+sorted.filter(x=>rank(x,p)<0).length)+' · '+avatar(p)+'</b>'+p.total+' pts</div><small>'+award(p)+' · '+p.exact+' exact · '+p.closest+' closest · '+(p.error/s.num).toFixed(2)+'% avg error</small></div>').join('')+
  '<b>Local best · '+best+' pts'+(s.mode===2?' · Best streak '+read('streak',0):'')+'</b>'+
  Object.entries({best:'Best guess',worst:'Worst guess',over:'Biggest overestimate',under:'Biggest underestimate'}).map(([k,label])=>{
  let x=stats[k]

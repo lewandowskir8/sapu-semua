@@ -1,3 +1,6 @@
+## 2026-12-26 — Harga Berapa? · 2026122604
+- Animate the Raja Harga crown and confetti, share tied wins and show personal result reactions. Add 44 product images and 11 labelled illustrations.
+
 ## 2026-12-26 — Harga Berapa? · 2026122603
 - Add 239 questions and 197 product photos. New solo themes cover tech and gaming, cars, school supplies, TGV movie passes and a Gen Z mix. Vehicle prices use Peninsular private OTR without insurance. TGV passes use corporate voucher prices.
 

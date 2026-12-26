@@ -506,10 +506,13 @@
    "url": "https://klec.jayagrocer.com/products/john-west-tuna-chunks-in-brine-145g",
    "verified": "2026-12-26",
    "region": "KL",
-   "image": null,
-   "rights": "No licensed photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Medium",
-   "family": "john west-canned-seafood"
+   "family": "john west-canned-seafood",
+   "imageSource": "https://megacare.ng/media/image/364854011_1_640x640_vAvJ4J5.jpg",
+   "imageOffset": 0,
+   "imageLength": 5252
   },
   {
    "id": "xtuxfm",
@@ -1427,10 +1430,13 @@
    "url": "https://klec.jayagrocer.com/products/brown-polson-original-patent-cornflour-250g",
    "verified": "2026-12-26",
    "region": "KL",
-   "image": null,
-   "rights": "No licensed photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Medium",
-   "family": "brown & polson-flour"
+   "family": "brown & polson-flour",
+   "imageSource": "https://images.gopuff.com/blob/gopuffcatalogstorageprod/catalog-images-container/resize/cf/version%3D1_0%2Cformat%3Dauto%2Cfit%3Dscale-down%2Cwidth%3D800%2Cheight%3D800/fa4d42bf-ba10-43de-aea3-a18664d83ed1-background_removed.png",
+   "imageOffset": 5252,
+   "imageLength": 11146
   },
   {
    "id": "1iqp33n",
@@ -2768,10 +2774,13 @@
    "url": "https://klec.jayagrocer.com/products/1am-sparkling-water-pineapple-355ml",
    "verified": "2026-12-26",
    "region": "KL",
-   "image": null,
-   "rights": "No licensed photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Easy",
-   "family": "1am-sparkling-flavoured"
+   "family": "1am-sparkling-flavoured",
+   "imageSource": "https://img2.tradewheel.com/uploads/images/products/0/1/0419330001664177672-1am-sparkling-water.jpeg.webp",
+   "imageOffset": 16398,
+   "imageLength": 8650
   },
   {
    "id": "znglxs",
@@ -4634,10 +4643,14 @@
    "url": "https://jgcj.jayagrocer.com/products/kellogg-s-eggo-buttermilk-waffles-349g-1",
    "verified": "2026-12-26",
    "region": "Cyberjaya",
-   "image": null,
-   "rights": "No licensed photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Original illustration",
    "difficulty": "Medium",
-   "family": "eggo-instant-meals"
+   "family": "eggo-instant-meals",
+   "illustration": true,
+   "imageSource": "https://github.com/lewandowskir8/sapu-semua/tree/main/harga/photos",
+   "imageOffset": 25048,
+   "imageLength": 22242
   },
   {
    "id": "xc7j6u",
@@ -5009,10 +5022,13 @@
    "url": "https://klec.jayagrocer.com/products/nootrees-bamboo-bathroom-tissue-3ply-220pcs-x-10",
    "verified": "2026-12-26",
    "region": "KL",
-   "image": null,
-   "rights": "No licensed photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Medium",
-   "family": "nootrees-bathroom-roll"
+   "family": "nootrees-bathroom-roll",
+   "imageSource": "https://media.nedigital.sg/fairprice/fpol/media/images/product/XL/13084018_XL1_20250930.jpg?q=70&w=400",
+   "imageOffset": 47290,
+   "imageLength": 8216
   },
   {
    "id": "1rpdmdf",
@@ -8660,10 +8676,13 @@
    "url": "https://store.sony.com.my/collections/all/products/ecm-778-shotgun-microphone",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No licensed photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "ECM-778 Shotgun microphone"
+   "family": "ECM-778 Shotgun microphone",
+   "imageSource": "https://askdirect.co.uk/cdn/shop/files/ECM778-4.jpg?v=1757581259",
+   "imageOffset": 55506,
+   "imageLength": 2602
   },
   {
    "id": "1e987fb1e0",
@@ -8888,10 +8907,13 @@
    "url": "https://klec.jayagrocer.com/products/tender-soft-3ply-mini-hanky-9pcs-x-10",
    "verified": "2026-12-26",
    "region": "KL",
-   "image": null,
-   "rights": "No licensed photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Easy",
-   "family": "tender-pocket-tissue"
+   "family": "tender-pocket-tissue",
+   "imageSource": "https://jgut.jayagrocer.com/cdn/shop/files/011348-U-1-1.jpg?v=1772096729",
+   "imageOffset": 58108,
+   "imageLength": 4740
   },
   {
    "id": "28d6826887",
@@ -9200,10 +9222,13 @@
    "url": "https://klec.jayagrocer.com/products/zipbag-sandwich-bag-165-x-150mm-50pcs-pack",
    "verified": "2026-12-26",
    "region": "KL",
-   "image": null,
-   "rights": "No licensed photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Easy",
-   "family": "zipbag-storage-ware"
+   "family": "zipbag-storage-ware",
+   "imageSource": "https://i.chaldn.com/_mpimage/zipit-zipbag-small-165-150-mm-50-pcs-1-pack?q=best&src=https%3A%2F%2Feggyolk.chaldal.com%2Fapi%2FPicture%2FRaw%3FpictureId%3D135883&v=1",
+   "imageOffset": 62848,
+   "imageLength": 4346
   },
   {
    "id": "af61d7e427",
@@ -9323,10 +9348,13 @@
    "url": "https://klec.jayagrocer.com/products/nivea-sun-lotion-spf-50-125ml",
    "verified": "2026-12-26",
    "region": "KL",
-   "image": null,
-   "rights": "No licensed photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Medium",
-   "family": "nivea-skin-care"
+   "family": "nivea-skin-care",
+   "imageSource": "https://down-my.img.susercontent.com/file/b81ad2a209613e2348464a5fd25abd3d",
+   "imageOffset": 67194,
+   "imageLength": 4550
   },
   {
    "id": "8a5d457a0c",
@@ -9341,10 +9369,13 @@
    "url": "https://klec.jayagrocer.com/products/biore-uv-perfect-block-milk-moisture-25ml",
    "verified": "2026-12-26",
    "region": "KL",
-   "image": null,
-   "rights": "No licensed photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Medium",
-   "family": "biore-skin-care"
+   "family": "biore-skin-care",
+   "imageSource": "https://www.alpropharmacy.com/cdn/shop/files/00086820_L_2.jpg?v=1772237719&width=1946",
+   "imageOffset": 71744,
+   "imageLength": 3290
   },
   {
    "id": "71dfa4b46e",
@@ -9779,10 +9810,14 @@
    "url": "https://klec.jayagrocer.com/products/luppinz-tricolor-shrimp-chips-original-50g",
    "verified": "2026-12-26",
    "region": "KL",
-   "image": null,
-   "rights": "No licensed photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Original illustration",
    "difficulty": "Easy",
-   "family": "luppinz-snack"
+   "family": "luppinz-snack",
+   "illustration": true,
+   "imageSource": "https://github.com/lewandowskir8/sapu-semua/tree/main/harga/photos",
+   "imageOffset": 75034,
+   "imageLength": 23070
   },
   {
    "id": "147deceec9",
@@ -9839,10 +9874,13 @@
    "url": "https://klec.jayagrocer.com/products/lorenz-saltletts-classic-150g",
    "verified": "2026-12-26",
    "region": "KL",
-   "image": null,
-   "rights": "No licensed photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Easy",
-   "family": "lorenz-snack"
+   "family": "lorenz-snack",
+   "imageSource": "https://sgfm.elcorteingles.es/SGFM/dctm/MEDIA03/202509/19/00118011600089____2__1200x1200.jpg",
+   "imageOffset": 98104,
+   "imageLength": 16000
   },
   {
    "id": "4e56ef12fc",
@@ -9878,10 +9916,13 @@
    "url": "https://klec.jayagrocer.com/products/darda-original-butter-popcorn-200g",
    "verified": "2026-12-26",
    "region": "KL",
-   "image": null,
-   "rights": "No licensed photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Medium",
-   "family": "darda-snack"
+   "family": "darda-snack",
+   "imageSource": "https://m.yymall.co.kr/web/product/big/202207/e6b960fb0cb81203f30c2f80dc1b7dce.jpg",
+   "imageOffset": 114104,
+   "imageLength": 9064
   },
   {
    "id": "74c51123c9",
@@ -11135,10 +11176,13 @@
    "url": "https://shop.urbanrepublic.com.my/collections/gaming/products/sony-playstation-5-slim-disc-edition-cfi-2018a01",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "418e772e1ca7"
+   "family": "418e772e1ca7",
+   "imageSource": "https://bestcomputers.mn/storage/products/05073e41e812e12.png",
+   "imageOffset": 123168,
+   "imageLength": 3224
   },
   {
    "id": "1f8720c4ccf4",
@@ -11153,10 +11197,13 @@
    "url": "https://shop.urbanrepublic.com.my/collections/gaming/products/sony-playstation-5-slim-digital-edition-cfi-2018b01",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "1f8720c4ccf4"
+   "family": "1f8720c4ccf4",
+   "imageSource": "https://cdn.flip.ro/device-photos/5b19629ee1-86769ab1cd985422429e4ca50ca7fb2d-8464ebbc-8fd0-404a-8311-2ece3c39c354_mip%40_1000.jpg",
+   "imageOffset": 126392,
+   "imageLength": 1804
   },
   {
    "id": "1537ab114da9",
@@ -14069,10 +14116,13 @@
    "url": "https://cms-assets.proton.com/proton-cms-blob/media/ip4lyxes/all-new-proton-saga-pricelist_pm.pdf#page=1",
    "verified": "2026-12-26",
    "region": "Peninsular MY",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "d085c1f3adea"
+   "family": "d085c1f3adea",
+   "imageSource": "https://paultan.org/cn/image/2025/12/2026-Proton-Saga-MC3-Standard-Malaysia-Ext-1.jpg",
+   "imageOffset": 128196,
+   "imageLength": 10658
   },
   {
    "id": "e8090868a15a",
@@ -14087,10 +14137,13 @@
    "url": "https://cms-assets.proton.com/proton-cms-blob/media/mi4dqgcv/all-new-proton-x50-pricelist_pm.pdf#page=1",
    "verified": "2026-12-26",
    "region": "Peninsular MY",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "e8090868a15a"
+   "family": "e8090868a15a",
+   "imageSource": "https://paultan.org/image/2025/09/2025-Proton-X50-FL-Flagship-Malaysia-Ext-16.jpg",
+   "imageOffset": 138854,
+   "imageLength": 9720
   },
   {
    "id": "bec13fc40a57",
@@ -14105,10 +14158,14 @@
    "url": "https://cms-assets.proton.com/proton-cms-blob/media/lzlh4qil/pm_pricelist-2026-proton-x90-11-mar.pdf#page=1",
    "verified": "2026-12-26",
    "region": "Peninsular MY",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Original illustration",
    "difficulty": "Hard",
-   "family": "bec13fc40a57"
+   "family": "bec13fc40a57",
+   "illustration": true,
+   "imageSource": "https://github.com/lewandowskir8/sapu-semua/tree/main/harga/photos",
+   "imageOffset": 148574,
+   "imageLength": 14028
   },
   {
    "id": "5385ba67df35",
@@ -14123,10 +14180,13 @@
    "url": "https://www.proton.com/happenings/2026/february/proton-defines-malaysia-s-sporty-sedan-with-the-2026-proton-s70",
    "verified": "2026-12-26",
    "region": "Peninsular MY",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "5385ba67df35"
+   "family": "5385ba67df35",
+   "imageSource": "https://paultan.org/image/2026/02/2026-Proton-S70-MC1-Premium-1.jpg",
+   "imageOffset": 162602,
+   "imageLength": 9160
   },
   {
    "id": "e2d400f2dd76",
@@ -14141,10 +14201,13 @@
    "url": "https://www.perodua.com.my/our-models/hatchback/myvi",
    "verified": "2026-12-26",
    "region": "Peninsular MY",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "e2d400f2dd76"
+   "family": "e2d400f2dd76",
+   "imageSource": "https://upload.wikimedia.org/wikipedia/commons/7/75/2021_Perodua_Myvi_1.5_AV_%28Malaysia%29_front_view.png",
+   "imageOffset": 171762,
+   "imageLength": 9994
   },
   {
    "id": "84cd9015a583",
@@ -14159,10 +14222,13 @@
    "url": "https://www.perodua.com.my/our-models/hatchback/axia",
    "verified": "2026-12-26",
    "region": "Peninsular MY",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "84cd9015a583"
+   "family": "84cd9015a583",
+   "imageSource": "https://cdn1.npcdn.net/images/b2e4b0a1204d61f7790ab84922a42505_1723968896.webp?from=jpeg&md5id=df35ddf90fe44c0afd1a334f5d2aa398&new_height=1000&new_width=1000&w=1725505785",
+   "imageOffset": 181756,
+   "imageLength": 7208
   },
   {
    "id": "e2d24dbd6836",
@@ -14177,10 +14243,13 @@
    "url": "https://www.perodua.com.my/our-models/sedan/bezza",
    "verified": "2026-12-26",
    "region": "Peninsular MY",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "e2d24dbd6836"
+   "family": "e2d24dbd6836",
+   "imageSource": "https://mpcdn.zigwheels.my/sea-inventory/used-cars/288/1717389460203_IMG-20240603-WA0140.jpg",
+   "imageOffset": 188964,
+   "imageLength": 12848
   },
   {
    "id": "a5a78c1fc814",
@@ -14195,10 +14264,13 @@
    "url": "https://www.perodua.com.my/our-models/suv/ativa",
    "verified": "2026-12-26",
    "region": "Peninsular MY",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "a5a78c1fc814"
+   "family": "a5a78c1fc814",
+   "imageSource": "https://s1.paultan.org/image/2021/03/2021-Perodua-Ativa-1.0L-Turbo-AV_White-3.jpg",
+   "imageOffset": 201812,
+   "imageLength": 4854
   },
   {
    "id": "8977b1d6994a",
@@ -14213,10 +14285,13 @@
    "url": "https://www.perodua.com.my/our-models/suv/traz",
    "verified": "2026-12-26",
    "region": "Peninsular MY",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "8977b1d6994a"
+   "family": "8977b1d6994a",
+   "imageSource": "https://paultan.org/image/2025/12/Perodua-Traz-H-Official-7.jpg",
+   "imageOffset": 206666,
+   "imageLength": 5186
   },
   {
    "id": "65664834a600",
@@ -14231,10 +14306,13 @@
    "url": "https://www.honda.com.my/model/city/pricing",
    "verified": "2026-12-26",
    "region": "Peninsular MY",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "65664834a600"
+   "family": "65664834a600",
+   "imageSource": "https://img1.icarcdn.com/97981771/gallery_used-car-carlist-honda-city-e-i-vtec-sedan-malaysia_91b26195737bea08f57445b6a7c47c2e_44a8a518_4907_4cac_8e4f_039c09fd7171_121d8e81-9485-4585-8511-68c9bc5203d7.jpg?smia=xTM",
+   "imageOffset": 211852,
+   "imageLength": 13138
   },
   {
    "id": "6e2088d311e5",
@@ -14249,10 +14327,13 @@
    "url": "https://www.honda.com.my/model/city-hatchback/pricing",
    "verified": "2026-12-26",
    "region": "Peninsular MY",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "6e2088d311e5"
+   "family": "6e2088d311e5",
+   "imageSource": "https://imgcdn.zigwheels.my/large/gallery/exterior/7/2106/honda-city-hatchback-front-cross-side-view-246094.jpg",
+   "imageOffset": 224990,
+   "imageLength": 8654
   },
   {
    "id": "8d5b3ea9e28c",
@@ -14267,10 +14348,13 @@
    "url": "https://www.honda.com.my/model/civic/pricing",
    "verified": "2026-12-26",
    "region": "Peninsular MY",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "8d5b3ea9e28c"
+   "family": "8d5b3ea9e28c",
+   "imageSource": "https://imgcdn.zigwheels.my/large/gallery/exterior/7/2567/honda-civic-front-cross-side-view-300157.jpg",
+   "imageOffset": 233644,
+   "imageLength": 8556
   },
   {
    "id": "fe568211117e",
@@ -14285,10 +14369,13 @@
    "url": "https://www.honda.com.my/model/wr-v/pricing",
    "verified": "2026-12-26",
    "region": "Peninsular MY",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "fe568211117e"
+   "family": "fe568211117e",
+   "imageSource": "https://paultan.org/image/2023/07/2023_Honda_WRV_V_Launch_Malaysia_Ext-4.jpg",
+   "imageOffset": 242200,
+   "imageLength": 8262
   },
   {
    "id": "e301b242a595",
@@ -14303,10 +14390,13 @@
    "url": "https://www.honda.com.my/model/prelude/pricing",
    "verified": "2026-12-26",
    "region": "Peninsular MY",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "e301b242a595"
+   "family": "e301b242a595",
+   "imageSource": "https://www.honda.com.my/asset/pixelvault/2026-06/43ec31ea85d45bfba868d27e5ca5315fb5973c0367888.jpg",
+   "imageOffset": 250462,
+   "imageLength": 6932
   },
   {
    "id": "74bd0bec9ec9",
@@ -14720,10 +14810,14 @@
    "url": "https://www.tgv.com.my/corporate-vouchers/products/deluxe-pass?fromCategory=true",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Original illustration",
    "difficulty": "Easy",
-   "family": "a6999488519f"
+   "family": "a6999488519f",
+   "illustration": true,
+   "imageSource": "https://github.com/lewandowskir8/sapu-semua/tree/main/harga/photos",
+   "imageOffset": 257394,
+   "imageLength": 17748
   },
   {
    "id": "002e6301a3b1",
@@ -14738,10 +14832,14 @@
    "url": "https://www.tgv.com.my/corporate-vouchers/category/movie-experiences",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Original illustration",
    "difficulty": "Easy",
-   "family": "002e6301a3b1"
+   "family": "002e6301a3b1",
+   "illustration": true,
+   "imageSource": "https://github.com/lewandowskir8/sapu-semua/tree/main/harga/photos",
+   "imageOffset": 275142,
+   "imageLength": 17748
   },
   {
    "id": "625ab12db531",
@@ -14756,10 +14854,14 @@
    "url": "https://www.tgv.com.my/corporate-vouchers/products/beanie-pass?fromCategory=true",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Original illustration",
    "difficulty": "Easy",
-   "family": "625ab12db531"
+   "family": "625ab12db531",
+   "illustration": true,
+   "imageSource": "https://github.com/lewandowskir8/sapu-semua/tree/main/harga/photos",
+   "imageOffset": 292890,
+   "imageLength": 17454
   },
   {
    "id": "d6762aeff39e",
@@ -14774,10 +14876,14 @@
    "url": "https://www.tgv.com.my/corporate-vouchers/products/indulge-pass?fromCategory=true",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Original illustration",
    "difficulty": "Easy",
-   "family": "d6762aeff39e"
+   "family": "d6762aeff39e",
+   "illustration": true,
+   "imageSource": "https://github.com/lewandowskir8/sapu-semua/tree/main/harga/photos",
+   "imageOffset": 310344,
+   "imageLength": 18294
   },
   {
    "id": "6e8ef5a38214",
@@ -14792,10 +14898,14 @@
    "url": "https://www.tgv.com.my/corporate-vouchers/products/indulge-premium-pass?fromCategory=true",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Original illustration",
    "difficulty": "Easy",
-   "family": "6e8ef5a38214"
+   "family": "6e8ef5a38214",
+   "illustration": true,
+   "imageSource": "https://github.com/lewandowskir8/sapu-semua/tree/main/harga/photos",
+   "imageOffset": 328638,
+   "imageLength": 17454
   },
   {
    "id": "944d149013b8",
@@ -14810,10 +14920,14 @@
    "url": "https://store.acer.com/en-my/predator-cestus-317-gaming-mouse",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Original illustration",
    "difficulty": "Medium",
-   "family": "acer-cestus"
+   "family": "acer-cestus",
+   "illustration": true,
+   "imageSource": "https://github.com/lewandowskir8/sapu-semua/tree/main/harga/photos",
+   "imageOffset": 346092,
+   "imageLength": 7310
   },
   {
    "id": "fa6b391b9d55",
@@ -14828,10 +14942,13 @@
    "url": "https://store.acer.com/en-my/predator-cestus-327-gaming-mouse",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Medium",
-   "family": "acer-cestus"
+   "family": "acer-cestus",
+   "imageSource": "https://static.wixstatic.com/media/0997cf_1e3c081d19204ee587613bc1f5ff98b4~mv2.png/v1/fill/w_1000%2Ch_1000%2Cal_c%2Cq_90%2Cenc_avif%2Cquality_auto/0997cf_1e3c081d19204ee587613bc1f5ff98b4~mv2.png",
+   "imageOffset": 353402,
+   "imageLength": 3064
   },
   {
    "id": "1b07bc45e0ed",
@@ -14846,10 +14963,13 @@
    "url": "https://store.acer.com/en-my/predator-cestus-335-gaming-mouse",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Medium",
-   "family": "acer-cestus"
+   "family": "acer-cestus",
+   "imageSource": "https://img.advice.co.th/images_nas/pic_product4/A0167055/A0167055OK_BIG_2.jpg",
+   "imageOffset": 356466,
+   "imageLength": 5040
   },
   {
    "id": "d503c0562c84",
@@ -14864,10 +14984,13 @@
    "url": "https://store.acer.com/en-my/predator-cestus-350-gaming-mouse",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Medium",
-   "family": "acer-cestus"
+   "family": "acer-cestus",
+   "imageSource": "https://m.media-amazon.com/images/I/51tQLppUaUL._AC_SL1200_.jpg",
+   "imageOffset": 361506,
+   "imageLength": 3106
   },
   {
    "id": "2e84e169ff96",
@@ -14882,10 +15005,13 @@
    "url": "https://store.acer.com/en-my/predator-cestus-353-gaming-mouse-dual-mode-usb-wireless",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Medium",
-   "family": "acer-cestus"
+   "family": "acer-cestus",
+   "imageSource": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/63a8e22a-cb08-47ed-b2ca-2b260972fece.jpg%3BmaxHeight%3D828%3BmaxWidth%3D400?format=webp",
+   "imageOffset": 364612,
+   "imageLength": 3538
   },
   {
    "id": "00a7e2eb25a0",
@@ -14900,10 +15026,13 @@
    "url": "https://store.acer.com/en-my/preadator-aethon-303",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Medium",
-   "family": "00a7e2eb25a0"
+   "family": "00a7e2eb25a0",
+   "imageSource": "https://rimage.ripley.com.pe/home.ripley/Attachment/MKP/4560/PMP20001217722/full_image-1",
+   "imageOffset": 368150,
+   "imageLength": 6900
   },
   {
    "id": "e7e79c97dbe5",
@@ -14918,10 +15047,14 @@
    "url": "https://store.acer.com/en-my/acer-nitro-headset-nhw310-white",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Original illustration",
    "difficulty": "Medium",
-   "family": "e7e79c97dbe5"
+   "family": "e7e79c97dbe5",
+   "illustration": true,
+   "imageSource": "https://github.com/lewandowskir8/sapu-semua/tree/main/harga/photos",
+   "imageOffset": 375050,
+   "imageLength": 19248
   },
   {
    "id": "f7706eec5ee4",
@@ -14936,10 +15069,13 @@
    "url": "https://store.acer.com/en-my/acer-gaming-monitor-acer-nitro-series-nitro-xz322quv3-curve",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Medium",
-   "family": "f7706eec5ee4"
+   "family": "f7706eec5ee4",
+   "imageSource": "https://imagecdn.jw.com.au/media/catalog/product/s/c/screenshot-2024-07-10-102234.png?height=514&image-type=image&store=default&width=514",
+   "imageOffset": 394298,
+   "imageLength": 4938
   },
   {
    "id": "2358f544abf1",
@@ -14954,10 +15090,13 @@
    "url": "https://store.acer.com/en-my/acer-gaming-monitor-acer-nitro-series-nitro-kg243yup1",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Medium",
-   "family": "2358f544abf1"
+   "family": "2358f544abf1",
+   "imageSource": "https://down-my.img.susercontent.com/file/my-11134207-820l5-mknae8owg7408d",
+   "imageOffset": 399236,
+   "imageLength": 8808
   },
   {
    "id": "420f372ad20d",
@@ -14972,10 +15111,13 @@
    "url": "https://store.acer.com/en-my/acer-gaming-monitor-acer-nitro-series-nitro-kg273up1",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Medium",
-   "family": "420f372ad20d"
+   "family": "420f372ad20d",
+   "imageSource": "https://down-my.img.susercontent.com/file/my-11134207-820ld-mk0il71l0ni83a",
+   "imageOffset": 408044,
+   "imageLength": 10112
   },
   {
    "id": "72e4a4dda733",
@@ -14990,10 +15132,13 @@
    "url": "https://store.acer.com/en-my/nitro-v-15-gaming-laptop-anv15-52-78xq",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "72e4a4dda733"
+   "family": "72e4a4dda733",
+   "imageSource": "https://static.wixstatic.com/media/d0cbe4_a266e82445714b4f81833f5aecfcf97b~mv2.png/v1/fill/w_1080%2Ch_1080%2Cal_c%2Cq_90%2Cenc_avif%2Cquality_auto/d0cbe4_a266e82445714b4f81833f5aecfcf97b~mv2.png",
+   "imageOffset": 418156,
+   "imageLength": 4224
   },
   {
    "id": "59a49c5a1635",
@@ -15008,10 +15153,13 @@
    "url": "https://store.acer.com/en-my/nitro-v-16-gaming-laptop-anv16-i11-726d-geforce-rtxtm-5050-windows-11-home-intelr-coretm-i7-14650hx-processor",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "59a49c5a1635"
+   "family": "59a49c5a1635",
+   "imageSource": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/f4da4626-0d02-447c-a7f7-34e39224960e.jpg",
+   "imageOffset": 422380,
+   "imageLength": 4238
   },
   {
    "id": "881fb507c0d3",
@@ -15026,10 +15174,13 @@
    "url": "https://store.acer.com/en-my/predator-helios-neo-16-phn16-i31-72ss",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "881fb507c0d3"
+   "family": "881fb507c0d3",
+   "imageSource": "https://down-my.img.susercontent.com/file/my-11134207-820ld-mo9ikpg1x4w931",
+   "imageOffset": 426618,
+   "imageLength": 12432
   },
   {
    "id": "9ac0dc7ae602",
@@ -15044,10 +15195,13 @@
    "url": "https://store.acer.com/en-my/predator-helios-neo-16s-ai-phn16s-71-77tf",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "9ac0dc7ae602"
+   "family": "9ac0dc7ae602",
+   "imageSource": "https://cdn.store-assets.com/s/358885/i/91814379.png",
+   "imageOffset": 439050,
+   "imageLength": 10076
   },
   {
    "id": "7659033d4fbe",
@@ -15062,10 +15216,13 @@
    "url": "https://store.acer.com/en-my/acer-vero-mousepad-amr020-gray",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Medium",
-   "family": "7659033d4fbe"
+   "family": "7659033d4fbe",
+   "imageSource": "https://us.v-cdn.net/6036147/uploads/SCNI8M2IJJLL/l-10-1-5-1200x675.jpg",
+   "imageOffset": 449126,
+   "imageLength": 818
   },
   {
    "id": "612c53a86982",
@@ -15080,10 +15237,13 @@
    "url": "https://store.acer.com/en-my/nitro-gaming-controller",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Medium",
-   "family": "612c53a86982"
+   "family": "612c53a86982",
+   "imageSource": "https://static-ecapac.acer.com/media/catalog/product/n/i/nitro_gaming_controller_ngr300-01-custom_gp.oth11.06f.png",
+   "imageOffset": 449944,
+   "imageLength": 3950
   },
   {
    "id": "a99fbd303901",
@@ -15098,10 +15258,13 @@
    "url": "https://store.acer.com/en-my/predator-mousepad-m-size-meteor-shower",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Medium",
-   "family": "a99fbd303901"
+   "family": "a99fbd303901",
+   "imageSource": "https://www.europc.co.uk/94846-large_default/acer-predator-meteor-shower-gaming-mousepad-m-size-355-x-255-x-3mm-soft-super-low-friction-surface-anti-slip-rubber-acer-1-yr-wty-163466.jpg",
+   "imageOffset": 453894,
+   "imageLength": 3610
   },
   {
    "id": "2d543e767778",
@@ -15116,10 +15279,14 @@
    "url": "https://store.acer.com/en-my/acer-gaming-monitor-predator-gaming-monitor-predator-x27u-w2",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Original illustration",
    "difficulty": "Hard",
-   "family": "2d543e767778"
+   "family": "2d543e767778",
+   "illustration": true,
+   "imageSource": "https://github.com/lewandowskir8/sapu-semua/tree/main/harga/photos",
+   "imageOffset": 457504,
+   "imageLength": 9968
   },
   {
    "id": "3254876df4db",
@@ -15134,10 +15301,13 @@
    "url": "https://store.acer.com/en-my/acer-gaming-monitor-predator-gaming-monitor-predator-x27uf5",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "3254876df4db"
+   "family": "3254876df4db",
+   "imageSource": "https://cdn.uc.assets.prezly.com/52ecd685-edeb-4d4c-bbd0-d5fbfa5c0fa9/Predator-X27U-F5-01.jpg",
+   "imageOffset": 467472,
+   "imageLength": 6536
   },
   {
    "id": "d221ca29f721",
@@ -15152,10 +15322,13 @@
    "url": "https://store.acer.com/en-my/acer-gaming-monitor-predator-gaming-monitor-predator-x49v",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Hard",
-   "family": "d221ca29f721"
+   "family": "d221ca29f721",
+   "imageSource": "https://down-my.img.susercontent.com/file/my-11134207-7ras8-m0x5e1a6lfv1cf",
+   "imageOffset": 474008,
+   "imageLength": 4332
   },
   {
    "id": "41b41914e71e",
@@ -15170,10 +15343,13 @@
    "url": "https://store.acer.com/en-my/acer-nitro-mobile-gaming-controller-black-retail-pack",
    "verified": "2026-12-26",
    "region": "Malaysia",
-   "image": null,
-   "rights": "No matching photo",
+   "image": "photos/56a25f1f573ebf.bin",
+   "rights": "Product image · reuse permission unverified",
    "difficulty": "Medium",
-   "family": "41b41914e71e"
+   "family": "41b41914e71e",
+   "imageSource": "https://cdn.media.amplience.net/i/xcite/555546-05?fmt=auto&img404=default&qlt=75&w=2048",
+   "imageOffset": 478340,
+   "imageLength": 4172
   }
  ]
 }
