@@ -44,3 +44,11 @@ Run `node tests/betul-engine.test.cjs` (no dependencies). Browser integration: `
 Serve the root over HTTP. Open `kes/` for the game. Run `node tests/kes.test.mjs` with Node 22+ for exhaustive case checks. For browser checks install Playwright, set CHROMIUM to a Chrome executable and run `node tests/kes-browser.test.cjs`. Test screenshots go to `shots/` locally.
 
 The case uses one-to-one assignments, an independent tasting order and a sample index. The engine renders English facts and checks their constraints. The validator enumerates every world without relying on the intended solution and checks the result against the authored ending. Interview claims and players’ notes never become evidence. Keep future shared case state separate from private notes and the existing games’ network protocols. The scoped service worker caches only the case. Bump its cache identifier with updates. Local Oswald and Caveat subsets are distributed with their OFL licenses.
+
+## [Harga Berapa?](https://lewandowskir8.github.io/sapu-semua/?game=harga)
+Guess the price in RM. Quick Play, friends (2–12), Survival, bots and the daily five use the same catalogue. Scores, daily attempts, rotation and room recovery are local to this browser. Keep the host online. Rooms use the platform relay under a separate Harga prefix. Public catalogue data makes this a casual game, not a secure contest.
+
+### Catalogue maintenance
+Append verified records to `harga/products.json`, preserving existing IDs and family keys. Update sen, region, basis, direct product link and verification date together. Set retired to true to remove a product from play. Use a relative WebP path with permission details or null for text cards. Listed prices are snapshots from the named retailer, not a nationwide promise. Exclusion counts describe screened candidate listings, including repeated listings across collections.
+
+Run `node harga/audit.mjs > harga/audit.json` and `node harga/test.mjs`. The audit checks local structure, URL formats, dates and assets. Recheck prices and live links manually. Review food and restaurant prices after 90 days, others after 180. Bump BUILD on release.

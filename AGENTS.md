@@ -21,3 +21,7 @@
 - Check remote head before committing, keep commits focused, update CHANGELOG.md for feature/fix releases, and verify deployed Pages contents for runtime releases. Documentation-only changes need no build bump.
 - Analytics is opt-in. No names, room codes, secret words, chat content or player identifiers in custom tracking. Keep analytics non-blocking and never make consent a gameplay requirement.
 - Keep final status concise: change, test result, deployment status, limitations. Avoid printing entire files unless necessary.
+
+## Harga Berapa?
+- `harga/game.mjs` owns UI and room state. Keep decks and unrevealed guesses out of guest snapshots. Version the core import when changing it.
+- Use `node harga/test.mjs` and `node harga/audit.mjs`. Require Malaysian regular price evidence and photo rights before inclusion.

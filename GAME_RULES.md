@@ -63,3 +63,9 @@ Optional round events: school holidays (+RM2 toll), flood (no toll), durian seas
 Solo, in Manglish, at `kes/`. Assign each of three entrants one distinct station and one distinct jug. The tasting order is independent of seating. Only verified evidence constrains a solution. An interview can lead to evidence, and a lie alone proves no crime.
 
 The board and interviews are optional for submitting an accusation. The three-part verdict is checked together. A failed attempt allows a spoiler-free retry or an explicit reveal. Santai offers four hints, Detektif two, Otai none and a conflicting pair of statements. No timer penalty. Local notes, checked evidence, interviews, marks and outcomes stay in this browser until the player confirms a restart.
+
+## Harga Berapa?
+- Guess the shown retailer’s regular price in positive integer sen. Enter RM with up to two decimal places. No speed bonus.
+- Absolute error divided by actual price determines points. Exact, then up to 1%, 3%, 5%, 10%, 15%, 20%, 30%, 40% and 50% earn 1000, 950, 900, 850, 750, 650, 550, 400, 250 and 100. Otherwise zero. Every tied closest positive scorer gets 100 extra in group games.
+- Rank by total points, exact hits, then lower mean percentage error. Missing guesses count as 100% error. Remaining ties share victory.
+- Survival starts with three lives, loses one above 20% error or on timeout and restores one for exact, capped at three. Recycle after exhausting the catalogue. Daily uses the Malaysian calendar date and one local attempt.

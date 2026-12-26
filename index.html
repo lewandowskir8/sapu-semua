@@ -217,6 +217,7 @@ html.night{color-scheme:dark;--paper:#242441;--field:#14162d;--label:#fff6e1;--r
 <circle cx="111" cy="68" r="45" fill="#31d6c4"/><circle cx="111" cy="68" r="36" fill="#ffeb9d"/>
 <path fill="white" d="M80 68Q110 35 143 64Q114 94 80 68Z"/><circle cx="120" cy="64" r="10" fill="#251936"/><path stroke="white" stroke-linecap="round" d="M170 24L179 10M181 37L202 31M187 51L199 56"/></g></svg></div><div class="copy"><b>3–20 PLAYERS</b><h2>Siapa Sus?</h2>Give a clue. Catch the impostor before they fool your friends.<strong>Open case</strong></div></a>
 <a class="box paper" href="?game=betul"><div class="cover bq-cover"><strong aria-hidden="true">?!</strong></div><div class="copy"><b>SOLO OR MULTIPLAYER · 2–12 PLAYERS</b><h2>Betul Ke?</h2>Race your geng through Malaysian and world trivia.<strong>Play quiz</strong></div></a>
+<a class="box paper" href="?game=harga"><div class="cover" style="background:center/cover url(harga/cover.webp)"></div><div class="copy"><b>SOLO OR MULTIPLAYER · 2–12 PLAYERS</b><h2>Harga Berapa?</h2>Selalu beli, tapi tahu harga ke?<strong>Guess prices</strong></div></a>
 <div class="box paper under-development" aria-label="Siapa Punya Kerja? Under Development"><div class="cover mystery"></div><div class="copy"><b>UNDER DEVELOPMENT</b><h2>Siapa Punya Kerja?</h2>Something new is brewing. Stay tuned!</div></div>
 </div></div></div></main>
 <main id="home" hidden>
@@ -1552,7 +1553,7 @@ async function relay(code,mine,onmsg){
 const wait=(p,ms,msg)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error(msg)),ms))]);
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes. Increment BUILD for each release.
-const BUILD=2026122510;
+const BUILD=2026122601;
 const VER=7,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
@@ -1768,7 +1769,7 @@ if(INAPP){$('host').disabled=$('join').disabled=$('code').disabled=true;$('netms
 else{const h=location.hash.slice(1).toUpperCase()||store.get('seat')||'';if(/^[A-Z]{5}$/.test(h)){$('code').value=h;$('joinRow').hidden=false;$('openJoin').setAttribute('aria-expanded','true');}}
 const launchParams=new URLSearchParams(location.search);
 const susMode=launchParams.get('game')==='sus';
-const betulMode=launchParams.get('game')==='betul';
+const hargaMode=launchParams.get('game')==='harga',betulMode=hargaMode||launchParams.get('game')==='betul';
 const cardsMode=!susMode&&!betulMode&&(launchParams.get('game')==='sapu'||location.hash||launchParams.has('launch')||launchParams.has('release'));
 $('home').hidden=!!(!cardsMode);
 $('lepak').hidden=!!cardsMode;
@@ -1793,7 +1794,13 @@ if(susMode){
  window.lepakGame={relay,wait,esc,shuffle,ava,logo,profile:{me,save:()=>store.set('me',me)}};
  document.head.append(module);
 }
-if(betulMode){
+if(hargaMode){
+ document.title='Harga Berapa? | Lepak Lah!';
+ $('llHome').hidden=false;$('llTag').hidden=true;$('desk').textContent='Loading prices…';
+ window.hargaHub={relay,esc,ava,build:BUILD,me};
+ const style=document.createElement('link');style.rel='stylesheet';style.href='harga/style.css?v='+BUILD;document.head.append(style);
+ import('./harga/game.mjs?v='+BUILD).catch(e=>{console.error(e);$('desk').textContent='Could not load prices. Refresh to retry.'});
+}else if(betulMode){
  document.title='Betul Ke? | Lepak Lah!';
  $('llHome').hidden=false;$('llTag').hidden=true;
  $('desk').textContent='Loading quiz…';

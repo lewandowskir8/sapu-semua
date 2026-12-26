@@ -1,0 +1,44 @@
+#lepak:has(.hb){padding:8px 10px 25px}
+#lepak .hb{--ink:#221637;--card:#fffaf0;--soft:#f4e8ff;max-width:490px;margin:12px auto;font:600 15px/1.35 Archivo,Arial,sans-serif;color:var(--ink);text-align:center;overflow-wrap:anywhere}
+.night #lepak .hb{--ink:#fffaf0;--card:#211938;--soft:#40345b}
+.hb section{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;padding:16px;border:3px solid #201535;border-radius:24px;background:var(--card);box-shadow:0 6px #201535}
+.hb .heroHB{display:flex;align-items:end;justify-content:center;background:center 42%/cover url(cover.webp);border-radius:14px;height:clamp(140px,27dvh,240px);border:2px solid #241637}
+#lepak .hb .heroHB h2{background:#ffcf43;color:#201535;border:3px solid;border-radius:14px;font-size:clamp(26px,8vw,40px);padding:4px 12px;transform:rotate(-3deg)}
+#lepak .hb :is(h2,h3,small,b,label,summary,a){color:inherit}
+#lepak .hb button{padding:9px 6px;touch-action:manipulation;box-shadow:0 3px #231735}
+#lepak .hb .yellow,.hb .badge{background:#ffd544;color:#201535}
+#lepak .hb .lime{background:#6af0c1;color:#201535}
+#lepak .hb .plain,#lepak .hb .pad button{background:var(--soft);color:var(--ink)}
+#lepak .hb button:disabled{opacity:1;background:#dedbe5;color:#524762}
+.hb .pair,.hb .pad,.hb .submitrow{display:grid;gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.hb .pad{grid-template-columns:repeat(3,1fr)}
+.hb .submitrow{grid-template-columns:1fr 2fr}
+#lepak .hb .pad button{font-size:23px;min-height:clamp(44px,6.5dvh,62px)}
+.hb article{background:var(--soft);padding:14px 9px;border-radius:14px;border-bottom:3px dashed}
+.hb article h2{margin:6px auto;font-size:clamp(20px,5.6vw,27px)}
+.hb article img{width:100%;height:18dvh;object-fit:contain}
+.hb .line{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.hb .line span:first-child{text-align:left;flex:1}
+.hb .badge,.hb .podium b{border-radius:10px;padding:6px 10px}
+.hb .podium b{background:var(--soft)}
+.hb .podium b:first-child{grid-column:1/-1;background:#61f1bf;color:#211538!important}
+.hb .face svg{width:30px;height:32px;vertical-align:middle;margin-right:4px}
+.hb small{display:block;font-size:13px}
+.hb small:empty{display:none}
+.hb output,.hb .price{font:bold clamp(22px,7vw,34px) Archivo,Arial,sans-serif;font-variant-numeric:tabular-nums}
+#lepak .hb .price{font-size:36px;animation:till .32s ease-out}
+.hb .rowHB{padding:8px 0;border-bottom:1px dashed}
+.hb summary{cursor:pointer;padding:8px}
+.hb label{text-align:left;min-width:0}
+#lepak .hb select,#lepak .hb input:not([type=checkbox]){background:var(--soft);color:var(--ink);font-size:16px}
+@keyframes till{from{opacity:0;transform:scale(.82)}}
+@media(max-height:740px),(max-width:360px){.hb section{gap:7px;padding:10px}.hb article{padding:6px}#lepak .hb .pad button{padding:4px}.hb .pad{gap:6px}}
+@media(prefers-reduced-motion:reduce){#lepak .hb .price{animation:none}}
+#lepak .hb .badge{color:#201535}
+#lepak .hb .face{display:inline-flex;width:30px;height:30px;vertical-align:middle;border-radius:50%;overflow:hidden;margin-right:4px;flex:none}
+#lepak .hb .face svg{width:30px;height:30px;margin:0;max-width:100%}
+#lepak .hb article h2{font-size:clamp(21px,5.6vw,27px);margin:6px auto}
+#lepak .hb .rowHB>span:first-child{min-width:0}
+#lepak .hb .rowHB>span:nth-child(2){max-width:46%}
+#lepak .hb button small{font:600 12px/1.3 Archivo,Arial,sans-serif}
+#lepak .hb .pad button{font-family:Archivo,Arial,sans-serif;font-weight:700}

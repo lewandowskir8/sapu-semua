@@ -1,0 +1,367 @@
+import {valid,parse,day,points,grade,rank,life,bot,select,accept,view} from './core.mjs?v=2026122601'
+const {relay,build,esc:e,ava,me}=window.hargaHub
+const {products:pool}=await fetch('harga/products.json?v='+build).then(r=>r.json())
+const products=new Map(pool.map(p=>[p.id,p])),categories=[...new Set(pool.filter(p=>!p.retired).map(p=>p.category))]
+const root=document.querySelector('#desk')
+root.className='hb'
+const $=id=>root.querySelector('#hb'+id),uid=()=>crypto.randomUUID().replaceAll('-','')
+const read=(key,d=null)=>{try{return JSON.parse(localStorage.getItem('harga.'+key))??d}catch{return d}}
+const save=(key,v)=>{try{localStorage.setItem('harga.'+key,JSON.stringify(v));return true}catch{return false}}
+const rm=n=>n==null?'—':'RM'+(n/100).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2})
+const button=(a,t,c='')=>'<button data-action="'+a+'" class="'+c+'">'+t+'</button>'
+const invite=new URLSearchParams(location.search).get('room')?.toUpperCase()
+const modes=['Quick Play','Multiplayer','Survival','Bot Match','Daily Challenge']
+let id=read('id')||uid(),name=read('name')||me.name||'Guest '+Math.floor(Math.random()*999)
+save('id',id)
+let checking=false,s,link,host=false,code='',raw='',pending=null,last=0,offset=0,lastKey='',warning='',settings=read('settings',{}),online={},session=0
+const mine=()=>s?.players.find(p=>p.id===id)
+const player=(id,name)=>({id,name,total:0,exact:0,error:0,closest:0})
+const now=()=>Date.now()+offset
+const key=()=>s.match+'-'+s.num
+const share=async text=>{try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);alert('Copied!')}}catch(err){if(err.name!=='AbortError')prompt('Copy this',text)}}
+const address=()=>location.origin+location.pathname+'?game=harga'
+const historyKey='history'
+function remember(pid){
+ let h=read(historyKey,[]).filter(x=>x!==pid)
+ save(historyKey,[...h,pid])
+}
+function persist(){
+ if(!s)return
+ if(host)save('resume',{code,build,s})
+ else if(mine())save('resume',{code,build,guest:true})
+}
+function leave(){
+ session++;link?.close();link=null;code='';s=null;lastKey='';offset=0;pending=null;warning='';host=false
+ save('resume',null);history.replaceState(null,'',address());menu()
+}
+function menu(){
+ let saved=read('resume'),daily=read('daily')
+ root.innerHTML='<section><div class="heroHB"><h2>Harga Berapa?</h2></div><h3>Selalu beli, tapi tahu harga ke?</h3>'+
+ (saved?.build===build?button('resume','Resume '+(saved.code||modes[saved.s.mode]),'lime'):'')+
+ button('quick','Quick Play · 10 items','yellow')+
+ '<div class="pair">'+button('multi','Multiplayer')+button('bots','Bot Match')+button('life','Survival<br><small>3 lives · Within 20%</small>')+button('daily','Daily Challenge')+'</div>'+
+ button('custom','Custom solo','plain')+'<details><summary>How to play</summary>Enter the listed RM price. Exact gets 1,000 points. A smaller percentage error earns more. Closest scoring players share top honours and get 100 extra points each in group games. In Survival, stay within 20% or lose a life. Exact restores one.</details><small>Local records · Best '+read('best0',0)+' pts · Survival streak '+read('streak',0)+'<br>Daily · '+day()+' MY · '+(daily?.date===day()?'Attempt used':'5 items')+'</small></section>'
+}
+function multi(){
+ root.innerHTML='<section><h2>Play with friends</h2><label>Your name<input id="hbname" maxlength="18" value="'+e(name)+'"></label>'+
+ button('host','Create room','yellow')+'<input aria-label="Room code" maxlength="6" placeholder="Room code" id="hbcode" value="'+e(invite||'')+'">'+button('join','Join room')+'<small id="hbwarn"></small>'+button('back','Back','plain')+'</section>'
+}
+function init(mode){
+ host=true
+ s={mode,phase:'lobby',players:[player(id,name)],match:uid(),num:0,rev:0,opts:{count:10,time:20,bots:2,skill:1,...settings}}
+}
+const field=(label,k,values,labels=values)=>'<label>'+label+'<select id="hb'+k+'">'+values.map((v,i)=>'<option value="'+v+'" '+(v===(s.opts[k]??'')?'selected':'')+'>'+labels[i]+'</option>').join('')+'</select></label>'
+function lobby(){
+ let o=s.opts
+ root.innerHTML='<section><h2>'+modes[s.mode]+'</h2>'+(code?button('invite','Invite · '+code,'yellow')+'<div id="hbpeople"></div>':'')+
+ (host?'<div class="pair">'+field('count','count',[5,10,15,20,30])+field('Seconds','time',[10,15,20,30,0],[10,15,20,30,'Unlimited'])+
+ field('Difficulty','level',['','Easy','Medium','Hard'],['Mixed','Easy','Medium','Hard'])+
+ field('Price','range',['',0,1,2,3,4],['All prices','Under RM10','RM10–49.99','RM50–199.99','RM200–999.99','RM1,000+'])+
+ (s.mode===3?field('Bots','bots',[1,2,3,4,5,6,7])+field('Bot skill','skill',[0,1,2],['Easy','Normal','Hard']):'')+
+ '</div><details><summary>Categories</summary><div class="pair"><label><input type="checkbox" id="hball" '+(!o.categories?'checked':'')+'>All</label>'+
+ categories.map(c=>'<label><input type="checkbox" name="hbcat" value="'+c+'" '+(!o.categories||o.categories.includes(c)?'checked':'')+'>'+c+'</label>').join('')+'</div></details>'+
+ button('start','Start game','lime'):'Waiting for host…')+'<small id="hbwarn"></small>'+button('exit','Leave','plain')+'</section>'
+ if(host)root.querySelectorAll('[name=hbcat]').forEach(x=>x.onchange=()=>{$('all').checked=!root.querySelector('[name=hbcat]:not(:checked)')})
+ if(host)$('all').onchange=()=>root.querySelectorAll('[name=hbcat]').forEach(x=>x.checked=$('all').checked)
+ people()
+}
+function people(){
+ if($('people'))$('people').innerHTML=s.players.map(p=>e(p.name)).join(' · ')
+}
+function configure(){
+ let cats=[...root.querySelectorAll('[name=hbcat]:checked')].map(x=>x.value)
+ let val=k=>$(k)?.value
+ settings=s.opts={count:+val('count'),time:+val('time'),level:val('level'),range:val('range')===''?null:+val('range'),categories:cats.length===categories.length?null:cats,bots:+val('bots')||2,skill:+(val('skill')??1)}
+ save('settings',settings);start()
+}
+function start(){
+ let o=s.opts,mode=s.mode,d=day()
+ if(mode===2||mode===4)o=s.opts={count:mode===4?5:pool.length,time:20}
+ let deck=select(pool,o,mode===4?[]:read(historyKey,[]),mode===4?d:'')
+ if(deck.length<o.count&&mode!==2)return $('warn').textContent='Only '+deck.length+' available. Widen your filters.'
+ if(mode===1){
+ s.players=s.players.filter(p=>p.id===id||Date.now()-online[p.id]<18000)
+ people()
+ if(s.players.length<2)return $('warn').textContent='Waiting for another player.'
+ }
+ if(mode===4){
+ if(read('daily')?.date===d)return dailyResult()
+ if(!save('daily',{date:d}))return alert('Enable browser storage to play daily.')
+ }
+ if(mode===3)s.players=[mine(),...['Aina','Muthu','Mei','Din','Devi','Lim','Zara'].slice(0,o.bots).map((n,i)=>player('bot'+i,n))]
+ Object.assign(s,{match:uid(),deck,num:0,players:s.players.map(p=>player(p.id,p.name)),lives:3,run:0,peak:0,date:d,stats:{}})
+ next()
+}
+function next(){
+ if(s.num&&((s.mode===2&&!s.lives)||(s.mode!==2&&s.num>=s.deck.length))){
+ s.phase='end';return sync()
+ }
+ if(s.num===s.deck.length)s.deck.push(...select(pool,s.opts,read(historyKey,[])))
+ s.current=s.deck[s.num++];s.phase='play';s.rows=null;s.until=s.opts.time?Date.now()+s.opts.time*1000:0
+ for(let p of s.players){
+ delete p.guess
+ if(s.mode===3&&p.id!==id)p.at=Date.now()+1200+Math.random()*Math.min(7200,(s.opts.time||10)*700)
+ }
+ sync()
+}
+function reveal(){
+ if(!host||s.phase!=='play')return
+ let a=products.get(s.current).sen
+ s.rows=grade(s.players,a)
+ for(let r of s.rows){
+ let p=s.players.find(x=>x.id===r.id)
+ p.total+=r.score;p.error+=r.error;p.exact+=+(r.diff===0);p.closest+=+!!r.closest
+ if(s.mode===2){
+ s.lives=life(s.lives,r);s.run=r.score>=550?s.run+1:0;s.peak=Math.max(s.peak,s.run)
+ save('streak',Math.max(s.peak,read('streak',0)))
+ }
+ if(r.diff!=null){
+ let st=s.stats[r.id]??={},item={pid:s.current,delta:r.guess-a,error:r.error}
+ if(!st.best||item.error<st.best.error)st.best=item
+ if(!st.worst||item.error>st.worst.error)st.worst=item
+ if(item.delta>(st.over?.delta||0))st.over=item
+ if(item.delta<(st.under?.delta||0))st.under=item
+ }
+ }
+ s.phase='reveal';sync()
+}
+function sync(){
+ s.rev++;persist();draw()
+ if(link)for(let p of s.players)if(p.id!==id)send(p.id)
+}
+function send(to){
+ link?.send(to,{build,state:view(s,to),clock:Date.now()})
+}
+function message(from,m){
+ if(!m||typeof m!=='object')return
+ if(host){
+ if(!/^[a-f0-9]{32}$/.test(from)||from===id)return
+ const reject=error=>link.send(from,{error})
+ if(m.build!==build)return reject('Version mismatch. Refresh before joining.')
+ let p=s.players.find(x=>x.id===from)
+ if(!p){
+ if(m.type!=='hello')return
+ if(s.phase!=='lobby'||s.players.length>=12)return reject('Room full or match in progress.')
+ if(typeof m.name!=='string'||!m.name.trim())return
+ s.players.push(player(from,m.name.trim().slice(0,18)));online[from]=Date.now();return sync()
+ }
+ online[from]=Date.now()
+ if(m.type==='leave'){
+  delete online[from]
+  if(s.phase==='lobby'){s.players=s.players.filter(x=>x.id!==from);sync()}
+  return
+ }
+ if(m.type==='guess'&&accept(s,from,m,Date.now()))return check()
+ if(m.rev!==s.rev)send(from)
+ else link.send(from,{build,clock:Date.now()})
+ }else if(from==='host'){
+ last=Date.now()
+ if(m.error){warning=m.error;return}
+ if(m.build!==build){warning='Version mismatch. Rejoin with the latest build.';return}
+ offset=m.clock-last;warning=''
+ if(m.state&&(!s||m.state.rev>s.rev)){
+ s=m.state;persist();draw()
+ }
+ }
+}
+function hello(){
+ link?.send('host',pending||{type:'hello',name,build,rev:s?.rev})
+}
+async function connect(){
+ let token=++session
+ last=Date.now();warning=''
+ history.replaceState(null,'',address()+'&room='+code)
+ if(!host)root.innerHTML='<section><h2>Joining '+e(code)+'…</h2><small id="hbwarn"></small>'+button('exit','Cancel')+'</section>'
+ try{
+ let pipe=await relay('harga-'+code,host?'host':id,message)
+ if(token!==session)return pipe.close()
+ link=pipe
+ await pipe.ready
+ if(token===session&&!host)hello()
+ }catch{if(token===session)warning='Relay unavailable. Check connection and rejoin.'}
+}
+function check(){
+ if(s.players.every(p=>p.guess!=null))reveal()
+ else sync()
+}
+function submit(){
+ let value=parse(raw)
+ if(!value||mine().guess!=null||pending||s.phase!=='play')return
+ let msg={type:'guess',build,match:s.match,num:s.num,value}
+ if(host){if(accept(s,id,msg,Date.now()))check()}
+ else{pending=msg;hello();draw()}
+}
+
+function keypad(k){
+ if(!$('amount')||pending||mine()?.guess!=null)return
+ if(k==='Enter')return submit()
+ if(k==='Clear')raw=''
+ else if(k==='Backspace')raw=raw.slice(0,-1)
+ else if(k==='.'&&!raw.includes('.'))raw=(raw||'0')+'.'
+ else if(/^\d$/.test(k)&&/^\d{1,9}(\.\d{0,2})?$/.test(raw+k))raw=(raw==='0'?'':raw)+k
+ let [a,b]=raw.split('.')
+ $('amount').textContent='RM '+Number(a).toLocaleString('en-MY')+(b===undefined?'':'.'+b)
+ $('submit').disabled=!parse(raw)
+}
+function reaction(r){
+ let list=r.diff===null?['Time’s up!']:!r.diff?['Weh, kau kerja cashier ke?','Ngam ngam!','Harga dalam kepala!']:r.error<=10?['Sikit je lagi!','Okay lah, selalu shopping ni.']:r.guess>products.get(s.current).sen?['Kau beli dekat airport ke?','Kayangan betul harga kau.']:['Harga zaman sekolah ke ni?','Mana kau beli murah sangat?']
+ return list[s.num%list.length]
+}
+const avatar=p=>'<span class="face">'+ava(s.players.findIndex(x=>x.id===p.id)%4)+'</span>'+e(p.name)
+function draw(){
+ const k=s.match+s.phase+s.num
+ if(k===lastKey&&s.phase==='lobby')return people()
+ if(k!==lastKey){
+ raw='';pending=null;lastKey=k;window.scrollTo(0,0)
+ if(s.phase==='play'||s.phase==='reveal'){
+ remember(s.current)
+ let img=products.get(s.deck?.[s.num])?.image
+ if(img)new Image().src='harga/'+img
+ }
+ }
+ if(s.phase==='lobby')return lobby()
+ if(s.phase==='end')return end()
+ let p=products.get(s.current),own=mine(),playing=s.phase==='play',locked=own.guess??pending?.value
+ if(own.guess!=null)pending=null
+ let body='<div class="line"><b>'+(s.mode===2?'♥ '+s.lives+' · Streak '+s.run:'Item '+s.num+' / '+s.opts.count)+'</b><b>'+own.total+' pts</b><b class="badge" id="hbclock"></b></div>'+
+ '<article><small>'+e(p.category)+'</small>'+(p.image?'<img loading="lazy" alt="" src="harga/'+e(p.image)+'">':'')+
+ '<h2>'+e(p.name)+'</h2><small>'+e(p.retailer)+' · '+e(p.region)+' · '+e(p.type)+'</small></article>'
+ if(playing){
+ body+=locked!=null?'<h2>'+rm(locked)+'</h2>'+(pending?'Sending…':'Locked in')+' · '+s.players.filter(x=>host?x.guess!=null:x.answered).length+'/'+s.players.length+' answered'+
+ (host&&code&&!s.until?button('finish','Close round for offline players','plain'):''):
+ '<output id="hbamount">RM 0</output><div class="pad">'+['1','2','3','4','5','6','7','8','9','.','0','Backspace'].map(v=>'<button data-digit="'+v+'">'+(v==='Backspace'?'⌫':v)+'</button>').join('')+
+ '</div><div class="submitrow">'+button('clear','Clear','plain')+'<button id="hbsubmit" class="yellow" data-action="submit">Lock in</button></div>'
+ }else{
+ let r=s.rows.find(x=>x.id===id)
+ body+='<small>ACTUAL PRICE</small><h2 class="price">'+rm(p.sen)+'</h2><h3>'+reaction(r)+'</h3><div>Your guess '+rm(r.guess)+' · Off by '+rm(r.diff)+'<br>Accuracy '+Math.max(0,100-r.error).toFixed(2)+'% · +'+r.score+' pts</div>'+
+ s.rows.map(x=>'<div class="line rowHB"><span>'+avatar(x)+(x.closest?' ★':'')+'</span><span>'+rm(x.guess)+'<small>Off '+rm(x.diff)+'</small></span><b>+'+x.score+'</b></div>').join('')+
+ '<small>★ Closest · <a target="_blank" rel="noopener" href="'+e(p.url)+'">Source · '+p.verified+'</a> · <a target="_blank" rel="noopener" href="https://github.com/lewandowskir8/sapu-semua/issues/new?title='+encodeURIComponent('Price check '+p.id+' '+p.name)+'">Report price</a></small>'+
+ (host?button('next',(s.mode===2?!s.lives:s.num===s.opts.count)?'See results':'Next item','yellow'):'Waiting for host…')
+ }
+ root.innerHTML='<section>'+body+'<small id="hbwarn"></small>'+button('exit','Leave','plain')+'</section>'
+ let img=root.querySelector('article img');if(img)img.onerror=()=>img.remove()
+ keypad('');tickClock()
+}
+function results(){
+ return 'Harga Berapa? · '+(s.mode===4?s.date:modes[s.mode])+' · '+mine().total+' pts · '+mine().exact+'/'+s.num+' exact · '+address()
+}
+function dailyResult(){
+ let d=read('daily')
+ root.innerHTML='<section><h2>Daily Challenge</h2>'+(d.result?e(d.result.split(' · http')[0])+button('share','Share result'):'Attempt used. Resume from the menu if available.')+button('back','Back','plain')+'</section>'
+}
+function end(){
+ let sorted=[...s.players].sort(rank),bestKey='best'+s.mode,best=Math.max(mine().total,read(bestKey,0)),stats=s.stats[id]||{}
+ save(bestKey,best)
+ if(s.mode===4&&read('daily')?.date===s.date)save('daily',{date:s.date,result:results()})
+ let winners=sorted.filter(p=>!rank(p,sorted[0]))
+ function award(p){
+ let t=s.stats[p.id]
+ return p.exact?'Otak Cashier':p.error/s.num<=5?'Menteri Kewangan':winners.includes(p)&&sorted.length>1?'Raja Harga':p.error/s.num<=10?'Almost Ngam':p.error/s.num<=20?'Kaki Shopping':!p.total?'Main Hentam':(t?.over?.delta||0)>Math.abs(t?.under?.delta||0)?'Harga Kayangan':'Kaki Bargain'
+ }
+ root.innerHTML='<section><h2>'+(sorted.length===1?'Receipt total':winners.length>1?'Shared win!':'Raja Harga')+'</h2><h2 class="price">'+(sorted.length===1?mine().total+' pts':winners.map(p=>e(p.name)).join(' & '))+'</h2>'+
+ '<div class="pair podium">'+sorted.slice(0,3).map(p=>'<b>'+avatar(p)+'<br>'+p.total+'</b>').join('')+'</div>'+
+ sorted.map(p=>'<div class="rowHB"><div class="line"><b>'+e(p.name)+'</b>'+p.total+' pts</div><small>'+award(p)+' · '+p.exact+' exact · '+p.closest+' closest · '+(p.error/s.num).toFixed(2)+'% avg error</small></div>').join('')+
+ '<b>Local best · '+best+' pts'+(s.mode===2?' · Best streak '+read('streak',0):'')+'</b>'+
+ Object.entries({best:'Best guess',worst:'Worst guess',over:'Biggest overestimate',under:'Biggest underestimate'}).map(([k,label])=>{
+ let x=stats[k]
+ return '<small>'+label+' · '+(x?e(products.get(x.pid).name)+' '+(x.delta<0?'−':'+')+rm(Math.abs(x.delta)):'—')+'</small>'
+ }).join('')+button('share','Share result','yellow')+
+ (host&&s.mode!==4?button('again','Play again')+([0,1,3].includes(s.mode)?button('settings','Change settings','plain'):''):'')+
+ '<small id="hbwarn"></small>'+button('exit','Game menu','plain')+'<a href="?">Back to Lepak Lah!</a></section>'
+}
+root.onclick=async event=>{
+ let b=event.target.closest('button')
+ if(!b)return
+ if(b.dataset.digit)return keypad(b.dataset.digit)
+ let a=b.dataset.action
+ if(a==='back')return menu()
+ if(a==='exit'){
+ if(s?.phase==='play'&&!confirm('Leave the match?'))return
+ if(!host&&link)await link.send('host',{type:'leave',build})
+ if(host&&code)for(let p of s.players.slice(1))await link?.send(p.id,{error:'Host left the room.'})
+ return leave()
+ }
+ if(a==='multi')return multi()
+ if(a==='resume'){
+ let saved=read('resume');if(!saved||saved.build!==build)return menu();code=saved.code;host=!saved.guest
+ if(host){s=saved.s;draw()}
+ if(code)connect()
+ return
+ }
+ if(a==='host'||a==='join'){
+ if(checking)return
+ checking=true
+ let controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3500)
+ try{
+ let html=await fetch(address()+'&release='+Date.now(),{cache:'no-store',signal:controller.signal}).then(r=>r.text())
+ if(Number(html.match(/const BUILD=(\d+);/)?.[1])>build){
+ location.replace(location.href.split('#')[0]+'&refresh='+Date.now());return
+ }
+ }catch{}finally{clearTimeout(timer);checking=false}
+ if(!$('name'))return
+ name=$('name').value.trim().slice(0,18)
+ if(!name)return $('warn').textContent='Enter your name.'
+ save('name',name)
+ code=a==='host'?uid().slice(0,6).toUpperCase():$('code').value.trim().toUpperCase()
+ if(!/^[A-Z0-9]{6}$/.test(code))return $('warn').textContent='Enter a six-character code.'
+ if(a==='host'){init(1);sync()}
+ connect();return
+ }
+ if(a==='invite')return share(address()+'&room='+code)
+ if(a==='share')return share(s?results():read('daily').result)
+ if(a==='daily'&&read('daily')?.date===day())return dailyResult()
+ if(['quick','custom','bots','life','daily'].includes(a)){
+ init(({life:2,bots:3,daily:4})[a]||0)
+ if(a==='custom'||a==='bots')return sync()
+ s.opts={count:10,time:20};return start()
+ }
+ if(a==='clear')return keypad('Clear')
+ if(a==='submit')return submit()
+ if(!host)return
+ if(a==='start')return configure()
+ if(a==='next'&&s.phase==='reveal')next()
+ if(a==='finish'){
+ if(s.players.every(p=>p.guess!=null||Date.now()-(online[p.id]||last)>18000))reveal()
+ else $('warn').textContent='Still waiting for connected players.'
+ }
+ if(a==='settings'||a==='again'){
+ s.phase='lobby';s.match=uid();s.num=0;delete s.deck
+ if(a==='settings')sync()
+ else if(code){sync();start()}
+ else start()
+ }
+}
+window.addEventListener('keydown',ev=>{
+ if(!$('amount')||ev.metaKey||ev.ctrlKey||ev.altKey)return
+ if(/^(\d|\.|Backspace|Enter)$/.test(ev.key)){ev.preventDefault();if(!ev.repeat)keypad(ev.key)}
+})
+function tickClock(){
+ if(!$('clock'))return
+ $('clock').textContent=s.phase!=='play'?'Receipt':s.until?Math.max(0,Math.ceil((s.until-now())/1000))+'s':'∞'
+}
+setInterval(()=>{
+ tickClock()
+ let t=Date.now()
+ if($('warn')&&code&&(!host||warning))$('warn').textContent=warning||((t-last)>10000?'Reconnecting… Check code and host connection.':'')
+ if(host&&code&&s?.phase==='lobby'){
+ let active=s.players.filter(p=>p.id===id||t-(online[p.id]||last)<30000)
+ if(active.length!==s.players.length){s.players=active;sync()}
+ }
+ if(!host||s?.phase!=='play')return
+ if(s.until&&t>=s.until)return reveal()
+ if(s.mode===3){
+ let changed=false
+ for(let p of s.players.slice(1))if(p.guess==null&&t>=p.at){
+ p.guess=bot(products.get(s.current).sen,s.opts.skill);changed=true
+ }
+ if(changed)check()
+ }
+ if(code&&!s.until&&mine().guess!=null&&s.players.every(p=>p.guess!=null||t-(online[p.id]||last)>30000))reveal()
+},200)
+setInterval(()=>{if(!host&&link)hello()},1800)
+window.addEventListener('online',()=>{if(!host&&link)hello()})
+let saved=read('resume')
+if(invite&&saved?.code===invite&&saved.build===build){
+ code=invite;host=!saved.guest;if(host){s=saved.s;draw()}connect()
+}else if(invite)multi()
+else menu()

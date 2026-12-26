@@ -1,3 +1,6 @@
+## 2026-12-26 — Harga Berapa? · 2026122601
+- Add five price-guessing modes, separate rooms, local history, audit and simulations. Launch with 491 text questions and an original supermarket cover.
+
 ## 2026-12-25 — Sapu Semua · 2026122510
 - Increase dark-mode contrast for warnings, timers, attack labels and player scores.
 

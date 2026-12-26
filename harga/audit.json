@@ -1,0 +1,38 @@
+{
+  "verified": 491,
+  "categories": {
+    "Drinks": 70,
+    "Pantry": 100,
+    "Childhood": 4,
+    "Snacks": 69,
+    "Household": 56,
+    "Care": 27,
+    "Everyday": 29,
+    "Home": 59,
+    "Gaming": 14,
+    "Phones": 13,
+    "Electronics": 50
+  },
+  "retailers": {
+    "Jaya Grocer": 322,
+    "IKEA": 102,
+    "Apple MY": 57,
+    "Sony MY": 10
+  },
+  "missingImages": 491,
+  "missingSources": [],
+  "duplicates": [],
+  "brokenImages": [],
+  "invalid": [],
+  "stale": [],
+  "excluded": {
+    "Same family": 526,
+    "Ambiguous or restricted": 46,
+    "Unclear brand or pack": 19,
+    "Discount, unavailable or unclear listing": 7,
+    "Category full": 225,
+    "Unclear IKEA listing or offer": 40,
+    "Could not reconfirm link, regular price or category": 22,
+    "Manual review – variant, category, suitability or pack uncertainty": 94
+  }
+}
