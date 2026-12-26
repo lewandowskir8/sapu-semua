@@ -34,12 +34,20 @@ function leave(){
  session++;link?.close();link=null;code='';s=null;lastKey='';offset=0;pending=null;warning='';host=false
  save('resume',null);history.replaceState(null,'',address());menu()
 }
+const themes={
+ geng:['Gen Z mix',['School','Gaming','Cinema','Snacks','Phones','Drinks','Electronics']],
+ tech:['Tech & gaming',['Gaming','Phones','Electronics']],
+ cars:['Cars',['Cars']],
+ school:['School bag',['School']],
+ cinema:['Movie passes',['Cinema']]
+}
 function menu(){
  let saved=read('resume'),daily=read('daily')
  root.innerHTML='<section><div class="heroHB"><h2>Harga Berapa?</h2></div><h3>Selalu beli, tapi tahu harga ke?</h3>'+
  (saved?.build===build?button('resume','Resume '+(saved.code||modes[saved.s.mode]),'lime'):'')+
  button('quick','Quick Play · 10 items','yellow')+
  '<div class="pair">'+button('multi','Multiplayer')+button('bots','Bot Match')+button('life','Survival<br><small>3 lives · Within 20%</small>')+button('daily','Daily Challenge')+'</div>'+
+ '<details><summary>Quick themes · solo</summary><div class="pair">'+Object.entries(themes).map(([k,[label]])=>button(k,label,'plain')).join('')+'</div></details>'+
  button('custom','Custom solo','plain')+'<details><summary>How to play</summary>Enter the listed RM price. Exact gets 1,000 points. A smaller percentage error earns more. Closest scoring players share top honours and get 100 extra points each in group games. In Survival, stay within 20% or lose a life. Exact restores one.</details><small>Local records · Best '+read('best0',0)+' pts · Survival streak '+read('streak',0)+'<br>Daily · '+day()+' MY · '+(daily?.date===day()?'Attempt used':'5 items')+'</small></section>'
 }
 function multi(){
@@ -310,6 +318,11 @@ root.onclick=async event=>{
  if(!host&&link)await link.send('host',{type:'leave',build})
  if(host&&code)for(let p of s.players.slice(1))await link?.send(p.id,{error:'Host left the room.'})
  return leave()
+ }
+ if(Object.hasOwn(themes,a)){
+  init(0)
+  s.opts={count:a==='cinema'?5:10,time:20,categories:themes[a][1]}
+  return start()
  }
  if(a==='multi')return multi()
  if(a==='resume'){

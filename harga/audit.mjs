@@ -22,7 +22,7 @@ for(let p of products){
   seen.add(v)
  }
  if(p.retired)continue
- if(!/^https:\/\/(?:[\w-]+\.jayagrocer\.com|www\.ikea\.com|www\.apple\.com|store\.sony\.com\.my)\//.test(p.url))report.missingSources.push(p.id)
+ if(!/^https:\/\/(?:[\w-]+\.jayagrocer\.com|www\.ikea\.com|www\.apple\.com|store\.sony\.com\.my|shop\.cziplee\.com|shop\.urbanrepublic\.com\.my|cms-assets\.proton\.com|www\.proton\.com|www\.perodua\.com\.my|www\.honda\.com\.my|www\.toyota\.com\.my|www\.tgv\.com\.my|store\.acer\.com)\//.test(p.url))report.missingSources.push(p.id)
  if(!p.image)report.missingImages++
  else if(!validPhoto(p))report.brokenImages.push(p.id)
  if(!valid(p.sen)||p.currency!=='MYR'||!['Easy','Medium','Hard'].includes(p.difficulty)||!Number.isFinite(Date.parse(p.verified))||p.verified>day()||['id','name','size','family','type','region','brand','category','rights','retailer'].some(k=>!p[k]))report.invalid.push(p.id)

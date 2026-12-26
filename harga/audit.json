@@ -1,5 +1,5 @@
 {
-  "verified": 491,
+  "verified": 730,
   "categories": {
     "Drinks": 70,
     "Pantry": 100,
@@ -9,17 +9,28 @@
     "Care": 27,
     "Everyday": 29,
     "Home": 59,
-    "Gaming": 14,
-    "Phones": 13,
-    "Electronics": 50
+    "Gaming": 98,
+    "Phones": 30,
+    "Electronics": 110,
+    "School": 40,
+    "Cars": 33,
+    "Cinema": 5
   },
   "retailers": {
     "Jaya Grocer": 322,
     "IKEA": 102,
     "Apple MY": 57,
-    "Sony MY": 10
+    "Sony MY": 10,
+    "CzipLee": 40,
+    "Urban Republic": 140,
+    "Proton": 4,
+    "Perodua": 5,
+    "Honda": 5,
+    "Toyota": 19,
+    "TGV Cinemas": 5,
+    "Acer MY": 21
   },
-  "missingImages": 13,
+  "missingImages": 55,
   "missingSources": [],
   "duplicates": [],
   "brokenImages": [],
