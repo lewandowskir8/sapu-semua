@@ -1,3 +1,8 @@
+## 2026-12-26 — Modular platform · 2026122607
+- Extract shared CSS, theme/router, profile storage, illustrations and relay; separate Sapu engine, artwork, styles and gameplay wiring. Load Sapu logic only when entering its route.
+- Keep existing direct links, storage keys, network protocols and artwork; keep Harga room build compatible with 2026122606 while updating the shell.
+- Add seeded engine and two-tab Sapu tests, update relay/browser tests for modules, and add a cache-key release helper.
+
 ## 2026-12-26 — Maintenance · 2026122606
 - Bound library and Harga room connection waits; close cancelled transports and ignore stale callbacks. Preserve the entered room code on join failure.
 - Clean up relay timer and route bookkeeping, quiz selection and Harga scoring edge cases. Handle unavailable price/photo responses and insufficient question pools.

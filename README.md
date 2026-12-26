@@ -15,7 +15,13 @@ No account required. Host a room, share the invite, and keep the host tab open.
 
 | Path | Purpose |
 |---|---|
-| `index.html` | Hub and Sapu Semua engine, UI, CSS, networking, tutorials, analytics |
+| `index.html` | Static hub, Sapu markup and release marker |
+| `shared/` | Hub router, profile/storage, assets and shared relay; base and hub styles |
+| `sapu/engine.mjs` | Rules, scoring, bots, replay and state projection |
+| `sapu/game.mjs` | Sapu screens, host state, lobby, chat and tutorials |
+| `sapu/artwork.mjs`, `sapu/style.css` | Card artwork and table design |
+| `scripts/build.mjs` | Update shell and module cache keys for releases |
+| `tests/sapu-*.test.*` | Seeded engine and local browser integration tests |
 | `sus-v7-analytics.js` | Active Siapa Sus engine and UI |
 | `sus-v7.js` | Prior compatible entry point, retained for cached clients |
 | `betul/` | Isolated quiz engine, UI, CSS and source-backed question bank |
@@ -34,6 +40,11 @@ Serve the repository root with a local static HTTP server (for example `python -
 The host owns game state. Room networking uses encrypted messages over public MQTT relays via MQTT.js, with Nostr relays as fallback; no dedicated Firebase backend. Room hosting needs network access, a live host and available relays. Local bot play doesn't need a relay.
 
 Optional Google Analytics counts consenting visits and host-started/completed matches. It uses sanitized page URLs and game events, without sending names, chat or secret cards in custom payloads. Dashboard is separate from the game. Keep Enhanced measurement off to avoid unintended collection/duplicates.
+
+Sapu rules and UI are loaded only when entering Sapu Semua; the homepage retains the hidden Sapu markup for stable routes and CSS. No bundler or additional runtime service is needed. Use `node scripts/build.mjs NEW_BUILD` to bump a release, and `node scripts/build.mjs --check` to verify cache keys. The Sapu protocol version (VER) and Harga compatible room build are independent of the shell build.
+
+### Sapu Semua checks
+Run `node tests/sapu-engine.test.mjs` for seeded bot matches, card conservation and hidden-hand validation. Run `node tests/sapu-browser.test.cjs` with Playwright and Chromium (set CHROMIUM if needed) for hub lazy loading, theme, saved solo matches and two-tab room recovery. The browser transport is a local stand-in, not a public relay.
 
 For development, read AGENTS.md first and only inspect the code relevant to a requested change. Verify the actual Pages release after publishing runtime changes.
 

@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const http=require('node:http');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(
+const mock=fs.readFileSync(path.join(root,'shared/network.mjs'),'utf8').replace(
  'async function relay(code,mine,onmsg){',
  `async function relay(code,mine,onmsg){
   const channel=new BroadcastChannel(code);
@@ -16,8 +16,8 @@ const html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json'};
 const server=http.createServer((req,res)=>{
  const pathname=new URL(req.url,'http://localhost').pathname;
- if(pathname==='/'||pathname==='/index.html')return res.writeHead(200,{'Content-Type':'text/html'}).end(html);
- const file=path.join(root,pathname);
+ if(pathname==='/shared/network.mjs')return res.writeHead(200,{'Content-Type':'text/javascript'}).end(mock);
+ const file=path.join(root,pathname==='/'?'index.html':pathname);
  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return res.writeHead(404).end();
  res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');
  fs.createReadStream(file).pipe(res);

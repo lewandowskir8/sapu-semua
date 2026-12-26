@@ -1,5 +1,6 @@
 import {parse,day,grade,rank,life,bot,select,accept,view} from './core.mjs?v=2026122606'
-const {relay,wait,build,esc:e,ava,me}=window.hargaHub
+const {relay,wait,build,roomBuild=build,esc:e,ava,me}=window.hargaHub
+// The shell refactor does not change Harga’s wire format or saved-state schema.
 const catalogueResponse=await fetch('harga/products.json?v='+build)
 if(!catalogueResponse.ok)throw new Error('Price catalogue unavailable')
 const {products:pool}=await catalogueResponse.json()
@@ -29,8 +30,8 @@ function remember(pid){
 }
 function persist(){
  if(!s)return
- if(host)save('resume',{code,build,s})
- else if(mine())save('resume',{code,build,guest:true})
+ if(host)save('resume',{code,build:roomBuild,s})
+ else if(mine())save('resume',{code,build:roomBuild,guest:true})
 }
 function leave(){
  releasePhoto()
@@ -47,7 +48,7 @@ const themes={
 function menu(){
  let saved=read('resume'),daily=read('daily')
  root.innerHTML='<section><div class="heroHB"><h2>Harga Berapa?</h2></div><h3>Selalu beli, tapi tahu harga ke?</h3>'+
- (saved?.build===build?button('resume','Resume '+(saved.code||modes[saved.s.mode]),'lime'):'')+
+ (saved?.build===roomBuild?button('resume','Resume '+(saved.code||modes[saved.s.mode]),'lime'):'')+
  button('quick','Quick Play · 10 items','yellow')+
  '<div class="pair">'+button('multi','Multiplayer')+button('bots','Bot Match')+button('life','Survival<br><small>3 lives · Within 20%</small>')+button('daily','Daily Challenge')+'</div>'+
  '<details><summary>Quick themes · solo</summary><div class="pair">'+Object.entries(themes).map(([k,[label]])=>button(k,label,'plain')).join('')+'</div></details>'+
@@ -146,14 +147,14 @@ function sync(){
  if(link)for(let p of s.players)if(p.id!==id)send(p.id)
 }
 function send(to){
- link?.send(to,{build,state:view(s,to),clock:Date.now()})
+ link?.send(to,{build:roomBuild,state:view(s,to),clock:Date.now()})
 }
 function message(from,m){
  if(!m||typeof m!=='object')return
  if(host){
  if(!/^[a-f0-9]{32}$/.test(from)||from===id)return
  const reject=error=>link.send(from,{error})
- if(m.build!==build)return reject('Version mismatch. Refresh before joining.')
+ if(m.build!==roomBuild)return reject('Version mismatch. Refresh before joining.')
  let p=s.players.find(x=>x.id===from)
  if(!p){
  if(m.type!=='hello')return
@@ -169,11 +170,11 @@ function message(from,m){
  }
  if(m.type==='guess'&&accept(s,from,m,Date.now()))return check()
  if(m.rev!==s.rev)send(from)
- else link.send(from,{build,clock:Date.now()})
+ else link.send(from,{build:roomBuild,clock:Date.now()})
  }else if(from==='host'){
  last=Date.now()
  if(m.error){if(!s)return joinFailed(m.error);warning=m.error;return}
- if(m.build!==build){const message='Version mismatch. Rejoin with the latest build.';if(!s)return joinFailed(message);warning=message;return}
+ if(m.build!==roomBuild){const message='Version mismatch. Rejoin with the latest build.';if(!s)return joinFailed(message);warning=message;return}
  offset=m.clock-last;warning=''
  if(m.state&&(!s||m.state.rev>s.rev)){
  joinDeadline=0;s=m.state;persist();draw()
@@ -181,7 +182,7 @@ function message(from,m){
  }
 }
 function hello(){
- link?.send('host',pending||{type:'hello',name,build,rev:s?.rev})
+ link?.send('host',pending||{type:'hello',name,build:roomBuild,rev:s?.rev})
 }
 function joinFailed(message){
  const attemptedCode=code
@@ -235,7 +236,7 @@ function check(){
 function submit(){
  let value=parse(raw)
  if(!value||mine().guess!=null||pending||s.phase!=='play')return
- let msg={type:'guess',build,match:s.match,num:s.num,value}
+ let msg={type:'guess',build:roomBuild,match:s.match,num:s.num,value}
  if(host){if(accept(s,id,msg,Date.now()))check()}
  else{pending=msg;hello();draw()}
 }
@@ -389,7 +390,7 @@ root.onclick=async event=>{
  if(a==='back')return menu()
  if(a==='exit'){
  if(s?.phase==='play'&&!confirm('Leave the match?'))return
- if(!host&&link)await link.send('host',{type:'leave',build})
+ if(!host&&link)await link.send('host',{type:'leave',build:roomBuild})
  if(host&&code)for(let p of s.players.slice(1))await link?.send(p.id,{error:'Host left the room.'})
  return leave()
  }
@@ -400,7 +401,7 @@ root.onclick=async event=>{
  }
  if(a==='multi')return multi()
  if(a==='resume'){
- let saved=read('resume');if(!saved||saved.build!==build)return menu();code=saved.code;host=!saved.guest
+ let saved=read('resume');if(!saved||saved.build!==roomBuild)return menu();code=saved.code;host=!saved.guest
  if(host){s=saved.s;draw()}
  if(code)connect()
  return
@@ -480,7 +481,7 @@ setInterval(()=>{
 setInterval(()=>{if(!host&&link)hello()},1800)
 window.addEventListener('online',()=>{if(!host&&link)hello()})
 let saved=read('resume')
-if(invite&&saved?.code===invite&&saved.build===build){
+if(invite&&saved?.code===invite&&saved.build===roomBuild){
  code=invite;host=!saved.guest;if(host){s=saved.s;draw()}connect()
 }else if(invite)multi()
 else menu()

@@ -1,11 +1,11 @@
 /* Browser integration using BroadcastChannel transport stub; not a public relay test. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const real=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const real=fs.readFileSync(path.join(root,'shared/network.mjs'),'utf8');
 const mock=real.replace('async function relay(code,mine,onmsg){',`async function relay(code,mine,onmsg){
  if(window.__betulTestRelay){const bc=new BroadcastChannel(code);bc.onmessage=e=>{if(e.data.to===mine)onmsg(e.data.from,e.data.msg)};return {ready:Promise.resolve(),send(to,msg){bc.postMessage({to,from:mine,msg})},close(){bc.close()}}}
 `);
-const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://localhost').pathname;if(p==='/'||p==='/index.html'){res.setHeader('Content-Type','text/html');return res.end(mock)}const f=path.join(root,p);if(fs.existsSync(f)&&fs.statSync(f).isFile()){if(p.endsWith('.js'))res.setHeader('Content-Type','text/javascript');if(p.endsWith('.css'))res.setHeader('Content-Type','text/css');return fs.createReadStream(f).pipe(res)}res.statusCode=404;res.end()});
+const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://localhost').pathname;if(p==='/shared/network.mjs'){res.setHeader('Content-Type','text/javascript');return res.end(mock)}const f=path.join(root,p==='/'?'index.html':p);if(fs.existsSync(f)&&fs.statSync(f).isFile()){if(p.endsWith('.js')||p.endsWith('.mjs'))res.setHeader('Content-Type','text/javascript');if(p==='/'||p==='/index.html')res.setHeader('Content-Type','text/html');if(p.endsWith('.css'))res.setHeader('Content-Type','text/css');return fs.createReadStream(f).pipe(res)}res.statusCode=404;res.end()});
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/';
  const browser=await chromium.launch({...(process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{}),headless:true,args:['--no-sandbox']});

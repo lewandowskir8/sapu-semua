@@ -5,8 +5,7 @@ const vm=require('node:vm');
 const {webcrypto}=require('node:crypto');
 const {EventEmitter}=require('node:events');
 
-const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
-const start=html.indexOf('const RELAYS='),end=html.indexOf('const NORELAY=',start);
+const source=fs.readFileSync(require('node:path').join(__dirname,'../shared/network.mjs'),'utf8').replace(/^export .*$/m,'');
 const clients=new Set();
 const mqtt={
  connect(){
@@ -31,7 +30,7 @@ const context={
  document:{createElement(){return {remove(){}}},head:{append(script){script.onerror()}}},
  crypto:webcrypto,TextEncoder,TextDecoder,Uint8Array,console,setTimeout,clearTimeout
 };
-const {relay,wait}=vm.runInNewContext(html.slice(start,end)+'\n;({relay,wait})',context);
+const {relay,wait}=vm.runInNewContext(source+'\n;({relay,wait})',context);
 (async()=>{
  assert.equal(await wait(Promise.resolve('ok'),100,'timeout'),'ok');
  await assert.rejects(wait(new Promise(()=>{}),5,'timeout'),/timeout/);
