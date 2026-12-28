@@ -1,3 +1,6 @@
+## 2026-12-28 — Hub artwork · 2026122802
+- Replace the Sapu Semua and Harga Berapa homepage covers with simple illustrated card and price-tag icons. Keep in-game artwork and other game covers unchanged.
+
 ## 2026-12-28 — Harga Berapa? · 2026122801
 - Refresh after-answer reactions in natural Malaysian English; retain existing accuracy tiers, scoring and direction-specific roasts below 20%.
 

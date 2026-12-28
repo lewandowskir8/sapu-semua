@@ -1,7 +1,7 @@
-import {$, esc, store, me, BUILD} from './platform.mjs?v=2026122801'
-import {ava} from './illustrations.mjs?v=2026122801'
-import {shuffle} from './random.mjs?v=2026122801'
-import {relay, wait} from './network.mjs?v=2026122801'
+import {$, esc, store, me, BUILD} from './platform.mjs?v=2026122802'
+import {ava} from './illustrations.mjs?v=2026122802'
+import {shuffle} from './random.mjs?v=2026122802'
+import {relay, wait} from './network.mjs?v=2026122802'
 
 (()=>{
 const theme=document.getElementById('theme'),root=document.documentElement,join=document.getElementById('openJoin'),row=document.getElementById('joinRow');
@@ -27,7 +27,7 @@ $('refreshHub').onclick=()=>{
 };
 if(cardsMode){
  document.title='Sapu Semua';
- import('../sapu/game.mjs?v=2026122801').catch(error=>{
+ import('../sapu/game.mjs?v=2026122802').catch(error=>{
   console.error(error);$('home').hidden=true;$('lepak').hidden=false;
   $('notice').textContent='Could not load Sapu Semua. Refresh to try again.';
  });

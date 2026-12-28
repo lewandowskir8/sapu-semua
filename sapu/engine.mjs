@@ -1,4 +1,4 @@
-import {shuffle} from '../shared/random.mjs?v=2026122801'
+import {shuffle} from '../shared/random.mjs?v=2026122802'
 // ===== Rules engine. The host runs it; everyone else only sends moves. =====
 const REG={
  kl:{n:'Kuala Lumpur',sh:'KL',c:'#d92f4b',size:4,fee:[1,2,4,7]},

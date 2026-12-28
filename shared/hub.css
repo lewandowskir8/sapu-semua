@@ -93,6 +93,8 @@ html.night{color-scheme:dark;--paper:#242441;--field:#14162d;--label:#fff6e1;--r
 #lepak .cover{height:175px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#ff775b,#dc2347);border-bottom:2px solid #231936}
 #lepak .cover img{width:98px;height:124px;object-fit:cover;border:4px solid #fff9de;outline:2px solid #231936;border-radius:11px;box-shadow:0 6px #231936;transform:rotate(-14deg)}
 #lepak .cover img+img{transform:rotate(12deg);margin-left:-10px}
+#lepak .harga-cover{background:#0b9a91}
+#lepak .cover .hub-game-icon{width:100%;height:100%;max-width:220px;object-fit:contain}
 #lepak .case{background:linear-gradient(145deg,#b589ff,#623bc3)}
 #lepak .mystery{background:#132829 url("../kes/art/hub.webp") center/cover no-repeat}
 #lepak .copy{padding:18px;display:grid;gap:6px;flex:1}
