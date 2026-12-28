@@ -34,6 +34,18 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
   await solo.goto(url);await solo.locator('#solo-seats').selectOption('4');await solo.getByRole('button',{name:'Play solo'}).click();
   await solo.getByText('Susun your cards').waitFor();assert.equal(await solo.locator('.seat').count(),4);
   assert.equal(await solo.locator('#hand [data-card]').count(),13);
+  // The building tray moves cards without changing the private hand's order.
+  const soloHand=solo.locator('#hand [data-card]'), baseOrder=await soloHand.evaluateAll(els=>els.map(el=>el.dataset.card));
+  for(let i=0;i<5;i++)await soloHand.first().click();
+  assert.equal(await solo.locator('#builder [data-card]').count(),5);
+  assert.equal(await soloHand.count(),8);
+  assert((await solo.locator('.combo-check').textContent()).includes('Valid')||(await solo.locator('.combo-check').textContent()).includes('Not a valid'));
+  await solo.getByRole('button',{name:'Return cards'}).click();
+  assert.deepEqual(await soloHand.evaluateAll(els=>els.map(el=>el.dataset.card)),baseOrder);
+  const card=await soloHand.first().boundingBox(), tray=await solo.locator('#builder .empty-slot').first().boundingBox();
+  await solo.mouse.move(card.x+card.width/2,card.y+card.height/2);await solo.mouse.down();await solo.mouse.move(tray.x+tray.width/2,tray.y+tray.height/2,{steps:12});await solo.mouse.up();
+  assert.equal(await solo.locator('#builder [data-card]').count(),1);
+  await solo.getByRole('button',{name:'Return cards'}).click();
   await solo.getByRole('button',{name:'Ready',exact:true}).click();await solo.locator('.table').waitFor();
   await solo.reload();await solo.locator('.table').waitFor();
   assert.equal(await solo.locator('.seat').count(),4);
