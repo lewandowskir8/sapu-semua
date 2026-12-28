@@ -30,7 +30,7 @@ export function classify(cards, triples=false){
 }
 export const beats=(a,b)=>!!a&&(!b||(a.n===b.n&&cmp(a.key,b.key)>0));
 export function deal(players,triples=false,random=Math.random){
- if(players.length<3||players.length>4||players.filter(p=>!p.bot).length<2)throw Error('Need 3–4 seats and at least two humans');
+ if(players.length<3||players.length>4||players.filter(p=>!p.bot).length<1)throw Error('Need 3–4 seats and at least one human');
  const deck=Array.from({length:52},(_,i)=>i);
  for(let i=51;i>0;i--){const j=Math.floor(random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
  const hands=Object.fromEntries(players.map(p=>[p.id,[]])), each=Math.floor(52/players.length);
