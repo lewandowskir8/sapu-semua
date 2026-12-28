@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {deal,ready,act,validate,botMove,classify,beats,view} from '../tai-ti/engine.mjs';
+import {deal,ready,act,validate,botMove,classify,beats,view,displayPlay} from '../tai-ti/engine.mjs';
 let seed=4;const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/2**32);
 const seats=n=>Array.from({length:n},(_,i)=>({id:'p'+i,name:'P'+i,bot:i>=2}));
 assert.equal(classify([0,1,2]),null);
@@ -12,6 +12,14 @@ assert.equal(classify([0,0]),null);
 assert(beats(classify([3]),classify([2])));
 assert(!beats(classify([2,3]),classify([1])));
 assert(beats(classify([0,1,2,3,4]),classify([0,4,8,12,16]))===false);
+// Display order and deciding card agree with the existing comparison key.
+assert.deepEqual(displayPlay([0,5,15,49,8]),{cards:[49,0,5,8,15],deciders:[49],caption:'Highest: 2♣'});
+assert.deepEqual(displayPlay([44,49,2,7,8]).cards,[44,49,2,7,8]);
+assert.deepEqual(displayPlay([16,0,15,5,10]).cards,[0,5,10,15,16]);
+assert.deepEqual(displayPlay([3,9,0,8,1]).deciders,[0,1,3]);
+assert.deepEqual(displayPlay([3,9,0,8,1]).cards,[8,9,0,1,3]);
+assert.deepEqual(displayPlay([18,16,17],true).deciders,[18]);
+assert.deepEqual(displayPlay([3,4,12,24,40]).deciders,[]);
 for(const n of [3,4]){
  const solo=deal(seats(n).map((p,i)=>({...p,bot:i!==0})),true,random);
  assert.equal(solo.ready.length,n-1);
