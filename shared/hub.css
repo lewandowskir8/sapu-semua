@@ -182,3 +182,11 @@ html.night{color-scheme:dark;--paper:#242441;--field:#14162d;--label:#fff6e1;--r
 #lepak .sus-score-rows{max-height:32dvh;overflow:auto}
 #lepak .sus-score-rows small{display:block;opacity:.85;margin:0 0 8px 43px}
 @media(prefers-reduced-motion:reduce){#lepak .sus-vote-row{animation:none}}
+
+/* Tai Ti! original three-card icon, matching the existing hub's comic style. */
+#lepak .cover.tai-ti-cover{background:linear-gradient(145deg,#66ead1,#149fa6)}
+.tai-ti-mark{position:relative;width:150px;height:116px;max-width:100%;isolation:isolate}
+.tai-ti-mark span{position:absolute;width:64px;height:92px;display:grid;place-content:center;border:3px solid #251936;border-radius:10px;background:#fff9e8;color:#d82f49;box-shadow:0 5px #251936;font:900 26px/.95 Georgia,serif;text-align:center;top:12px;left:14px;transform:rotate(-19deg)}
+.tai-ti-mark span:nth-child(2){left:43px;top:2px;color:#251936;transform:none}
+.tai-ti-mark span:nth-child(3){left:72px;top:13px;transform:rotate(19deg);background:#ffdf62}
+@media(max-width:580px){.tai-ti-mark{width:112px;max-width:none;transform:scale(.70);transform-origin:center}.tai-ti-mark span{left:-5px}.tai-ti-mark span:nth-child(2){left:24px}.tai-ti-mark span:nth-child(3){left:53px}}

@@ -42,6 +42,17 @@ for(const n of [3,4]){
   assert(++moves<500);
  }
 }
+// The winner exits without ending the round; remaining players can beat or pass.
+const fixture={players:seats(4),hands:{p0:[0],p1:[4,8],p2:[12,16],p3:[20,24]},triples:false,phase:'play',ready:[],turn:'p0',opening:true,table:[],leader:null,passes:0,history:[],played:[],winner:null,finishOrder:[],version:0};
+assert.equal(act(fixture,'p0',[0]),'');assert.equal(fixture.winner,'p0');assert.equal(fixture.phase,'play');assert.deepEqual(fixture.finishOrder,['p0']);assert.equal(fixture.turn,'p1');
+for(const id of ['p1','p2','p3'])assert.equal(act(fixture,id,[]),'');
+assert.equal(fixture.turn,'p1');assert.deepEqual(fixture.table,[]);
+assert.equal(act(fixture,'p1',[4]),'');assert.equal(act(fixture,'p2',[12]),'');assert.equal(act(fixture,'p3',[20]),'');assert.equal(fixture.turn,'p1');
+assert.equal(act(fixture,'p1',[]),'');assert.equal(act(fixture,'p2',[]),'');assert.equal(fixture.turn,'p3');
+assert.equal(act(fixture,'p3',[24]),'');assert.deepEqual(fixture.finishOrder,['p0','p3']);assert.equal(fixture.phase,'play');
+assert.equal(act(fixture,'p1',[]),'');assert.equal(act(fixture,'p2',[]),'');assert.equal(fixture.turn,'p1');
+assert.equal(act(fixture,'p1',[8]),'');assert.equal(fixture.phase,'end');assert.deepEqual(fixture.finishOrder,['p0','p3','p1','p2']);
+assert.equal(fixture.turn,null);assert(validate(fixture,'p2',[16]));
 let turns=0;
 for(const n of [3,4])for(const triples of [false,true])for(let i=0;i<75;i++){
  const s=deal(seats(n),triples,random);
@@ -57,6 +68,6 @@ for(const n of [3,4])for(const triples of [false,true])for(let i=0;i<75;i++){
   assert.equal(Object.values(s.hands).flat().length+s.played.length,52);
   assert(++moves<500);
  }
- assert.equal(s.hands[s.winner].length,0);turns+=moves;
+ assert.equal(s.hands[s.winner].length,0);assert.equal(s.finishOrder.length,n);assert.equal(new Set(s.finishOrder).size,n);assert(s.finishOrder.slice(0,-1).every(id=>s.hands[id].length===0));assert(s.hands[s.finishOrder.at(-1)].length>0);assert.equal(view(s,'p0').finishOrder.length,n);turns+=moves;
 }
 console.log('PASS 300 complete seeded matches, '+turns+' turns; conservation, private views, valid combos, readiness and opening rules');

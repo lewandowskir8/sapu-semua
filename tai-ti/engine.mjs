@@ -70,7 +70,7 @@ export function deal(players,triples=false,random=Math.random){
  // If the 3♦ itself is the extra, assign it to a uniformly random seat.
  const starter=players.find(p=>hands[p.id].includes(0))?.id??players[Math.floor(random()*players.length)].id;
  hands[starter].push(...extra);
- return {players:players.map(p=>({...p})),hands,triples,phase:'arrange',ready:players.filter(p=>p.bot).map(p=>p.id),turn:starter,opening:true,table:[],leader:null,passes:0,history:[],played:[],winner:null,version:0};
+ return {players:players.map(p=>({...p})),hands,triples,phase:'arrange',ready:players.filter(p=>p.bot).map(p=>p.id),turn:starter,opening:true,table:[],leader:null,passes:0,history:[],played:[],winner:null,finishOrder:[],version:0};
 }
 export function ready(s,id){
  if(s.phase!=='arrange'||!s.players.some(p=>p.id===id)||s.ready.includes(id))return false;
@@ -79,7 +79,7 @@ export function ready(s,id){
  return true;
 }
 export function validate(s,id,cards){
- if(s.phase!=='play'||id!==s.turn)return 'Not your turn.';
+ if(s.phase!=='play'||id!==s.turn||!s.hands[id]?.length)return 'Not your turn.';
  if(!Array.isArray(cards))return 'Invalid cards.';
  if(cards.length===0)return s.table.length?'':'You need to lead a play.';
  if(cards.some(c=>!s.hands[id].includes(c)))return 'That card is not in your hand.';
@@ -89,16 +89,34 @@ export function validate(s,id,cards){
  if(!beats(hand,classify(s.table,s.triples)))return 'Play a stronger combination of the same size.';
  return '';
 }
+// Find the next seat still holding cards, even when the previous leader finished.
+function nextActive(s,id){
+ const at=s.players.findIndex(p=>p.id===id);
+ for(let i=1;i<=s.players.length;i++){const next=s.players[(at+i)%s.players.length].id;if(s.hands[next].length)return next}
+ return null;
+}
 export function act(s,id,cards){
  const error=validate(s,id,cards);if(error)return error;
- const next=()=>s.players[(s.players.findIndex(p=>p.id===id)+1)%s.players.length].id;
+ s.finishOrder??=[];
  if(!cards.length){
   s.passes++;s.history.push({id,cards:[]});
-  if(s.passes===s.players.length-1){s.turn=s.leader;s.table=[];s.passes=0;s.leader=null}else s.turn=next();
+  const active=s.players.filter(p=>s.hands[p.id].length).length;
+  const leaderActive=!!s.hands[s.leader]?.length;
+  // A finished leader is not a contender. All remaining players must pass
+  // before the trick resets, then the next active seat leads.
+  if(s.passes>=active-(leaderActive?1:0)){
+   s.turn=leaderActive?s.leader:nextActive(s,s.leader);s.table=[];s.passes=0;s.leader=null;
+  }else s.turn=nextActive(s,id);
  }else{
   s.hands[id]=s.hands[id].filter(c=>!cards.includes(c));s.table=[...cards];s.played.push(...cards);
   s.history.push({id,cards:[...cards]});s.opening=false;s.leader=id;s.passes=0;
-  if(!s.hands[id].length){s.phase='end';s.winner=id}else s.turn=next();
+  if(!s.hands[id].length){
+   s.finishOrder.push(id);s.winner=s.finishOrder[0];
+   const remaining=s.players.filter(p=>s.hands[p.id].length);
+   if(remaining.length===1){s.finishOrder.push(remaining[0].id);s.phase='end';s.turn=null}
+   else if(!remaining.length){s.phase='end';s.turn=null}
+   else s.turn=nextActive(s,id);
+  }else s.turn=nextActive(s,id);
  }
  s.version++;return '';
 }
@@ -122,5 +140,5 @@ export function botMove(hand,table,opening,triples){
  return [];
 }
 export function view(s,id){
- return {players:s.players.map(p=>({...p,count:s.hands[p.id].length})),hand:[...s.hands[id]],phase:s.phase,triples:s.triples,ready:[...s.ready],turn:s.turn,opening:s.opening,table:[...s.table],leader:s.leader,passes:s.passes,winner:s.winner,version:s.version,history:s.history.slice(-8)};
+ return {players:s.players.map(p=>({...p,count:s.hands[p.id].length})),hand:[...s.hands[id]],phase:s.phase,triples:s.triples,ready:[...s.ready],turn:s.turn,opening:s.opening,table:[...s.table],leader:s.leader,passes:s.passes,winner:s.winner,finishOrder:[...(s.finishOrder??(s.winner?[s.winner]:[]))],version:s.version,history:s.phase==='end'?s.history:s.history.slice(-8)};
 }
