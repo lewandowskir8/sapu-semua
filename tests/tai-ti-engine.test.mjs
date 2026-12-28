@@ -12,6 +12,19 @@ assert.equal(classify([0,0]),null);
 assert(beats(classify([3]),classify([2])));
 assert(!beats(classify([2,3]),classify([1])));
 assert(beats(classify([0,1,2,3,4]),classify([0,4,8,12,16]))===false);
+for(const n of [3,4]){
+ const solo=deal(seats(n).map((p,i)=>({...p,bot:i!==0})),true,random);
+ assert.equal(solo.ready.length,n-1);
+ assert.equal(solo.phase,'arrange');
+ assert(ready(solo,'p0'));
+ assert.equal(solo.phase,'play');
+ let moves=0;
+ while(solo.phase==='play'){
+  assert.equal(act(solo,solo.turn,botMove(solo.hands[solo.turn],solo.table,solo.opening,true)),'');
+  assert.equal(new Set([...Object.values(solo.hands).flat(),...solo.played]).size,52);
+  assert(++moves<500);
+ }
+}
 let turns=0;
 for(const n of [3,4])for(const triples of [false,true])for(let i=0;i<75;i++){
  const s=deal(seats(n),triples,random);
