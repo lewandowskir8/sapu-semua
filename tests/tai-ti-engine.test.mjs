@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {deal,ready,act,validate,botMove,classify,beats,view,displayPlay} from '../tai-ti/engine.mjs';
+import {deal,ready,act,validate,botMove,classify,beats,view,displayPlay,sortHand,groupHand} from '../tai-ti/engine.mjs';
 let seed=4;const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/2**32);
 const seats=n=>Array.from({length:n},(_,i)=>({id:'p'+i,name:'P'+i,bot:i>=2}));
 assert.equal(classify([0,1,2]),null);
@@ -20,6 +20,15 @@ assert.deepEqual(displayPlay([3,9,0,8,1]).deciders,[0,1,3]);
 assert.deepEqual(displayPlay([3,9,0,8,1]).cards,[8,9,0,1,3]);
 assert.deepEqual(displayPlay([18,16,17],true).deciders,[18]);
 assert.deepEqual(displayPlay([3,4,12,24,40]).deciders,[]);
+// Sorting is explicitly requested and does not mutate the original hand.
+const unsorted=[49,2,45,3,16,50];
+assert.deepEqual(sortHand(unsorted,'rank'),[50,49,45,16,3,2]);
+assert.deepEqual(sortHand(unsorted,'suit'),[16,49,45,50,2,3]);
+assert.deepEqual(sortHand(unsorted,'manual'),unsorted);
+assert.deepEqual(unsorted,[49,2,45,3,16,50]);
+assert.deepEqual(groupHand(unsorted,[45,16]),[49,2,45,16,3,50]);
+assert.deepEqual(groupHand(unsorted,[45,16],2),[49,45,16,2,3,50]);
+assert.deepEqual(groupHand(unsorted,[45,16],-1),[49,2,3,50,45,16]);
 for(const n of [3,4]){
  const solo=deal(seats(n).map((p,i)=>({...p,bot:i!==0})),true,random);
  assert.equal(solo.ready.length,n-1);
