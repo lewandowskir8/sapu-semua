@@ -8,7 +8,7 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
   const errors=[];for(const p of [host,guest])p.on('pageerror',e=>errors.push(e.message));
   const url='http://127.0.0.1:8765/tai-ti/?local=1';
   await host.goto(url);await host.locator('#name').fill('Kir');await host.getByText('Create room',{exact:true}).click();
-  await host.getByText('Room lobby').waitFor();const code=(await host.locator('strong').first().textContent()).split(' ')[1];
+  await host.getByText('Room lobby').waitFor();const code=(await host.locator('.roomtag').textContent()).split(' ')[1];
   assert(await host.getByText('Start game',{exact:true}).isDisabled());
   await guest.goto(url);await guest.locator('#name').fill('Friend');await guest.locator('#code').fill(code);await guest.getByText('Join room',{exact:true}).click();
   await guest.getByText('Room lobby').waitFor();await host.getByText('Change rule').click();await host.getByText('Triples allowed').waitFor();
@@ -30,6 +30,13 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
   await guest.reload();await guest.locator('.table').waitFor();
   assert.deepEqual(await guest.locator('#hand [data-card]').evaluateAll(els=>els.map(x=>x.dataset.card)),guestCards);
   for(const p of [host,guest])assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const solo=await context.newPage();solo.on('pageerror',e=>errors.push(e.message));
+  await solo.goto(url);await solo.locator('#solo-seats').selectOption('4');await solo.getByRole('button',{name:'Play solo'}).click();
+  await solo.getByText('Susun your cards').waitFor();assert.equal(await solo.locator('.seat').count(),4);
+  assert.equal(await solo.locator('#hand [data-card]').count(),13);
+  await solo.getByRole('button',{name:'Ready',exact:true}).click();await solo.locator('.table').waitFor();
+  await solo.reload();await solo.locator('.table').waitFor();
+  assert.equal(await solo.locator('.seat').count(),4);
   assert.deepEqual(errors,[]);
   console.log('PASS two-tab local relay, two humans + bot, mobile width, drag reordering, readiness, host/guest reload');
  }finally{await browser?.close();server.kill()}
