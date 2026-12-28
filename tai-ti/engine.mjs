@@ -28,6 +28,24 @@ export function classify(cards, triples=false){
  if(straight>=0)return {n,name:'Straight',key:[0,straight,topSuit]};
  return null;
 }
+// Presentation only: retain the exact comparison rules above.
+export function displayPlay(cards,triples=false){
+ const sorted=[...cards].sort((a,b)=>a-b), combo=classify(cards,triples);
+ if(!combo)return {cards:sorted,deciders:[],caption:''};
+ if(combo.name==='Straight'||combo.name==='Straight flush'){
+  const sequence=combo.key[1]===13?[11,12,0,1,2]:combo.key[1]===12?[12,0,1,2,3]:Array.from({length:5},(_,i)=>combo.key[1]-4+i);
+  const ordered=sequence.map(r=>sorted.find(c=>rank(c)===r));
+  const decisive=combo.key[1]>=12?12:combo.key[1];
+  const card=sorted.find(c=>rank(c)===decisive);
+  return {cards:ordered,deciders:[card],caption:'Highest: '+label(card)};
+ }
+ if(combo.name==='Full house'||combo.name==='Four of a kind'){
+  const main=sorted.filter(c=>rank(c)===combo.key[1]);
+  return {cards:[...sorted.filter(c=>rank(c)!==combo.key[1]),...main],deciders:main,caption:(main.length===3?'Deciding triple: ':'Deciding four: ')+ranks[combo.key[1]]};
+ }
+ const highest=sorted.at(-1);
+ return {cards:sorted,deciders:[highest],caption:'Highest: '+label(highest)};
+}
 export const beats=(a,b)=>!!a&&(!b||(a.n===b.n&&cmp(a.key,b.key)>0));
 export function deal(players,triples=false,random=Math.random){
  if(players.length<3||players.length>4||players.filter(p=>!p.bot).length<1)throw Error('Need 3–4 seats and at least one human');
