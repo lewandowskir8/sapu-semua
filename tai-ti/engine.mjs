@@ -46,6 +46,19 @@ export function displayPlay(cards,triples=false){
  const highest=sorted.at(-1);
  return {cards:sorted,deciders:[highest],caption:'Highest: '+label(highest)};
 }
+// Explicit player-requested sorting, never called automatically by game rules.
+export function sortHand(cards,mode){
+ if(mode==='rank')return [...cards].sort((a,b)=>b-a);
+ if(mode==='suit')return [...cards].sort((a,b)=>a%4-b%4||rank(b)-rank(a));
+ return [...cards];
+}
+export function groupHand(cards,chosen,before=null){
+ const set=new Set(chosen), group=cards.filter(c=>set.has(c)), rest=cards.filter(c=>!set.has(c));
+ if(!group.length)return [...cards];
+ const at=before===null?cards.slice(0,cards.indexOf(group[0])).filter(c=>!set.has(c)).length:rest.indexOf(before);
+ rest.splice(at<0?rest.length:at,0,...group);
+ return rest;
+}
 export const beats=(a,b)=>!!a&&(!b||(a.n===b.n&&cmp(a.key,b.key)>0));
 export function deal(players,triples=false,random=Math.random){
  if(players.length<3||players.length>4||players.filter(p=>!p.bot).length<1)throw Error('Need 3–4 seats and at least one human');
