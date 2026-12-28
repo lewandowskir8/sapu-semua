@@ -1,8 +1,8 @@
-import {ACT, DUO, EVENT, LAST, LIMIT, PLACE, P_, REG, TOLL, act, activeCount, anchored, assets, bot, canRepair, cardName, cur, feeOf, full, gain, insertPlace, laid, legal, mainSet, newGame, okRule, playableWildRegs, previewBoard, pullReg, room, ruleTxt, score, stake, stars, sum, timeUp, tollCount, tollRegs, undo, viewFor, whereReg, wildLast} from './engine.mjs?v=2026122607'
-import {ART, CASH, PHOTO, artURL, paint, pic} from './artwork.mjs?v=2026122607'
-import {AVC, AVN, DEFS, ava} from '../shared/illustrations.mjs?v=2026122607'
-import {$, esc, store, INAPP, me, BUILD} from '../shared/platform.mjs?v=2026122607'
-import {relay, rid, wait} from '../shared/network.mjs?v=2026122607'
+import {ACT, DUO, EVENT, LAST, LIMIT, PLACE, P_, REG, TOLL, act, activeCount, anchored, assets, bot, canRepair, cardName, cur, feeOf, full, gain, insertPlace, laid, legal, mainSet, newGame, okRule, playableWildRegs, previewBoard, pullReg, room, ruleTxt, score, stake, stars, sum, timeUp, tollCount, tollRegs, undo, viewFor, whereReg, wildLast} from './engine.mjs?v=2026122801'
+import {ART, CASH, PHOTO, artURL, paint, pic} from './artwork.mjs?v=2026122801'
+import {AVC, AVN, DEFS, ava} from '../shared/illustrations.mjs?v=2026122801'
+import {$, esc, store, INAPP, me, BUILD} from '../shared/platform.mjs?v=2026122801'
+import {relay, rid, wait} from '../shared/network.mjs?v=2026122801'
 
 // Sapu Semua screens, host state and event wiring. Rules live in engine.mjs.
 let V=null,seen=0,had=new Set(),sel=null,picks=new Set(),info=null,mute=!!store.get('mute'),shownWin=false;

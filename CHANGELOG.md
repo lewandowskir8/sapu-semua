@@ -1,3 +1,6 @@
+## 2026-12-28 — Harga Berapa? · 2026122801
+- Refresh after-answer reactions in natural Malaysian English; retain existing accuracy tiers, scoring and direction-specific roasts below 20%.
+
 ## 2026-12-26 — Modular platform · 2026122607
 - Extract shared CSS, theme/router, profile storage, illustrations and relay; separate Sapu engine, artwork, styles and gameplay wiring. Load Sapu logic only when entering its route.
 - Keep existing direct links, storage keys, network protocols and artwork; keep Harga room build compatible with 2026122606 while updating the shell.

@@ -257,17 +257,17 @@ function accuracy(r){
  return r.diff===0?100:Math.min(99.99,Number(Math.max(0,100-r.error).toFixed(2)))
 }
 function reaction(r){
- if(r.diff===null)return 'Time’s up!'
+ if(r.diff===null)return 'Aiyo, time’s up!'
  const acc=accuracy(r)
  let list
- if(r.diff===0)list=['Weh, kau kerja cashier ke?','Ngam ngam!','Harga dalam kepala!','Confirm kaki shopping!']
- else if(acc>=99)list=['Fuh, hampir perfect!','Sikit je lagi nak ngam!','Weh, almost exact!','So close to a perfect score!']
- else if(acc>=95)list=['Mantap! Dekat gila.','Okay, that’s impressive!','Power lah, memang tahu harga.','Almost kena, nice one!']
- else if(acc>=80)list=['Not bad lah!','Solid guess, weh.','Okay lah, close juga!','Nice estimate!']
- else if(acc>=60)list=['Decent effort!','Boleh tahan, lagi sikit.','You’re getting warmer!','Okay, ada chance.']
- else if(acc>=40)list=['Getting there!','Hmm, boleh improve lagi.','Next one confirm better.','Keep going, masih boleh kejar.']
- else if(acc>=20)list=['Yang ni lari jauh, try lagi.','Next round, comeback!','Takpe, masih ada peluang.','A bit off, let’s go again.']
- else list=r.guess>products.get(s.current).sen?['Kau beli dekat airport ke?','Kayangan betul harga kau!','Harga sekali dengan kedai ke?','Weh, harga VIP ke ni?']:['Harga zaman sekolah ke ni?','Mana kau beli murah sangat?','Kau ingat ni harga borong ke?','Harga macam kedai RM2!']
+ if(r.diff===0)list=['Eh, you got the receipt ah?','Spot on lah!','Cashier also impressed!','Wah, exactly right!']
+ else if(acc>=99)list=['Wah, almost perfect!','So close weh!','Just a tiny bit off lah!','Almost got it spot on!']
+ else if(acc>=95)list=['Wah, super close!','You really know your prices lah!','Power lah, good guess!','Almost perfect already!']
+ else if(acc>=80)list=['Not bad lah!','Pretty close weh!','Solid guess, not gonna lie.','Okay lah, you know your stuff!']
+ else if(acc>=60)list=['Getting warmer lah!','Not too far off!','Can do better, but okay lah.','You’re getting the hang of it!']
+ else if(acc>=40)list=['Hmm, a bit off lah.','Try again, can one!','Still got chance weh!','Next one might be your comeback!']
+ else if(acc>=20)list=['Quite far off lah, try again!','Aiyo, maybe next round!','Never mind, still can catch up!','Wrong side of the price range lah!']
+ else list=r.guess>products.get(s.current).sen?['Bro, airport price ah?','Wah, atas price!','You buying the whole shop ah?','VIP customer price is it?']:['Bro, what year are you living in?','Where you buy so cheap ah?','Wholesale price is it?','Wah, even RM2 shop jealous!']
  return list[(s.num-1)%list.length]
 }
 const portrait=p=>'<span class="face">'+ava(s.players.findIndex(x=>x.id===p.id)%4)+'</span>'
