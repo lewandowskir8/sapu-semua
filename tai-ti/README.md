@@ -1,6 +1,6 @@
 # Tai Ti! — feature preview
 
-Open `tai-ti/` from a static server at the repository root. Create a room, share its code, and keep the host open. Two human players are required; a third bot is added if exactly two join. Four humans or three humans can play without bots. Add `?local=1` for a same-browser two-tab preview without external relays. Do not use duplicate tab (it may copy the session identity); open a fresh tab.
+Open `tai-ti/` from a static server at the repository root. Create a room, share its code, and keep the host open. Multiplayer requires two human players; a third bot is added if exactly two join. Solo mode runs offline with one human and a choice of two or three bots. Four humans or three humans can play without bots. Add `?local=1` for a same-browser two-tab preview without external relays. Do not use duplicate tab (it may copy the session identity); open a fresh tab.
 
 - Every deal starts with the 3♦ holder, who must include it in the first move. Three-seat deals distribute 17 each and the extra to that holder (if it is 3♦ itself, a random seat receives it). Four-seat deals distribute 13 each.
 - Rank 3–2, suit ♦ ♣ ♥ ♠. Optional triples; otherwise single, pair or five-card set. Five-card order straight, flush, full house, four + extra, straight flush. Straight order: 3–7 through 10–A, then 2–6 then A–5. Flush tie breaks by highest card and then next highest. No bombs across sizes. Passing does not permanently remove a player from a trick.
