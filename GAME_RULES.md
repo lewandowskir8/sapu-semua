@@ -69,3 +69,9 @@ The board and interviews are optional for submitting an accusation. The three-pa
 - Absolute error divided by actual price determines points. Exact, then up to 1%, 3%, 5%, 10%, 15%, 20%, 30%, 40% and 50% earn 1000, 950, 900, 850, 750, 650, 550, 400, 250 and 100. Otherwise zero. Every tied closest positive scorer gets 100 extra in group games.
 - Rank by total points, exact hits, then lower mean percentage error. Missing guesses count as 100% error. Remaining ties share victory.
 - Survival starts with three lives, loses one above 20% error or on timeout and restores one for exact, capped at three. Recycle after exhausting the catalogue. Daily uses the Malaysian calendar date and one local attempt.
+
+## Tai Ti!
+- 3–4 seats; solo with two or three bots, or multiplayer with at least two humans (one bot fills the third seat if exactly two join). Rank 3 to 2, suits ♦ ♣ ♥ ♠. Three seats receive 17 cards, with the extra card given to the 3♦ holder; four seats receive 13. Each opening must include 3♦.
+- Singles, pairs, optional triples, and five-card sets. Same size only; five-card order straight, flush, full house, four-of-a-kind plus kicker, straight flush. Straight order 3–7 through 10–A, then 2–6, then A–5. Flushes compare highest cards first. Passes do not permanently remove a player from a trick.
+- Players finish when their hands are empty. The first finisher wins and may spectate while play continues. When a finished leader's play is not beaten, the next active seat clockwise leads. The final player holding cards is ranked last automatically. Show finishing places and round history.
+- Private hand order is manual by default, with optional rank/suit sort, undo, group movement, and a combo-building tray. No automatic hints or forced sorting. All human players ready before the opening. Host validates moves; bots only use their own cards and public table.

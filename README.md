@@ -7,6 +7,7 @@ Free Malaysian party games for friends. [Play now](https://lewandowskir8.github.
 
 - **Betul Ke?** — Phase 1 preview; 2–12 players or solo, timed Malaysian general-knowledge Classic quiz.
 - **Harga Berapa?** — Malaysian retail price guessing; solo, friends, bots, survival and daily challenge.
+- **Tai Ti!** — Big Two for 3–4 seats, solo against bots or multiplayer; manual card arrangement, optional triples and finishing positions.
 - **Siapa Punya Kerja?** — under development. Stay tuned for updates.
 
 No account required. Host a room, share the invite, and keep the host tab open.
@@ -26,6 +27,7 @@ No account required. Host a room, share the invite, and keep the host tab open.
 | `sus-v7.js` | Prior compatible entry point, retained for cached clients |
 | `betul/` | Isolated quiz engine, UI, CSS and source-backed question bank |
 | `harga/` | Price guessing engine, UI, catalogue, images and checks |
+| `tai-ti/` | Isolated Tai Ti rules, bot play, rooms, responsive table and tests |
 | `kes/` | Siapa Punya Kerja? · solo Manglish mystery, case data, art, validator, offline cache |
 | `tests/betul-*.test.cjs` | Quiz engine and browser integration tests |
 | `img/` | Local WebP artwork and avatars |
@@ -35,7 +37,7 @@ No account required. Host a room, share the invite, and keep the host tab open.
 
 ## Run and deploy
 
-Serve the repository root with a local static HTTP server (for example `python -m http.server 8000`); visit the local URL. GitHub Pages serves the main branch. The root URL opens the hub; `?game=sapu` opens Sapu Semua; `?game=sus` opens Siapa Sus; `?game=betul` opens the Betul Ke? preview; `?game=harga` opens Harga Berapa?
+Serve the repository root with a local static HTTP server (for example `python -m http.server 8000`); visit the local URL. GitHub Pages serves the main branch. The root URL opens the hub; `?game=sapu` opens Sapu Semua; `?game=sus` opens Siapa Sus; `?game=betul` opens the Betul Ke? preview; `?game=harga` opens Harga Berapa?; `tai-ti/` opens Tai Ti!
 
 The host owns game state. Room networking uses encrypted messages over public MQTT relays via MQTT.js, with Nostr relays as fallback; no dedicated Firebase backend. Room hosting needs network access, a live host and available relays. Local bot play doesn't need a relay.
 

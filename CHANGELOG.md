@@ -1,3 +1,8 @@
+## 2026-12-28 — Tai Ti! · 2026122803
+- Add a standalone Tai Ti card game to the hub: solo with bots, multiplayer rooms, optional triples, manual card arrangement with rank/suit sorting and a combo builder.
+- Continue until all finishing positions are decided; spectate after finishing, view round history, and keep the current play visible on narrow screens.
+- Existing games and room protocols remain unchanged.
+
 ## 2026-12-28 — Hub artwork · 2026122802
 - Replace the Sapu Semua and Harga Berapa homepage covers with simple illustrated card and price-tag icons. Keep in-game artwork and other game covers unchanged.
 
