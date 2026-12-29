@@ -1,0 +1,11 @@
+/* Shared semantic action colours. Labels remain visible; no game logic. */
+button:is([data-action="pass"],[data-action="leave"],[data-action="exit"],[data-action="finish"],[data-do="end"],[data-do="quit"],[data-do="nope"],[data-do="discard"],[data-bq="exit"],[data-bq^="kick-"],[data-sus="skip"],[data-sus="exit"],[data-sus="kick"],[data-kick]):not(:disabled){
+ background:#b42338!important;color:#fff!important;border-color:#791a29!important;
+}
+button:is([data-action="play"],[data-action="ready"],[data-action="start"],[data-action="submit"],[data-action="solo"],[data-action="create"],[data-action="join"],[data-action="again"],[data-action="quick"],[data-action="host"],[data-bq="quick"],[data-bq="create"],[data-bq="join"],[data-bq="start"],[data-bq="ready"],[data-bq="next"],[data-sus="host"],[data-sus="join"],[data-sus="deal"],[data-sus="ready"],[data-sus="speak"],[data-sus="doneTalk"],[data-sus="continue"],[data-do="ok"],[data-do="again"],#clueForm button,#start,#host,#join,#resume):not(:disabled){
+ background:#167344!important;color:#fff!important;border-color:#0c4e2d!important;
+}
+button:is([data-do="pay"],[data-action="clear"],[data-action="copy"],[data-bq="copy"],[data-sus="copy"]):not(:disabled){background:#275ea5!important;color:#fff!important;border-color:#1d4379!important}
+button:is([data-action="pass"],[data-action="play"],[data-action="ready"],[data-action="submit"],[data-do="end"],[data-bq],[data-sus]):disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible{outline:3px solid #1686d9!important;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){button:is([data-action],[data-do],[data-bq],[data-sus]):not(:disabled):active{filter:brightness(.87)}}

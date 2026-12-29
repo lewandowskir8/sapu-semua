@@ -1,3 +1,7 @@
+# Cosmetic action colours
+
+- Shared green confirm/play/ready, red pass/leave/end-turn and blue payment/copy controls across the five games. Disabled controls retain their existing styling with muted opacity; keyboard focus and tap feedback improved. No gameplay or protocol changes.
+
 ## Unreleased · 2026122909
 - Polish player-facing game copy, Tai Ti winner/plural labels, tap targets and dark mode; refresh runtime cache keys.
 
