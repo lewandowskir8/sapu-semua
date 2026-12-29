@@ -1,14 +1,13 @@
 /* Betul Ke? Phase 1 — isolated from the Sapu / Siapa Sus engines. */
-(async ({relay,wait,esc,ava,profile,build})=>{
+(async ({relay,wait,roomCode,hostRoom,esc,ava,profile,build})=>{
 const $=id=>document.getElementById(id),desk=$('desk'),notice=s=>$('notice').textContent=s;
 const E=window.BetulEngine,me=profile.me;
 let bank=window.BetulQuestions;
 try{E.validateBank(bank)}catch(e){notice('Question pack unavailable. Please refresh.');return}
 const P=E.phases,allCats=[...new Set(bank.map(q=>q.category))].sort();
 const id=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('');
-const codeGen=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[n%24]).join('');
-const codeOK=s=>/^[A-Z]{6}$/.test(s),seatOK=s=>/^p[a-f0-9]{24}$/.test(s);
-const invite=location.hash.slice(1).toUpperCase();
+const seatOK=s=>/^p[a-f0-9]{24}$/.test(s);
+const invite=roomCode(location.hash.slice(1),'betul');
 const read=(k)=>{try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}};
 const put=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch{}};
 const personal=()=>{try{return JSON.parse(localStorage.getItem('betul-best-v1'))||{}}catch{return {}}};
@@ -23,7 +22,7 @@ function entry(){
  '<div id="avatars">'+[4,5,6,7,8,9].map(i=>'<button data-bq="av-'+i+'" aria-label="Avatar '+i+'" aria-pressed="'+(me.ava===i)+'">'+ava(i)+'</button>').join('')+'</div>'+
  '<label for="bqName">Nickname</label><input id="bqName" maxlength="14" placeholder="Your nickname" value="'+esc(me.name||'')+'">'+
  button('quick','Quick Play · Solo','wide red')+button('create','Create Room','wide yellow')+
- '<div class="bq-join"><input id="bqCode" maxlength="6" aria-label="Room code" placeholder="6-letter code" value="'+esc(codeOK(room)?room:codeOK(invite)?invite:'')+'" style="text-transform:uppercase">'+button('join','Join Room')+'</div>'+
+ '<div class="bq-join"><input id="bqCode" aria-label="Room code" placeholder="4-letter code" value="'+esc(room||invite)+'" style="text-transform:uppercase">'+button('join','Join Room')+'</div>'+
  button('practice','Solo Practice','wide')+
  '<details><summary>How to Play</summary><p>Choose an answer before time runs out. Correct answers earn points, with more for faster answers. Build streaks for bonus points. Highest score wins!</p><p>For multiplayer, create a room, share its code and keep the host tab open. Quick Play is an instant offline game.</p></details>'+
  '<p class="bq-muted">Classic · '+bank.length+' questions · 2–12 players</p>');
@@ -138,8 +137,8 @@ async function connect(asHost,resume=null){
  connecting=true;host=asHost;solo=false;joinStarted=0;lastPing=0;seenHost=0;rev=-1;v=null;pending=null;
  if(!resume){
   if(!getName()){connecting=false;return}
-  room=host?codeGen():$('bqCode').value.trim().toUpperCase();
-  if(!codeOK(room)){connecting=false;return notice('Use a 6-letter room code.')}
+  room=host?'':roomCode($('bqCode').value,'betul');
+  if(!host&&!room){connecting=false;return notice('Use a 4-letter room code.')}
   seat=host?'host':'p'+id();
  }else seat=resume.seat;
  if(host)g=resume?.g||E.create(seat,me.name,me.ava);
@@ -150,7 +149,7 @@ async function connect(asHost,resume=null){
   try{const url=new URL(location.pathname,location.origin);url.searchParams.set('release',Date.now());const res=await fetch(url,{cache:'no-store',signal:ctl.signal});const page=await res.text();const release=Number(page.match(/const BUILD=(\d+);/)?.[1]);if(release>build){connecting=false;return notice('A newer release is available. Refresh before opening a room.')}}catch{}finally{clearTimeout(timeout)}
  }
  let transport=null;
- try{transport=await relay('betul1-'+room,seat,receive);await wait(transport.ready,15000,'Could not connect. Check internet and try again.');link=transport}
+ try{transport=host?await hostRoom('betul1-',seat,receive,room):await relay('betul1-'+room,seat,receive);if(host)room=transport.code;await wait(transport.ready,15000,'Could not connect. Check internet and try again.');link=transport}
  catch(e){transport?.close();link=null;connecting=false;notice(e.message);return}
  history.replaceState(null,'','#'+room);save();
  if(!host){joinStarted=Date.now();desk.innerHTML=panel('<h2>Joining '+esc(room)+'…</h2><p>Looking for the host. Keep both devices online.</p>'+button('exit','Cancel','wide'));lastPing=joinStarted}
@@ -210,5 +209,5 @@ setInterval(()=>{
 },200);
 $('llHome').onclick=leave;
 entry();
-if(codeOK(invite)){room=invite;const r=read(key(room));if(r&&Date.now()-r.at<6*3600000&&(!r.host||r.g?.players?.length))connect(!!r.host,r)}
+if(invite){room=invite;const r=read(key(room));if(r&&Date.now()-r.at<6*3600000&&(!r.host||r.g?.players?.length))connect(!!r.host,r)}
 })(window.lepakGame);

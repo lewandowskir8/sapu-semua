@@ -51,7 +51,7 @@ Optional round events: school holidays (+RM2 toll), flood (no toll), durian seas
 - Full-screen team victory, revealed word/roles, awards and session scoreboard. The host can start another case.
 
 ## Betul Ke? — Phase 1 preview (Classic)
-2–12 players; host creates a room, shares the six-letter code, and starts after guests are ready. Solo Practice and Quick Play run locally without a relay. Quick Play starts a default solo match (not public matchmaking). Classic settings: 10/15/20/30 questions, 10/15/20/30 seconds, mixed/easy/medium/hard, category filter, speed bonus toggle. Insufficient question pools must be expanded before starting.
+2–12 players; host creates a room, shares the four-letter code, and starts after guests are ready. Solo Practice and Quick Play run locally without a relay. Quick Play starts a default solo match (not public matchmaking). Classic settings: 10/15/20/30 questions, 10/15/20/30 seconds, mixed/easy/medium/hard, category filter, speed bonus toggle. Insufficient question pools must be expanded before starting.
 
 - Host chooses a unique randomized sequence and shuffles options; matches target about 40% Malaysian questions when available. Replay prioritizes unused questions. There is a short get-ready countdown before opening answers.
 - Lock one answer per question. Host determines deadline and receipt time. Only answer count and your own selection are visible before reveal. Correct score = 500 + rounded speed bonus up to 500; speed disabled = 1,000. Incorrect/timeout = zero and resets streak. At 3/5/10 consecutive correct, add 100/250/500 once per streak.

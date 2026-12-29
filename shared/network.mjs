@@ -68,4 +68,46 @@ function wait(promise,ms,message){
  return Promise.race([promise,timeout]).finally(()=>clearTimeout(timer));
 }
 
-export {relay, wait, rid}
+// New rooms use A-Z. Keep the original join formats for existing links and saved seats.
+const legacyCodes={sapu:/^[A-Z]{5}$/,sus:/^[A-Z]{6}$/,betul:/^[A-Z]{6}$/,harga:/^[A-F0-9]{6}$/,tai:/^[A-HJ-NP-Z2-9]{6}$/};
+function roomCode(raw,game){
+ const code=String(raw??'').trim().replace(/[a-z]/g,c=>c.toUpperCase());
+ return /^[A-Z]{4}$/.test(code)||legacyCodes[game]?.test(code)?code:'';
+}
+function newCode(){
+ let code='';
+ while(code.length<4){
+  const n=crypto.getRandomValues(new Uint8Array(1))[0];
+  if(n<234)code+=String.fromCharCode(65+n%26);
+ }
+ return code;
+}
+
+// Probe the actual game host topic before showing an invite. Existing hosts
+// win, simultaneous candidates break ties by token. Requires a shared route.
+async function hostRoom(prefix,seat,receive,resume='',open=relay,generate=newCode){
+ for(let attempt=0;attempt<5;attempt++){
+  const code=resume||generate(),token=crypto.randomUUID();
+  let active=!!resume,lost=false,pipe;
+  pipe=await open(prefix+code,seat,(from,msg)=>{
+   if(from!==seat){if(active)receive(from,msg);return}
+   if(!active&&msg.rejectRoom===token)lost=true;
+   const other=msg.claimRoom;
+   if(typeof other!=='string'||other===token||lost)return;
+   if(active||token<other)pipe.send(seat,{rejectRoom:other});
+   else lost=true;
+  });
+  if(resume)return Object.assign(pipe,{code});
+  try{
+   await wait(pipe.ready,15000,'Relay unavailable. Try again.');
+   for(let i=0;i<3&&!lost;i++){
+    await pipe.send(seat,{claimRoom:token});
+    await new Promise(resolve=>setTimeout(resolve,400));
+   }
+   if(!lost){active=true;return Object.assign(pipe,{code})}
+  }finally{if(!active)pipe.close()}
+ }
+ throw new Error('Room codes busy. Please try again.');
+}
+
+export {relay, wait, rid, roomCode, hostRoom}

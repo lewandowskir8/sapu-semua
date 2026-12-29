@@ -1,5 +1,5 @@
 import {ranks,suits,label,classify,beats,deal,ready,act,botMove,view,displayPlay,sortHand,groupHand} from './engine.mjs?v=5';
-import {relay,wait} from '../shared/network.mjs';
+import {relay,wait,roomCode,hostRoom} from '../shared/network.mjs?v=2026122901';
 const app=document.querySelector('#app'), params=new URLSearchParams(location.search);
 const local=params.get('local')==='1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -7,10 +7,9 @@ const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toStrin
 const key='tai-ti-session-v1',orderKey='tai-ti-order-v1';
 const read=k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}};
 const save=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch{}};
-let session=read(key),code=params.get('room')||'',name='',soloSeats=3,soloTriples=false,id='',host=false,transport=null,epoch=0,room=null,state=null,snapshot=null,selected=new Set(),order=[],error='',pending=false,connecting=false,lastHost=0,botTimer,joinTimer,drag=null,online=false;
+let session=read(key),code=roomCode(params.get('room'),'tai'),name='',soloSeats=3,soloTriples=false,id='',host=false,transport=null,epoch=0,room=null,state=null,snapshot=null,selected=new Set(),order=[],error='',pending=false,connecting=false,lastHost=0,botTimer,joinTimer,drag=null,online=false;
 let sortMode='manual',manualOrder=[],previousArrangement=null;
 const names=id=>snapshot?.players.find(p=>p.id===id)?.name||'Player';
-const codeGen=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');
 const cardHTML=(c,own=false,decider=false)=>'<button '+(own?'data-card="'+c+'" aria-pressed="'+selected.has(c)+'"':'disabled tabindex="-1"')+' class="card '+([0,2].includes(c%4)?'red ':'')+(own&&selected.has(c)?'selected ':'')+(decider?'decider':'')+'" aria-label="'+label(c)+'"><span class="corner">'+ranks[c>>2]+'<i>'+suits[c%4]+'</i></span><span class="pip">'+suits[c%4]+'</span><span class="corner bottom">'+ranks[c>>2]+'<i>'+suits[c%4]+'</i></span></button>';
 const invite=()=>{const url=new URL(location.href);url.search='';url.searchParams.set('room',code);if(local)url.searchParams.set('local','1');return url.href};
 function saveOrder(){save(orderKey,{round:snapshot?.round,order,sortMode,manualOrder,previousArrangement})}
@@ -47,7 +46,7 @@ function show(){
  app.classList.toggle('playing',snapshot?.phase==='play');
  const head='<header><a class="brand" href="https://lewandowskir8.github.io/sapu-semua/">LEPAK LAH!</a><button class="theme secondary" data-action="theme" aria-label="Toggle light or dark theme">◐</button></header>';
  if(!snapshot){
-  app.innerHTML=head+'<div class="hero"><div class="hero-cards" aria-hidden="true"><span>3<br>♦</span><span>A<br>♠</span><span>2<br>♥</span></div><h1>TAI TI!</h1><p>Susun cards. Outplay your geng.</p></div><div class="nickname"><label for="name">Your nickname</label><input id="name" maxlength="24" value="'+esc(name)+'" autocomplete="nickname" placeholder="Your name"></div><div class="menu-grid"><section class="panel menu"><h2>Play against bots</h2><p>No internet needed. Just you and the table.</p><label>Number of opponents<select id="solo-seats"><option value="3" '+(soloSeats===3?'selected':'')+'>2 bots · 3 seats</option><option value="4" '+(soloSeats===4?'selected':'')+'>3 bots · 4 seats</option></select></label><label>House rules<select id="solo-rules"><option value="0" '+(!soloTriples?'selected':'')+'>Singles, pairs & five-card sets</option><option value="1" '+(soloTriples?'selected':'')+'>Allow triples too</option></select></label><button class="purple" data-action="solo" '+(connecting?'disabled':'')+'>Play solo</button></section><section class="panel menu"><h2>Play with friends</h2><p>2–4 humans. A bot fills the third seat if needed.</p><button data-action="create" '+(connecting?'disabled':'')+'>Create room</button><label for="code">Room code</label><input id="code" maxlength="6" value="'+esc(code==='SOLO'?'':code)+'" placeholder="ABC123" autocapitalize="characters"><button data-action="join" class="yellow" '+(connecting?'disabled':'')+'>Join room</button>'+(connecting?'<button data-action="leave" class="secondary">Cancel</button>':'')+'</section></div><p class="error" role="status">'+esc(error||(connecting?'Connecting…':''))+'</p>'+rules();return;
+  app.innerHTML=head+'<div class="hero"><div class="hero-cards" aria-hidden="true"><span>3<br>♦</span><span>A<br>♠</span><span>2<br>♥</span></div><h1>TAI TI!</h1><p>Susun cards. Outplay your geng.</p></div><div class="nickname"><label for="name">Your nickname</label><input id="name" maxlength="24" value="'+esc(name)+'" autocomplete="nickname" placeholder="Your name"></div><div class="menu-grid"><section class="panel menu"><h2>Play against bots</h2><p>No internet needed. Just you and the table.</p><label>Number of opponents<select id="solo-seats"><option value="3" '+(soloSeats===3?'selected':'')+'>2 bots · 3 seats</option><option value="4" '+(soloSeats===4?'selected':'')+'>3 bots · 4 seats</option></select></label><label>House rules<select id="solo-rules"><option value="0" '+(!soloTriples?'selected':'')+'>Singles, pairs & five-card sets</option><option value="1" '+(soloTriples?'selected':'')+'>Allow triples too</option></select></label><button class="purple" data-action="solo" '+(connecting?'disabled':'')+'>Play solo</button></section><section class="panel menu"><h2>Play with friends</h2><p>2–4 humans. A bot fills the third seat if needed.</p><button data-action="create" '+(connecting?'disabled':'')+'>Create room</button><label for="code">Room code</label><input id="code" value="'+esc(code)+'" placeholder="ABCD" autocapitalize="characters"><button data-action="join" class="yellow" '+(connecting?'disabled':'')+'>Join room</button>'+(connecting?'<button data-action="leave" class="secondary">Cancel</button>':'')+'</section></div><p class="error" role="status">'+esc(error||(connecting?'Connecting…':''))+'</p>'+rules();return;
  }
  const s=snapshot, lobby=s.phase==='lobby',solo=!!s.solo,mine=s.players.find(p=>p.id===id), turn=s.turn===id, chosen=order.filter(c=>selected.has(c)),combo=classify(chosen,s.triples);
  const positions=s.finishOrder||[],myPlace=positions.indexOf(id)+1,finished=s.phase==='play'&&myPlace>0;
@@ -125,18 +124,21 @@ function scheduleBot(){
 async function connect(asHost,resume=false){
  if(connecting)return;error='';name=(name||'').trim();
  if(!name){error='Enter your name first.';show();return}
- if(asHost&&!resume)code=codeGen();
- if(!/^[A-Z0-9]{6}$/.test(code)){error='Enter a six-character room code.';show();return}
+ code=asHost&&!resume?'':roomCode(code,'tai');
+ if(!code&&(!asHost||resume)){error='Enter a 4-letter room code.';show();return}
  const attempt=++epoch;host=asHost;id=resume?session.id:uid();connecting=true;show();
  try{
-  const t=await (local?localRelay:relay)('tai-ti-v2/'+code,asHost?'host':id,(from,m)=>{
+  const open=local?localRelay:relay;
+  const receivePacket=(from,m)=>{
    if(attempt!==epoch)return;
    if(host)hostMessage(from,m);else if(from==='host'){
     if(m.type==='snapshot')receive(m.v);
     if(m.type==='error'){pending=false;error=m.message;show()}
    }
-  });
+  };
+  const t=asHost?await hostRoom('tai-ti-v2/','host',receivePacket,code,open):await open('tai-ti-v2/'+code,id,receivePacket);
   if(attempt!==epoch){t.close();return}transport=t;
+  if(asHost)code=t.code;
   await wait(t.ready,18000,'Relay unavailable. Try again.');
   if(attempt!==epoch){t.close();return}
   if(host){room=resume?session.room:{players:[{id,name,bot:false}],triples:false,round:uid(),version:0};state=resume?session.state:null;online=true;publish()}
@@ -153,12 +155,12 @@ function start(){
 }
 function soloStart(resume=false){
  if(connecting)return;
- host=true;online=true;id=resume?session.id:uid();code='SOLO';name=(name||'You').trim()||'You';
+ host=true;online=true;id=resume?session.id:uid();code='';name=(name||'You').trim()||'You';
  if(resume){room=session.room;state=session.state;publish();return}
  room={solo:true,players:[{id,name,bot:false},...Array.from({length:soloSeats-1},(_,i)=>({id:'bot-'+(i+1),name:['Ah Huat','Kak Lim','Pak Mat'][i],bot:true}))],triples:soloTriples,round:uid(),version:0};
  start();
 }
-app.addEventListener('input',e=>{if(e.target.id==='name')name=e.target.value;if(e.target.id==='code')code=e.target.value.toUpperCase().trim();if(e.target.id==='solo-seats')soloSeats=Number(e.target.value);if(e.target.id==='solo-rules')soloTriples=e.target.value==='1'});
+app.addEventListener('input',e=>{if(e.target.id==='name')name=e.target.value;if(e.target.id==='code')code=e.target.value.replace(/[a-z]/g,c=>c.toUpperCase()).trim();if(e.target.id==='solo-seats')soloSeats=Number(e.target.value);if(e.target.id==='solo-rules')soloTriples=e.target.value==='1'});
 app.addEventListener('click',async e=>{
  const b=e.target.closest('[data-action]');if(!b)return;
  switch(b.dataset.action){
@@ -222,4 +224,4 @@ setInterval(()=>{
  if(!host){transport.send('host',{type:'hello',name});if(snapshot&&Date.now()-lastHost>9000&&online){online=false;show()}}
 },3000);
 try{document.documentElement.classList.toggle('night',(localStorage.getItem('ssTheme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark')}catch{}
-if(session&&(!code||code===session.code)){({code,name}=session);if(session.room?.solo)soloStart(true);else connect(session.host,true)}else show();
+if(session&&(!params.has('room')||!session.room?.solo&&code===session.code)){({code,name}=session);if(session.room?.solo)soloStart(true);else connect(session.host,true)}else show();

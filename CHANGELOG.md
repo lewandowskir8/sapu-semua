@@ -1,3 +1,6 @@
+## Unreleased · 2026122901
+- New rooms in all five games use four uppercase letters. Keep legacy invites and retry conflicting host claims over the existing relays.
+
 ## 2026-12-28 — Tai Ti! · 2026122803
 - Add a standalone Tai Ti card game to the hub: solo with bots, multiplayer rooms, optional triples, manual card arrangement with rank/suit sorting and a combo builder.
 - Continue until all finishing positions are decided; spectate after finishing, view round history, and keep the current play visible on narrow screens.

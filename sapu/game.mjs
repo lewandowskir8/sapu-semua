@@ -1,8 +1,8 @@
-import {ACT, DUO, EVENT, LAST, LIMIT, PLACE, P_, REG, TOLL, act, activeCount, anchored, assets, bot, canRepair, cardName, cur, feeOf, full, gain, insertPlace, laid, legal, mainSet, newGame, okRule, playableWildRegs, previewBoard, pullReg, room, ruleTxt, score, stake, stars, sum, timeUp, tollCount, tollRegs, undo, viewFor, whereReg, wildLast} from './engine.mjs?v=2026122803'
-import {ART, CASH, PHOTO, artURL, paint, pic} from './artwork.mjs?v=2026122803'
-import {AVC, AVN, DEFS, ava} from '../shared/illustrations.mjs?v=2026122803'
-import {$, esc, store, INAPP, me, BUILD} from '../shared/platform.mjs?v=2026122803'
-import {relay, rid, wait} from '../shared/network.mjs?v=2026122803'
+import {ACT, DUO, EVENT, LAST, LIMIT, PLACE, P_, REG, TOLL, act, activeCount, anchored, assets, bot, canRepair, cardName, cur, feeOf, full, gain, insertPlace, laid, legal, mainSet, newGame, okRule, playableWildRegs, previewBoard, pullReg, room, ruleTxt, score, stake, stars, sum, timeUp, tollCount, tollRegs, undo, viewFor, whereReg, wildLast} from './engine.mjs?v=2026122901'
+import {ART, CASH, PHOTO, artURL, paint, pic} from './artwork.mjs?v=2026122901'
+import {AVC, AVN, DEFS, ava} from '../shared/illustrations.mjs?v=2026122901'
+import {$, esc, store, INAPP, me, BUILD} from '../shared/platform.mjs?v=2026122901'
+import {relay, rid, wait, roomCode, hostRoom} from '../shared/network.mjs?v=2026122901'
 
 // Sapu Semua screens, host state and event wiring. Rules live in engine.mjs.
 let V=null,seen=0,had=new Set(),sel=null,picks=new Set(),info=null,mute=!!store.get('mute'),shownWin=false;
@@ -528,7 +528,7 @@ const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store
  tick(){clearTimeout(this.clk);if(!this.limit||!this.humans().length)return;this.clk=setTimeout(()=>{const late=Date.now()-this.due;if(late>10000||late<0)this.due=Date.now()+NET.limit;else{timeUp(this.G,this.humans());this.due=Date.now()+NET.limit}this.push()},Math.max(0,this.due-Date.now())+700)},
  give(id){this.to(id,this.G?{t:'state',ver:VER,n:this.ver,v:this.view(id)}:{...this.lobbyMsg(),you:id})},
  async open(){ // host side
-  this.link=await relay(this.code,'h',(cid,m)=>{
+  this.link=await hostRoom('','h',(cid,m)=>{
    if(!m||typeof m!='object'||!/^[a-z0-9]{6,20}$/.test(cid))return;const id=Object.keys(this.conns).find(i=>this.conns[i].cid==cid);
    if(id){this.conns[id].seen=Date.now();
     if(m.t=='join'){this.give(id);this.talkTo(id)}else if(m.t=='chat')this.talkIn(id,m);else if(m.t=='fb')FB.from(id,m);else if(m.t=='bye'){delete this.conns[id];this.gone(id)}
@@ -539,7 +539,8 @@ const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store
     let n=0;while(this.seats.some(s=>s.id=='p'+n))n++;s={id:'p'+n,token:tok,name:String(m.name||'Friend').slice(0,14),ava:(m.ava|0)%AVN.length};this.seats.push(s)}
    s.pic=okPic(m.pic);
    this.conns[s.id]={cid,seen:Date.now()};this.faces();this.away(s.id,false);this.G?this.push():this.lobby();this.talkTo(s.id);
-  });
+  },this.code);
+  this.code=this.link.code;
   await wait(this.link.ready,20000,NORELAY).catch(e=>{if(this.G)return;this.link.close();throw e});
   if(!this.G)this.lobby();let tick=Date.now();clearInterval(this.beat);
   this.beat=setInterval(()=>{const now=Date.now(),slept=now-tick>12000;tick=now;for(const id in this.conns){const c=this.conns[id];if(slept)c.seen=now;if(now-c.seen>AWAY){delete this.conns[id];this.gone(id)}else this.to(id,{t:'hb',n:this.ver,c:this.talkN})}},4000);
@@ -575,7 +576,6 @@ const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store
  },
  send(m){this.link.send('h',m)},close(){clearInterval(this.beat);if(this.link){const l=this.link;if(!this.host)l.send('h',{t:'bye'});setTimeout(()=>l.close(),250)}}
 };
-const mk=()=>[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
 const addBot=()=>{const used=NET.seats.map(s=>s.ava),a=[1,2,3,0,5,6,4].find(i=>!used.includes(i))??1;let n=0;while(NET.seats.some(s=>s.id=='p'+n))n++;NET.seats.push({id:'p'+n,name:AVN[a]+' bot',ava:a,bot:true})};
 // ===== Rewind: from the winner screen, the last lap of turns is undone on the real table, newest move first. Each player watches on their own screen =====
 const RW={on:false,full:null,v:null,x:null,i:0,t:0,run:false,
@@ -679,7 +679,7 @@ function lobbyView(L,host){
 
 // ===== Home =====
 const fail=m=>{show('home');NET.code='';CHAT.reset();$('netmsg').textContent=m;$('upd').hidden=m!=OLDME;$('host').disabled=$('join').disabled=false};
-$('upd').onclick=()=>{const c=$('code').value.trim().toUpperCase();location.replace(location.pathname+'?game=sapu&v='+Date.now()+(/^[A-Z]{5}$/.test(c)?'#'+c:''))}; // a new address skips any saved copy of the page
+$('upd').onclick=()=>{const c=roomCode($('code').value,'sapu');location.replace(location.pathname+'?game=sapu&v='+Date.now()+(c?'#'+c:''))}; // a new address skips any saved copy of the page
 $('verHome').textContent='Version '+VER;
 const ready=()=>{me.name=$('nick').value.trim().slice(0,14)||AVN[me.ava];store.set('me',me)};
 const avs=()=>{$('avs').innerHTML=AVN.map((n,i)=>i<4?'':`<button data-av="${i}" aria-label="${n}" aria-pressed="${!me.pic&&i==me.ava}">${ava(i)}</button>`).join('')+`<button id="own" aria-label="Use my own picture" aria-pressed="${!!me.pic}">${me.pic?`<img src="${me.pic}" alt="" style="background:${AVC[me.ava]}">`:'<span>+</span>'}</button>`;
@@ -717,13 +717,13 @@ const guard=(f,code='')=>async()=>{if(checking)return;ready();$('host').disabled
   await f()
  }catch(e){fail(e.message)}finally{checking=false;resumeLaunch=false}
 };
-$('host').onclick=guard(()=>{NET.begin(mk());return NET.open()});
-$('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{5}$/.test(c))return $('netmsg').textContent='Room codes are 5 letters.';guard(()=>NET.join(c),c)()};
+$('host').onclick=guard(()=>{NET.begin();return NET.open()});
+$('join').onclick=()=>{const c=roomCode($('code').value,'sapu');if(!c)return $('netmsg').textContent='Enter a 4-letter room code.';guard(()=>NET.join(c),c)()};
 $('code').onkeydown=e=>{if(e.key=='Enter')$('join').click()};
 const old=store.get('save');if(old?.G?.players)for(const p of old.G.players)for(const r in p.reg)if(REG[r]&&p.reg[r].some(c=>c.sp===undefined)&&p.reg[r].length>REG[r].size){const oldCards=p.reg[r];p.reg[r]=[];for(const c of oldCards)insertPlace(p,r,c)}
 if(old&&old.G&&old.G.players.every(p=>REG.kn&&p.reg.kn)&&[...old.G.deck,...old.G.disc,...old.G.players.flatMap(p=>[...p.hand,...assets(p)])].every(c=>c.t=='cash'||c.t=='wild'&&(c.k=='wild'||DUO[c.k])||PLACE[c.k]&&REG[c.r]||ACT[c.k])){$('resume').hidden=false;$('resume').onclick=()=>{NET.host=true;Object.assign(NET,old);NET.talk=NET.talk||[];NET.talkN|=0;CHAT.all(NET.talk,NET.talkN);NET.faces();me.name=old.seats[0].name;for(const p of NET.G.players)if(!p.bot&&p.id!='p0')p.off=true;seen=NET.G.seq;NET.hold=Date.now()+(calm.matches||window.JK_FAST?0:S_(3700+DEAL*NET.G.players.reduce((n,p)=>n+p.hand.length,0)));NET.due=NET.hold+NET.limit;NET.push();if(NET.code&&!INAPP)NET.open().catch(()=>{})}}
 if(INAPP){$('host').disabled=$('join').disabled=$('code').disabled=true;$('netmsg').textContent='Online rooms work once this game is on its own web address. Bots work here now.'}
-else{const h=location.hash.slice(1).toUpperCase()||store.get('seat')||'';if(/^[A-Z]{5}$/.test(h)){$('code').value=h;$('joinRow').hidden=false;$('openJoin').setAttribute('aria-expanded','true');}}
+else{const h=roomCode(location.hash.slice(1)||store.get('seat'),'sapu');if(h){$('code').value=h;$('joinRow').hidden=false;$('openJoin').setAttribute('aria-expanded','true');}}
 $('home').hidden=false;
 let resumeLaunch=false;
 try{
@@ -733,7 +733,7 @@ try{
   if(req&&req.key===key){
    sessionStorage.removeItem('ssLaunch');
    history.replaceState(null,'',location.pathname+location.hash);
-   if(!INAPP&&Date.now()-req.at<30000&&BUILD&&(!req.code||/^[A-Z]{5}$/.test(req.code))){
+   if(!INAPP&&Date.now()-req.at<30000&&BUILD&&(!req.code||roomCode(req.code,'sapu'))){
     resumeLaunch=true;
     if(req.code)$('code').value=req.code;
     $(req.code?'join':'host').click()

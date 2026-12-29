@@ -1,5 +1,5 @@
 import {parse,day,grade,rank,life,bot,select,accept,view} from './core.mjs?v=2026122606'
-const {relay,wait,build,roomBuild=build,esc:e,ava,me}=window.hargaHub
+const {relay,wait,roomCode,hostRoom,build,roomBuild=build,esc:e,ava,me}=window.hargaHub
 // The shell refactor does not change Harga’s wire format or saved-state schema.
 const catalogueResponse=await fetch('harga/products.json?v='+build)
 if(!catalogueResponse.ok)throw new Error('Price catalogue unavailable')
@@ -12,7 +12,7 @@ const read=(key,d=null)=>{try{return JSON.parse(localStorage.getItem('harga.'+ke
 const save=(key,v)=>{try{localStorage.setItem('harga.'+key,JSON.stringify(v));return true}catch{return false}}
 const rm=n=>n==null?'—':'RM'+(n/100).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2})
 const button=(a,t,c='')=>'<button data-action="'+a+'" class="'+c+'">'+t+'</button>'
-const invite=new URLSearchParams(location.search).get('room')?.toUpperCase()
+const invite=roomCode(new URLSearchParams(location.search).get('room'),'harga')
 const modes=['Quick Play','Multiplayer','Survival','Bot Match','Daily Challenge']
 let id=read('id')||uid(),name=read('name')||me.name||'Guest '+Math.floor(Math.random()*999)
 save('id',id)
@@ -54,9 +54,9 @@ function menu(){
  '<details><summary>Quick themes · solo</summary><div class="pair">'+Object.entries(themes).map(([k,[label]])=>button(k,label,'plain')).join('')+'</div></details>'+
  button('custom','Custom solo','plain')+'<details><summary>How to play</summary>Enter the listed RM price. Exact gets 1,000 points. A smaller percentage error earns more. Closest scoring players share top honours and get 100 extra points each in group games. In Survival, stay within 20% or lose a life. Exact restores one.</details><small>Local records · Best '+read('best0',0)+' pts · Survival streak '+read('streak',0)+'<br>Daily · '+day()+' MY · '+(daily?.date===day()?'Attempt used':'5 items')+'</small></section>'
 }
-function multi(message='',roomCode=invite||''){
+function multi(message='',prefill=invite||''){
  root.innerHTML='<section><h2>Play with friends</h2><label>Your name<input id="hbname" maxlength="18" value="'+e(name)+'"></label>'+
- button('host','Create room','yellow')+'<input aria-label="Room code" maxlength="6" placeholder="Room code" id="hbcode" value="'+e(roomCode)+'">'+button('join','Join room')+'<small id="hbwarn">'+e(message)+'</small>'+button('back','Back','plain')+'</section>'
+ button('host','Create room','yellow')+'<input aria-label="Room code" placeholder="4-letter code" id="hbcode" value="'+e(prefill)+'">'+button('join','Join room')+'<small id="hbwarn">'+e(message)+'</small>'+button('back','Back','plain')+'</section>'
 }
 function init(mode){
  host=true
@@ -189,7 +189,7 @@ function joinFailed(message){
  leave()
  multi(message,attemptedCode)
 }
-async function connect(){
+async function connect(create=false){
  const token=++session
  opening?.close()
  opening=null
@@ -198,15 +198,21 @@ async function connect(){
  link=null
  last=Date.now()
  warning=''
- if($('warn'))$('warn').textContent=''
- history.replaceState(null,'',address()+'&room='+code)
+ if($('warn'))$('warn').textContent=create?'Checking room code…':''
+ if(!create)history.replaceState(null,'',address()+'&room='+code)
  if(!host&&!s)root.innerHTML='<section><h2>Joining '+e(code)+'…</h2><small id="hbwarn"></small>'+button('exit','Cancel')+'</section>'
  let pipe
  try{
-  pipe=await relay('harga-'+code,host?'host':id,(from,packet)=>{
+  const receive=(from,packet)=>{
    if(token===session&&pipe&&link===pipe)message(from,packet)
-  })
+  }
+  pipe=host?await hostRoom('harga-','host',receive,code):await relay('harga-'+code,id,receive)
   if(token!==session)return pipe.close()
+  if(create){
+   code=pipe.code
+   history.replaceState(null,'',address()+'&room='+code)
+   init(1);sync()
+  }
   opening=pipe
   await wait(pipe.ready,15000,'Relay unavailable. Check connection and try again.')
   if(token!==session)return pipe.close()
@@ -222,6 +228,7 @@ async function connect(){
   if(token!==session)return
   opening=null
   link=null
+  if(create){host=false;return multi(error.message)}
   if(!host&&!s)return joinFailed(error.message)
   warning=error.message
   if($('warn')&&!root.querySelector('[data-action=retry]')){
@@ -420,10 +427,12 @@ root.onclick=async event=>{
  name=$('name').value.trim().slice(0,18)
  if(!name)return $('warn').textContent='Enter your name.'
  save('name',name)
- code=a==='host'?uid().slice(0,6).toUpperCase():$('code').value.trim().toUpperCase()
- if(!/^[A-Z0-9]{6}$/.test(code))return $('warn').textContent='Enter a six-character code.'
- if(a==='host'){init(1);sync()}
- connect();return
+ host=a==='host'
+ code=host?'':roomCode($('code').value,'harga')
+ if(!host&&!code)return $('warn').textContent='Enter a 4-letter code.'
+ checking=true
+ try{await connect(host)}finally{checking=false}
+ return
  }
  if(a==='retry'){b.remove();return connect()}
  if(a==='invite')return share(address()+'&room='+code)

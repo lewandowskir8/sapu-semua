@@ -1,5 +1,5 @@
 // Siapa Sus? Host owns the case. Each player receives only their own clue card.
-(({relay,wait,esc,shuffle,ava,profile,logo})=>{
+(({relay,wait,roomCode,hostRoom,esc,shuffle,ava,profile,logo})=>{
 const packs={
 'Malaysian food & drinks':'Rendang/Kurma,Satay/Lokching,Laksa/Laksam,Cendol/ABC,Murtabak/Thosai,Karipap/Samosa,Durian/Cempedak,Bandung/Sirap,Kopi/Teh,Bubur/Sup,Rojak/Pasembur,Ketupat/Lemang,Kuih/Biskut,Sambal/Budu,Belacan/Cencaluk,Putu/Lopes,Serunding/Sambal,Tempe/Tauhu,Papadom/Keropok,Paratha/Chapati',
 'Malaysian places':'Penang/Langkawi,Genting/Cameron,Melaka/Ipoh,Kuching/Miri,Perlis/Kedah,Redang/Tioman,Sabah/Sarawak,Putrajaya/Cyberjaya,Kuantan/Temerloh,Perak/Selangor,Seremban/Segamat,Bintulu/Sibu,Taiping/Kampar,Semporna/Sandakan,Klang/Rawang,Kluang/Pontian,Segamat/Muar,Sitiawan/Lumut,Kajang/Bangi,Besut/Setiu',
@@ -207,15 +207,14 @@ const rules=`<details><summary>How to play</summary>
 <p>Take turns giving one clue without saying your word. Speak at the table or type online. Discuss after every clue round, then tap Ready to continue. Vote privately when all clue rounds finish. A tie gives each suspect a defence and one more vote. Another tie means nobody leaves.</p>
 <p>Catch every impostor to win. Caught players watch from the sidelines. Impostors win when they match the detectives in numbers. Secret cards and clues use one word.</p></details>`;
 let code,link,host=false,state,v,seat,rev=-1,pending,last=0,deadline,shown=false,connecting=false;
-const invite=location.hash.slice(1).toUpperCase();
+const invite=roomCode(location.hash.slice(1),'sus');
 const randomId=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(n=>n.toString(16).padStart(2,'0')).join('');
-const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[n%24]).join('');
 function entry(){
  desk.innerHTML=`<div style="height:115px;margin:14px auto -22px">${logo}</div><h1>Siapa Sus?</h1><p class="tag">3–20 players. Trust nobody.</p>`+panel(`
  <div id="avatars">${[4,5,6,7,8,9].map(i=>`<button data-sus="av${i}" aria-label="Avatar ${i}" aria-pressed="${me.ava===i}">${ava(i)}</button>`).join('')}</div>
  <input id="susName" aria-label="Nickname" maxlength="14" placeholder="Your nickname" value="${esc(me.name)}">
  ${btn('host','Host a room','wide red')}
- <div style="display:flex;gap:10px;align-items:center"><input id="susCode" aria-label="Room code" maxlength="6" placeholder="6-letter room code" style="text-transform:uppercase" value="${/^[A-Z]{6}$/.test(invite)?invite:''}">${btn('join','Join','yellow')}</div>
+ <div style="display:flex;gap:10px;align-items:center"><input id="susCode" aria-label="Room code" placeholder="4-letter room code" style="text-transform:uppercase" value="${invite}">${btn('join','Join','yellow')}</div>
  ${rules}`);
 }
 function settings(){
@@ -410,14 +409,15 @@ async function connect(asHost,resume){
   me.name=clean($('susName').value).slice(0,14);
   if(!me.name){connecting=false;return notice('Enter a nickname first.')}
   profile.save();
-  code=host?newCode():clean($('susCode').value).toUpperCase();
-  if(!/^[A-Z]{6}$/.test(code)){connecting=false;return notice('Use a 6-letter Siapa Sus? code.')}
+  code=host?'':roomCode($('susCode').value,'sus');
+  if(!host&&!code){connecting=false;return notice('Use a 4-letter Siapa Sus? code.')}
  }
  seat=resume?.seat||'p'+randomId();
  if(host)state=resume?.state||{players:[{...publicSeat(me),seat:'host'}],phase:'lobby',step:1,round:0,rev:0,used:[],votes:{}};
  notice('Connecting…');
  try{
-  link=await relay('sus1-'+code,host?'host':seat,receive);
+  link=host?await hostRoom('sus1-','host',receive,code):await relay('sus1-'+code,seat,receive);
+  if(host)code=link.code;
   await wait(link.ready,15000,'No connection. Check your internet and try again.');
  }catch(e){link?.close();link=null;connecting=false;notice(e.message);return}
  history.replaceState(null,'','#'+code);save();last=Date.now();
@@ -478,7 +478,7 @@ setInterval(()=>{
 $('llHome').textContent="‹ All games";
 $('llHome').onclick=()=>{if(!v||confirm(host?'Leave this room? Other players will lose the connection.':'Leave this room? Keep the invite to return.'))location.assign(location.pathname)};
 entry();
-if(/^[A-Z]{6}$/.test(invite)){
+if(invite){
  code=invite;
  try{const resume=JSON.parse(sessionStorage.getItem('sus5-'+code));if(resume)connect(!!resume.state,resume)}catch{}
 }
