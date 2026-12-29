@@ -1,8 +1,8 @@
 # Lepak Lah upgrade progress
 
-29 Dec 2026 · Phase 1 implemented on `feature/room-codes` from main `1427936`. Unpublished. Phase 2 implemented on `feature/shared-chat` based on `feature/room-codes` at `7e381fa`. Phase 3 implemented on `feature/shared-audio` based on `feature/shared-chat` at `017895d`. Phases 4–10 pending approval.
+29 Dec 2026 · Phase 1 implemented on `feature/room-codes` from main `1427936`. Unpublished. Phase 2 implemented on `feature/shared-chat` based on `feature/room-codes` at `7e381fa`. Phase 3 implemented on `feature/shared-audio` based on `feature/shared-chat` at `017895d`. Phase 4 implemented on `feature/shared-timers` based on `feature/shared-audio` at `bff1df8`. Phases 5–10 pending approval.
 
-Read AGENTS.md and docs/LEPAK_LAH_UPGRADE_PLAN.md first. Continue from `feature/shared-audio` while main lacks these changes.
+Read AGENTS.md and docs/LEPAK_LAH_UPGRADE_PLAN.md first. Continue from `feature/shared-timers` while main lacks these changes.
 
 ## Phase 1
 
@@ -27,3 +27,10 @@ Read AGENTS.md and docs/LEPAK_LAH_UPGRADE_PLAN.md first. Continue from `feature/
 - Integrated controls and cues into index.html, shared/hub.mjs, shared/chat.mjs, sapu/game.mjs, tai-ti/{game.mjs,index.html}, betul/game.js, harga/game.mjs, sus-v7-analytics.js. Countdown cues use existing timers only. Tai Ti's new timer is Phase 4. Added cache key 2026122903 and CHANGELOG entry. No engine or network protocol changes.
 - Tests: tests/audio.test.mjs exercises mock Web Audio activation, gain, mute, storage, noise reuse, throttling and duplicate countdown prevention. Passed JS syntax, build --check, diff check, audio, chat, relay, Harga join, Betul engine, Sapu 100 matches, Tai Ti 300 matches and Harga 10,000 matches. Added browser test for sound settings and persistence. Four Playwright browser suites could not launch due to missing Chromium executable.
 - Remaining verification: real audio playback, mobile Safari/Android audio resume, volume comfort, mobile layout and browser regressions with full assets. No publishing performed. Phase 4 requires approval.
+
+## Phase 4
+
+- Added shared/timers.mjs and shared/timers.css: common 15/30/60-second choices, optional unlimited, host timestamps and non-extending countdown estimates per decision, final-five-second warning style. Retained existing legacy options. Default 30 seconds for new multiplayer rooms, including quiz questions and Sus clues; existing saved preferences preserved.
+- Tai Ti: lobby and solo timer settings (solo defaults to unlimited), untimed arrangement until all players ready, versioned and persisted deadlines, legal pass or lowest legal single on timeout. Bot scheduling is not restarted on repeated state requests. Sapu: persist decision ID/deadline and animation grace, reject stale timed actions and expire overdue moves after resume; retain legal engine timeUp fallbacks and simultaneous-response windows. Cap card flights and deal effects to the remaining animation allowance. Sus: reject late clues, host skips expired clues/defences; discussion and voting remain untimed. Betul and Harga: add 60-second option, reuse their authoritative question/guess deadlines; fixed challenge modes retain their existing duration.
+- Passed tests/timers.test.mjs (shared clock, Tai Ti expiry and serialization, Sapu overdue resume/reconnect and stale actions, Sus expiry, quiz and price answer boundaries), Betul engine tests, Sapu 100 matches, Tai Ti 300 matches, Harga 10,000 matches, relay/chat/audio tests, Harga join lifecycle, JS syntax, build --check and diff check.
+- Four browser suites could not launch Chromium (launcher binary absent). Visual warnings, animation timing, public relay latency and real-device reconnection remain unverified. Client countdown is an estimate, not authority; transport latency can cause host to reject a last-second move. Host tab must be active or restored before it can process actions. Older clients may not display new timer fields; use the new build on all devices. No publishing or merge. Phase 5 requires approval.

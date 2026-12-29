@@ -1,12 +1,12 @@
 /* Host-authoritative Classic game. Pure transitions, also used by Solo Practice. */
 (function(root,factory){const api=factory();if(typeof module==='object')module.exports=api;else root.BetulEngine=api})(globalThis,()=>{
 'use strict';
-const defaults={count:15,seconds:15,difficulty:'Mixed',categories:[],speed:true};
+const defaults={count:15,seconds:30,difficulty:'Mixed',categories:[],speed:true};
 const phases={LOBBY:'LOBBY',QUESTION:'QUESTION',ANSWER_REVEAL:'ANSWER_REVEAL',GAME_OVER:'GAME_OVER'};
 const clean=s=>typeof s==='string'?s.trim().replace(/\s+/g,' ').slice(0,14):'';
 const shuffle=(items,rng=Math.random)=>{const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function settings(s,bank){
- if(!s||![10,15,20,30].includes(s.count)||![10,15,20,30].includes(s.seconds)||!['Easy','Medium','Hard','Mixed'].includes(s.difficulty)||typeof s.speed!=='boolean'||!Array.isArray(s.categories))return null;
+ if(!s||![10,15,20,30].includes(s.count)||![10,15,20,30,60].includes(s.seconds)||!['Easy','Medium','Hard','Mixed'].includes(s.difficulty)||typeof s.speed!=='boolean'||!Array.isArray(s.categories))return null;
  const cats=new Set(bank.map(q=>q.category));if(s.categories.some(c=>!cats.has(c)))return null;
  return {count:s.count,seconds:s.seconds,difficulty:s.difficulty,categories:[...new Set(s.categories)],speed:s.speed};
 }

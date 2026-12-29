@@ -1,5 +1,5 @@
 // Siapa Sus? Host owns the case. Each player receives only their own clue card.
-(({sound,roomChat,limiter,relay,wait,roomCode,hostRoom,esc,shuffle,ava,profile,logo})=>{
+(({sound,timers,roomChat,limiter,relay,wait,roomCode,hostRoom,esc,shuffle,ava,profile,logo})=>{
 const packs={
 'Malaysian food & drinks':'Rendang/Kurma,Satay/Lokching,Laksa/Laksam,Cendol/ABC,Murtabak/Thosai,Karipap/Samosa,Durian/Cempedak,Bandung/Sirap,Kopi/Teh,Bubur/Sup,Rojak/Pasembur,Ketupat/Lemang,Kuih/Biskut,Sambal/Budu,Belacan/Cencaluk,Putu/Lopes,Serunding/Sambal,Tempe/Tauhu,Papadom/Keropok,Paratha/Chapati',
 'Malaysian places':'Penang/Langkawi,Genting/Cameron,Melaka/Ipoh,Kuching/Miri,Perlis/Kedah,Redang/Tioman,Sabah/Sarawak,Putrajaya/Cyberjaya,Kuantan/Temerloh,Perak/Selangor,Seremban/Segamat,Bintulu/Sibu,Taiping/Kampar,Semporna/Sandakan,Klang/Rawang,Kluang/Pontian,Segamat/Muar,Sitiawan/Lumut,Kajang/Bangi,Besut/Setiu',
@@ -74,7 +74,7 @@ function deal(g,options){
 }
 function phase(g,name){
  g.phase=name;if(!['vote','runoff'].includes(name))g.chat=[];g.step++;g.pos=0;g.votes={};
- g.until=['clues','defence'].includes(name)&&g.options.seconds?Date.now()+1000*g.options.seconds:0;
+ g.until=['clues','defence'].includes(name)?timers.deadlineAfter(g.options.seconds,Date.now()):0;
 }
 function discuss(g,next){
  g.afterDiscussion=next;
@@ -110,7 +110,7 @@ function check(g){
  else if(spies*2>=g.order.length)finish(g,true,'The impostors matched the detectives in numbers.');
  else {g.lap++;g.cluePass=1;g.order=shuffle(g.order);phase(g,'clues')}
 }
-function advance(g,i,m){
+function advance(g,i,m,expired=false){
  if(m.step!==g.step||!g.players[i]||g.out.includes(i)&&!(i===0&&g.phase==='discuss'&&m.kind==='continue'))return false;
  const text=clean(m.text).slice(0,90);
  if(g.phase==='cards'&&m.kind==='ready'&&!g.ready.includes(i)){
@@ -118,13 +118,14 @@ function advance(g,i,m){
   if(g.ready.length===g.players.length)phase(g,'clues');
  }else if(['clues','defence'].includes(g.phase)&&m.kind==='clue'){
   const order=g.phase==='defence'?g.tied:g.order;
+  if(g.until&&Date.now()>=g.until&&!expired)return false;
   if(order[g.pos]!==i||(!m.skip&&g.options.online&&!oneWord(text)))return false;
   g.log.push([i,m.skip?'Passed':g.options.online?text:'Spoke',g.phase==='defence']);
   if(++g.pos===order.length){
    if(g.phase==='defence')discuss(g,'runoff');
    else discuss(g,g.cluePass<(g.options.passes||2)?'clues':'vote');
   }
-  else {g.step++;if(g.until)g.until=Date.now()+1000*g.options.seconds}
+  else {g.step++;if(g.until)g.until=timers.deadlineAfter(g.options.seconds,Date.now())}
  }else if(g.phase==='discuss'&&m.kind==='continue'&&i===0){
   finishDiscussion(g);
  }else if(g.phase==='discuss'&&m.kind==='doneTalk'&&!(i in g.votes)){
@@ -209,7 +210,7 @@ const rules=`<details><summary>How to play</summary>
 <p>Catch every impostor to win. Caught players watch from the sidelines. Impostors win when they match the detectives in numbers. Secret cards and clues use one word.</p></details>`;
 let chat;
 const allowTalk=limiter();
-let code,link,host=false,state,v,seat,rev=-1,pending,last=0,deadline,shown=false,connecting=false;
+let code,link,host=false,state,v,seat,rev=-1,pending,last=0,shown=false,connecting=false;
 const invite=roomCode(location.hash.slice(1),'sus');
 const randomId=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(n=>n.toString(16).padStart(2,'0')).join('');
 function entry(){
@@ -226,7 +227,7 @@ function settings(){
  <label>Clues<select id="mode"><option value="speak">In person</option><option value="type">Online</option></select></label>
  <label>Impostor card<select id="role"><option value="blank">No word</option><option value="pair">Confusion</option></select></label>
  <label>Impostors<select id="number"></select></label>
- <label>Clue rounds before voting<select id="passes"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label><label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Medium</option><option value="hard">Hard</option></select></label><label>Clue timer<select id="seconds">${[0,15,30,45,60,90,120].map(n=>`<option value="${n}">${n?n+' seconds':'Off'}</option>`).join('')}</select></label></div>
+ <label>Clue rounds before voting<select id="passes"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label><label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Medium</option><option value="hard">Hard</option></select></label><label>Clue timer<select id="seconds">${timers.timerChoices([45,90,120]).map(n=>`<option value="${n}" ${n===timers.DEFAULT_SECONDS?'selected':''}>${n?n+' seconds':'Off'}</option>`).join('')}</select></label></div>
  <details><summary>Word categories</summary><p>Pick one or mix several. Custom pairs are known to the host.</p>
  ${btn('all','All built-in packs')} ${btn('none','Clear')}
  <div class="grid">${[...categories,'Custom'].map((c,i)=>`<label class="check"><input type="checkbox" name="pack" value="${i}" ${i<categories.length?'checked':''}>${esc(c)}</label>`).join('')}</div>
@@ -378,7 +379,7 @@ function receive(from,msg){
    rev=msg.rev;
    const d=msg.data;
    if(pending&&(pending.step!==d.step||pending.kind==='ready'&&d.ready.includes(d.me)||['vote','doneTalk'].includes(pending.kind)&&d.voted||pending.kind==='talk'&&d.chat.some(x=>x.id===pending.id)||pending.kind==='react'&&d.reactions[pending.clue]?.mine===pending.emoji))pending=null;
-   deadline=msg.data.until?last+msg.data.until-msg.now:0;
+   displayClock.sample(code+':'+d.round+':'+d.step+':'+d.pos,d.until,msg.now,last);
    render(msg.data);
   }
   return;
@@ -473,22 +474,22 @@ desk.onclick=async e=>{
  }
  if(a==='skip'&&confirm('Skip this turn?'))skip();
 };
-function skip(){
+function skip(expired=false){
  const g=state,i=(g.phase==='defence'?g.tied:g.order)[g.pos];
- if(advance(g,i,{step:g.step,kind:'clue',skip:true}))publish();
+ if(advance(g,i,{step:g.step,kind:'clue',skip:true},expired))publish();
 }
 setInterval(()=>{
  if(!link||!last||host)return;
  if(Date.now()-last>14000)notice('Waiting for the host. Check the code and keep the host tab open.');
  ping();
 },4500);
-const warnSound=sound.countdown();
+const warnSound=sound.countdown(),displayClock=timers.createClock();
 setInterval(()=>{
- if(!deadline||!v)return;
- const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));
- if($('susClock'))$('susClock').textContent=left+'s';
- warnSound(v.round+':'+v.step+':'+v.pos,left,!!$('susClock')&&(v.phase==='defence'?v.tied:v.order)?.[v.pos]===v.me);
- if(host&&left===0){if(state.phase==='revealVote'){if(finishVote(state))publish()}else skip()}
+ if(!v)return;
+ const left=host?timers.secondsLeft(state.until):displayClock.left();
+ if($('susClock')){$('susClock').textContent=v.until?left+'s':'∞';timers.warnClock($('susClock'),left,!!v.until)}
+ warnSound(v.round+':'+v.step+':'+v.pos,left,!!v.until&&!!$('susClock')&&(v.phase==='defence'?v.tied:v.order)?.[v.pos]===v.me);
+ if(host&&state.until&&Date.now()>=state.until){if(state.phase==='revealVote'){if(finishVote(state))publish()}else if(['clues','defence'].includes(state.phase))skip(true)}
 },250);
 $('llHome').textContent="‹ All games";
 $('llHome').onclick=()=>{if(!v||confirm(host?'Leave this room? Other players will lose the connection.':'Leave this room? Keep the invite to return.'))location.assign(location.pathname)};

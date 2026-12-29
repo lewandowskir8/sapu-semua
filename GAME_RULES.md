@@ -75,3 +75,8 @@ The board and interviews are optional for submitting an accusation. The three-pa
 - Singles, pairs, optional triples, and five-card sets. Same size only; five-card order straight, flush, full house, four-of-a-kind plus kicker, straight flush. Straight order 3–7 through 10–A, then 2–6, then A–5. Flushes compare highest cards first. Passes do not permanently remove a player from a trick.
 - Players finish when their hands are empty. The first finisher wins and may spectate while play continues. When a finished leader's play is not beaten, the next active seat clockwise leads. The final player holding cards is ranked last automatically. Show finishing places and round history.
 - Private hand order is manual by default, with optional rank/suit sort, undo, group movement, and a combo-building tray. No automatic hints or forced sorting. All human players ready before the opening. Host validates moves; bots only use their own cards and public table.
+
+## Move timers
+- New multiplayer rooms default to 30 seconds per decision or question; 15 and 60 seconds are also available. Unlimited is optional for Sapu Semua, Tai Ti, Harga Berapa and Siapa Sus. Quiz time contributes to scoring and timed challenge modes retain their fixed settings. Sus discussion and voting are untimed. The host validates expiry; reconnecting does not restore elapsed time.
+- Tai Ti card arrangement is untimed. When the turn timer expires, pass if legal; otherwise play the lowest legal single (3♦ on opening). Bots use their existing move policy.
+- Sapu timeout consumes one move or supplies a legal pending response. Animations have a separate host allowance. Harga and Betul record unanswered guesses/questions as timeouts. Sus skips an expired clue or defence.

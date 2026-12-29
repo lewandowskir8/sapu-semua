@@ -1,9 +1,10 @@
-import {sound} from './audio.mjs?v=2026122903'
-import {roomChat,limiter} from './chat.mjs?v=2026122903'
-import {$, esc, store, me, BUILD} from './platform.mjs?v=2026122903'
-import {ava} from './illustrations.mjs?v=2026122903'
-import {shuffle} from './random.mjs?v=2026122903'
-import {relay, wait, roomCode, hostRoom} from './network.mjs?v=2026122903'
+import * as timers from './timers.mjs?v=2026122904'
+import {sound} from './audio.mjs?v=2026122904'
+import {roomChat,limiter} from './chat.mjs?v=2026122904'
+import {$, esc, store, me, BUILD} from './platform.mjs?v=2026122904'
+import {ava} from './illustrations.mjs?v=2026122904'
+import {shuffle} from './random.mjs?v=2026122904'
+import {relay, wait, roomCode, hostRoom} from './network.mjs?v=2026122904'
 
 (()=>{
 const theme=document.getElementById('theme'),root=document.documentElement,join=document.getElementById('openJoin'),row=document.getElementById('joinRow');
@@ -30,7 +31,7 @@ $('refreshHub').onclick=()=>{
 };
 if(cardsMode){
  document.title='Sapu Semua';
- import('../sapu/game.mjs?v=2026122903').catch(error=>{
+ import('../sapu/game.mjs?v=2026122904').catch(error=>{
   console.error(error);$('home').hidden=true;$('lepak').hidden=false;
   $('notice').textContent='Could not load Sapu Semua. Refresh to try again.';
  });
@@ -43,20 +44,20 @@ if(susMode){
  const module=document.createElement('script');
  module.src='sus-v7-analytics.js?v='+BUILD;
  module.onerror=()=>{$('desk').textContent='Could not load Siapa Sus? Refresh to try again.'};
- window.lepakGame={sound,relay,wait,roomCode,hostRoom,roomChat,limiter,esc,shuffle,ava,logo,profile:{me,save:()=>store.set('me',me)}};
+ window.lepakGame={sound,timers,relay,wait,roomCode,hostRoom,roomChat,limiter,esc,shuffle,ava,logo,profile:{me,save:()=>store.set('me',me)}};
  document.head.append(module);
 }
 if(hargaMode){
  document.title='Harga Berapa? | Lepak Lah!';
  $('llHome').hidden=false;$('llTag').hidden=true;$('desk').textContent='Loading prices…';
- window.hargaHub={sound,relay,wait,roomCode,hostRoom,roomChat,limiter,esc,ava,build:BUILD,roomBuild:2026122606,me};
+ window.hargaHub={sound,timers,relay,wait,roomCode,hostRoom,roomChat,limiter,esc,ava,build:BUILD,roomBuild:2026122606,me};
  const style=document.createElement('link');style.rel='stylesheet';style.href='harga/style.css?v='+BUILD;document.head.append(style);
  import('../harga/game.mjs?v='+BUILD).catch(e=>{console.error(e);$('desk').textContent='Could not load prices. Refresh to retry.'});
 }else if(betulMode){
  document.title='Betul Ke? | Lepak Lah!';
  $('llHome').hidden=false;$('llTag').hidden=true;
  $('desk').textContent='Loading quiz…';
- window.lepakGame={sound,relay,wait,roomCode,hostRoom,roomChat,limiter,esc,shuffle,ava,build:BUILD,profile:{me,save:()=>store.set('me',me)}};
+ window.lepakGame={sound,timers,relay,wait,roomCode,hostRoom,roomChat,limiter,esc,shuffle,ava,build:BUILD,profile:{me,save:()=>store.set('me',me)}};
  (async()=>{for(const file of ['engine','questions','game']){
   await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='betul/'+file+'.js?v='+BUILD;script.onload=resolve;script.onerror=reject;document.head.append(script)});
  }})().catch(()=>{$('desk').textContent='Could not load Betul Ke? Refresh to try again.'});

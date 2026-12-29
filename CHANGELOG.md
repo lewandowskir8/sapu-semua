@@ -1,3 +1,6 @@
+## Unreleased · 2026122904
+- Add configurable move timers across all five games, including untimed Tai Ti card arrangement, legal timeout actions, shared countdown warnings and persisted host deadlines.
+
 ## Unreleased · 2026122903
 - Share Sapu’s original synthesized sound effects across all games. Add persisted global mute and volume, action and result cues, and countdown warnings.
 

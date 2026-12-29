@@ -1,5 +1,5 @@
 import {parse,day,grade,rank,life,bot,select,accept,view} from './core.mjs?v=2026122606'
-const {sound,roomChat,relay,wait,roomCode,hostRoom,build,roomBuild=build,esc:e,ava,me}=window.hargaHub
+const {sound,timers,roomChat,relay,wait,roomCode,hostRoom,build,roomBuild=build,esc:e,ava,me}=window.hargaHub
 // The shell refactor does not change Harga’s wire format or saved-state schema.
 const catalogueResponse=await fetch('harga/products.json?v='+build)
 if(!catalogueResponse.ok)throw new Error('Price catalogue unavailable')
@@ -62,13 +62,13 @@ function multi(message='',prefill=invite||''){
 }
 function init(mode){
  host=true
- s={mode,phase:'lobby',players:[{...player(id,name),ava:me.ava}],match:uid(),num:0,rev:0,opts:{count:10,time:20,bots:2,skill:1,...settings}}
+ s={mode,phase:'lobby',players:[{...player(id,name),ava:me.ava}],match:uid(),num:0,rev:0,opts:{count:10,time:mode===1?30:20,bots:2,skill:1,...settings}}
 }
 const field=(label,k,values,labels=values)=>'<label>'+label+'<select id="hb'+k+'">'+values.map((v,i)=>'<option value="'+v+'" '+(v===(s.opts[k]??'')?'selected':'')+'>'+labels[i]+'</option>').join('')+'</select></label>'
 function lobby(){
  let o=s.opts
  root.innerHTML='<section><h2>'+modes[s.mode]+'</h2>'+(code?button('invite','Invite · '+code,'yellow')+'<div id="hbpeople"></div>':'')+
- (host?'<div class="pair">'+field('count','count',[5,10,15,20,30])+field('Seconds','time',[10,15,20,30,0],[10,15,20,30,'Unlimited'])+
+ (host?'<div class="pair">'+field('count','count',[5,10,15,20,30])+field('Seconds','time',timers.timerChoices([10,20]),timers.timerChoices([10,20]).map(n=>n||'Unlimited'))+
  field('Difficulty','level',['','Easy','Medium','Hard'],['Mixed','Easy','Medium','Hard'])+
  field('Price','range',['',0,1,2,3,4],['All prices','Under RM10','RM10–49.99','RM50–199.99','RM200–999.99','RM1,000+'])+
  (s.mode===3?field('Bots','bots',[1,2,3,4,5,6,7])+field('Bot skill','skill',[0,1,2],['Easy','Normal','Hard']):'')+
@@ -116,7 +116,7 @@ function next(){
  s.phase='end';return sync()
  }
  if(s.num===s.deck.length)s.deck.push(...select(pool,s.opts,read(historyKey,[])))
- s.current=s.deck[s.num++];s.phase='play';s.rows=null;s.until=s.opts.time?Date.now()+s.opts.time*1000:0
+ s.current=s.deck[s.num++];s.phase='play';s.rows=null;s.until=timers.deadlineAfter(s.opts.time)
  for(let p of s.players){
  delete p.guess
  if(s.mode===3&&p.id!==id)p.at=Date.now()+1200+Math.random()*Math.min(7200,(s.opts.time||10)*700)
@@ -179,6 +179,7 @@ function message(from,m){
  if(m.error){if(!s)return joinFailed(m.error);warning=m.error;return}
  if(m.build!==roomBuild){const message='Version mismatch. Rejoin with the latest build.';if(!s)return joinFailed(message);warning=message;return}
  offset=m.clock-last;warning=''
+ if(m.state&&(!s||m.state.rev>=s.rev))displayClock.sample(code+':'+m.state.match+':'+m.state.num,m.state.until,m.clock,last)
  if(m.state&&(!s||m.state.rev>s.rev)){
  joinDeadline=0;s=m.state;chat.mount(document.querySelector('#lepak nav'));persist();draw()
  }
@@ -474,11 +475,12 @@ window.addEventListener('keydown',ev=>{
  if(document.querySelector('dialog[open]')||!$('amount')||ev.metaKey||ev.ctrlKey||ev.altKey)return
  if(/^(\d|\.|Backspace|Enter)$/.test(ev.key)){ev.preventDefault();if(!ev.repeat)keypad(ev.key)}
 })
-const warnSound=sound.countdown();
+const warnSound=sound.countdown(),displayClock=timers.createClock();
 function tickClock(){
  if(!$('clock'))return
- warnSound(s.match+':'+s.num,Math.max(0,Math.ceil((s.until-now())/1000)),s.phase==='play'&&!!s.until&&mine()?.guess==null&&!pending)
- $('clock').textContent=s.phase!=='play'?'Receipt':s.until?Math.max(0,Math.ceil((s.until-now())/1000))+'s':'∞'
+ const left=host?timers.secondsLeft(s.until):displayClock.left();
+ warnSound(s.match+':'+s.num,left,s.phase==='play'&&!!s.until&&mine()?.guess==null&&!pending)
+ $('clock').textContent=s.phase!=='play'?'Receipt':s.until?left+'s':'∞';timers.warnClock($('clock'),left,s.phase==='play'&&!!s.until)
 }
 setInterval(()=>{
  tickClock()

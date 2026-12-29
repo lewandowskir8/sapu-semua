@@ -1,5 +1,5 @@
 /* Betul Ke? Phase 1 — isolated from the Sapu / Siapa Sus engines. */
-(async ({sound,roomChat,relay,wait,roomCode,hostRoom,esc,ava,profile,build})=>{
+(async ({sound,timers,roomChat,relay,wait,roomCode,hostRoom,esc,ava,profile,build})=>{
 const $=id=>document.getElementById(id),desk=$('desk'),notice=s=>$('notice').textContent=s;
 const E=window.BetulEngine,me=profile.me;
 let bank=window.BetulQuestions;
@@ -20,7 +20,7 @@ const person=p=>'<span class="person"><span class="face">'+ava(p.ava)+'</span><b
 const opts=(list,selected,format=x=>x)=>list.map(x=>'<option value="'+esc(x)+'" '+(x===selected?'selected':'')+'>'+esc(format(x))+'</option>').join('');
 function entry(){
  chat?.destroy();chat=null;
- viewKey='';desk.innerHTML='<div class="bq-brand">?!</div><h1>Betul Ke?</h1><p class="tag">Pandai ke pandai hentam? Cuba jawab.</p>'+panel(
+ displayClock.reset();viewKey='';desk.innerHTML='<div class="bq-brand">?!</div><h1>Betul Ke?</h1><p class="tag">Pandai ke pandai hentam? Cuba jawab.</p>'+panel(
  '<div id="avatars">'+[4,5,6,7,8,9].map(i=>'<button data-bq="av-'+i+'" aria-label="Avatar '+i+'" aria-pressed="'+(me.ava===i)+'">'+ava(i)+'</button>').join('')+'</div>'+
  '<label for="bqName">Nickname</label><input id="bqName" maxlength="14" placeholder="Your nickname" value="'+esc(me.name||'')+'">'+
  button('quick','Quick Play · Solo','wide red')+button('create','Create Room','wide yellow')+
@@ -35,7 +35,7 @@ function getName(){
 }
 function config(){
  const count=E.eligible(draft,bank).length;
- return '<h2>Classic settings</h2><div class="grid"><label>Questions<select id="bqCount">'+opts([10,15,20,30],draft.count)+'</select></label><label>Time per question<select id="bqSeconds">'+opts([10,15,20,30],draft.seconds,x=>x+' seconds')+'</select></label><label>Difficulty<select id="bqDifficulty">'+opts(['Mixed','Easy','Medium','Hard'],draft.difficulty)+'</select></label><label>Speed bonus<select id="bqSpeed">'+opts(['On','Off'],draft.speed?'On':'Off')+'</select></label></div>'+
+ return '<h2>Classic settings</h2><div class="grid"><label>Questions<select id="bqCount">'+opts([10,15,20,30],draft.count)+'</select></label><label>Time per question<select id="bqSeconds">'+opts(timers.timerChoices([10,20],false),draft.seconds,x=>x+' seconds')+'</select></label><label>Difficulty<select id="bqDifficulty">'+opts(['Mixed','Easy','Medium','Hard'],draft.difficulty)+'</select></label><label>Speed bonus<select id="bqSpeed">'+opts(['On','Off'],draft.speed?'On':'Off')+'</select></label></div>'+
  '<details '+(draft.categories.length?'open':'')+'><summary>Categories · '+(draft.categories.length||'All')+'</summary><div class="bq-cats">'+allCats.map((c,i)=>'<label><input type="checkbox" data-cat="'+i+'" '+(draft.categories.includes(c)?'checked':'')+'> '+esc(c)+'</label>').join('')+'</div><small>None selected = all categories.</small></details><p id="bqPool" class="bq-muted">'+count+' eligible questions'+(count<draft.count?' · select more categories or fewer questions':'')+'</p>';
 }
 function updateDraft(){
@@ -58,15 +58,15 @@ function lobby(){
  viewKey='lobby';
 }
 const now=()=>Date.now()+clockOffset;
-const warnSound=sound.countdown();
+const warnSound=sound.countdown(),displayClock=timers.createClock();
 function clock(){
  if(!v||!$('bqClock'))return;
  const preparing=v.phase===P.QUESTION&&now()<v.started;
- const left=Math.max(0,Math.ceil(((preparing?v.started:v.deadline)-now())/1000));
+ const left=preparing?timers.secondsLeft(v.started,now()):host?timers.secondsLeft(v.deadline):displayClock.left();
  warnSound(v.match+':'+v.round,left,v.phase===P.QUESTION&&!preparing&&v.mine===null&&!pending);
- $('bqClock').textContent=preparing?'Get ready · '+left:left+'s';
- if($('bqProgress'))$('bqProgress').style.width=(preparing?100:Math.min(100,100*Math.max(0,v.deadline-now())/(v.phase===P.ANSWER_REVEAL?6500:v.settings.seconds*1000)))+'%';
- if(v.phase===P.QUESTION)desk.querySelectorAll('[data-answer]').forEach(b=>b.disabled=preparing||now()>=v.deadline||v.mine!==null||!!pending);
+ $('bqClock').textContent=preparing?'Get ready · '+left:left+'s';timers.warnClock($('bqClock'),left,!preparing&&v.phase===P.QUESTION);
+ if($('bqProgress'))$('bqProgress').style.width=(preparing?100:Math.min(100,100*(host?timers.remainingMs(v.deadline):displayClock.remaining())/(v.phase===P.ANSWER_REVEAL?6500:v.settings.seconds*1000)))+'%';
+ if(v.phase===P.QUESTION)desk.querySelectorAll('[data-answer]').forEach(b=>b.disabled=preparing||left===0||v.mine!==null||!!pending);
 }
 function question(){
  const p=v.players.find(p=>p.id===seat),q=v.question,reveal=v.phase===P.ANSWER_REVEAL;
@@ -117,6 +117,7 @@ function accept(m){
  if(m.type==='heartbeat'&&m.rev===rev){seenHost=Date.now();notice('');return}
  if(m.type!=='state'||m.data?.me!==seat)return;
  seenHost=Date.now();notice('');clockOffset=m.now-Date.now();
+ displayClock.sample(room+':'+m.data.match+':'+m.data.round+':'+m.data.phase,m.data.deadline,m.now);
  if(m.rev===rev)return;
  rev=m.rev;let d=m.data;
  if(pending&&(d.match!==pending.match||d.round!==pending.round||d.mine!==null||d.phase!==P.QUESTION))pending=null;
