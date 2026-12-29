@@ -1,8 +1,8 @@
 # Lepak Lah upgrade progress
 
-29 Dec 2026 · Phase 1 implemented on `feature/room-codes` from main `1427936`. Unpublished. Phase 2 implemented on `feature/shared-chat` based on `feature/room-codes` at `7e381fa`. Phase 3 implemented on `feature/shared-audio` based on `feature/shared-chat` at `017895d`. Phase 4 implemented on `feature/shared-timers` based on `feature/shared-audio` at `bff1df8`. Phase 5 implemented on `feature/tai-ti-tabletop` based on `feature/shared-timers` at `686744b`. Phase 6 implemented on `feature/tai-ti-avatars`; Phase 7 implemented on `feature/card-animations`; Phase 8 implemented on `feature/reliability-audit`; Phase 9 implemented on `feature/final-polish`; Phase 10 review approved and in progress.
+29 Dec 2026 · Phase 1 implemented on `feature/room-codes` from main `1427936`. Unpublished. Phase 2 implemented on `feature/shared-chat` based on `feature/room-codes` at `7e381fa`. Phase 3 implemented on `feature/shared-audio` based on `feature/shared-chat` at `017895d`. Phase 4 implemented on `feature/shared-timers` based on `feature/shared-audio` at `bff1df8`. Phase 5 implemented on `feature/tai-ti-tabletop` based on `feature/shared-timers` at `686744b`. Phase 6 implemented on `feature/tai-ti-avatars`; Phase 7 implemented on `feature/card-animations`; Phase 8 implemented on `feature/reliability-audit`; Phase 9 implemented on `feature/final-polish`; Phase 10 automated review completed on `feature/final-review`; browser/device acceptance and explicit release approval pending.
 
-Read AGENTS.md and docs/LEPAK_LAH_UPGRADE_PLAN.md first. Continue from `feature/final-polish` while main lacks these changes.
+Read AGENTS.md and docs/LEPAK_LAH_UPGRADE_PLAN.md first. Continue from `feature/final-review` while main lacks these changes.
 
 ## Phase 1
 
@@ -61,3 +61,8 @@ Read AGENTS.md and docs/LEPAK_LAH_UPGRADE_PLAN.md first. Continue from `feature/
 - Targeted language and display polish across the five active multiplayer/solo games: Tai Ti self-winner and singular card labels, concise combo guidance and rules; Betul missed-question plurality and shorter instructions; Harga natural Manglish result and price guidance; Sus short clue/voting instructions; Sapu singular hand count, clear wildcard relocation wording and shorter action/payment text.
 - Improved Tai Ti keyboard focus, minimum tap sizes and disabled-button dark-mode contrast. Kept existing user sound-volume preferences/default because real listening was unavailable. No game mechanics or scoring changes; hidden standalone mystery is unchanged.
 - Runtime cache keys consolidated at BUILD 2026122909 including Tai Ti standalone modules. All modified JS syntax, build --check, diff check, tabletop and card-motion tests passed. No merge or publish.
+
+## Phase 10
+- Final cumulative regression: all 12 automated/simulated suites passed again after polish, JS syntax and build --check/diff check passed. Reviewed fair play, privacy, chat/audio/timers, motion, language, PWA cache scope and package footprint. No local LLM changes in these phases.
+- See docs/FINAL_REVIEW.md for completed features, test distinction, local preview and release checklist. Browser screenshots and public playable preview not available; Chromium and full Harga binary photo packs absent. Real device, live relay, visual/audio acceptance and full image audit remain pending.
+- Release candidate only. Main remains at 1427936; no merge or publication. Await explicit approval after acceptance, then verify live Pages.
