@@ -54,7 +54,7 @@ function menu(){
  button('quick','Quick Play · 10 items','yellow')+
  '<div class="pair">'+button('multi','Multiplayer')+button('bots','Bot Match')+button('life','Survival<br><small>3 lives · Within 20%</small>')+button('daily','Daily Challenge')+'</div>'+
  '<details><summary>Quick themes · solo</summary><div class="pair">'+Object.entries(themes).map(([k,[label]])=>button(k,label,'plain')).join('')+'</div></details>'+
- button('custom','Custom solo','plain')+'<details><summary>How to play</summary>Enter the listed RM price. Exact gets 1,000 points. A smaller percentage error earns more. Closest scoring players share top honours and get 100 extra points each in group games. In Survival, stay within 20% or lose a life. Exact restores one.</details><small>Local records · Best '+read('best0',0)+' pts · Survival streak '+read('streak',0)+'<br>Daily · '+day()+' MY · '+(daily?.date===day()?'Attempt used':'5 items')+'</small></section>'
+ button('custom','Custom solo','plain')+'<details><summary>How to play</summary>Guess the listed RM price. Exact = 1,000 points. The closer you are, the more you score. The closest players get 100 bonus points each in group games. In Survival, stay within 20% or lose a life. Exact restores one.</details><small>Local records · Best '+read('best0',0)+' pts · Survival streak '+read('streak',0)+'<br>Daily · '+day()+' MY · '+(daily?.date===day()?'Attempt used':'5 items')+'</small></section>'
 }
 function multi(message='',prefill=invite||''){
  root.innerHTML='<section><h2>Play with friends</h2><label>Your name<input id="hbname" maxlength="18" value="'+e(name)+'"></label>'+
@@ -374,8 +374,8 @@ function dailyResult(){
 function finale(sorted,winners){
  const solo=sorted.length===1,win=winners.includes(mine()),gap=sorted[0].total-mine().total
  const place=1+sorted.filter(p=>rank(p,mine())<0).length
- const message=solo?(mine().exact?'Ngam ngam!':'Shopping selesai!'):win?(winners.length>1?'Seri lah!':'Kau menang!'):
-  gap===0?'Same points! Tiebreak je.':gap<=300?'Aduh, tinggal '+gap+' mata je!':place===sorted.length?'Alamak, kena belanja teh tarik!':'Lagi sekali, boleh menang!'
+ const message=solo?(mine().exact?'Ngam ngam!':'Shopping done!'):win?(winners.length>1?'Seri lah!':'You win!'):
+  gap===0?'Same points lah! Lost on the tiebreak.':gap<=300?'Aduh, only '+gap+' pts behind!':place===sorted.length?'Alamak, kena belanja teh tarik!':'Try again, boleh win!'
  const crown='<svg class="hbCrown" viewBox="0 0 100 66" aria-hidden="true"><g stroke="#241536" stroke-width="4" stroke-linejoin="round" fill="#ffcf32"><path d="M17 56 7 17 32 32 50 7 68 32 93 17 83 56Z"/><rect x="15" y="47" width="70" height="13" rx="6" fill="#ff952f"/><circle cx="8" cy="17" r="5"/><circle cx="92" cy="17" r="5"/><circle cx="50" cy="8" r="6"/><path fill="#ff4d72" d="m50 22 9 10-9 10-9-10Z"/></g></svg>'
  const bits=Array.from({length:32},(_,i)=>'<i style="left:'+((i*37)%100)+'%;--fall:'+(1.3+i%7*.16)+'s;--delay:'+((i%9)*.09)+'s;background:'+['#ffda45','#ff5578','#6ffbd3','#fff'][i%4]+'"></i>').join('')
  const heads=winners.map(p=>'<div class="hbChamp"><div>'+crown+portrait(p)+'</div><strong>'+e(p.name)+'</strong></div>').join('')

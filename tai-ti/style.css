@@ -205,3 +205,10 @@ input,select{width:100%;border:2px solid var(--edge);background:var(--panel);col
 .tai-flight.face{background:#fff9e8;color:#251936;border-color:#251936}.tai-flight.face.red{color:#c33750}
 .motion-toggle{font-size:12px;min-height:31px;padding:3px 8px;box-shadow:0 2px var(--shadow)}
 .skip-motion .character *, .skip-motion .seat .avatar{animation:none!important}
+/* Final polish: visible focus, readable dark-mode controls and consistent taps. */
+.avatar-picker button{min-width:44px;min-height:44px}
+.at-table .controls button:focus-visible,.at-table .sortbar button:focus-visible{outline:3px solid #fff1a4;outline-offset:2px}
+.night .at-table .controls button:disabled{color:#c6bfd9;background:#423b58}
+.night .at-table .sortbar .sort-undo:disabled{color:#d8cfea}
+.at-table .seat-info strong{line-height:1.2}
+@media(max-width:650px){.at-table .controls button{min-height:44px}.table-footer .motion-toggle{min-height:36px}}

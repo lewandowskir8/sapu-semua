@@ -1,3 +1,6 @@
+## Unreleased · 2026122909
+- Polish player-facing game copy, Tai Ti winner/plural labels, tap targets and dark mode; refresh runtime cache keys.
+
 ## Unreleased · Phase 8
 - Harden Tai Ti concurrent readiness, duplicate moves, stale snapshots and pending actions.
 

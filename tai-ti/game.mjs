@@ -1,15 +1,15 @@
 import {acceptsAction,snapshotStatus} from './session-guards.mjs?v=1';
-import {motionEnabled,setMotion} from '../shared/card-motion.mjs?v=2026122905';
-import {animateTable,cancelTableMotion} from './card-motion.mjs?v=1';
-import {timerChoices,DEFAULT_SECONDS,createClock,secondsLeft,warnClock} from '../shared/timers.mjs?v=2026122905';
-import {ensureTurnClock,expireTurn} from './turn-clock.mjs?v=2';
-import {sound} from '../shared/audio.mjs?v=2026122905';
-import {roomChat} from '../shared/chat.mjs?v=2026122905';
-import {seatLayout,avatarIndex,avatarHTML,handColumns,fanPosition,avatarMotion} from './tabletop.mjs?v=2';
-import {AVN} from '../shared/illustrations.mjs?v=2026122905';
-import {me,store} from '../shared/platform.mjs?v=2026122905';
+import {motionEnabled,setMotion} from '../shared/card-motion.mjs?v=2026122909';
+import {animateTable,cancelTableMotion} from './card-motion.mjs?v=2';
+import {timerChoices,DEFAULT_SECONDS,createClock,secondsLeft,warnClock} from '../shared/timers.mjs?v=2026122909';
+import {ensureTurnClock,expireTurn} from './turn-clock.mjs?v=3';
+import {sound} from '../shared/audio.mjs?v=2026122909';
+import {roomChat} from '../shared/chat.mjs?v=2026122909';
+import {seatLayout,avatarIndex,avatarHTML,handColumns,fanPosition,avatarMotion} from './tabletop.mjs?v=3';
+import {AVN} from '../shared/illustrations.mjs?v=2026122909';
+import {me,store} from '../shared/platform.mjs?v=2026122909';
 import {ranks,suits,label,classify,beats,deal,ready,act,botMove,view,displayPlay,sortHand,groupHand} from './engine.mjs?v=5';
-import {relay,wait,roomCode,hostRoom} from '../shared/network.mjs?v=2026122905';
+import {relay,wait,roomCode,hostRoom} from '../shared/network.mjs?v=2026122909';
 const app=document.querySelector('#app'), params=new URLSearchParams(location.search);
 const local=params.get('local')==='1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -99,12 +99,12 @@ function show(){
  const rankText=n=>n===1?'1st':n===2?'2nd':n===3?'3rd':n+'th';
  const shown=displayPlay(s.table||[],s.triples), preview=displayPlay(chosen,s.triples);
  const matches=combo&&beats(combo,classify(s.table,s.triples));
- const check=!chosen.length?'Build a combo to check it.':!combo?(chosen.length===5?'Not a valid five-card combination.':'Not a valid combination yet.'):s.phase==='arrange'?combo.name+' · Valid':s.opening&&!chosen.includes(0)?combo.name+' · Valid, but first play must include 3♦':!matches?combo.name+' · Valid, does not beat the table':combo.name+' · Valid'+(turn?' · Ready to play':'');
+ const check=!chosen.length?'Tap cards to build a combo.':!combo?(chosen.length===5?'Not a valid five-card combination.':'Not a valid combo yet.'):s.phase==='arrange'?combo.name+' · Valid':s.opening&&!chosen.includes(0)?combo.name+' · Valid, but first play must include 3♦':!matches?combo.name+' · Valid, but too low':combo.name+' · Valid'+(turn?' · Ready to play':'');
  const canPlay=turn&&s.phase==='play'&&combo&&(!s.opening||chosen.includes(0))&&beats(combo,classify(s.table,s.triples));
  const seat=(p,position='')=>{
   const place=positions.indexOf(p.id)+1,current=s.phase==='play'&&s.turn===p.id,self=p.id===id;
   const readyNow=s.phase==='arrange'&&s.ready.includes(p.id);
-  const detail=lobby?'Joined':place?rankText(place)+' place':(p.bot?'Bot · ':'')+p.count+' cards';
+  const detail=lobby?'Joined':place?rankText(place)+' place':(p.bot?'Bot · ':'')+p.count+' card'+(p.count===1?'':'s');
   const fan=!lobby&&!self&&p.count?'<div class="back-fan" aria-hidden="true">'+Array.from({length:Math.min(p.count,5)},(_,i)=>'<i style="--i:'+i+'"></i>').join('')+'</div>':'';
   const motion=avatarMotion(s,p,previous),character=atTable&&!self?'<div class="character" aria-hidden="true">'+avatarFor(p)+'<div class="character-body"><i class="arm left"></i><i class="arm right"></i>'+fan+'</div></div>':avatarFor(p);
   return '<div class="seat '+(current?'turn ':'')+(current&&pulse?'turn-pulse ':'')+(position?'seat-'+position:'')+'" data-seat="'+position+'" data-pose="'+motion.pose+'" data-reaction="'+motion.reaction+'" '+(current?'aria-current="true"':'')+'>'+character+'<div class="seat-info"><strong title="'+esc(p.name)+'">'+esc(p.name)+(self&&p.name!=='You'?' (You)':'')+'</strong><small>'+detail+'</small></div>'+(readyNow?'<div class="ready-mark">Ready</div>':'')+'</div>';
@@ -113,17 +113,17 @@ function show(){
  const seating=atTable?seatLayout(s.players,id):[];
  const opponents=seating.filter(x=>x.position!=='self').map(x=>seat(x.player,x.position)).join('');
 
- const title=lobby?'Room lobby':s.phase==='arrange'?'Susun your cards':s.phase==='end'?names(s.winner)+' wins!':finished?'You finished '+rankText(myPlace)+' · Spectating':turn?'Turn kau!':names(s.turn)+'’s turn';
+ const title=lobby?'Room lobby':s.phase==='arrange'?'Susun your cards':s.phase==='end'?(s.winner===id?'You win!':names(s.winner)+' wins!'):finished?'You finished '+rankText(myPlace)+' · Watching':turn?'Turn kau!':names(s.turn)+'’s turn';
  const bar='<div class="gamebar row">'+(solo?'<h1>Tai Ti!</h1>':'<span class="chat-slot"></span>')+'<strong class="roomtag">'+(solo?'Solo · '+(s.players.length-1)+' bots':'Room '+esc(code))+'</strong>'+(solo?'':'<button class="secondary invite-button" data-action="copy" aria-label="Copy invite">'+(atTable?'Invite':'Copy invite')+'</button>')+'<button class="secondary" data-action="leave">Leave</button>'+(atTable?'<button class="secondary table-theme" data-action="theme" aria-label="Toggle light or dark theme">◐</button>':'')+'</div>';
  const status='<p class="error" role="status">'+esc(error||(!host&&!online?'Host connection lost. Reconnecting…':''))+'</p>';
  const history=(!lobby&&s.history.length?'<details class="play-log" '+(s.phase==='end'?'open':'')+'><summary>'+(s.phase==='end'?'Round history':'Recent plays')+'</summary><div class="history">'+s.history.map(h=>'<span>'+esc(names(h.id))+': '+(h.cards.length?displayPlay(h.cards,s.triples).cards.map(label).join(' '):'Pass')+'</span>').join('')+'</div></details>':'');
  if(atTable){
   const arranging=s.phase==='arrange',readyCount=s.ready.length;
-  const tableStatus=arranging?readyCount+' / '+s.players.length+' ready':s.table.length?classify(s.table,s.triples)?.name+' · '+names(s.leader):s.opening?'First play must include 3♦':'New trick · any valid combination';
+  const tableStatus=arranging?readyCount+' / '+s.players.length+' ready':s.table.length?classify(s.table,s.triples)?.name+' · '+names(s.leader):s.opening?'Start with 3♦':'New trick · any valid combo';
   const centre='<div class="centre-play"><div class="table-meta"><h2 title="'+esc(title)+'">'+esc(title)+'</h2>'+(arranging?'':'<span id="tai-clock" class="move-clock" aria-label="Time remaining"></span>')+'</div><div class="status" title="'+esc(tableStatus)+'">'+esc(tableStatus)+'</div>'+(arranging?'<p class="arrange-hint">Take your time. Tap Ready when set.</p>':'<div class="cards centre-cards">'+shown.cards.map(c=>cardHTML(c,false,shown.deciders.includes(c))).join('')+'</div>'+(shown.caption?'<div class="decider-label">'+esc(shown.caption)+'</div>':''))+'</div>';
   const tray='<div id="builder" class="builder"><div class="tray-top"><strong>Build your combo</strong><span>'+chosen.length+'/5</span>'+(chosen.length>1?'<button class="group-handle secondary" data-group data-action="group" aria-label="Group selected cards together">↕ Group</button>':'')+'</div><div class="cards">'+preview.cards.map(c=>cardHTML(c,true,preview.deciders.includes(c))).join('')+Array.from({length:5-chosen.length},()=>'<div class="empty-slot" aria-hidden="true">+</div>').join('')+'</div><p class="combo-check '+(combo?'valid':chosen.length===5?'invalid':'')+'" role="status">'+esc(check)+'</p></div>';
   const controls='<div class="controls"><button class="secondary" data-action="clear" '+(!chosen.length?'disabled':'')+'>Return cards</button>'+(arranging?'<button class="yellow" data-action="ready" '+(s.ready.includes(id)||pending||!online?'disabled':'')+'>'+(s.ready.includes(id)?'Ready ✓':'Ready')+'</button>':'<button class="yellow" data-action="play" '+(!canPlay||pending||!online?'disabled':'')+'>Play'+(chosen.length?' '+chosen.length:'')+'</button><button class="secondary" data-action="pass" '+(!turn||!s.table.length||pending||!online?'disabled':'')+'>Pass</button>')+'</div>';
-  const foreground='<section class="player-zone" aria-label="Your cards">'+(finished?seat(mine,'self')+'<p class="spectating">You have finished. Watch the remaining players.</p>':tray+'<div class="local-heading">'+seat(mine,'self')+'<small class="hand-hint">Drag to arrange · tap to build</small></div>'+sortButtons()+'<div class="cards hand" id="hand">'+order.filter(c=>!selected.has(c)).map(c=>cardHTML(c,true)).join('')+'</div>'+controls)+'</section>';
+  const foreground='<section class="player-zone" aria-label="Your cards">'+(finished?seat(mine,'self')+'<p class="spectating">Done! Watch the rest play.</p>':tray+'<div class="local-heading">'+seat(mine,'self')+'<small class="hand-hint">Drag to arrange · tap to build</small></div>'+sortButtons()+'<div class="cards hand" id="hand">'+order.filter(c=>!selected.has(c)).map(c=>cardHTML(c,true)).join('')+'</div>'+controls)+'</section>';
   app.innerHTML=head+bar+status+'<div class="tabletop"><section class="table-scene seats-'+s.players.length+' '+(arranging?'arranging':'')+'" aria-label="Table and opponents"><div class="floor" aria-hidden="true"></div><div class="table-surface" aria-hidden="true"></div><div class="table-props" aria-hidden="true"><i class="cup"></i><i class="cup second"></i></div>'+opponents+centre+'</section>'+foreground+'</div><div class="table-footer"><button class="secondary motion-toggle" data-action="motion" aria-pressed="'+motionEnabled()+'">Motion: '+(motionEnabled()?'On':'Off')+'</button>'+history+rules()+'</div>';
   // Keep the legacy play-table selector for browser tests and accessibility.
   if(!arranging)app.querySelector('.table-scene').classList.add('table');
@@ -132,12 +132,12 @@ function show(){
   cancelTableMotion();
   app.innerHTML=head+bar+'<div class="players">'+players+'</div><section class="panel game-panel '+(s.phase==='end'?'victory':'')+'"><h2>'+esc(title)+'</h2>'+status+
   (lobby?'<label>Three-card sets</label><p>'+(s.triples?'Triples allowed':'Singles, pairs & five-card sets only')+'</p>'+(host?'<label>Move timer<select id="room-timer">'+timerOptions(s.moveSeconds??DEFAULT_SECONDS)+'</select></label><div class="row"><button class="secondary" data-action="toggle">Change rule</button><button data-action="start" '+(s.players.filter(p=>!p.bot).length<2?'disabled':'')+'>Start game</button></div>':'<p>Move timer: '+(s.moveSeconds?s.moveSeconds+'s':'Unlimited')+'</p><p>Waiting for host to start.</p>'):'')+
-  (s.phase==='end'?'<div class="results">'+positions.map((player,i)=>'<div class="result-row"><strong>'+rankText(i+1)+'</strong><span>'+esc(names(player))+(player===id?' (You)':'')+'</span><small>'+s.players.find(p=>p.id===player)?.count+' cards left</small></div>').join('')+'</div><p>'+esc(mine?.id===s.winner?'Nice one!':'Next round boleh comeback.')+'</p>'+(host?'<button data-action="again">Play again</button>':'<p>Waiting for host to start another round.</p>'):'')+'</section>'+history+rules();
+  (s.phase==='end'?'<div class="results">'+positions.map((player,i)=>'<div class="result-row"><strong>'+rankText(i+1)+'</strong><span>'+esc(names(player))+(player===id?' (You)':'')+'</span><small>'+s.players.find(p=>p.id===player)?.count+' card'+(s.players.find(p=>p.id===player)?.count===1?'':'s')+' left</small></div>').join('')+'</div><p>'+esc(mine?.id===s.winner?'Nice one!':'Next round boleh comeback.')+'</p>'+(host?'<button data-action="again">Play again</button>':'<p>Waiting for host to start another round.</p>'):'')+'</section>'+history+rules();
  }
  if(!solo)chat?.mount(app.querySelector('.chat-slot'));
  sound.button(app.querySelector('.gamebar'));drawClock();
 }
-function rules(){return '<details class="rules"><summary>How to play / house rules</summary><p>Solo: choose 2 or 3 bots. Multiplayer: at least two humans. 3 is lowest, 2 highest. ♦ &lt; ♣ &lt; ♥ &lt; ♠. Three seats get 17 cards each; the 3♦ holder gets the extra card. Four seats get 13. Every deal starts with 3♦.</p><p>Singles, pairs, optional triples and five-card hands. Straight &lt; flush &lt; full house &lt; four of a kind + kicker &lt; straight flush. Same-size plays only. Flushes compare highest cards first. Straights run 3–7 through 10–A, then 2–6, then A–5; no other wraps.</p><p>You may re-enter after passing. When everyone else passes, the last player leads freely. First to empty their hand wins; play continues for other finishing positions. The only player left automatically places last. Card arrangement is untimed. When a timed move expires, you pass if allowed, otherwise play the lowest legal single. No money.</p></details>'}
+function rules(){return '<details class="rules"><summary>How to play / house rules</summary><p>Empty your hand first! 3–4 seats. Three seats get 17 cards each, with the 3♦ holder getting the extra; four seats get 13. The first play must include 3♦. Rank: 3 lowest, 2 highest. Suits: ♦ &lt; ♣ &lt; ♥ &lt; ♠.</p><p>Play a single, pair, optional triple or five-card combo. Match the number of cards on the table and beat it, or pass. Five-card order: straight &lt; flush &lt; full house &lt; four of a kind + kicker &lt; straight flush. Flushes compare highest cards first. Straights: 3–7 through 10–A, then 2–6, then A–5; no other wraps.</p><p>Passing doesn’t lock you out. When everyone else passes, the last active leader starts a new trick; if finished, the next active seat leads. Keep playing for all finishing places. The final player is automatically last.</p><p>Susun your hand before Ready, no timer. On timeout, pass if possible; otherwise play the lowest legal single.</p></details>'}
 function localRelay(namespace,mine,onmsg){
  const bc=new BroadcastChannel(namespace);bc.onmessage=e=>{if(e.data.to===mine)onmsg(e.data.from,e.data.packet)};
  return {ready:Promise.resolve(),send(to,packet){bc.postMessage({to,from:mine,packet})},close(){bc.close()}};

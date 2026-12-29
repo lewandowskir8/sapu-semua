@@ -205,9 +205,9 @@ function clueRows(v){
  }).reverse().join('');
 }
 const rules=`<details><summary>How to play</summary>
-<p>Everyone needs a phone. Open your secret card privately. Most players get the same word. An impostor gets a blank card or a similar word in Confusion mode. The impostor knows their role and has to blend in.</p>
-<p>Take turns giving one clue without saying your word. Speak at the table or type online. Discuss after every clue round, then tap Ready to continue. Vote privately when all clue rounds finish. A tie gives each suspect a defence and one more vote. Another tie means nobody leaves.</p>
-<p>Catch every impostor to win. Caught players watch from the sidelines. Impostors win when they match the detectives in numbers. Secret cards and clues use one word.</p></details>`;
+<p>Check your secret card. Detectives share a word. Impostors get a blank card or a similar word in Confusion mode. Blend in!</p>
+<p>Give one-word clues, then discuss with your geng. Tap Ready after each discussion. Vote privately after the clue rounds. Tied suspects defend themselves before a revote; another tie means nobody is out.</p>
+<p>Catch all impostors to win. Impostors win when they equal or outnumber detectives. Caught players spectate.</p></details>`;
 let chat;
 const allowTalk=limiter();
 let code,link,host=false,state,v,seat,rev=-1,pending,last=0,shown=false,connecting=false;

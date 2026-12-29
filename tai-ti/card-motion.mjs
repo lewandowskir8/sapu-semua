@@ -1,6 +1,6 @@
-import {motionEnabled,flightFrames,dealSchedule} from '../shared/card-motion.mjs?v=2026122905';
+import {motionEnabled,flightFrames,dealSchedule} from '../shared/card-motion.mjs?v=2026122909';
 import {label} from './engine.mjs?v=5';
-import {seatLayout} from './tabletop.mjs?v=2';
+import {seatLayout} from './tabletop.mjs?v=3';
 let layer;
 export function cancelTableMotion(){layer?.remove();layer=null}
 const point=el=>{if(!el)return null;const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
