@@ -1,4 +1,4 @@
-import {deadlineAfter} from '../shared/timers.mjs?v=2026122904';
+import {deadlineAfter} from '../shared/timers.mjs?v=2026122905';
 import {act,validate} from './engine.mjs?v=5';
 
 // Each committed engine version identifies exactly one decision window.

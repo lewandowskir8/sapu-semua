@@ -1,3 +1,6 @@
+## Unreleased · 2026122905
+- Redesign Tai Ti around an original 2.5D mamak table: relative seats, shared avatar choices, centre play, portrait fanned hands and thumb-reachable controls. Keep all rules, timers and manual arrangement.
+
 ## Unreleased · 2026122904
 - Add configurable move timers across all five games, including untimed Tai Ti card arrangement, legal timeout actions, shared countdown warnings and persisted host deadlines.
 

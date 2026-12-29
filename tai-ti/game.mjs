@@ -1,10 +1,12 @@
-import {timerChoices,DEFAULT_SECONDS,createClock,secondsLeft,warnClock} from '../shared/timers.mjs?v=2026122904';
-import {ensureTurnClock,expireTurn} from './turn-clock.mjs?v=1';
-import {sound} from '../shared/audio.mjs?v=2026122904';
-import {roomChat} from '../shared/chat.mjs?v=2026122904';
-import {me} from '../shared/platform.mjs?v=2026122904';
+import {timerChoices,DEFAULT_SECONDS,createClock,secondsLeft,warnClock} from '../shared/timers.mjs?v=2026122905';
+import {ensureTurnClock,expireTurn} from './turn-clock.mjs?v=2';
+import {sound} from '../shared/audio.mjs?v=2026122905';
+import {roomChat} from '../shared/chat.mjs?v=2026122905';
+import {seatLayout,avatarIndex,avatarHTML,handColumns,fanPosition} from './tabletop.mjs?v=1';
+import {AVN} from '../shared/illustrations.mjs?v=2026122905';
+import {me,store} from '../shared/platform.mjs?v=2026122905';
 import {ranks,suits,label,classify,beats,deal,ready,act,botMove,view,displayPlay,sortHand,groupHand} from './engine.mjs?v=5';
-import {relay,wait,roomCode,hostRoom} from '../shared/network.mjs?v=2026122904';
+import {relay,wait,roomCode,hostRoom} from '../shared/network.mjs?v=2026122905';
 const app=document.querySelector('#app'), params=new URLSearchParams(location.search);
 const local=params.get('local')==='1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -13,8 +15,8 @@ const key='tai-ti-session-v1',orderKey='tai-ti-order-v1';
 const read=k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}};
 const save=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch{}};
 let chat;
-let session=read(key),code=roomCode(params.get('room'),'tai'),name='',soloSeats=3,soloTriples=false,id='',host=false,transport=null,epoch=0,room=null,state=null,snapshot=null,selected=new Set(),order=[],error='',pending=false,connecting=false,lastHost=0,botTimer,joinTimer,drag=null,online=false;
-let soloSeconds=0,botKey='';
+let session=read(key),code=roomCode(params.get('room'),'tai'),name=me.name||'',soloSeats=3,soloTriples=false,id='',host=false,transport=null,epoch=0,room=null,state=null,snapshot=null,selected=new Set(),order=[],error='',pending=false,connecting=false,lastHost=0,botTimer,joinTimer,drag=null,online=false;
+let soloSeconds=0,botKey='',lastRenderedTurn='';
 const displayClock=createClock(),warnSound=sound.countdown();
 const timerOptions=value=>timerChoices().map(n=>'<option value="'+n+'" '+(n===value?'selected':'')+'>'+(n?n+' seconds':'Unlimited')+'</option>').join('');
 function drawClock(){
@@ -31,6 +33,22 @@ function expireCurrent(){
 let sortMode='manual',manualOrder=[],previousArrangement=null;
 const names=id=>snapshot?.players.find(p=>p.id===id)?.name||'Player';
 const cardHTML=(c,own=false,decider=false)=>'<button '+(own?'data-card="'+c+'" aria-pressed="'+selected.has(c)+'"':'disabled tabindex="-1"')+' class="card '+([0,2].includes(c%4)?'red ':'')+(own&&selected.has(c)?'selected ':'')+(decider?'decider':'')+'" aria-label="'+label(c)+'"><span class="corner">'+ranks[c>>2]+'<i>'+suits[c%4]+'</i></span><span class="pip">'+suits[c%4]+'</span><span class="corner bottom">'+ranks[c>>2]+'<i>'+suits[c%4]+'</i></span></button>';
+// Existing profile choices, shared across the hub and Sapu.
+function avatarPicker(){
+ return '<div class="avatar-picker" aria-label="Choose your avatar">'+AVN.map((n,i)=>i<4?'':'<button class="secondary" data-action="avatar-'+i+'" aria-label="'+esc(n)+'" aria-pressed="'+(me.ava===i)+'">'+avatarHTML({ava:i})+'</button>').join('')+'</div>';
+}
+function avatarFor(p){
+ return '<div class="avatar" aria-hidden="true"><span>'+esc(p.name?.[0]?.toUpperCase()||'?')+'</span>'+avatarHTML(p)+'</div>';
+}
+function layoutHand(){
+ const hand=app.querySelector('#hand');if(!hand)return;
+ const cards=[...hand.querySelectorAll('[data-card]')];
+ hand.style.setProperty('--columns',handColumns(cards.length));
+ cards.forEach((card,i)=>{
+  const {tilt,lift}=fanPosition(i,cards.length);
+  card.style.setProperty('--tilt',tilt+'deg');card.style.setProperty('--lift',lift+'px');
+ });
+}
 const invite=()=>{const url=new URL(location.href);url.search='';url.searchParams.set('room',code);if(local)url.searchParams.set('local','1');return url.href};
 function saveOrder(){save(orderKey,{round:snapshot?.round,order,sortMode,manualOrder,previousArrangement})}
 function reconcile(list,hand){const result=Array.isArray(list)?list.filter(c=>hand.includes(c)):[];for(const c of hand)if(!result.includes(c))result.push(c);return result}
@@ -63,10 +81,14 @@ function sortButtons(){
 }
 function show(){
  if(drag)return;
+ const atTable=['arrange','play'].includes(snapshot?.phase);
+ const turnKey=snapshot?.phase==='play'?snapshot.round+':'+snapshot.turn:'';
+ const pulse=!!turnKey&&turnKey!==lastRenderedTurn;lastRenderedTurn=turnKey;
+ app.classList.toggle('at-table',atTable);
  app.classList.toggle('playing',snapshot?.phase==='play');
  const head='<header><a class="brand" href="https://lewandowskir8.github.io/sapu-semua/">LEPAK LAH!</a><button class="theme secondary" data-action="theme" aria-label="Toggle light or dark theme">◐</button></header>';
  if(!snapshot){
-  app.innerHTML=head+'<div class="hero"><div class="hero-cards" aria-hidden="true"><span>3<br>♦</span><span>A<br>♠</span><span>2<br>♥</span></div><h1>TAI TI!</h1><p>Susun cards. Outplay your geng.</p></div><div class="nickname"><label for="name">Your nickname</label><input id="name" maxlength="24" value="'+esc(name)+'" autocomplete="nickname" placeholder="Your name"></div><div class="menu-grid"><section class="panel menu"><h2>Play against bots</h2><p>No internet needed. Just you and the table.</p><label>Number of opponents<select id="solo-seats"><option value="3" '+(soloSeats===3?'selected':'')+'>2 bots · 3 seats</option><option value="4" '+(soloSeats===4?'selected':'')+'>3 bots · 4 seats</option></select></label><label>House rules<select id="solo-rules"><option value="0" '+(!soloTriples?'selected':'')+'>Singles, pairs & five-card sets</option><option value="1" '+(soloTriples?'selected':'')+'>Allow triples too</option></select></label><label>Move timer<select id="solo-timer">'+timerOptions(soloSeconds)+'</select></label><button class="purple" data-action="solo" '+(connecting?'disabled':'')+'>Play solo</button></section><section class="panel menu"><h2>Play with friends</h2><p>2–4 humans. A bot fills the third seat if needed.</p><button data-action="create" '+(connecting?'disabled':'')+'>Create room</button><label for="code">Room code</label><input id="code" value="'+esc(code)+'" placeholder="ABCD" autocapitalize="characters"><button data-action="join" class="yellow" '+(connecting?'disabled':'')+'>Join room</button>'+(connecting?'<button data-action="leave" class="secondary">Cancel</button>':'')+'</section></div><p class="error" role="status">'+esc(error||(connecting?'Connecting…':''))+'</p>'+rules();sound.button(app.querySelector('header'));return;
+  app.innerHTML=head+'<div class="hero"><div class="hero-cards" aria-hidden="true"><span>3<br>♦</span><span>A<br>♠</span><span>2<br>♥</span></div><h1>TAI TI!</h1><p>Susun cards. Outplay your geng.</p></div><div class="nickname"><label for="name">Your nickname</label><input id="name" maxlength="24" value="'+esc(name)+'" autocomplete="nickname" placeholder="Your name">'+avatarPicker()+'</div><div class="menu-grid"><section class="panel menu"><h2>Play against bots</h2><p>No internet needed. Just you and the table.</p><label>Number of opponents<select id="solo-seats"><option value="3" '+(soloSeats===3?'selected':'')+'>2 bots · 3 seats</option><option value="4" '+(soloSeats===4?'selected':'')+'>3 bots · 4 seats</option></select></label><label>House rules<select id="solo-rules"><option value="0" '+(!soloTriples?'selected':'')+'>Singles, pairs & five-card sets</option><option value="1" '+(soloTriples?'selected':'')+'>Allow triples too</option></select></label><label>Move timer<select id="solo-timer">'+timerOptions(soloSeconds)+'</select></label><button class="purple" data-action="solo" '+(connecting?'disabled':'')+'>Play solo</button></section><section class="panel menu"><h2>Play with friends</h2><p>2–4 humans. A bot fills the third seat if needed.</p><button data-action="create" '+(connecting?'disabled':'')+'>Create room</button><label for="code">Room code</label><input id="code" value="'+esc(code)+'" placeholder="ABCD" autocapitalize="characters"><button data-action="join" class="yellow" '+(connecting?'disabled':'')+'>Join room</button>'+(connecting?'<button data-action="leave" class="secondary">Cancel</button>':'')+'</section></div><p class="error" role="status">'+esc(error||(connecting?'Connecting…':''))+'</p>'+rules();sound.button(app.querySelector('header'));return;
  }
  const s=snapshot, lobby=s.phase==='lobby',solo=!!s.solo,mine=s.players.find(p=>p.id===id), turn=s.turn===id, chosen=order.filter(c=>selected.has(c)),combo=classify(chosen,s.triples);
  const positions=s.finishOrder||[],myPlace=positions.indexOf(id)+1,finished=s.phase==='play'&&myPlace>0;
@@ -75,15 +97,37 @@ function show(){
  const matches=combo&&beats(combo,classify(s.table,s.triples));
  const check=!chosen.length?'Build a combo to check it.':!combo?(chosen.length===5?'Not a valid five-card combination.':'Not a valid combination yet.'):s.phase==='arrange'?combo.name+' · Valid':s.opening&&!chosen.includes(0)?combo.name+' · Valid, but first play must include 3♦':!matches?combo.name+' · Valid, does not beat the table':combo.name+' · Valid'+(turn?' · Ready to play':'');
  const canPlay=turn&&s.phase==='play'&&combo&&(!s.opening||chosen.includes(0))&&beats(combo,classify(s.table,s.triples));
- const players=s.players.map(p=>'<div class="seat '+(s.phase==='play'&&s.turn===p.id?'turn':'')+'"><div class="avatar">'+(p.bot?'♠':esc(p.name[0]?.toUpperCase()||'?'))+'</div><div class="seat-info"><strong>'+esc(p.name)+(p.id===id&&p.name!=='You'?' (You)':'')+'</strong><small>'+(lobby?'Joined':positions.includes(p.id)?rankText(positions.indexOf(p.id)+1)+' place':(p.bot?'Bot · ':'')+p.count+' cards')+'</small></div>'+(s.phase==='arrange'&&s.ready.includes(p.id)?'<div class="ready-mark">Ready</div>':'')+'</div>').join('');
+ const seat=(p,position='')=>{
+  const place=positions.indexOf(p.id)+1,current=s.phase==='play'&&s.turn===p.id,self=p.id===id;
+  const readyNow=s.phase==='arrange'&&s.ready.includes(p.id);
+  const detail=lobby?'Joined':place?rankText(place)+' place':(p.bot?'Bot · ':'')+p.count+' cards';
+  const fan=!lobby&&!self&&p.count?'<div class="back-fan" aria-hidden="true">'+Array.from({length:Math.min(p.count,5)},(_,i)=>'<i style="--i:'+i+'"></i>').join('')+'</div>':'';
+  return '<div class="seat '+(current?'turn ':'')+(current&&pulse?'turn-pulse ':'')+(position?'seat-'+position:'')+'" data-seat="'+position+'" '+(current?'aria-current="true"':'')+'>'+avatarFor(p)+'<div class="seat-info"><strong title="'+esc(p.name)+'">'+esc(p.name)+(self&&p.name!=='You'?' (You)':'')+'</strong><small>'+detail+'</small></div>'+(readyNow?'<div class="ready-mark">Ready</div>':'')+fan+'</div>';
+ };
+ const players=s.players.map(p=>seat(p)).join('');
+ const seating=atTable?seatLayout(s.players,id):[];
+ const opponents=seating.filter(x=>x.position!=='self').map(x=>seat(x.player,x.position)).join('');
+
  const title=lobby?'Room lobby':s.phase==='arrange'?'Susun your cards':s.phase==='end'?names(s.winner)+' wins!':finished?'You finished '+rankText(myPlace)+' · Spectating':turn?'Turn kau!':names(s.turn)+'’s turn';
- app.innerHTML=head+'<div class="gamebar row">'+(solo?'<h1>Tai Ti!</h1>':'<span class="chat-slot"></span>')+'<strong class="roomtag">'+(solo?'Solo · '+(s.players.length-1)+' bots':'Room '+esc(code))+'</strong>'+(solo?'':'<button class="secondary" data-action="copy">Copy invite</button>')+'<button class="secondary" data-action="leave">Leave</button></div><div class="players">'+players+'</div><section class="panel game-panel '+(s.phase==='end'?'victory':'')+'"><h2>'+esc(title)+'</h2><p class="error" role="status">'+esc(error||(!host&&!online?'Host connection lost. Reconnecting…':''))+'</p>'+
- (lobby?'<label>Three-card sets</label><p>'+(s.triples?'Triples allowed':'Singles, pairs & five-card sets only')+'</p>'+(host?'<label>Move timer<select id="room-timer">'+timerOptions(s.moveSeconds??DEFAULT_SECONDS)+'</select></label><div class="row"><button class="secondary" data-action="toggle">Change rule</button><button data-action="start" '+(s.players.filter(p=>!p.bot).length<2?'disabled':'')+'>Start game</button></div>':'<p>Move timer: '+(s.moveSeconds?s.moveSeconds+'s':'Unlimited')+'</p><p>Waiting for host to start.</p>'):'')+
- (s.phase==='arrange'?'<p>Take your time. Drag cards into any order, then tap Ready. Everyone must be ready before the first turn.</p><button data-action="ready" '+(s.ready.includes(id)||pending||!online?'disabled':'')+'>'+(s.ready.includes(id)?'Ready ✓':'Ready')+'</button>':'')+
- (s.phase==='play'?'<div class="table"><div class="table-meta">'+(finished?'<strong>'+esc(names(s.turn))+'’s turn</strong>':'')+'<div class="status">'+esc(s.table.length?names(s.leader)+' · '+classify(s.table,s.triples)?.name:s.opening?'First play must include 3♦':'New trick · any valid combination')+'</div><span id="tai-clock" class="move-clock" aria-label="Time remaining"></span></div><div class="cards">'+shown.cards.map(c=>cardHTML(c,false,shown.deciders.includes(c))).join('')+'</div>'+(shown.caption?'<div class="decider-label">'+esc(shown.caption)+'</div>':'')+'</div>':'')+
- (s.phase==='end'?'<div class="results">'+positions.map((player,i)=>'<div class="result-row"><strong>'+rankText(i+1)+'</strong><span>'+esc(names(player))+(player===id?' (You)':'')+'</span><small>'+s.players.find(p=>p.id===player)?.count+' cards left</small></div>').join('')+'</div><p>'+esc(mine?.id===s.winner?'Nice one!':'Next round boleh comeback.')+'</p>'+(host?'<button data-action="again">Play again</button>':'<p>Waiting for host to start another round.</p>'):'')+'</section>'+
- (!lobby&&s.phase!=='end'&&!finished?'<section class="panel hand-panel"><div class="row hand-heading"><strong>Build your combo</strong><small>'+chosen.length+'/5 cards</small></div><div id="builder" class="builder"><div class="cards">'+preview.cards.map(c=>cardHTML(c,true,preview.deciders.includes(c))).join('')+Array.from({length:5-chosen.length},()=>'<div class="empty-slot" aria-hidden="true">+</div>').join('')+'</div><p class="combo-check '+(combo?'valid':chosen.length===5?'invalid':'')+'" role="status">'+esc(check)+'</p><small>Tap or drag cards here · tap to return</small>'+(chosen.length>1?'<button class="group-handle secondary" data-group data-action="group" aria-label="Group selected cards together">↕ Move together</button>':'')+'</div><div class="controls"><button class="secondary" data-action="clear" '+(!chosen.length?'disabled':'')+'>Return cards</button>'+(s.phase==='play'?'<button class="yellow" data-action="play" '+(!canPlay||pending||!online?'disabled':'')+'>Play '+(chosen.length?chosen.length:'')+'</button><button class="secondary" data-action="pass" '+(!turn||!s.table.length||pending||!online?'disabled':'')+'>Pass</button>':'')+'</div><div class="row hand-heading hand-title"><strong>Your hand · '+order.length+'</strong><small>Drag to rearrange · tap to build</small></div>'+sortButtons()+'<div class="cards hand" id="hand">'+order.filter(c=>!selected.has(c)).map(c=>cardHTML(c,true)).join('')+'</div></section>':'')+
- (!lobby&&s.history.length?'<details class="play-log" '+(finished||s.phase==='end'?'open':'')+'><summary>'+(s.phase==='end'?'Round history':'Recent plays')+'</summary><div class="history">'+s.history.map(h=>'<span>'+esc(names(h.id))+': '+(h.cards.length?displayPlay(h.cards,s.triples).cards.map(label).join(' '):'Pass')+'</span>').join('')+'</div></details>':'')+rules();
+ const bar='<div class="gamebar row">'+(solo?'<h1>Tai Ti!</h1>':'<span class="chat-slot"></span>')+'<strong class="roomtag">'+(solo?'Solo · '+(s.players.length-1)+' bots':'Room '+esc(code))+'</strong>'+(solo?'':'<button class="secondary invite-button" data-action="copy" aria-label="Copy invite">'+(atTable?'Invite':'Copy invite')+'</button>')+'<button class="secondary" data-action="leave">Leave</button>'+(atTable?'<button class="secondary table-theme" data-action="theme" aria-label="Toggle light or dark theme">◐</button>':'')+'</div>';
+ const status='<p class="error" role="status">'+esc(error||(!host&&!online?'Host connection lost. Reconnecting…':''))+'</p>';
+ const history=(!lobby&&s.history.length?'<details class="play-log" '+(s.phase==='end'?'open':'')+'><summary>'+(s.phase==='end'?'Round history':'Recent plays')+'</summary><div class="history">'+s.history.map(h=>'<span>'+esc(names(h.id))+': '+(h.cards.length?displayPlay(h.cards,s.triples).cards.map(label).join(' '):'Pass')+'</span>').join('')+'</div></details>':'');
+ if(atTable){
+  const arranging=s.phase==='arrange',readyCount=s.ready.length;
+  const tableStatus=arranging?readyCount+' / '+s.players.length+' ready':s.table.length?classify(s.table,s.triples)?.name+' · '+names(s.leader):s.opening?'First play must include 3♦':'New trick · any valid combination';
+  const centre='<div class="centre-play"><div class="table-meta"><h2 title="'+esc(title)+'">'+esc(title)+'</h2>'+(arranging?'':'<span id="tai-clock" class="move-clock" aria-label="Time remaining"></span>')+'</div><div class="status" title="'+esc(tableStatus)+'">'+esc(tableStatus)+'</div>'+(arranging?'<p class="arrange-hint">Take your time. Tap Ready when set.</p>':'<div class="cards centre-cards">'+shown.cards.map(c=>cardHTML(c,false,shown.deciders.includes(c))).join('')+'</div>'+(shown.caption?'<div class="decider-label">'+esc(shown.caption)+'</div>':''))+'</div>';
+  const tray='<div id="builder" class="builder"><div class="tray-top"><strong>Build your combo</strong><span>'+chosen.length+'/5</span>'+(chosen.length>1?'<button class="group-handle secondary" data-group data-action="group" aria-label="Group selected cards together">↕ Group</button>':'')+'</div><div class="cards">'+preview.cards.map(c=>cardHTML(c,true,preview.deciders.includes(c))).join('')+Array.from({length:5-chosen.length},()=>'<div class="empty-slot" aria-hidden="true">+</div>').join('')+'</div><p class="combo-check '+(combo?'valid':chosen.length===5?'invalid':'')+'" role="status">'+esc(check)+'</p></div>';
+  const controls='<div class="controls"><button class="secondary" data-action="clear" '+(!chosen.length?'disabled':'')+'>Return cards</button>'+(arranging?'<button class="yellow" data-action="ready" '+(s.ready.includes(id)||pending||!online?'disabled':'')+'>'+(s.ready.includes(id)?'Ready ✓':'Ready')+'</button>':'<button class="yellow" data-action="play" '+(!canPlay||pending||!online?'disabled':'')+'>Play'+(chosen.length?' '+chosen.length:'')+'</button><button class="secondary" data-action="pass" '+(!turn||!s.table.length||pending||!online?'disabled':'')+'>Pass</button>')+'</div>';
+  const foreground='<section class="player-zone" aria-label="Your cards">'+(finished?seat(mine,'self')+'<p class="spectating">You have finished. Watch the remaining players.</p>':tray+'<div class="local-heading">'+seat(mine,'self')+'<small class="hand-hint">Drag to arrange · tap to build</small></div>'+sortButtons()+'<div class="cards hand" id="hand">'+order.filter(c=>!selected.has(c)).map(c=>cardHTML(c,true)).join('')+'</div>'+controls)+'</section>';
+  app.innerHTML=head+bar+status+'<div class="tabletop"><section class="table-scene seats-'+s.players.length+' '+(arranging?'arranging':'')+'" aria-label="Table and opponents"><div class="floor" aria-hidden="true"></div><div class="table-surface" aria-hidden="true"></div><div class="table-props" aria-hidden="true"><i class="cup"></i><i class="cup second"></i></div>'+opponents+centre+'</section>'+foreground+'</div><div class="table-footer">'+history+rules()+'</div>';
+  // Keep the legacy play-table selector for browser tests and accessibility.
+  if(!arranging)app.querySelector('.table-scene').classList.add('table');
+  layoutHand();
+ }else{
+  app.innerHTML=head+bar+'<div class="players">'+players+'</div><section class="panel game-panel '+(s.phase==='end'?'victory':'')+'"><h2>'+esc(title)+'</h2>'+status+
+  (lobby?'<label>Three-card sets</label><p>'+(s.triples?'Triples allowed':'Singles, pairs & five-card sets only')+'</p>'+(host?'<label>Move timer<select id="room-timer">'+timerOptions(s.moveSeconds??DEFAULT_SECONDS)+'</select></label><div class="row"><button class="secondary" data-action="toggle">Change rule</button><button data-action="start" '+(s.players.filter(p=>!p.bot).length<2?'disabled':'')+'>Start game</button></div>':'<p>Move timer: '+(s.moveSeconds?s.moveSeconds+'s':'Unlimited')+'</p><p>Waiting for host to start.</p>'):'')+
+  (s.phase==='end'?'<div class="results">'+positions.map((player,i)=>'<div class="result-row"><strong>'+rankText(i+1)+'</strong><span>'+esc(names(player))+(player===id?' (You)':'')+'</span><small>'+s.players.find(p=>p.id===player)?.count+' cards left</small></div>').join('')+'</div><p>'+esc(mine?.id===s.winner?'Nice one!':'Next round boleh comeback.')+'</p>'+(host?'<button data-action="again">Play again</button>':'<p>Waiting for host to start another round.</p>'):'')+'</section>'+history+rules();
+ }
  if(!solo)chat?.mount(app.querySelector('.chat-slot'));
  sound.button(app.querySelector('.gamebar'));drawClock();
 }
@@ -121,6 +165,7 @@ function receive(v){
    if(v.turn===id&&(prior.turn!==id||prior.phase!=='play'))sound.cue('turn');
   }
  }else if(!prior&&v.phase==='arrange'){sound.cue('shuffle');sound.cue('deal')}
+ if(drag&&(prior?.round!==v.round||v.phase==='end'||(!drag.group&&!v.hand?.includes(drag.card))))cancelDrag();
  snapshot=v;pending=false;error='';if(v.hand)syncOrder();persist();show();
 }
 function hostMessage(from,m){
@@ -130,7 +175,7 @@ function hostMessage(from,m){
   if(!player){
    if(state||room.players.length>=4){transport.send(from,{type:'error',message:'Room is full or already playing.'});return}
    if(!/^[a-f0-9]{32}$/.test(from)||typeof m.name!=='string'||!m.name.trim())return;
-   room.players.push({id:from,name:m.name.trim().slice(0,24),ava:Number.isInteger(m.ava)?m.ava:4,bot:false});chat.receive(from,m);room.version++;
+   room.players.push({id:from,name:m.name.trim().slice(0,24),ava:avatarIndex({ava:m.ava}),bot:false});chat.receive(from,m);room.version++;
   }
   publish();return;
  }
@@ -160,6 +205,7 @@ function scheduleBot(){
 async function connect(asHost,resume=false){
  if(connecting)return;error='';name=(name||'').trim();
  if(!name){error='Enter your name first.';show();return}
+ if(!resume){me.name=name;store.set('me',me)}
  code=asHost&&!resume?'':roomCode(code,'tai');
  if(!code&&(!asHost||resume)){error='Enter a 4-letter room code.';show();return}
  const attempt=++epoch;host=asHost;id=resume?session.id:uid();connecting=true;show();
@@ -188,16 +234,18 @@ function stop(clear=true){
 }
 function start(){
  if(!host||!room||(!room.solo&&room.players.filter(p=>!p.bot).length<2))return;
- if(room.players.length===2)room.players.push({id:'bot-1',name:'Bot Ah Huat',bot:true});
+ if(room.players.length===2)room.players.push({id:'bot-1',name:'Bot Ah Huat',ava:0,bot:true});
  room.moveSeconds??=room.solo?0:DEFAULT_SECONDS;room.round=uid();state=deal(room.players,room.triples);publish();
 }
 function soloStart(resume=false){
  if(connecting)return;
  host=true;online=true;id=resume?session.id:uid();code='';name=(name||'You').trim()||'You';
  if(resume){room=session.room;state=session.state;publish();return}
- room={solo:true,players:[{id,name,bot:false},...Array.from({length:soloSeats-1},(_,i)=>({id:'bot-'+(i+1),name:['Ah Huat','Kak Lim','Pak Mat'][i],bot:true}))],triples:soloTriples,moveSeconds:soloSeconds,round:uid(),version:0};
+ me.name=name;store.set('me',me);
+ room={solo:true,players:[{id,name,ava:me.ava,bot:false},...Array.from({length:soloSeats-1},(_,i)=>({id:'bot-'+(i+1),name:['Ah Huat','Kak Lim','Pak Mat'][i],ava:i,bot:true}))],triples:soloTriples,moveSeconds:soloSeconds,round:uid(),version:0};
  start();
 }
+app.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
 app.addEventListener('input',e=>{if(e.target.id==='name')name=e.target.value;if(e.target.id==='code')code=e.target.value.replace(/[a-z]/g,c=>c.toUpperCase()).trim();if(e.target.id==='solo-seats')soloSeats=Number(e.target.value);if(e.target.id==='solo-rules')soloTriples=e.target.value==='1'});
 app.addEventListener('change',e=>{
  if(e.target.id==='solo-timer')soloSeconds=+e.target.value;
@@ -206,6 +254,11 @@ app.addEventListener('change',e=>{
 setInterval(()=>{expireCurrent();drawClock()},200);
 app.addEventListener('click',async e=>{
  const b=e.target.closest('[data-action]');if(!b)return;
+ if(b.dataset.action.startsWith('avatar-')&&!snapshot&&!connecting){
+  const i=+b.dataset.action.slice(7);
+  if(i>=4&&i<AVN.length){me.ava=i;delete me.pic;store.set('me',me);show();app.querySelector('[data-action="avatar-'+i+'"]')?.focus()}
+  return;
+ }
  switch(b.dataset.action){
  case 'theme':{const dark=document.documentElement.classList.toggle('night');try{localStorage.setItem('ssTheme',dark?'dark':'light')}catch{}break;}case 'solo':soloStart();break;case 'create':connect(true);break;case 'join':connect(false);break;
  case 'copy':try{await navigator.clipboard.writeText(invite());error='Invite copied!'}catch{error=invite()}show();break;
@@ -232,7 +285,7 @@ function moveCard(from,to){
 app.addEventListener('pointerdown',e=>{
  const el=e.target.closest('[data-card],[data-group]');if(!el||e.button!==0||drag)return;
  drag={el,card:+el.dataset.card,group:el.hasAttribute('data-group'),x:e.clientX,y:e.clientY,pointer:e.pointerId,moved:false};
- el.setPointerCapture(e.pointerId);
+ app.setPointerCapture(e.pointerId);
 });
 app.addEventListener('pointermove',e=>{
  if(!drag||e.pointerId!==drag.pointer)return;
@@ -242,11 +295,15 @@ app.addEventListener('pointermove',e=>{
  const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-card]');
  if(!d.group&&target&&target!==d.el&&d.el.closest('#hand')&&target.closest('#hand')){
   const from=order.indexOf(d.card),to=order.indexOf(+target.dataset.card);
-  if(from!==to){moveCard(from,to);target.parentNode.insertBefore(d.el,from<to?target.nextSibling:target)}
+  if(from>=0&&to>=0&&from!==to){moveCard(from,to);target.parentNode.insertBefore(d.el,from<to?target.nextSibling:target);layoutHand()}
  }
 });
+function cancelDrag(){
+ const d=drag;if(!d)return null;drag=null;d.ghost?.remove();
+ if(app.hasPointerCapture(d.pointer))app.releasePointerCapture(d.pointer);return d;
+}
 function finishDrag(e,cancel=false){
- if(!drag||e.pointerId!==drag.pointer)return;const d=drag;drag=null;d.ghost?.remove();
+ if(!drag||e.pointerId!==drag.pointer)return;const d=cancelDrag();
  if(!cancel){
   const drop=document.elementFromPoint(e.clientX,e.clientY);
   if(d.group){if(!d.moved){groupSelected();return}if(drop?.closest('#hand')){groupSelected(drop.closest('[data-card]')?+drop.closest('[data-card]').dataset.card:-1);return}}
@@ -257,6 +314,7 @@ function finishDrag(e,cancel=false){
  show();
 }
 app.addEventListener('pointerup',finishDrag);app.addEventListener('pointercancel',e=>finishDrag(e,true));
+app.addEventListener('lostpointercapture',e=>finishDrag(e,true));
 app.addEventListener('keydown',e=>{
  const el=e.target.closest('[data-card]');if(!el)return;const c=+el.dataset.card;
  if(e.altKey&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const i=order.indexOf(c);moveCard(i,Math.max(0,Math.min(order.length-1,i+(e.key==='ArrowLeft'?-1:1))));show();app.querySelector('[data-card="'+c+'"]')?.focus()}

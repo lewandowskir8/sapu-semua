@@ -1,4 +1,16 @@
 const {chromium}=require('playwright');const assert=require('node:assert/strict');const {spawn}=require('node:child_process');
+async function assertTableLayout(page,positions){
+ await page.evaluate(()=>window.scrollTo(0,0));
+ const result=await page.evaluate(()=>{
+  const scene=document.querySelector('.table-scene'),hand=document.querySelector('#hand'),controls=document.querySelector('.controls');
+  const inside=el=>{const r=el.getBoundingClientRect();return r.top>=-1&&r.left>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1};
+  const seats=[...scene.querySelectorAll('.seat')];
+  return {positions:seats.map(el=>el.dataset.seat),visible:[scene,...seats,...hand.querySelectorAll('[data-card]'),controls].every(inside),width:document.documentElement.scrollWidth,viewport:innerWidth,columns:Number(hand.style.getPropertyValue('--columns'))};
+ });
+ assert.deepEqual(result.positions,positions);
+ assert(result.visible,'Table, opponents, entire hand and actions should fit the portrait viewport');
+ assert(result.width<=result.viewport);assert(result.columns<=9);
+}
 (async()=>{
  const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1'],{stdio:'ignore'});
  let browser;
@@ -15,6 +27,9 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
   await host.getByText('Change rule').click();await host.getByText('Triples allowed').waitFor();
   await host.getByText('Start game',{exact:true}).click();
   await Promise.all([host,guest].map(p=>p.getByText('Susun your cards').waitFor()));
+  for(const p of [host,guest])await assertTableLayout(p,['far-left','far-right']);
+  assert.match(await host.locator('[data-seat="far-left"] strong').textContent(),/Friend/);
+  assert.match(await guest.locator('[data-seat="far-right"] strong').textContent(),/Kir/);
   const hand=host.locator('#hand [data-card]');assert([17,18].includes(await hand.count()));
   assert.equal(await host.getByText('Bot Ah Huat').count(),1);
   const before=await hand.evaluateAll(els=>els.map(x=>x.dataset.card));
@@ -32,9 +47,21 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
   assert.deepEqual(await guest.locator('#hand [data-card]').evaluateAll(els=>els.map(x=>x.dataset.card)),guestCards);
   for(const p of [host,guest])assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   const solo=await context.newPage();solo.on('pageerror',e=>errors.push(e.message));
-  await solo.goto(url);await solo.locator('#solo-seats').selectOption('4');await solo.getByRole('button',{name:'Play solo'}).click();
+  await solo.goto(url);
+  await solo.getByRole('button',{name:'Llama',exact:true}).click();
+  assert.equal(await solo.getByRole('button',{name:'Llama',exact:true}).getAttribute('aria-pressed'),'true');
+  await solo.locator('#solo-seats').selectOption('4');await solo.getByRole('button',{name:'Play solo'}).click();
   await solo.getByText('Susun your cards').waitFor();assert.equal(await solo.locator('.seat').count(),4);
   assert.equal(await solo.locator('#hand [data-card]').count(),13);
+  assert.match(await solo.locator('[data-seat="self"] img').getAttribute('src'),/ava-6\.webp/);
+  for(const vp of [{width:360,height:640},{width:375,height:667},{width:390,height:844},{width:768,height:1024},{width:1100,height:800}]){
+   await solo.setViewportSize(vp);await assertTableLayout(solo,['left','opposite','right']);
+  }
+  await solo.setViewportSize({width:390,height:844});
+  const wasNight=await solo.evaluate(()=>document.documentElement.classList.contains('night'));
+  await solo.getByRole('button',{name:'Toggle light or dark theme'}).click();
+  assert.equal(await solo.evaluate(()=>document.documentElement.classList.contains('night')),!wasNight);
+  await solo.getByRole('button',{name:'Toggle light or dark theme'}).click();
   // The building tray moves cards without changing the private hand's order.
   const soloHand=solo.locator('#hand [data-card]'), baseOrder=await soloHand.evaluateAll(els=>els.map(el=>el.dataset.card));
   for(let i=0;i<5;i++)await soloHand.first().click();
@@ -66,6 +93,6 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
   await solo.reload();await solo.locator('.table').waitFor();
   assert.equal(await solo.locator('.seat').count(),4);
   assert.deepEqual(errors,[]);
-  console.log('PASS two-tab local relay, two humans + bot, mobile width, drag reordering, readiness, host/guest reload');
+  console.log('PASS two-tab relay, relative seats, five viewport sizes, avatar choice, night mode, drag/selection/grouping, readiness and reload');
  }finally{await browser?.close();server.kill()}
 })().catch(e=>{console.error(e);process.exitCode=1});

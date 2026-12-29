@@ -1,11 +1,11 @@
-import {timerChoices,createClock,warnClock} from '../shared/timers.mjs?v=2026122904'
-import {sound,beep,flick,riffle,coins} from '../shared/audio.mjs?v=2026122904'
-import {QUICK,cleanChat,chatTime,limiter} from '../shared/chat.mjs?v=2026122904'
-import {ACT, DUO, EVENT, LAST, LIMIT, PLACE, P_, REG, TOLL, act, activeCount, anchored, assets, bot, canRepair, cardName, cur, feeOf, full, gain, insertPlace, laid, legal, mainSet, newGame, okRule, playableWildRegs, previewBoard, pullReg, room, ruleTxt, score, stake, stars, sum, timeUp, tollCount, tollRegs, undo, viewFor, whereReg, wildLast} from './engine.mjs?v=2026122904'
-import {ART, CASH, PHOTO, artURL, paint, pic} from './artwork.mjs?v=2026122904'
-import {AVC, AVN, DEFS, ava} from '../shared/illustrations.mjs?v=2026122904'
-import {$, esc, store, INAPP, me, BUILD} from '../shared/platform.mjs?v=2026122904'
-import {relay, rid, wait, roomCode, hostRoom} from '../shared/network.mjs?v=2026122904'
+import {timerChoices,createClock,warnClock} from '../shared/timers.mjs?v=2026122905'
+import {sound,beep,flick,riffle,coins} from '../shared/audio.mjs?v=2026122905'
+import {QUICK,cleanChat,chatTime,limiter} from '../shared/chat.mjs?v=2026122905'
+import {ACT, DUO, EVENT, LAST, LIMIT, PLACE, P_, REG, TOLL, act, activeCount, anchored, assets, bot, canRepair, cardName, cur, feeOf, full, gain, insertPlace, laid, legal, mainSet, newGame, okRule, playableWildRegs, previewBoard, pullReg, room, ruleTxt, score, stake, stars, sum, timeUp, tollCount, tollRegs, undo, viewFor, whereReg, wildLast} from './engine.mjs?v=2026122905'
+import {ART, CASH, PHOTO, artURL, paint, pic} from './artwork.mjs?v=2026122905'
+import {AVC, AVN, DEFS, ava} from '../shared/illustrations.mjs?v=2026122905'
+import {$, esc, store, INAPP, me, BUILD} from '../shared/platform.mjs?v=2026122905'
+import {relay, rid, wait, roomCode, hostRoom} from '../shared/network.mjs?v=2026122905'
 
 // Sapu Semua screens, host state and event wiring. Rules live in engine.mjs.
 let V=null,seen=0,had=new Set(),sel=null,picks=new Set(),info=null,shownWin=false;
