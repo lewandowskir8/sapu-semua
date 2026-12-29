@@ -212,3 +212,8 @@ input,select{width:100%;border:2px solid var(--edge);background:var(--panel);col
 .night .at-table .sortbar .sort-undo:disabled{color:#d8cfea}
 .at-table .seat-info strong{line-height:1.2}
 @media(max-width:650px){.at-table .controls button{min-height:44px}.table-footer .motion-toggle{min-height:36px}}
+
+/* Keep semantic action colours in both themes, even when unavailable. */
+#app button[data-action="pass"],#app button[data-action="leave"]{background:#b42338!important;color:#fff!important;border-color:#791a29!important}
+#app button[data-action="play"],#app button[data-action="ready"],#app button[data-action="start"]{background:#167344!important;color:#fff!important;border-color:#0c4e2d!important}
+#app button:is([data-action="pass"],[data-action="play"],[data-action="ready"],[data-action="start"]):disabled{opacity:.48!important;cursor:not-allowed}
