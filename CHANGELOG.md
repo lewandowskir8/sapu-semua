@@ -1,3 +1,6 @@
+## Unreleased · Phase 7
+- Shared card flight helpers, Tai Ti shuffle/deal/play/trick-clear effects, and an optional skip-motion setting in both card games.
+
 ## Unreleased · Phase 6
 - Animate Tai Ti avatar rigs and card-holding poses using public state only.
 

@@ -1,8 +1,8 @@
 # Lepak Lah upgrade progress
 
-29 Dec 2026 · Phase 1 implemented on `feature/room-codes` from main `1427936`. Unpublished. Phase 2 implemented on `feature/shared-chat` based on `feature/room-codes` at `7e381fa`. Phase 3 implemented on `feature/shared-audio` based on `feature/shared-chat` at `017895d`. Phase 4 implemented on `feature/shared-timers` based on `feature/shared-audio` at `bff1df8`. Phase 5 implemented on `feature/tai-ti-tabletop` based on `feature/shared-timers` at `686744b`. Phase 6 implemented on `feature/tai-ti-avatars`; phases 7–10 approved and in progress.
+29 Dec 2026 · Phase 1 implemented on `feature/room-codes` from main `1427936`. Unpublished. Phase 2 implemented on `feature/shared-chat` based on `feature/room-codes` at `7e381fa`. Phase 3 implemented on `feature/shared-audio` based on `feature/shared-chat` at `017895d`. Phase 4 implemented on `feature/shared-timers` based on `feature/shared-audio` at `bff1df8`. Phase 5 implemented on `feature/tai-ti-tabletop` based on `feature/shared-timers` at `686744b`. Phase 6 implemented on `feature/tai-ti-avatars`; Phase 7 implemented on `feature/card-animations`; phases 8–10 approved and in progress.
 
-Read AGENTS.md and docs/LEPAK_LAH_UPGRADE_PLAN.md first. Continue from `feature/tai-ti-avatars` while main lacks these changes.
+Read AGENTS.md and docs/LEPAK_LAH_UPGRADE_PLAN.md first. Continue from `feature/card-animations` while main lacks these changes.
 
 ## Phase 1
 
@@ -47,3 +47,7 @@ Read AGENTS.md and docs/LEPAK_LAH_UPGRADE_PLAN.md first. Continue from `feature/
 ## Phase 6
 - Tai Ti uses the shared avatar art on small CSS character rigs with arms holding only card backs, active-player thinking/idle cues, receive/place/pass reactions, win/loss and spectator poses. Reactions derive only from public versioned actions/finish order, never hidden cards. Reduced-motion disables motion.
 - Changed tai-ti/{game.mjs,tabletop.mjs,style.css,index.html} and tabletop tests. Render/pose tests and syntax/diff checks passed. No browser binary for visual or physical-device verification. Custom avatar photos remain Sapu-only. No publish.
+
+## Phase 7
+- Shared card-motion.mjs calculates lightweight curved flight paths, bounded animation budgets and round-robin deal order; Sapu reuses trajectories and retains its existing shuffle/deal/art. Tai Ti overlays face-down shuffle and individual deal cards, public plays from the correct seat and cleared tricks. Cosmetic overlays never hide or lock the real hand or delay host deadlines; existing action cues accompany transitions.
+- Added persisted shared motion preference, skip control and reduced-motion support. Changed shared/card-motion.mjs, tai-ti/{card-motion.mjs,game.mjs,style.css,index.html}, sapu/game.mjs and tests. Motion, tabletop, timer, Tai Ti and Sapu engine tests passed. Browser animation timing still awaits Chromium/physical devices. No publish.

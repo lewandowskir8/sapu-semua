@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {flightFrames,fitFlight,dealSchedule} from '../shared/card-motion.mjs';
+import {publicMotion} from '../tai-ti/card-motion.mjs';
+assert.equal(fitFlight(300,40,200),160);assert.equal(fitFlight(300,300,200),0);
+const frames=flightFrames({x:10,y:10},{x:50,y:80},1,.5,true);
+assert.equal(frames.length,17);assert.match(frames[0].transform,/10\.0px,10\.0px/);assert.match(frames.at(-1).transform,/50\.0px,80\.0px/);assert.equal(frames.at(-1).opacity,0);
+const players=[{id:'a',count:18},{id:'b',count:17},{id:'c',count:17}];
+const ids=dealSchedule(players);assert.equal(ids.length,52);assert.equal(ids.filter(x=>x==='a').length,18);assert.deepEqual(ids.slice(0,3),['a','b','c']);
+const prior={round:'a',phase:'play',version:2,table:[0],history:[{id:'a',cards:[0]}]};
+assert.deepEqual(publicMotion(null,{round:'a',phase:'arrange',players,hand:[0]}),{kind:'deal',ids});
+assert.equal(publicMotion(prior,prior),null);
+assert.deepEqual(publicMotion(prior,{...prior,version:3,table:[2],history:[{id:'b',cards:[2]}],hand:[51]}),{kind:'play',id:'b',cards:[2]});
+assert.deepEqual(publicMotion(prior,{...prior,version:3,table:[],history:[{id:'b',cards:[]}]}),{kind:'clear',cards:[0]});
+console.log('PASS bounded trajectories, 52-card deal scheduling, public play and trick clear, no duplicate events');

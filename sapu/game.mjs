@@ -1,3 +1,4 @@
+import {motionEnabled,setMotion,flightFrames,fitFlight} from '../shared/card-motion.mjs?v=2026122905'
 import {timerChoices,createClock,warnClock} from '../shared/timers.mjs?v=2026122905'
 import {sound,beep,flick,riffle,coins} from '../shared/audio.mjs?v=2026122905'
 import {QUICK,cleanChat,chatTime,limiter} from '../shared/chat.mjs?v=2026122905'
@@ -25,11 +26,8 @@ const bump=(e,s=1.08)=>e&&e.isConnected&&e.animate([{transform:`scale(${s})`},{t
 // one card in flight: a curved path, a slight tilt, an optional flip, then a soft landing. kind says what it lands on.
 const animationBudget=()=>V?.deadline&&V.clock!=null?Math.max(0,endAt-V.lim-Date.now()):Infinity;
 function fly(a,b,html,at,o={}){
- const budget=animationBudget();if(!a||!b||at+100>budget)return;const d=document.createElement('div');d.className='fly';d.innerHTML=`<div class="in">${html?`<div class="fr0">${html}</div>`:''}${!html||o.flip?`<div class="bk">${BACK}</div>`:''}</div>`;$('air').append(d);
- const size=(p,k)=>k=='seat'?.34:k=='bank'?.3:Math.min(1.35,p.w/CW),s0=size(a,o.from),s1=size(b,o.to),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),lift=Math.min(110,30+len*.2),dur=Math.min(S_(Math.min(1300,800+len*.8)),budget-at),side=dx<0?-1:1,F=[],I=[],N=16;
- for(let i=0;i<=N;i++){const t=i/N,e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,h=Math.sin(Math.PI*e),x=a.x+dx*e,y=a.y+dy*e-lift*h,s=(s0+(s1-s0)*e)*(1+.1*h);
-  F.push({transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) rotate(${(side*7*h).toFixed(1)}deg) scale(${s.toFixed(3)})`,opacity:o.to&&t>.85?Math.max(0,(1-t)/.15):1});
-  const f=Math.min(1,Math.max(0,(e-.2)/.6));I.push({transform:`rotateY(${o.flip?(180-180*f).toFixed(0):0}deg)`})}
+ const budget=animationBudget();if(!motionEnabled()||!a||!b||at+100>budget)return;const d=document.createElement('div');d.className='fly';d.innerHTML=`<div class="in">${html?`<div class="fr0">${html}</div>`:''}${!html||o.flip?`<div class="bk">${BACK}</div>`:''}</div>`;$('air').append(d);
+ const size=(p,k)=>k=='seat'?.34:k=='bank'?.3:Math.min(1.35,p.w/CW),s0=size(a,o.from),s1=size(b,o.to),len=Math.hypot(b.x-a.x,b.y-a.y),dur=fitFlight(S_(Math.min(1300,800+len*.8)),at,budget),F=flightFrames(a,b,s0,s1,!!o.to),I=Array.from({length:17},(_,i)=>{const t=i/16,e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,f=Math.min(1,Math.max(0,(e-.2)/.6));return {transform:`rotateY(${o.flip?(180-180*f).toFixed(0):0}deg)`}});
  if(o.put){
  const palm=document.createElement('div');palm.className='placeHand '+o.put;
  palm.innerHTML='<svg viewBox="0 0 170 235"><g stroke="#43283c" stroke-width="2.8" stroke-linejoin="round"><path fill="#bd7454" d="M60 79Q43 74 38 59L15 26Q9 12 19 9Q25 7 31 15L52 35L45 19Q42 8 51 8Q56 8 61 17Q66 6 75 15L82 24Q90 19 96 30L111 62L120 96L152 155L95 179Z"/><path fill="#f5b883" d="M84 115L63 85Q46 74 43 60L15 26Q10 16 17 12Q23 9 30 18L53 42L46 20Q44 10 51 10Q57 10 62 21L71 39L62 19Q68 9 76 20L86 37L83 26Q92 21 97 37L108 68L110 90L117 102"/><path fill="#ffdbb8" stroke="none" d="M17 19Q22 12 27 19L32 25Q30 31 23 28Z"/><path fill="#fff4d2" d="M72 117L125 89L139 113L87 146Z"/><path fill="#464580" d="M74 139L139 102L170 162V235H128Z"/><path stroke="#9494c9" d="M86 144L144 111"/></g></svg>';
@@ -49,7 +47,7 @@ function shuffleShow(x,y,scale,home,wait=0){
 const DEAL=130;
 function moveCards(was,old,lead=0){
  const v=V,me_=v.you;prev=v;if(old&&(old.round>v.round||old.win&&!v.win||old.you!=me_))old=null;const mixed=old&&v.deck>old.deck;
- if(calm.matches||document.hidden||v.win||animationBudget()<100){if(!old||mixed)riffle();else if(!v.win&&v.log.length&&v.log[v.log.length-1].n!=(old.log[old.log.length-1]||{}).n)flick();return}
+ if(!motionEnabled()||document.hidden||v.win||animationBudget()<100){if(!old||mixed)riffle();else if(!v.win&&v.log.length&&v.log[v.log.length-1].n!=(old.log[old.log.length-1]||{}).n)flick();return}
  const now=spots(),map=s=>{const m={};if(s)for(const p of s.players){(p.id==me_?p.hand:[]).forEach(c=>m[c.id]=[c,'hand',p.id]);p.bank.forEach(c=>m[c.id]=[c,'bank',p.id]);Object.values(p.reg).flat().forEach(c=>m[c.id]=[c,'reg',p.id])}return m};
  const A=map(old),B=map(v),hc=(s,id)=>s?P_(s,id).hc:0,at=(m,id,l)=>l[1]=='reg'&&m[id]?m[id]:l[2]!=me_?m['@'+l[2]]:l[1]=='bank'?m.bank:m[id],kind=l=>l[1]=='reg'?0:l[2]!=me_?'seat':l[1]=='bank'?'bank':0;let n=0,base=lead;const t=()=>base+Math.min(n++,12)*S_(260);
  if(!old&&now.deck){ // new game: shuffle in the middle of the table, then deal round the table one card at a time
@@ -122,7 +120,7 @@ $('chatin').addEventListener('focus',level);
 for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>{if(document.documentElement.classList.contains('in'))e.preventDefault()},{passive:false}); // iPhone pinch, table only
 
 function ssFeedback(old,v){
- if(!old||RW.on||calm.matches||document.hidden||!Element.prototype.animate)return;
+ if(!old||RW.on||!motionEnabled()||document.hidden||!Element.prototype.animate)return;
  const recent=v.log.filter(l=>l.n>(old.log[old.log.length-1]?.n||0));
  const won=v.win&&!old.win, complete=v.players.some(p=>{const o=old.players.find(x=>x.id===p.id);return o&&Object.keys(p.reg).some(r=>full(p,r)&&!full(o,r))});
  const msg=recent.some(l=>l.k==='taknak')?'TAK NAK!':recent.some(l=>l.txt.startsWith('takes the completed set of '))?'🧹 SAPU SEMUA!':complete?'★ Set complete!':recent.some(l=>l.txt.startsWith('is broke'))?'Pokai dah!':'';
@@ -198,7 +196,7 @@ function attack(p,src,no){
 // a short banner and tone when the turn passes on: bright for you, small and soft for the others
 let turnAt='',turnT=0,turnW=0;
 function turnPop(before){const k=V.win?'':V.round+':'+V.turn;if(k==turnAt)return;turnAt=k;clearTimeout(turnW);document.title='Sapu Semua';if(!k){$('turn').hidden=true;return}
- const c=cur(V),me_=c.id==V.you,deal=!before&&!V.log.length&&!calm.matches&&!window.JK_FAST?S_(3400+DEAL*V.players.reduce((n,p)=>n+p.hc,0)):0;
+ const c=cur(V),me_=c.id==V.you,deal=!before&&!V.log.length&&motionEnabled()&&!window.JK_FAST?S_(3400+DEAL*V.players.reduce((n,p)=>n+p.hc,0)):0;
  turnW=setTimeout(()=>{if(turnAt!=k||!V||V.win)return;const t=$('turn');clearTimeout(turnT);t.hidden=true;void t.offsetWidth;t.className=me_?'me':'';t.innerHTML=`<span class="av">${head(c)}</span><b>${me_?'Turn Kau!':esc(c.name)+"'s turn"}</b>`;t.hidden=false;turnT=setTimeout(()=>t.hidden=true,S_(me_?1700:1100));
   if(me_){beep(587,784,1047);if(document.hidden)document.title='Your turn! - Sapu Semua';else try{navigator.vibrate&&navigator.vibrate(90)}catch{}}else beep(392)},Math.min(deal,animationBudget()))}
 const slowPop=()=>{const t=$('turn');clearTimeout(turnT);t.hidden=true;void t.offsetWidth;t.className='slow';t.innerHTML=`<b>Too slow! ${V.left} move${V.left>1?'s':''} left</b>`;t.hidden=false;turnT=setTimeout(()=>t.hidden=true,S_(1800))};
@@ -301,7 +299,7 @@ function sheet(){
  if(info){
   if(info=='rules')h=helpScreen(V.rule);
   if(info=='log')h=`<h2>History</h2><div id="log">${[...V.log].reverse().map(l=>`<p>${line(l)}</p>`).join('')}</div>${close}`;
-  if(info=='menu')h=`<h2>Menu</h2><h3>Speed</h3><div class="pace">${Object.keys(PACES).map(k=>`<button class="b2" data-pace="${k}" aria-pressed="${k==pace}">${PACES[k][0]}</button>`).join('')}</div>${NET.host?'<p class="sm">You are the host, so this also sets how fast bots play.</p>':''}<button class="teal" data-do="rules">How to play</button>${FB.all().length?`<button class="b2" data-do="fblist">Feedback (${FB.all().length})</button>`:''}<button data-do="quit">Leave game</button>${close}${VTXT}`;
+  if(info=='menu')h=`<h2>Menu</h2><button class="b2" data-motion="1">Card motion: ${motionEnabled()?'On':'Off'}</button><h3>Speed</h3><div class="pace">${Object.keys(PACES).map(k=>`<button class="b2" data-pace="${k}" aria-pressed="${k==pace}">${PACES[k][0]}</button>`).join('')}</div>${NET.host?'<p class="sm">You are the host, so this also sets how fast bots play.</p>':''}<button class="teal" data-do="rules">How to play</button>${FB.all().length?`<button class="b2" data-do="fblist">Feedback (${FB.all().length})</button>`:''}<button data-do="quit">Leave game</button>${close}${VTXT}`;
   if(info=='win'){const a=[...V.players].sort((a,b)=>(b.id==V.win)-(a.id==V.win)||score(V,b)-score(V,a));h=`<h2>${V.win==V.you?'🏆 Sapu habis! You win!':esc(a[0].name)+' wins! 🏆'}</h2>${a.map(x=>{const won=x.id==V.win,none=!won&&!Object.values(x.reg).flat().length;return`<div class="seat${won?' king':none?' lose':''}"><span class="avw">${won?CROWN:''}<span class="av">${head(x)}</span></span><b>${esc(x.name)}</b><span class="st">${badge(x)}</span></div>`}).join('')}${NET.host?'<button data-do="again">Play again</button>':''}${matchNotes(V)}${RW.can()?'<button class="link" data-do="rewind" >\u23EA Replay the finish</button>':''}${NET.host?setBox():'<p>The host can start another game.</p>'}<button class="b2" data-do="fb">Leave feedback</button><button class="b2" data-do="quit">Leave</button>`}
   if(info.opp){const o=P_(V,info.opp),own=o===p,pl=Object.values(o.reg).flat();h=`<div class="row"><span class="av">${head(o)}</span><h2 style="flex:1">${own?'Your table':esc(o.name)}</h2><span class="st">${badge(o)}</span></div>${own?'':`<div class="row">${backs(o.hc)}<span>${o.hc} card${o.hc==1?'':'s'} in hand, face down</span></div>`}${o.bank.length?`<div class="pgs">${group('',`RM${sum(o.bank)}`,'',[...o.bank].sort((a,b)=>b.v-a.v).map(c=>card(c,`data-see="${c.id}"`)).join(''))}</div>`:'<p>Bank is empty.</p>'}${pl.length?byReg(o,pl,c=>card(c,`data-see="${c.id}"`)):'<p>No places yet.</p>'}${NET.host&&!o.bot&&!own?`<button class="b2" data-do="sub">${o.off?'Give the seat back':'Let a bot play for them'}</button>`:''}${close}`}
   if(info.see){const c=V.players.flatMap(assets).find(c=>c.id==info.see);if(!c){info=null;return sheet()}const own=whereReg(p,c.id);h=`<div class="big">${card(c)}<div><h2>${cardName(c)}</h2><p>${desc(c)}</p></div></div>${own&&c.sp?(cur(V)===p&&!V.pend&&V.left>0&&canRepair(p,own,c)?`<button data-act='${JSON.stringify({t:'repair',id:c.id})}'>Use spare in ${REG[own].n} (1 move)</button>`:'<p>Spare. Tap on your turn to fill a gap for 1 move. Wildcards need a real place to count towards a set.</p>'):''}${own&&c.t=='wild'&&cur(V)===p&&!V.pend&&room(p,c).some(r=>r!=own)?`<h3>Move for free to</h3><div class="opts">${room(p,c).filter(r=>r!=own).map(r=>`<button class="teal" data-act='${JSON.stringify({t:'move',id:c.id,r})}'>${REG[r].n} (${count(p,r)})</button>`).join('')}</div>`:''}${close}`}
@@ -476,6 +474,7 @@ document.addEventListener('click',e=>{
  else if(d.pick){const w=V.pend&&V.pend.w[V.you];if(!picks.delete(d.pick)){if(w&&w.need=='discard'&&picks.size>=w.n)picks.delete([...picks][0]);picks.add(d.pick)}sheet()}
  else if(d.take)send({t:'reply',pick:d.take});
  else if(d.act){sel=info=null;sheet();send(JSON.parse(d.act))}
+ else if(d.motion){setMotion(!motionEnabled());if(!motionEnabled())$('air').getAnimations?.({subtree:true}).forEach(a=>a.cancel());sheet()}
  else if(d.pace){pace=d.pace;store.set('pace',pace);sheet()}
  else if(d.do){const k=d.do;
   if(k=='close'){sel=info=null;if(V)sheet();else $('veil').hidden=true}

@@ -5,6 +5,8 @@ import {webcrypto} from 'node:crypto';
 import * as engine from '../tai-ti/engine.mjs';
 import * as timers from '../shared/timers.mjs';
 import * as turnClock from '../tai-ti/turn-clock.mjs';
+import * as motion from '../shared/card-motion.mjs';
+import * as tableMotion from '../tai-ti/card-motion.mjs';
 import * as table from '../tai-ti/tabletop.mjs';
 import {AVN} from '../shared/illustrations.mjs';
 
@@ -37,7 +39,7 @@ for(let count=1;count<=18;count++){
 const storage=new Map(),classes=new Set();
 const fakeElement=()=>({classList:{add(){},toggle(){}},style:{setProperty(){}},querySelectorAll:()=>[],querySelector:()=>null});
 const app={...fakeElement(),innerHTML:'',classList:{toggle(n,on){if(on)classes.add(n);else classes.delete(n)}},addEventListener(){},querySelector(){return fakeElement()}};
-const ctx={...engine,...timers,...turnClock,...table,AVN,document:{querySelector:()=>app,documentElement:fakeElement()},location:{search:'',href:'https://example.test/tai-ti/'},URL,URLSearchParams,crypto:webcrypto,sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},localStorage:{getItem:()=>null},matchMedia:()=>({matches:false}),me:{name:'Kir',ava:6},store:{set(){}},sound:{button(){},cue(){},countdown:()=>()=>{}},roomCode:()=>'',setInterval(){},clearTimeout(){},console};
+const ctx={...motion,...tableMotion,...engine,...timers,...turnClock,...table,AVN,document:{querySelector:()=>app,documentElement:fakeElement()},location:{search:'',href:'https://example.test/tai-ti/'},URL,URLSearchParams,crypto:webcrypto,sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},localStorage:{getItem:()=>null},matchMedia:()=>({matches:false}),me:{name:'Kir',ava:6},store:{set(){}},sound:{button(){},cue(){},countdown:()=>()=>{}},roomCode:()=>'',setInterval(){},clearTimeout(){},console};
 const source=fs.readFileSync(new URL('../tai-ti/game.mjs',import.meta.url),'utf8').replace(/^import .*\n/gm,'');
 vm.runInNewContext(source+'\nglobalThis.render=(v,local,chosen=[])=>{snapshot=v;id=local;order=[...v.hand];selected=new Set(chosen);host=true;online=true;show();return app.innerHTML}',ctx);
 assert.match(app.innerHTML,/data-action="avatar-6"[^>]*aria-pressed="true"/);

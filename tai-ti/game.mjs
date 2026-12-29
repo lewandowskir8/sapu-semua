@@ -1,3 +1,5 @@
+import {motionEnabled,setMotion} from '../shared/card-motion.mjs?v=2026122905';
+import {animateTable,cancelTableMotion} from './card-motion.mjs?v=1';
 import {timerChoices,DEFAULT_SECONDS,createClock,secondsLeft,warnClock} from '../shared/timers.mjs?v=2026122905';
 import {ensureTurnClock,expireTurn} from './turn-clock.mjs?v=2';
 import {sound} from '../shared/audio.mjs?v=2026122905';
@@ -85,7 +87,7 @@ function show(){
  const previous=lastRenderedSnapshot;lastRenderedSnapshot=snapshot;
  const turnKey=snapshot?.phase==='play'?snapshot.round+':'+snapshot.turn:'';
  const pulse=!!turnKey&&turnKey!==lastRenderedTurn;lastRenderedTurn=turnKey;
- app.classList.toggle('at-table',atTable);
+ app.classList.toggle('at-table',atTable);app.classList.toggle('skip-motion',!motionEnabled());
  app.classList.toggle('playing',snapshot?.phase==='play');
  const head='<header><a class="brand" href="https://lewandowskir8.github.io/sapu-semua/">LEPAK LAH!</a><button class="theme secondary" data-action="theme" aria-label="Toggle light or dark theme">◐</button></header>';
  if(!snapshot){
@@ -121,11 +123,12 @@ function show(){
   const tray='<div id="builder" class="builder"><div class="tray-top"><strong>Build your combo</strong><span>'+chosen.length+'/5</span>'+(chosen.length>1?'<button class="group-handle secondary" data-group data-action="group" aria-label="Group selected cards together">↕ Group</button>':'')+'</div><div class="cards">'+preview.cards.map(c=>cardHTML(c,true,preview.deciders.includes(c))).join('')+Array.from({length:5-chosen.length},()=>'<div class="empty-slot" aria-hidden="true">+</div>').join('')+'</div><p class="combo-check '+(combo?'valid':chosen.length===5?'invalid':'')+'" role="status">'+esc(check)+'</p></div>';
   const controls='<div class="controls"><button class="secondary" data-action="clear" '+(!chosen.length?'disabled':'')+'>Return cards</button>'+(arranging?'<button class="yellow" data-action="ready" '+(s.ready.includes(id)||pending||!online?'disabled':'')+'>'+(s.ready.includes(id)?'Ready ✓':'Ready')+'</button>':'<button class="yellow" data-action="play" '+(!canPlay||pending||!online?'disabled':'')+'>Play'+(chosen.length?' '+chosen.length:'')+'</button><button class="secondary" data-action="pass" '+(!turn||!s.table.length||pending||!online?'disabled':'')+'>Pass</button>')+'</div>';
   const foreground='<section class="player-zone" aria-label="Your cards">'+(finished?seat(mine,'self')+'<p class="spectating">You have finished. Watch the remaining players.</p>':tray+'<div class="local-heading">'+seat(mine,'self')+'<small class="hand-hint">Drag to arrange · tap to build</small></div>'+sortButtons()+'<div class="cards hand" id="hand">'+order.filter(c=>!selected.has(c)).map(c=>cardHTML(c,true)).join('')+'</div>'+controls)+'</section>';
-  app.innerHTML=head+bar+status+'<div class="tabletop"><section class="table-scene seats-'+s.players.length+' '+(arranging?'arranging':'')+'" aria-label="Table and opponents"><div class="floor" aria-hidden="true"></div><div class="table-surface" aria-hidden="true"></div><div class="table-props" aria-hidden="true"><i class="cup"></i><i class="cup second"></i></div>'+opponents+centre+'</section>'+foreground+'</div><div class="table-footer">'+history+rules()+'</div>';
+  app.innerHTML=head+bar+status+'<div class="tabletop"><section class="table-scene seats-'+s.players.length+' '+(arranging?'arranging':'')+'" aria-label="Table and opponents"><div class="floor" aria-hidden="true"></div><div class="table-surface" aria-hidden="true"></div><div class="table-props" aria-hidden="true"><i class="cup"></i><i class="cup second"></i></div>'+opponents+centre+'</section>'+foreground+'</div><div class="table-footer"><button class="secondary motion-toggle" data-action="motion" aria-pressed="'+motionEnabled()+'">Motion: '+(motionEnabled()?'On':'Off')+'</button>'+history+rules()+'</div>';
   // Keep the legacy play-table selector for browser tests and accessibility.
   if(!arranging)app.querySelector('.table-scene').classList.add('table');
-  layoutHand();
+  layoutHand();animateTable(app,previous,s,id);
  }else{
+  cancelTableMotion();
   app.innerHTML=head+bar+'<div class="players">'+players+'</div><section class="panel game-panel '+(s.phase==='end'?'victory':'')+'"><h2>'+esc(title)+'</h2>'+status+
   (lobby?'<label>Three-card sets</label><p>'+(s.triples?'Triples allowed':'Singles, pairs & five-card sets only')+'</p>'+(host?'<label>Move timer<select id="room-timer">'+timerOptions(s.moveSeconds??DEFAULT_SECONDS)+'</select></label><div class="row"><button class="secondary" data-action="toggle">Change rule</button><button data-action="start" '+(s.players.filter(p=>!p.bot).length<2?'disabled':'')+'>Start game</button></div>':'<p>Move timer: '+(s.moveSeconds?s.moveSeconds+'s':'Unlimited')+'</p><p>Waiting for host to start.</p>'):'')+
   (s.phase==='end'?'<div class="results">'+positions.map((player,i)=>'<div class="result-row"><strong>'+rankText(i+1)+'</strong><span>'+esc(names(player))+(player===id?' (You)':'')+'</span><small>'+s.players.find(p=>p.id===player)?.count+' cards left</small></div>').join('')+'</div><p>'+esc(mine?.id===s.winner?'Nice one!':'Next round boleh comeback.')+'</p>'+(host?'<button data-action="again">Play again</button>':'<p>Waiting for host to start another round.</p>'):'')+'</section>'+history+rules();
@@ -231,7 +234,7 @@ async function connect(asHost,resume=false){
  }catch(e){if(attempt!==epoch)return;stop(false);error=e.message;show()}
 }
 function stop(clear=true){
- chat?.destroy();chat=null;
+ chat?.destroy();chat=null;cancelTableMotion();
  epoch++;botKey='';displayClock.reset();clearTimeout(botTimer);clearTimeout(joinTimer);transport?.close();transport=null;connecting=false;pending=false;online=false;snapshot=null;room=null;state=null;selected.clear();order=[];sortMode='manual';manualOrder=[];previousArrangement=null;if(clear){save(key,null);save(orderKey,null)}show();
 }
 function start(){
@@ -262,6 +265,7 @@ app.addEventListener('click',async e=>{
   return;
  }
  switch(b.dataset.action){
+ case 'motion':setMotion(!motionEnabled());cancelTableMotion();show();break;
  case 'theme':{const dark=document.documentElement.classList.toggle('night');try{localStorage.setItem('ssTheme',dark?'dark':'light')}catch{}break;}case 'solo':soloStart();break;case 'create':connect(true);break;case 'join':connect(false);break;
  case 'copy':try{await navigator.clipboard.writeText(invite());error='Invite copied!'}catch{error=invite()}show();break;
  case 'leave':if(snapshot&&!confirm('Leave this room?'))return;if(!host)await transport?.send('host',{type:'leave'});stop();break;
