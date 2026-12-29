@@ -1,3 +1,6 @@
+## Unreleased · 2026122903
+- Share Sapu’s original synthesized sound effects across all games. Add persisted global mute and volume, action and result cues, and countdown warnings.
+
 ## Unreleased · 2026122902
 - Share room chat across Tai Ti, Betul Ke, Harga Berapa and Siapa Sus. Keep case discussion and spectator restrictions. Add timestamps and shared reactions to Sapu.
 

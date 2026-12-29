@@ -1,3 +1,4 @@
+import {sound} from './audio.mjs?v=2026122903'
 // Only the host orders messages and looks up names. Never serialize player objects.
 export const QUICK=['Aiyo!','GG weh','Sabar lah','Nasib je tu','😂','😭','😡','👏','GG','Awal lah!'];
 export const cleanChat=x=>typeof x==='string'?x.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]+/g,' ').trim().slice(0,140):'';
@@ -153,7 +154,10 @@ function chatPanel(){
   const stamp=rows.at(-1)?.i||'';
   if(stamp===last&&!initial)return;
   const start=rows.findIndex(m=>m.i===last)+1;
-  if(!initial&&!box.open)unread+=rows.slice(start).filter(m=>!m.mine).length;
+  if(!initial&&rows.slice(start).some(m=>!m.mine)){
+   sound.cue('chat');
+   if(!box.open)unread+=rows.slice(start).filter(m=>!m.mine).length;
+  }
   initial=false;last=stamp;label();
   const follow=log.scrollHeight-log.clientHeight-log.scrollTop<60||rows.at(-1)?.mine;
   log.replaceChildren();

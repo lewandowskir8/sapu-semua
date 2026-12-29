@@ -1,35 +1,17 @@
-import {QUICK,cleanChat,chatTime,limiter} from '../shared/chat.mjs?v=2026122902'
-import {ACT, DUO, EVENT, LAST, LIMIT, PLACE, P_, REG, TOLL, act, activeCount, anchored, assets, bot, canRepair, cardName, cur, feeOf, full, gain, insertPlace, laid, legal, mainSet, newGame, okRule, playableWildRegs, previewBoard, pullReg, room, ruleTxt, score, stake, stars, sum, timeUp, tollCount, tollRegs, undo, viewFor, whereReg, wildLast} from './engine.mjs?v=2026122902'
-import {ART, CASH, PHOTO, artURL, paint, pic} from './artwork.mjs?v=2026122902'
-import {AVC, AVN, DEFS, ava} from '../shared/illustrations.mjs?v=2026122902'
-import {$, esc, store, INAPP, me, BUILD} from '../shared/platform.mjs?v=2026122902'
-import {relay, rid, wait, roomCode, hostRoom} from '../shared/network.mjs?v=2026122902'
+import {sound,beep,flick,riffle,buzz,coins} from '../shared/audio.mjs?v=2026122903'
+import {QUICK,cleanChat,chatTime,limiter} from '../shared/chat.mjs?v=2026122903'
+import {ACT, DUO, EVENT, LAST, LIMIT, PLACE, P_, REG, TOLL, act, activeCount, anchored, assets, bot, canRepair, cardName, cur, feeOf, full, gain, insertPlace, laid, legal, mainSet, newGame, okRule, playableWildRegs, previewBoard, pullReg, room, ruleTxt, score, stake, stars, sum, timeUp, tollCount, tollRegs, undo, viewFor, whereReg, wildLast} from './engine.mjs?v=2026122903'
+import {ART, CASH, PHOTO, artURL, paint, pic} from './artwork.mjs?v=2026122903'
+import {AVC, AVN, DEFS, ava} from '../shared/illustrations.mjs?v=2026122903'
+import {$, esc, store, INAPP, me, BUILD} from '../shared/platform.mjs?v=2026122903'
+import {relay, rid, wait, roomCode, hostRoom} from '../shared/network.mjs?v=2026122903'
 
 // Sapu Semua screens, host state and event wiring. Rules live in engine.mjs.
-let V=null,seen=0,had=new Set(),sel=null,picks=new Set(),info=null,mute=!!store.get('mute'),shownWin=false;
+let V=null,seen=0,had=new Set(),sel=null,picks=new Set(),info=null,shownWin=false;
 $('home').insertAdjacentHTML('beforebegin',DEFS);
 document.addEventListener('error',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){PHOTO.delete(k);e.target.outerHTML=paint({k})}},true);
 const keep=[];setTimeout(()=>[...PHOTO,...AVN.map((_,i)=>'ava-'+i).slice(4)].forEach(k=>{const i=new Image();i.src=artURL(k);keep.push(i)}),400); // load ahead so cards never pop in
-// --- sound: tiny synth notes, off with the speaker button
-// Phones pause a page's sound after a call, a locked screen or an app switch. Every tap checks it, and rebuilds it if it will not restart.
-let ac,nb,stuck=false;const fresh_ac=()=>{ac=new(window.AudioContext||window.webkitAudioContext)();nb=null;stuck=false};
-const wake=()=>{if(mute)return;try{
- if(!ac||ac.state=='closed')fresh_ac();else if(stuck&&ac.state!='running'){const old=ac;fresh_ac();old.close().catch(()=>{})}
- if(ac.state=='running'){stuck=false;return}const a=ac,b=a.createBufferSource();b.buffer=a.createBuffer(1,1,22050);b.connect(a.destination);b.start();a.resume().catch(()=>{});setTimeout(()=>{if(a===ac&&!document.hidden)stuck=a.state!='running'},600)}catch{}};
-for(const n of['pointerup','touchend','click','keydown'])addEventListener(n,wake,{capture:true,passive:true});
-for(const n of['pageshow','focus'])addEventListener(n,()=>ac&&wake());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac)wake()});
-const play=f=>{if(mute||document.hidden)return;try{if(!ac)fresh_ac();if(ac.state=='running')return f();const a=ac,t=Date.now();a.resume().then(()=>{if(a===ac&&a.state=='running'&&Date.now()-t<500)f()}).catch(()=>{})}catch{}};
-const beep=(...ns)=>play(()=>ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)}));
-
-// card sounds are made from short bursts of filtered noise: a flick, a riffle shuffle, and coins
-const hush=(at,dur,freq,vol)=>{const b=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+at;if(!nb){nb=ac.createBuffer(1,ac.sampleRate/2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
- b.buffer=nb;f.type='bandpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(freq*.45,t+dur);f.Q.value=.9;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*.18);g.gain.exponentialRampToValueAtTime(.0001,t+dur);b.connect(f).connect(g).connect(ac.destination);b.start(t,Math.random()*.2,dur+.02)};
-const flick=(at=0)=>play(()=>{hush(at,.11,3200,.5);hush(at+.07,.035,1500,.35)});
-const riffle=(at=0,k=1)=>play(()=>{for(let i=0;i<22;i++)hush(at+i*.027*k,.03,2200+Math.random()*1800,.12+.2*Math.sin(i/22*3.1));hush(at+.74*k,.16,1800,.4)});
-// time is running out: a short buzz each second from 5, getting sharper, and one long buzzer at zero
-const buzz=n=>play(()=>{const end=n<1,len=end?.75:.17,t=ac.currentTime,g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=end?900:1500;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(end?.2:.1+(5-n)*.015,t+.012);g.gain.setValueAtTime(end?.2:.1+(5-n)*.015,t+len-.05);g.gain.linearRampToValueAtTime(.0001,t+len);
- (end?[110,116]:[196+(5-n)*18,200+(5-n)*18]).forEach(h=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=h;o.connect(f);o.start(t);o.stop(t+len+.02)});f.connect(g).connect(ac.destination)});let buzzed=9;
-const coins=()=>play(()=>{[2400,3100,2750].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+.15+i*.07;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.0005,t+.16);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.18)})});
+let buzzed=9;
 
 // --- moving cards: compare the table before and after each move, then fly cards between the two spots
 // one pace for everything that moves. Each player sets it for their own screen; the host's choice also sets how fast bots play
@@ -151,7 +133,7 @@ function mamakSeat(o){
 }
 function render(){
  if(!V)return;if(RW.on&&V!==RW.v){if(V.win){RW.full=V;V=RW.v}else RW.stop(false)}show('game');if(V.clock!=null&&V.at!==1){endAt=Date.now()+V.clock;V={...V,at:1}}const was=spots(),before=prev,p=my(),c=cur(V),mine=c===p,w=V.pend&&V.pend.w[V.you],ev=EVENT[V.event];
- $('top').innerHTML=`<div>${V.rule.ev?`<b>${ev[0]}</b><p>Round ${V.round} of ${LAST}. ${ev[1]}</p>`:`<b>Round ${V.round}</b><p>of ${LAST}</p>`}</div><button class="b2 spk" data-do="mute" aria-label="${mute?'Sound is off. Turn on':'Sound is on. Turn off'}">${SPK(mute)}</button>${NET.code?`<button class="b2" data-do="chat">${chatLbl()}</button>`:''}<button class="b2" data-do="menu">Menu</button>`;CHAT.paint();
+ $('top').innerHTML=`<div>${V.rule.ev?`<b>${ev[0]}</b><p>Round ${V.round} of ${LAST}. ${ev[1]}</p>`:`<b>Round ${V.round}</b><p>of ${LAST}</p>`}</div><button class="b2 spk" data-do="mute" data-audio-state aria-label="Sound settings">${SPK(false)}</button>${NET.code?`<button class="b2" data-do="chat">${chatLbl()}</button>`:''}<button class="b2" data-do="menu">Menu</button>`;CHAT.paint();
 $('game').classList.toggle('mine',mine);try{ssFeedback(before,V)}catch(err){console.warn(err)}
 const last=V.log[V.log.length-1];
  $('opps').innerHTML=V.players.filter(o=>o!==p).map(o=>`<button class="opp ${o===c?'on':''}" data-opp="${o.id}"><div><span class="av">${head(o)}</span><b>${esc(o.name)}</b><small><span>${o.off?'away</span> <span>':''}${o.hc} card${o.hc==1?'':'s'}</span> <span>RM${sum(o.bank)}</span></small><span class="st">${badge(o)}</span></div>${mamakSeat(o)}</button>`).join('');
@@ -169,7 +151,7 @@ const last=V.log[V.log.length-1];
  if(before!==V)try{moveCards(was,before,lead)}catch(e){prev=V;console.error(e)} // an animation must never stop the game
  if(w){if(!sel||sel.k!='w'||sel.n!=w.need){sel={k:'w',n:w.need};picks=new Set();info=null}}
  else if(sel&&(sel.k=='w'||sel.id&&!p.hand.some(c=>c.id==sel.id)))sel=null;
- if(V.win&&!shownWin){shownWin=true;info='win';sel=null;beep(523,659,784,1047)}
+ if(V.win&&!shownWin){shownWin=true;info='win';sel=null;sound.cue(V.win===V.you?'win':'lose')}
  sheet();turnPop(before);if(before&&V.left>0&&!V.pend&&mine&&fresh.some(l=>l.p==V.you&&/loses a move$/.test(l.txt)))slowPop();if(!$('veil').hidden){said=[];$('toast').hidden=true}
 }
 // both tables as they would be after a trade
@@ -496,7 +478,7 @@ document.addEventListener('click',e=>{
   if(k=='close'){sel=info=null;if(V)sheet();else $('veil').hidden=true}
   if(k=='rules'){lessonIndex=0;lessonFull=false;$('sheet').scrollTop=0}if(['menu','log','rules'].includes(k)){info=k;sheet()}
   if(k=='rewind')RW.start();
-  if(k=='mute'){mute=!mute;store.set('mute',mute);if(!mute){wake();beep(660,880)}render()}if(k=='chat')CHAT.toggle(!CHAT.open);if(k=='fb')FB.ask();if(k=='fblist')FB.show()
+  if(k=='mute')sound.open();if(k=='chat')CHAT.toggle(!CHAT.open);if(k=='fb')FB.ask();if(k=='fblist')FB.show()
   if(k=='end')send({t:'end'});if(k=='ok')send({t:'reply',ok:1});if(k=='nope')send({t:'reply',nope:1});
   if(k=='pay'&&V.pend?.w[V.you]?.need=='pay'){
    const {win,key}=paymentPreview(my(),P_(V,V.pend.src));
@@ -508,7 +490,7 @@ document.addEventListener('click',e=>{
   if(k=='sub'){NET.sub(info.opp);info=null;sheet()}
  }
 });
-document.addEventListener('keydown',e=>{if(e.key=='Escape'&&(!sel||sel.k!='w')&&info!='win'){sel=info=null;if(V)sheet();else $('veil').hidden=true}});
+document.addEventListener('keydown',e=>{if(!document.querySelector('dialog.ll-audio[open]')&&e.key=='Escape'&&(!sel||sel.k!='w')&&info!='win'){sel=info=null;if(V)sheet();else $('veil').hidden=true}});
 
 const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
 // Only bump VER for incompatible multiplayer changes.
@@ -674,6 +656,7 @@ $('chatx').onclick=()=>CHAT.toggle(false);$('say').onclick=()=>CHAT.toggle(true)
 function lobbyView(L,host){
  show('lobby');CHAT.paint();const link=location.protocol.startsWith('http')?location.origin+location.pathname+'#'+L.code:'';
  $('lobby').innerHTML=`<div><h2>${host?'Your room is open':'You are in'}</h2><div class="code" aria-label="Room code ${esc(L.code.split('').join(' '))}">${[...L.code].map(c=>'<span>'+esc(c)+'</span>').join('')}</div>${host&&link?'<button class="b2" id="copy">Copy invite link</button>':''}${L.seats.map(s=>`<div class="seat"><span class="av">${head(s)}</span><b>${esc(s.name)}</b>${host&&s.id!='p0'?`<button class="b2" data-kick="${esc(s.id)}">Remove</button>`:''}</div>`).join('')}${host?setBox():`<p>First to ${ruleTxt(okRule(L.rule))} wins. Timer: ${timeTxt(L.limit|0).toLowerCase()}. Round events: ${okRule(L.rule).ev?'on':'off'}.</p>`}${host?`<div class="row"><button class="teal" id="addbot" ${L.seats.length>4?'disabled':''}>Add a bot</button><button id="start" style="flex:1" ${L.seats.length<2?'disabled':''}>${L.seats.length<2?'Member tengah parking…':'Start the trip'}</button></div><p>Keep this page open.</p>`:'<p>Waiting for the host to start.</p>'}<button class="link" data-do="quit">Leave room</button>${VTXT}</div>`;
+ sound.button($('lobby').firstElementChild);
  if(!host)return;
  if($('copy'))$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copy').textContent='Link copied'}catch{$('copy').textContent=link}};
  $('addbot').onclick=()=>{addBot();NET.lobby()};$('start').onclick=()=>NET.start();

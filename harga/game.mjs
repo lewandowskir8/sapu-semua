@@ -1,5 +1,5 @@
 import {parse,day,grade,rank,life,bot,select,accept,view} from './core.mjs?v=2026122606'
-const {roomChat,relay,wait,roomCode,hostRoom,build,roomBuild=build,esc:e,ava,me}=window.hargaHub
+const {sound,roomChat,relay,wait,roomCode,hostRoom,build,roomBuild=build,esc:e,ava,me}=window.hargaHub
 // The shell refactor does not change Harga’s wire format or saved-state schema.
 const catalogueResponse=await fetch('harga/products.json?v='+build)
 if(!catalogueResponse.ok)throw new Error('Price catalogue unavailable')
@@ -327,6 +327,11 @@ function draw(){
  const k=s.match+s.phase+s.num
  if(k===lastKey&&s.phase==='lobby')return people()
  if(k!==lastKey){
+ if(lastKey){
+  if(s.phase==='play')sound.cue('turn');
+  if(s.phase==='reveal'){const r=s.rows.find(x=>x.id===id);sound.cue(r&&accuracy(r)>=80?'correct':'incorrect')}
+  if(s.phase==='end'){const sorted=[...s.players].sort(rank);sound.cue(sorted.length===1?'complete':!rank(mine(),sorted[0])?'win':'lose')}
+ }
  releasePhoto()
  raw='';pending=null;lastKey=k;window.scrollTo(0,0)
  if(s.phase==='play'||s.phase==='reveal'){
@@ -466,11 +471,13 @@ root.onclick=async event=>{
  }
 }
 window.addEventListener('keydown',ev=>{
- if(!$('amount')||ev.metaKey||ev.ctrlKey||ev.altKey)return
+ if(document.querySelector('dialog[open]')||!$('amount')||ev.metaKey||ev.ctrlKey||ev.altKey)return
  if(/^(\d|\.|Backspace|Enter)$/.test(ev.key)){ev.preventDefault();if(!ev.repeat)keypad(ev.key)}
 })
+const warnSound=sound.countdown();
 function tickClock(){
  if(!$('clock'))return
+ warnSound(s.match+':'+s.num,Math.max(0,Math.ceil((s.until-now())/1000)),s.phase==='play'&&!!s.until&&mine()?.guess==null&&!pending)
  $('clock').textContent=s.phase!=='play'?'Receipt':s.until?Math.max(0,Math.ceil((s.until-now())/1000))+'s':'∞'
 }
 setInterval(()=>{

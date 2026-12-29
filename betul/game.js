@@ -1,5 +1,5 @@
 /* Betul Ke? Phase 1 — isolated from the Sapu / Siapa Sus engines. */
-(async ({roomChat,relay,wait,roomCode,hostRoom,esc,ava,profile,build})=>{
+(async ({sound,roomChat,relay,wait,roomCode,hostRoom,esc,ava,profile,build})=>{
 const $=id=>document.getElementById(id),desk=$('desk'),notice=s=>$('notice').textContent=s;
 const E=window.BetulEngine,me=profile.me;
 let bank=window.BetulQuestions;
@@ -58,10 +58,12 @@ function lobby(){
  viewKey='lobby';
 }
 const now=()=>Date.now()+clockOffset;
+const warnSound=sound.countdown();
 function clock(){
  if(!v||!$('bqClock'))return;
  const preparing=v.phase===P.QUESTION&&now()<v.started;
  const left=Math.max(0,Math.ceil(((preparing?v.started:v.deadline)-now())/1000));
+ warnSound(v.match+':'+v.round,left,v.phase===P.QUESTION&&!preparing&&v.mine===null&&!pending);
  $('bqClock').textContent=preparing?'Get ready · '+left:left+'s';
  if($('bqProgress'))$('bqProgress').style.width=(preparing?100:Math.min(100,100*Math.max(0,v.deadline-now())/(v.phase===P.ANSWER_REVEAL?6500:v.settings.seconds*1000)))+'%';
  if(v.phase===P.QUESTION)desk.querySelectorAll('[data-answer]').forEach(b=>b.disabled=preparing||now()>=v.deadline||v.mine!==null||!!pending);
@@ -89,7 +91,13 @@ function end(){
  desk.innerHTML='<div class="bq-win bq-result-'+result.kind+' '+(celebrate?'bq-pop':'')+'">'+(celebrate?'<div class="bq-confetti" aria-hidden="true">'+Array.from({length:24},(_,i)=>'<i style="--x:'+(i*43%100)+'%;--delay:'+(i%8*.09)+'s;--h:'+(i*71%360)+'"></i>').join('')+'</div>':'')+'<h1 style="white-space:pre-line">'+esc(result.headline)+'</h1><p class="tag">'+esc(result.subtitle)+'</p></div>'+panel('<h2>Final leaderboard</h2>'+board(v.players,true)+best()+(v.review?.length?'<details><summary>Review '+v.review.length+' missed question(s)</summary>'+v.review.map(h=>'<div class="bq-review"><b>'+esc(h.q.text)+'</b><p>Correct: '+esc(h.q.options.find(o=>o.id===h.q.correctId).text)+'</p><p>'+esc(h.q.explanation)+'</p>'+source(h.q)+'</div>').join('')+'</details>':'')+(host?button('replay','Play Again','wide red')+button('settings','Change Settings','wide yellow'):'<p>Waiting for host to replay.</p>')+button('share','Share Results','wide')+button('exit','Back to Lepak Lah','wide'));
  viewKey=P.GAME_OVER+v.match;
 }
-function render(data){v=data;
+function render(data){
+ const old=v;v=data;
+ if(old&&(old.phase!==v.phase||old.match!==v.match||old.round!==v.round)){
+  if(v.phase===P.QUESTION)sound.cue('turn');
+  if(v.phase===P.ANSWER_REVEAL)sound.cue(v.rows.find(r=>r.id===seat)?.correct?'correct':'incorrect');
+  if(v.phase===P.GAME_OVER){const kind=E.endResult(v,room).kind;sound.cue(kind==='winner'?'win':kind==='solo'||kind==='draw'?'complete':'lose')}
+ }
  if(!solo)chat?.mount(document.querySelector('#lepak nav'));
  if(v.phase===P.LOBBY)lobby();else if(v.phase===P.GAME_OVER)end();else question()}
 function save(){if(room)put(key(room),host?{host:true,seat,g,at:Date.now()}:{host:false,seat,at:Date.now()})}

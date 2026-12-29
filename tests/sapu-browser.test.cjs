@@ -43,6 +43,17 @@ const server=http.createServer((req,res)=>{
   await host.goto(url);
   await host.locator('#lepak').waitFor({state:'visible'});
   assert(!requests.some(u=>u.includes('/sapu/engine.mjs')),'Hub should not load card engine');
+  await host.locator('#lepak nav .ll-audio-button').click();
+  const audio=host.locator('dialog.ll-audio');
+  await audio.locator('input[type=checkbox]').check();
+  await audio.locator('input[type=range]').fill('35');
+  assert.deepEqual(await host.evaluate(()=>JSON.parse(localStorage.getItem('ll-audio-v1'))),{muted:true,volume:.35});
+  await audio.getByText('Close',{exact:true}).click();
+  await host.reload();
+  await host.locator('#lepak nav .ll-audio-button').click();
+  assert(await audio.locator('input[type=checkbox]').isChecked());
+  assert.equal(await audio.locator('input[type=range]').inputValue(),'35');
+  await audio.getByText('Close',{exact:true}).click();
   await host.locator('#llMode').click();
   assert(await host.evaluate(()=>document.documentElement.classList.contains('night')));
   await host.locator('#llMode').click();

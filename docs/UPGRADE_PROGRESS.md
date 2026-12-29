@@ -1,8 +1,8 @@
 # Lepak Lah upgrade progress
 
-29 Dec 2026 · Phase 1 implemented on `feature/room-codes` from main `1427936`. Unpublished. Phase 2 implemented on `feature/shared-chat` based on `feature/room-codes` at `7e381fa`. Phases 3–10 pending approval.
+29 Dec 2026 · Phase 1 implemented on `feature/room-codes` from main `1427936`. Unpublished. Phase 2 implemented on `feature/shared-chat` based on `feature/room-codes` at `7e381fa`. Phase 3 implemented on `feature/shared-audio` based on `feature/shared-chat` at `017895d`. Phases 4–10 pending approval.
 
-Read AGENTS.md and docs/LEPAK_LAH_UPGRADE_PLAN.md first. Continue from `feature/shared-chat` while main lacks these changes.
+Read AGENTS.md and docs/LEPAK_LAH_UPGRADE_PLAN.md first. Continue from `feature/shared-audio` while main lacks these changes.
 
 ## Phase 1
 
@@ -19,4 +19,11 @@ Read AGENTS.md and docs/LEPAK_LAH_UPGRADE_PLAN.md first. Continue from `feature/
 - Updated GAME_RULES.md, CHANGELOG.md, cache keys in shared/platform.mjs and sapu/{artwork,engine}.mjs, tests/harga-join.test.mjs, tests/chat.test.mjs, tests/chat-browser.cjs and four game browser suites.
 - Passed syntax, build --check, diff check, chat and relay simulations, Harga join lifecycle and 10,000 matches, Betul engine, Sapu 100 matches and Tai Ti 300. Simulated DOM smoke check passed. Chat tests cover duplicate, reordered and dropped messages, refresh, membership, isolation and spam.
 - Pending verification in full checkout. Four Playwright suites could not launch due to missing Chromium. Harga audit lacked binary photo packs. Public relays, physical keyboards, viewport and scroll behaviour unverified. All players need the updated build for shared chat. Browser session history cannot recover a lost host tab.
-- Next, run the updated two-tab suites with Chromium and test mobile keyboards on iOS and Android. Keep both branches unpublished. Only begin Phase 3 or publish with explicit approval.
+- Next, run the updated two-tab suites with Chromium and test mobile keyboards on iOS and Android. Keep both branches unpublished. Await approval before publishing.
+
+## Phase 3
+
+- Added shared/audio.mjs and shared/audio.css. Reused Sapu's original Web Audio oscillator and filtered-noise sound effects with a single master gain. Short original effects for UI, card selection, shuffle/deal/place/pass, turn, chat, countdown, answers and results. No audio asset downloads or libraries. Default volume 55%, migration of Sapu mute, persistent global preference, cross-tab storage sync and trusted-gesture activation with suspended-context recovery.
+- Integrated controls and cues into index.html, shared/hub.mjs, shared/chat.mjs, sapu/game.mjs, tai-ti/{game.mjs,index.html}, betul/game.js, harga/game.mjs, sus-v7-analytics.js. Countdown cues use existing timers only. Tai Ti's new timer is Phase 4. Added cache key 2026122903 and CHANGELOG entry. No engine or network protocol changes.
+- Tests: tests/audio.test.mjs exercises mock Web Audio activation, gain, mute, storage, noise reuse, throttling and duplicate countdown prevention. Passed JS syntax, build --check, diff check, audio, chat, relay, Harga join, Betul engine, Sapu 100 matches, Tai Ti 300 matches and Harga 10,000 matches. Added browser test for sound settings and persistence. Four Playwright browser suites could not launch due to missing Chromium executable.
+- Remaining verification: real audio playback, mobile Safari/Android audio resume, volume comfort, mobile layout and browser regressions with full assets. No publishing performed. Phase 4 requires approval.

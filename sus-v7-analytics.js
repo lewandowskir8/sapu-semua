@@ -1,5 +1,5 @@
 // Siapa Sus? Host owns the case. Each player receives only their own clue card.
-(({roomChat,limiter,relay,wait,roomCode,hostRoom,esc,shuffle,ava,profile,logo})=>{
+(({sound,roomChat,limiter,relay,wait,roomCode,hostRoom,esc,shuffle,ava,profile,logo})=>{
 const packs={
 'Malaysian food & drinks':'Rendang/Kurma,Satay/Lokching,Laksa/Laksam,Cendol/ABC,Murtabak/Thosai,Karipap/Samosa,Durian/Cempedak,Bandung/Sirap,Kopi/Teh,Bubur/Sup,Rojak/Pasembur,Ketupat/Lemang,Kuih/Biskut,Sambal/Budu,Belacan/Cencaluk,Putu/Lopes,Serunding/Sambal,Tempe/Tauhu,Papadom/Keropok,Paratha/Chapati',
 'Malaysian places':'Penang/Langkawi,Genting/Cameron,Melaka/Ipoh,Kuching/Miri,Perlis/Kedah,Redang/Tioman,Sabah/Sarawak,Putrajaya/Cyberjaya,Kuantan/Temerloh,Perak/Selangor,Seremban/Segamat,Bintulu/Sibu,Taiping/Kampar,Semporna/Sandakan,Klang/Rawang,Kluang/Pontian,Segamat/Muar,Sitiawan/Lumut,Kajang/Bangi,Besut/Setiu',
@@ -263,7 +263,12 @@ function render(next){
  if(next.phase!==v?.phase)shown=false;
  const draft=$('answer')?.value;
  const wasOpen=desk.querySelector('.sus-discussion-notes')?.open;
- v=next;
+ const prior=v;v=next;
+ if(prior&&changed){
+  if(v.phase==='end')sound.cue(v.result.spies.includes(v.me)===v.result.win?'win':'lose');
+  if(v.phase==='cards')sound.cue('deal');
+  if(v.phase==='clues'&&v.order[v.pos]===v.me||v.phase==='defence'&&v.tied[v.pos]===v.me)sound.cue('turn');
+ }
  const nav=document.querySelector('#lepak nav');
  if(['lobby','end'].includes(v.phase))chat.mount(nav);
  else if(v.online&&['discuss','vote','runoff'].includes(v.phase)){
@@ -477,10 +482,12 @@ setInterval(()=>{
  if(Date.now()-last>14000)notice('Waiting for the host. Check the code and keep the host tab open.');
  ping();
 },4500);
+const warnSound=sound.countdown();
 setInterval(()=>{
  if(!deadline||!v)return;
  const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));
  if($('susClock'))$('susClock').textContent=left+'s';
+ warnSound(v.round+':'+v.step+':'+v.pos,left,!!$('susClock')&&(v.phase==='defence'?v.tied:v.order)?.[v.pos]===v.me);
  if(host&&left===0){if(state.phase==='revealVote'){if(finishVote(state))publish()}else skip()}
 },250);
 $('llHome').textContent="‹ All games";

@@ -1,7 +1,8 @@
-import {roomChat} from '../shared/chat.mjs?v=2026122902';
-import {me} from '../shared/platform.mjs?v=2026122902';
+import {sound} from '../shared/audio.mjs?v=2026122903';
+import {roomChat} from '../shared/chat.mjs?v=2026122903';
+import {me} from '../shared/platform.mjs?v=2026122903';
 import {ranks,suits,label,classify,beats,deal,ready,act,botMove,view,displayPlay,sortHand,groupHand} from './engine.mjs?v=5';
-import {relay,wait,roomCode,hostRoom} from '../shared/network.mjs?v=2026122901';
+import {relay,wait,roomCode,hostRoom} from '../shared/network.mjs?v=2026122903';
 const app=document.querySelector('#app'), params=new URLSearchParams(location.search);
 const local=params.get('local')==='1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -49,7 +50,7 @@ function show(){
  app.classList.toggle('playing',snapshot?.phase==='play');
  const head='<header><a class="brand" href="https://lewandowskir8.github.io/sapu-semua/">LEPAK LAH!</a><button class="theme secondary" data-action="theme" aria-label="Toggle light or dark theme">◐</button></header>';
  if(!snapshot){
-  app.innerHTML=head+'<div class="hero"><div class="hero-cards" aria-hidden="true"><span>3<br>♦</span><span>A<br>♠</span><span>2<br>♥</span></div><h1>TAI TI!</h1><p>Susun cards. Outplay your geng.</p></div><div class="nickname"><label for="name">Your nickname</label><input id="name" maxlength="24" value="'+esc(name)+'" autocomplete="nickname" placeholder="Your name"></div><div class="menu-grid"><section class="panel menu"><h2>Play against bots</h2><p>No internet needed. Just you and the table.</p><label>Number of opponents<select id="solo-seats"><option value="3" '+(soloSeats===3?'selected':'')+'>2 bots · 3 seats</option><option value="4" '+(soloSeats===4?'selected':'')+'>3 bots · 4 seats</option></select></label><label>House rules<select id="solo-rules"><option value="0" '+(!soloTriples?'selected':'')+'>Singles, pairs & five-card sets</option><option value="1" '+(soloTriples?'selected':'')+'>Allow triples too</option></select></label><button class="purple" data-action="solo" '+(connecting?'disabled':'')+'>Play solo</button></section><section class="panel menu"><h2>Play with friends</h2><p>2–4 humans. A bot fills the third seat if needed.</p><button data-action="create" '+(connecting?'disabled':'')+'>Create room</button><label for="code">Room code</label><input id="code" value="'+esc(code)+'" placeholder="ABCD" autocapitalize="characters"><button data-action="join" class="yellow" '+(connecting?'disabled':'')+'>Join room</button>'+(connecting?'<button data-action="leave" class="secondary">Cancel</button>':'')+'</section></div><p class="error" role="status">'+esc(error||(connecting?'Connecting…':''))+'</p>'+rules();return;
+  app.innerHTML=head+'<div class="hero"><div class="hero-cards" aria-hidden="true"><span>3<br>♦</span><span>A<br>♠</span><span>2<br>♥</span></div><h1>TAI TI!</h1><p>Susun cards. Outplay your geng.</p></div><div class="nickname"><label for="name">Your nickname</label><input id="name" maxlength="24" value="'+esc(name)+'" autocomplete="nickname" placeholder="Your name"></div><div class="menu-grid"><section class="panel menu"><h2>Play against bots</h2><p>No internet needed. Just you and the table.</p><label>Number of opponents<select id="solo-seats"><option value="3" '+(soloSeats===3?'selected':'')+'>2 bots · 3 seats</option><option value="4" '+(soloSeats===4?'selected':'')+'>3 bots · 4 seats</option></select></label><label>House rules<select id="solo-rules"><option value="0" '+(!soloTriples?'selected':'')+'>Singles, pairs & five-card sets</option><option value="1" '+(soloTriples?'selected':'')+'>Allow triples too</option></select></label><button class="purple" data-action="solo" '+(connecting?'disabled':'')+'>Play solo</button></section><section class="panel menu"><h2>Play with friends</h2><p>2–4 humans. A bot fills the third seat if needed.</p><button data-action="create" '+(connecting?'disabled':'')+'>Create room</button><label for="code">Room code</label><input id="code" value="'+esc(code)+'" placeholder="ABCD" autocapitalize="characters"><button data-action="join" class="yellow" '+(connecting?'disabled':'')+'>Join room</button>'+(connecting?'<button data-action="leave" class="secondary">Cancel</button>':'')+'</section></div><p class="error" role="status">'+esc(error||(connecting?'Connecting…':''))+'</p>'+rules();sound.button(app.querySelector('header'));return;
  }
  const s=snapshot, lobby=s.phase==='lobby',solo=!!s.solo,mine=s.players.find(p=>p.id===id), turn=s.turn===id, chosen=order.filter(c=>selected.has(c)),combo=classify(chosen,s.triples);
  const positions=s.finishOrder||[],myPlace=positions.indexOf(id)+1,finished=s.phase==='play'&&myPlace>0;
@@ -68,6 +69,7 @@ function show(){
  (!lobby&&s.phase!=='end'&&!finished?'<section class="panel hand-panel"><div class="row hand-heading"><strong>Build your combo</strong><small>'+chosen.length+'/5 cards</small></div><div id="builder" class="builder"><div class="cards">'+preview.cards.map(c=>cardHTML(c,true,preview.deciders.includes(c))).join('')+Array.from({length:5-chosen.length},()=>'<div class="empty-slot" aria-hidden="true">+</div>').join('')+'</div><p class="combo-check '+(combo?'valid':chosen.length===5?'invalid':'')+'" role="status">'+esc(check)+'</p><small>Tap or drag cards here · tap to return</small>'+(chosen.length>1?'<button class="group-handle secondary" data-group data-action="group" aria-label="Group selected cards together">↕ Move together</button>':'')+'</div><div class="controls"><button class="secondary" data-action="clear" '+(!chosen.length?'disabled':'')+'>Return cards</button>'+(s.phase==='play'?'<button class="yellow" data-action="play" '+(!canPlay||pending||!online?'disabled':'')+'>Play '+(chosen.length?chosen.length:'')+'</button><button class="secondary" data-action="pass" '+(!turn||!s.table.length||pending||!online?'disabled':'')+'>Pass</button>':'')+'</div><div class="row hand-heading hand-title"><strong>Your hand · '+order.length+'</strong><small>Drag to rearrange · tap to build</small></div>'+sortButtons()+'<div class="cards hand" id="hand">'+order.filter(c=>!selected.has(c)).map(c=>cardHTML(c,true)).join('')+'</div></section>':'')+
  (!lobby&&s.history.length?'<details class="play-log" '+(finished||s.phase==='end'?'open':'')+'><summary>'+(s.phase==='end'?'Round history':'Recent plays')+'</summary><div class="history">'+s.history.map(h=>'<span>'+esc(names(h.id))+': '+(h.cards.length?displayPlay(h.cards,s.triples).cards.map(label).join(' '):'Pass')+'</span>').join('')+'</div></details>':'')+rules();
  if(!solo)chat?.mount(app.querySelector('.chat-slot'));
+ sound.button(app.querySelector('.gamebar'));
 }
 function rules(){return '<details class="rules"><summary>How to play / house rules</summary><p>Solo: choose 2 or 3 bots. Multiplayer: at least two humans. 3 is lowest, 2 highest. ♦ &lt; ♣ &lt; ♥ &lt; ♠. Three seats get 17 cards each; the 3♦ holder gets the extra card. Four seats get 13. Every deal starts with 3♦.</p><p>Singles, pairs, optional triples and five-card hands. Straight &lt; flush &lt; full house &lt; four of a kind + kicker &lt; straight flush. Same-size plays only. Flushes compare highest cards first. Straights run 3–7 through 10–A, then 2–6, then A–5; no other wraps.</p><p>You may re-enter after passing. When everyone else passes, the last player leads freely. First to empty their hand wins; play continues for other finishing positions. The only player left automatically places last. No money or automatic turns for humans.</p></details>'}
 function localRelay(namespace,mine,onmsg){
@@ -89,6 +91,16 @@ function receive(v){
  if(snapshot&&v.round===snapshot.round&&v.version<snapshot.version)return;
  if(snapshot&&v.round===snapshot.round&&v.version===snapshot.version&&!pending){if(wasOffline)show();return}
  if(snapshot?.round!==v.round){order=[];selected.clear();sortMode='manual';manualOrder=[];previousArrangement=null}
+ const prior=snapshot;
+ if(prior&&prior.round!==v.round&&v.phase==='arrange'){sound.cue('shuffle');sound.cue('deal')}
+ else if(prior&&prior.round===v.round){
+  if(v.phase==='end'&&prior.phase!=='end')sound.cue(v.winner===id?'win':'lose');
+  else if(v.phase==='play'){
+   const last=v.history?.at(-1);
+   if(last&&v.version>prior.version&&JSON.stringify(last)!==JSON.stringify(prior.history?.at(-1)))sound.cue(last.cards.length?'place':'pass');
+   if(v.turn===id&&(prior.turn!==id||prior.phase!=='play'))sound.cue('turn');
+  }
+ }else if(!prior&&v.phase==='arrange'){sound.cue('shuffle');sound.cue('deal')}
  snapshot=v;pending=false;error='';if(v.hand)syncOrder();persist();show();
 }
 function hostMessage(from,m){
@@ -186,7 +198,7 @@ app.addEventListener('click',async e=>{
  case 'group':groupSelected();break;
  }
 });
-function toggleSelected(c){if(selected.has(c))selected.delete(c);else if(selected.size<5)selected.add(c)}
+function toggleSelected(c){if(selected.has(c))selected.delete(c);else if(selected.size<5)selected.add(c);else return;sound.cue('select')}
 function moveCard(from,to){
  if(from===to||from<0||to<0)return;
  if(!drag||!drag.remembered){rememberArrangement();if(drag)drag.remembered=true}
