@@ -14,3 +14,7 @@ export function snapshotStatus(previous,next,retired){
  if(Number.isFinite(next.hostNow)&&Number.isFinite(previous.hostNow)&&next.hostNow<previous.hostNow)return 'stale';
  return 'new';
 }
+
+// Older saved rooms omit this setting. Default their next round to the house rule,
+// but preserve an explicit choice of standard rules. Never mutate the active state.
+export const nextRoundNoFinishTwos=room=>room.noFinishTwos!==false;

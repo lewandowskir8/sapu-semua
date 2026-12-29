@@ -1,4 +1,4 @@
-import {acceptsAction,snapshotStatus} from './session-guards.mjs?v=1';
+import {acceptsAction,snapshotStatus,nextRoundNoFinishTwos} from './session-guards.mjs?v=2';
 import {motionEnabled,setMotion} from '../shared/card-motion.mjs?v=2026122909';
 import {animateTable,cancelTableMotion} from './card-motion.mjs?v=2';
 import {timerChoices,DEFAULT_SECONDS,createClock,secondsLeft,warnClock} from '../shared/timers.mjs?v=2026122909';
@@ -119,6 +119,7 @@ function show(){
 
  const title=lobby?'Room lobby':s.phase==='arrange'?'Susun your cards':s.phase==='end'?(s.winner===id?'You win!':names(s.winner)+' wins!'):finished?(blocked.includes(id)?'Stuck with 2s · Watching':'You finished '+rankText(myPlace)+' · Watching'):turn?'Turn kau!':names(s.turn)+'’s turn';
  const bar='<div class="gamebar row">'+(solo?'<h1>Tai Ti!</h1>':'<span class="chat-slot"></span>')+'<strong class="roomtag">'+(solo?'Solo · '+(s.players.length-1)+' bots':'Room '+esc(code))+'</strong>'+(solo?'':'<button class="secondary invite-button" data-action="copy" aria-label="Copy invite">'+(atTable?'Invite':'Copy invite')+'</button>')+'<button class="secondary" data-action="leave">Leave</button>'+(atTable?'<button class="secondary table-theme" data-action="theme" aria-label="Toggle light or dark theme">◐</button>':'')+'</div>';
+ const finishStatus='No finishing with 2: '+(s.noFinishTwos?'On':'Off')+(!s.noFinishTwos&&s.nextNoFinishTwos?' (On next round)':'');
  const status='<p class="error" role="status">'+esc(error||(!host&&!online?'Host connection lost. Reconnecting…':''))+'</p>';
  const history=(!lobby&&s.history.length?'<details class="play-log" '+(s.phase==='end'?'open':'')+'><summary>'+(s.phase==='end'?'Round history':'Recent plays')+'</summary><div class="history">'+s.history.map(h=>'<span>'+esc(names(h.id))+': '+(h.cards.length?displayPlay(h.cards,s.triples).cards.map(label).join(' '):'Pass')+'</span>').join('')+'</div></details>':'');
  if(atTable){
@@ -128,7 +129,7 @@ function show(){
   const tray='<div id="builder" class="builder"><div class="tray-top"><strong>Build your combo</strong><span>'+chosen.length+'/5</span>'+(chosen.length>1?'<button class="group-handle secondary" data-group data-action="group" aria-label="Group selected cards together">↕ Group</button>':'')+'</div><div class="cards">'+preview.cards.map(c=>cardHTML(c,true,preview.deciders.includes(c))).join('')+Array.from({length:5-chosen.length},()=>'<div class="empty-slot" aria-hidden="true">+</div>').join('')+'</div><p class="combo-check '+(forbidden||stranded?'invalid':combo?'valid':chosen.length===5?'invalid':'')+'" role="status">'+esc(check)+'</p></div>';
   const controls='<div class="controls"><button class="secondary" data-action="clear" '+(!chosen.length?'disabled':'')+'>Return cards</button>'+(arranging?'<button class="yellow" data-action="ready" '+(s.ready.includes(id)||pending||!online?'disabled':'')+'>'+(s.ready.includes(id)?'Ready ✓':'Ready')+'</button>':'<button class="yellow" data-action="play" '+(!canPlay||pending||!online?'disabled':'')+'>Play'+(chosen.length?' '+chosen.length:'')+'</button><button class="secondary" data-action="pass" '+(!turn||!s.table.length||pending||!online?'disabled':'')+'>Pass</button>')+'</div>';
   const foreground='<section class="player-zone" aria-label="Your cards">'+(finished?seat(mine,'self')+'<p class="spectating">'+(blocked.includes(id)?'Only 2s left. You are out this round.':'Done! Watch the rest play.')+'</p>':tray+'<div class="local-heading">'+seat(mine,'self')+'<small class="hand-hint">Drag to arrange · tap to build</small></div>'+sortButtons()+'<div class="cards hand" id="hand">'+order.filter(c=>!selected.has(c)).map(c=>cardHTML(c,true)).join('')+'</div>'+controls)+'</section>';
-  app.innerHTML=head+bar+status+'<div class="tabletop"><section class="table-scene seats-'+s.players.length+' '+(arranging?'arranging':'')+'" aria-label="Table and opponents"><div class="floor" aria-hidden="true"></div><div class="table-surface" aria-hidden="true"></div><div class="table-props" aria-hidden="true"><i class="cup"></i><i class="cup second"></i></div>'+opponents+centre+'</section>'+foreground+'</div><div class="table-footer"><button class="secondary motion-toggle" data-action="motion" aria-pressed="'+motionEnabled()+'">Motion: '+(motionEnabled()?'On':'Off')+'</button>'+history+rules()+'</div>';
+  app.innerHTML=head+bar+status+'<div class="tabletop"><section class="table-scene seats-'+s.players.length+' '+(arranging?'arranging':'')+'" aria-label="Table and opponents"><div class="floor" aria-hidden="true"></div><div class="table-surface" aria-hidden="true"></div><div class="table-props" aria-hidden="true"><i class="cup"></i><i class="cup second"></i></div>'+opponents+centre+'</section>'+foreground+'</div><div class="table-footer"><button class="secondary motion-toggle" data-action="motion" aria-pressed="'+motionEnabled()+'">Motion: '+(motionEnabled()?'On':'Off')+'</button><span class="roomtag" id="finish-rule-status">'+esc(finishStatus)+'</span>'+history+rules()+'</div>';
   // Keep the legacy play-table selector for browser tests and accessibility.
   if(!arranging)app.querySelector('.table-scene').classList.add('table');
   layoutHand();animateTable(app,previous,s,id);
@@ -136,7 +137,7 @@ function show(){
   cancelTableMotion();
   app.innerHTML=head+bar+'<div class="players">'+players+'</div><section class="panel game-panel '+(s.phase==='end'?'victory':'')+'"><h2>'+esc(title)+'</h2>'+status+
   (lobby?'<label>Three-card sets</label><p>'+(s.triples?'Triples allowed':'Singles, pairs & five-card sets only')+'</p>'+(host?'<label>No finishing with 2<select id="room-finish-twos">'+finishOptions(s.noFinishTwos)+'</select></label><label>Move timer<select id="room-timer">'+timerOptions(s.moveSeconds??DEFAULT_SECONDS)+'</select></label><div class="row"><button class="secondary" data-action="toggle">Change rule</button><button data-action="start" '+(s.players.filter(p=>!p.bot).length<2?'disabled':'')+'>Start game</button></div>':'<p>No finishing with 2: '+(s.noFinishTwos?'On':'Off')+'</p><p>Move timer: '+(s.moveSeconds?s.moveSeconds+'s':'Unlimited')+'</p><p>Waiting for host to start.</p>'):'')+
-  (s.phase==='end'?'<div class="results">'+positions.map((player,i)=>'<div class="result-row"><strong>'+rankText(i+1)+'</strong><span>'+esc(names(player))+(player===id?' (You)':'')+'</span><small>'+s.players.find(p=>p.id===player)?.count+' card'+(s.players.find(p=>p.id===player)?.count===1?'':'s')+' left'+(blocked.includes(player)?' · Stuck with 2s':'')+'</small></div>').join('')+'</div><p>'+esc(mine?.id===s.winner?'Nice one!':'Next round boleh comeback.')+'</p>'+(host?'<button data-action="again">Play again</button>':'<p>Waiting for host to start another round.</p>'):'')+'</section>'+history+rules();
+  (s.phase==='end'?'<p id="finish-rule-status">'+esc(finishStatus)+'</p><div class="results">'+positions.map((player,i)=>'<div class="result-row"><strong>'+rankText(i+1)+'</strong><span>'+esc(names(player))+(player===id?' (You)':'')+'</span><small>'+s.players.find(p=>p.id===player)?.count+' card'+(s.players.find(p=>p.id===player)?.count===1?'':'s')+' left'+(blocked.includes(player)?' · Stuck with 2s':'')+'</small></div>').join('')+'</div><p>'+esc(mine?.id===s.winner?'Nice one!':'Next round boleh comeback.')+'</p>'+(host?'<button data-action="again">Play again</button>':'<p>Waiting for host to start another round.</p>'):'')+'</section>'+history+rules();
  }
  if(!solo)chat?.mount(app.querySelector('.chat-slot'));
  sound.button(app.querySelector('.gamebar'));drawClock();
@@ -152,8 +153,8 @@ function publish(){
  room.moveSeconds??=state||room.solo?0:DEFAULT_SECONDS;
  if(state)ensureTurnClock(state,room.moveSeconds);
  for(const p of room.players.filter(p=>!p.bot)){
-  const v=state?{...view(state,p.id),round:room.round,solo:!!room.solo}:{phase:'lobby',players:room.players,triples:room.triples,noFinishTwos:!!room.noFinishTwos,version:room.version,round:room.round};
-  Object.assign(v,{moveSeconds:room.moveSeconds??0,deadline:state?.deadline||0,hostNow:Date.now()});
+  const v=state?{...view(state,p.id),round:room.round,solo:!!room.solo}:{phase:'lobby',players:room.players,triples:room.triples,noFinishTwos:nextRoundNoFinishTwos(room),version:room.version,round:room.round};
+  Object.assign(v,{nextNoFinishTwos:nextRoundNoFinishTwos(room),moveSeconds:room.moveSeconds??0,deadline:state?.deadline||0,hostNow:Date.now()});
   if(p.id===id)receive(v);else transport?.send(p.id,{type:'snapshot',v});
  }
  persist();scheduleBot();
@@ -245,7 +246,7 @@ function stop(clear=true){
 function start(){
  if(!host||!room||state&&state.phase!=='end'||(!room.solo&&room.players.filter(p=>!p.bot).length<2))return;
  if(room.players.length===2)room.players.push({id:'bot-1',name:'Bot Ah Huat',ava:0,bot:true});
- room.moveSeconds??=room.solo?0:DEFAULT_SECONDS;room.round=uid();state=deal(room.players,room.triples,Math.random,!!room.noFinishTwos);publish();
+ room.moveSeconds??=room.solo?0:DEFAULT_SECONDS;room.round=uid();room.noFinishTwos=nextRoundNoFinishTwos(room);state=deal(room.players,room.triples,Math.random,room.noFinishTwos);publish();
 }
 function soloStart(resume=false){
  if(connecting)return;

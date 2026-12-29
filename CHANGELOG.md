@@ -1,3 +1,6 @@
+## Tai Ti · Saved-room rule migration
+- Legacy rooms now default to no finishing with 2 on their next round rather than incorrectly retaining standard rules. Show the active rule and whether it changes next round; explicit Off and in-progress rounds are preserved.
+
 ## Tai Ti · No finishing with 2
 - New optional Malaysian house rule, enabled by default for solo and new rooms. Prevents all-2 finishes, handles stranded 2s without deadlock, and applies to bots and timeouts. Existing rounds retain their rules.
 
