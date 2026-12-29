@@ -1,3 +1,5 @@
+- Tai Ti: explicitly hide undealt cards and disable Ready during dealing, including Safari.
+
 ## Tai Ti dealing fix
 
 - Match Sapu's 130 ms dealing cadence; reveal each local card on arrival and lock hand controls until dealing completes.
