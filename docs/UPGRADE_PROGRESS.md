@@ -1,8 +1,8 @@
 # Lepak Lah upgrade progress
 
-29 Dec 2026 · Phase 1 implemented on `feature/room-codes` from main `1427936`. Unpublished. Phase 2 implemented on `feature/shared-chat` based on `feature/room-codes` at `7e381fa`. Phase 3 implemented on `feature/shared-audio` based on `feature/shared-chat` at `017895d`. Phase 4 implemented on `feature/shared-timers` based on `feature/shared-audio` at `bff1df8`. Phase 5 implemented on `feature/tai-ti-tabletop` based on `feature/shared-timers` at `686744b`. Phases 6–10 pending approval.
+29 Dec 2026 · Phase 1 implemented on `feature/room-codes` from main `1427936`. Unpublished. Phase 2 implemented on `feature/shared-chat` based on `feature/room-codes` at `7e381fa`. Phase 3 implemented on `feature/shared-audio` based on `feature/shared-chat` at `017895d`. Phase 4 implemented on `feature/shared-timers` based on `feature/shared-audio` at `bff1df8`. Phase 5 implemented on `feature/tai-ti-tabletop` based on `feature/shared-timers` at `686744b`. Phase 6 implemented on `feature/tai-ti-avatars`; phases 7–10 approved and in progress.
 
-Read AGENTS.md and docs/LEPAK_LAH_UPGRADE_PLAN.md first. Continue from `feature/tai-ti-tabletop` while main lacks these changes.
+Read AGENTS.md and docs/LEPAK_LAH_UPGRADE_PLAN.md first. Continue from `feature/tai-ti-avatars` while main lacks these changes.
 
 ## Phase 1
 
@@ -43,3 +43,7 @@ Read AGENTS.md and docs/LEPAK_LAH_UPGRADE_PLAN.md first. Continue from `feature/
 - Modified tai-ti/{game.mjs,style.css,index.html,tabletop.mjs,turn-clock.mjs}, tests/{tai-ti-tabletop.test.mjs,tai-ti-browser.test.cjs}, CHANGELOG.md and progress; refreshed shared/root cache keys to 2026122905. No game/network version change, no new art downloads or dependencies.
 - Passed JS syntax, build --check, diff check, new tabletop unit/render smoke (all seating rotations, avatar index, 1–18 cards, arrange/play/hidden hand markup), timer regression, Tai Ti engine (300 seeded full matches), shared chat/audio/relay. Extended Playwright test for 360×640, 375×667, 390×844, 768×1024 and 1100×800, night mode, orientation, shared avatars, selection, drag/grouping and reload. Chromium launch blocked by missing browser binary; actual geometry, touch/portrait fit, real device performance and visual polish remain unverified. Very short screens and expanded rules/history can require scrolling.
 - No merge or publishing. Next: run the browser suite with full assets and test actual iOS/Android portrait viewports before publication. Phase 6 requires approval.
+
+## Phase 6
+- Tai Ti uses the shared avatar art on small CSS character rigs with arms holding only card backs, active-player thinking/idle cues, receive/place/pass reactions, win/loss and spectator poses. Reactions derive only from public versioned actions/finish order, never hidden cards. Reduced-motion disables motion.
+- Changed tai-ti/{game.mjs,tabletop.mjs,style.css,index.html} and tabletop tests. Render/pose tests and syntax/diff checks passed. No browser binary for visual or physical-device verification. Custom avatar photos remain Sapu-only. No publish.

@@ -2,7 +2,7 @@ import {timerChoices,DEFAULT_SECONDS,createClock,secondsLeft,warnClock} from '..
 import {ensureTurnClock,expireTurn} from './turn-clock.mjs?v=2';
 import {sound} from '../shared/audio.mjs?v=2026122905';
 import {roomChat} from '../shared/chat.mjs?v=2026122905';
-import {seatLayout,avatarIndex,avatarHTML,handColumns,fanPosition} from './tabletop.mjs?v=1';
+import {seatLayout,avatarIndex,avatarHTML,handColumns,fanPosition,avatarMotion} from './tabletop.mjs?v=2';
 import {AVN} from '../shared/illustrations.mjs?v=2026122905';
 import {me,store} from '../shared/platform.mjs?v=2026122905';
 import {ranks,suits,label,classify,beats,deal,ready,act,botMove,view,displayPlay,sortHand,groupHand} from './engine.mjs?v=5';
@@ -16,7 +16,7 @@ const read=k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch{return nul
 const save=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch{}};
 let chat;
 let session=read(key),code=roomCode(params.get('room'),'tai'),name=me.name||'',soloSeats=3,soloTriples=false,id='',host=false,transport=null,epoch=0,room=null,state=null,snapshot=null,selected=new Set(),order=[],error='',pending=false,connecting=false,lastHost=0,botTimer,joinTimer,drag=null,online=false;
-let soloSeconds=0,botKey='',lastRenderedTurn='';
+let soloSeconds=0,botKey='',lastRenderedTurn='',lastRenderedSnapshot=null;
 const displayClock=createClock(),warnSound=sound.countdown();
 const timerOptions=value=>timerChoices().map(n=>'<option value="'+n+'" '+(n===value?'selected':'')+'>'+(n?n+' seconds':'Unlimited')+'</option>').join('');
 function drawClock(){
@@ -82,6 +82,7 @@ function sortButtons(){
 function show(){
  if(drag)return;
  const atTable=['arrange','play'].includes(snapshot?.phase);
+ const previous=lastRenderedSnapshot;lastRenderedSnapshot=snapshot;
  const turnKey=snapshot?.phase==='play'?snapshot.round+':'+snapshot.turn:'';
  const pulse=!!turnKey&&turnKey!==lastRenderedTurn;lastRenderedTurn=turnKey;
  app.classList.toggle('at-table',atTable);
@@ -102,7 +103,8 @@ function show(){
   const readyNow=s.phase==='arrange'&&s.ready.includes(p.id);
   const detail=lobby?'Joined':place?rankText(place)+' place':(p.bot?'Bot · ':'')+p.count+' cards';
   const fan=!lobby&&!self&&p.count?'<div class="back-fan" aria-hidden="true">'+Array.from({length:Math.min(p.count,5)},(_,i)=>'<i style="--i:'+i+'"></i>').join('')+'</div>':'';
-  return '<div class="seat '+(current?'turn ':'')+(current&&pulse?'turn-pulse ':'')+(position?'seat-'+position:'')+'" data-seat="'+position+'" '+(current?'aria-current="true"':'')+'>'+avatarFor(p)+'<div class="seat-info"><strong title="'+esc(p.name)+'">'+esc(p.name)+(self&&p.name!=='You'?' (You)':'')+'</strong><small>'+detail+'</small></div>'+(readyNow?'<div class="ready-mark">Ready</div>':'')+fan+'</div>';
+  const motion=avatarMotion(s,p,previous),character=atTable&&!self?'<div class="character" aria-hidden="true">'+avatarFor(p)+'<div class="character-body"><i class="arm left"></i><i class="arm right"></i>'+fan+'</div></div>':avatarFor(p);
+  return '<div class="seat '+(current?'turn ':'')+(current&&pulse?'turn-pulse ':'')+(position?'seat-'+position:'')+'" data-seat="'+position+'" data-pose="'+motion.pose+'" data-reaction="'+motion.reaction+'" '+(current?'aria-current="true"':'')+'>'+character+'<div class="seat-info"><strong title="'+esc(p.name)+'">'+esc(p.name)+(self&&p.name!=='You'?' (You)':'')+'</strong><small>'+detail+'</small></div>'+(readyNow?'<div class="ready-mark">Ready</div>':'')+'</div>';
  };
  const players=s.players.map(p=>seat(p)).join('');
  const seating=atTable?seatLayout(s.players,id):[];

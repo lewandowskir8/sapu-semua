@@ -68,3 +68,11 @@ for(const count of [3,4]){
  assert.match(played,/class="cards centre-cards"><button disabled/);
 }
 console.log('PASS relative seating, avatar catalogue, 1–18-card fan, real arrange/play markup, private hands, timer and legal controls');
+const publicBefore={round:'r',version:3,phase:'play',turn:'a',finishOrder:[],history:[]};
+assert.equal(table.avatarMotion(publicBefore,{id:'a'},null).pose,'thinking');
+assert.equal(table.avatarMotion({...publicBefore,version:4,turn:'b',history:[{id:'a',cards:[]}]},{id:'a'},publicBefore).reaction,'pass');
+const publicAfter={...publicBefore,version:4,turn:'b',history:[{id:'a',cards:[0]}],finishOrder:['a']};
+assert.equal(table.avatarMotion(publicAfter,{id:'a'},publicBefore).reaction,'win');
+assert.equal(table.avatarMotion(publicAfter,{id:'a'},publicAfter).reaction,'');
+assert.equal(table.avatarMotion(publicAfter,{id:'a'},publicAfter).pose,'spectating');
+assert.equal(table.avatarMotion({...publicAfter,hand:[51]},{id:'b'},publicBefore).pose,table.avatarMotion({...publicAfter,hand:[0]},{id:'b'},publicBefore).pose);

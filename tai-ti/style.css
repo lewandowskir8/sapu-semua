@@ -170,3 +170,32 @@ input,select{width:100%;border:2px solid var(--edge);background:var(--panel);col
 }
 @media(max-width:360px){.local-heading .hand-hint{font-size:9px}}
 .at-table>.error:not(:empty){margin:0 0 5px;padding:5px 8px;background:#fff5dd;color:#a12a46;border-radius:8px;font-size:12px;line-height:1.25}
+
+/* Small character rigs built from the existing avatar art; reactions follow public actions. */
+.character{position:relative;width:76px;display:flex;flex-direction:column;align-items:center;isolation:isolate}
+.at-table .table-scene .character .avatar{margin:0;z-index:3;transform-origin:50% 78%;box-shadow:0 2px #653e39,0 3px 0 2px #ed9a68}
+.character-body{position:relative;width:65px;height:27px;margin-top:-4px;border:2px solid #30474a;border-radius:36% 36% 21% 21%;background:linear-gradient(120deg,#ee7859,#c34550);box-shadow:0 3px #773b30;transform-origin:50% 30%;display:grid;place-items:center}
+.seat-far-right .character-body,.seat-right .character-body{background:linear-gradient(120deg,#ffcf69,#cb8b43)}
+.seat-opposite .character-body{background:linear-gradient(120deg,#ad9ee3,#695baa)}
+.character-body .back-fan{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:1}
+.character-body .arm{position:absolute;z-index:2;height:10px;width:23px;border:1px solid #755045;border-radius:10px;background:#f3bd86;top:8px;transform:rotate(18deg);transform-origin:0 50%}
+.character-body .arm.left{left:-3px}.character-body .arm.right{right:-3px;transform:rotate(-18deg);transform-origin:100% 50%}
+.seat[data-pose=spectating] .character-body .arm{top:12px;transform:none}
+.seat[data-pose=thinking] .character .avatar{animation:think-head 2.4s ease-in-out infinite}
+.seat[data-pose=holding] .character .avatar{animation:idle-head 4.2s ease-in-out infinite}
+.seat-right[data-pose=holding] .character .avatar,.seat-far-right[data-pose=holding] .character .avatar{animation-delay:-1.8s}
+.seat[data-reaction=receive] .character-body{animation:receive-cards .48s ease-out}
+.seat[data-reaction=play] .character-body{animation:play-cards .36s ease-out}
+.seat[data-reaction=pass] .character .avatar{animation:pass-head .42s ease-out}
+.seat[data-reaction=win] .avatar,.seat[data-reaction=finish] .avatar{animation:celebrate-head .56s ease-out}
+.seat[data-reaction=lose] .avatar{animation:lose-head .48s ease-out}
+@keyframes idle-head{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes think-head{0%,100%{transform:rotate(0)}45%,65%{transform:rotate(6deg) translateY(2px)}}
+@keyframes receive-cards{from{transform:translateY(6px) scale(.9)}to{transform:none}}
+@keyframes play-cards{0%,100%{transform:none}45%{transform:translateY(5px) scaleX(1.13)}}
+@keyframes pass-head{0%,100%{transform:rotate(0)}30%{transform:rotate(-7deg)}65%{transform:rotate(7deg)}}
+@keyframes celebrate-head{0%,100%{transform:none}45%{transform:translateY(-8px) rotate(-8deg) scale(1.08)}}
+@keyframes lose-head{0%,100%{transform:none}55%{transform:translateY(3px) rotate(6deg)}}
+@media(max-width:650px){.character{width:58px}.character-body{width:49px;height:21px}.character-body .arm{height:8px;width:18px;top:6px}.character-body .back-fan{top:-2px}.seat[data-pose=spectating] .character-body .arm{top:8px}}
+@media(max-width:650px) and (max-height:730px){.character-body{height:18px}.character-body .arm{top:5px}}
+@media(prefers-reduced-motion:reduce){.character *, .seat .avatar{animation:none!important}}

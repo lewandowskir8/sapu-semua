@@ -18,3 +18,18 @@ export function fanPosition(index,count){
  const offset=col-(size-1)/2, normalized=offset/Math.max(1,(size-1)/2);
  return {tilt:normalized*4,lift:Math.abs(normalized)*3};
 }
+
+// Public action cues only: no hand inspection or strength-dependent reaction.
+export function avatarMotion(current,player,previous){
+ const place=current.finishOrder?.indexOf(player.id)??-1;
+ const pose=place>=0?'spectating':current.phase==='play'&&current.turn===player.id?'thinking':'holding';
+ let reaction='';
+ if(current.phase==='arrange'&&previous?.round!==current.round)reaction='receive';
+ else if(previous?.round===current.round&&current.version>previous.version){
+  const last=current.history?.at(-1),old=previous.history?.at(-1);
+  if(current.phase==='end'&&previous.phase!=='end')reaction=current.winner===player.id?'win':'lose';
+  else if(place>=0&&!previous.finishOrder?.includes(player.id))reaction=place===0?'win':'finish';
+  else if(last?.id===player.id&&JSON.stringify(last)!==JSON.stringify(old))reaction=last.cards.length?'play':'pass';
+ }
+ return {pose,reaction};
+}

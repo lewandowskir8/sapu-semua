@@ -1,3 +1,6 @@
+## Unreleased · Phase 6
+- Animate Tai Ti avatar rigs and card-holding poses using public state only.
+
 ## Unreleased · 2026122905
 - Redesign Tai Ti around an original 2.5D mamak table: relative seats, shared avatar choices, centre play, portrait fanned hands and thumb-reachable controls. Keep all rules, timers and manual arrangement.
 
