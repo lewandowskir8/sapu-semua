@@ -1,5 +1,5 @@
 import {parse,day,grade,rank,life,bot,select,accept,view} from './core.mjs?v=2026122606'
-const {relay,wait,roomCode,hostRoom,build,roomBuild=build,esc:e,ava,me}=window.hargaHub
+const {roomChat,relay,wait,roomCode,hostRoom,build,roomBuild=build,esc:e,ava,me}=window.hargaHub
 // The shell refactor does not change Harga’s wire format or saved-state schema.
 const catalogueResponse=await fetch('harga/products.json?v='+build)
 if(!catalogueResponse.ok)throw new Error('Price catalogue unavailable')
@@ -16,6 +16,7 @@ const invite=roomCode(new URLSearchParams(location.search).get('room'),'harga')
 const modes=['Quick Play','Multiplayer','Survival','Bot Match','Daily Challenge']
 let id=read('id')||uid(),name=read('name')||me.name||'Guest '+Math.floor(Math.random()*999)
 save('id',id)
+let chat
 let checking=false,s,link,host=false,code='',raw='',pending=null,last=0,offset=0,lastKey='',warning='',settings=read('settings',{}),online={},session=0,joinDeadline=0,opening=null
 const mine=()=>s?.players.find(p=>p.id===id)
 const player=(id,name)=>({id,name,total:0,exact:0,error:0,closest:0})
@@ -34,6 +35,7 @@ function persist(){
  else if(mine())save('resume',{code,build:roomBuild,guest:true})
 }
 function leave(){
+ chat?.destroy();chat=null
  releasePhoto()
  session++;opening?.close();opening=null;joinDeadline=0;link?.close();link=null;code='';s=null;lastKey='';offset=0;pending=null;warning='';host=false
  save('resume',null);history.replaceState(null,'',address());menu()
@@ -60,7 +62,7 @@ function multi(message='',prefill=invite||''){
 }
 function init(mode){
  host=true
- s={mode,phase:'lobby',players:[player(id,name)],match:uid(),num:0,rev:0,opts:{count:10,time:20,bots:2,skill:1,...settings}}
+ s={mode,phase:'lobby',players:[{...player(id,name),ava:me.ava}],match:uid(),num:0,rev:0,opts:{count:10,time:20,bots:2,skill:1,...settings}}
 }
 const field=(label,k,values,labels=values)=>'<label>'+label+'<select id="hb'+k+'">'+values.map((v,i)=>'<option value="'+v+'" '+(v===(s.opts[k]??'')?'selected':'')+'>'+labels[i]+'</option>').join('')+'</select></label>'
 function lobby(){
@@ -150,7 +152,7 @@ function send(to){
  link?.send(to,{build:roomBuild,state:view(s,to),clock:Date.now()})
 }
 function message(from,m){
- if(!m||typeof m!=='object')return
+ if(!m||typeof m!=='object'||chat?.receive(from,m))return
  if(host){
  if(!/^[a-f0-9]{32}$/.test(from)||from===id)return
  const reject=error=>link.send(from,{error})
@@ -160,7 +162,8 @@ function message(from,m){
  if(m.type!=='hello')return
  if(s.phase!=='lobby'||s.players.length>=12)return reject('Room full or match in progress.')
  if(typeof m.name!=='string'||!m.name.trim())return
- s.players.push(player(from,m.name.trim().slice(0,18)));online[from]=Date.now();return sync()
+ s.players.push({...player(from,m.name.trim().slice(0,18)),ava:Number.isInteger(m.ava)?m.ava:4})
+ chat.receive(from,m);online[from]=Date.now();return sync()
  }
  online[from]=Date.now()
  if(m.type==='leave'){
@@ -177,12 +180,12 @@ function message(from,m){
  if(m.build!==roomBuild){const message='Version mismatch. Rejoin with the latest build.';if(!s)return joinFailed(message);warning=message;return}
  offset=m.clock-last;warning=''
  if(m.state&&(!s||m.state.rev>s.rev)){
- joinDeadline=0;s=m.state;persist();draw()
+ joinDeadline=0;s=m.state;chat.mount(document.querySelector('#lepak nav'));persist();draw()
  }
  }
 }
 function hello(){
- link?.send('host',pending||{type:'hello',name,build:roomBuild,rev:s?.rev})
+ link?.send('host',pending||{type:'hello',name,ava:me.ava,chatSince:chat?.cursor(),build:roomBuild,rev:s?.rev})
 }
 function joinFailed(message){
  const attemptedCode=code
@@ -190,6 +193,7 @@ function joinFailed(message){
  multi(message,attemptedCode)
 }
 async function connect(create=false){
+ chat?.destroy();chat=null
  const token=++session
  opening?.close()
  opening=null
@@ -218,6 +222,8 @@ async function connect(create=false){
   if(token!==session)return pipe.close()
   opening=null
   link=pipe
+  chat=roomChat({game:'harga',code,host,self:id,players:()=>s.players,link,resume:!create})
+  if(s)chat.mount(document.querySelector('#lepak nav'))
   if($('warn'))$('warn').textContent=''
   if(!host){
    if(!s)joinDeadline=Date.now()+20000

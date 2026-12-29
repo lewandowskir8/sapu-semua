@@ -1,5 +1,5 @@
 // Siapa Sus? Host owns the case. Each player receives only their own clue card.
-(({relay,wait,roomCode,hostRoom,esc,shuffle,ava,profile,logo})=>{
+(({roomChat,limiter,relay,wait,roomCode,hostRoom,esc,shuffle,ava,profile,logo})=>{
 const packs={
 'Malaysian food & drinks':'Rendang/Kurma,Satay/Lokching,Laksa/Laksam,Cendol/ABC,Murtabak/Thosai,Karipap/Samosa,Durian/Cempedak,Bandung/Sirap,Kopi/Teh,Bubur/Sup,Rojak/Pasembur,Ketupat/Lemang,Kuih/Biskut,Sambal/Budu,Belacan/Cencaluk,Putu/Lopes,Serunding/Sambal,Tempe/Tauhu,Papadom/Keropok,Paratha/Chapati',
 'Malaysian places':'Penang/Langkawi,Genting/Cameron,Melaka/Ipoh,Kuching/Miri,Perlis/Kedah,Redang/Tioman,Sabah/Sarawak,Putrajaya/Cyberjaya,Kuantan/Temerloh,Perak/Selangor,Seremban/Segamat,Bintulu/Sibu,Taiping/Kampar,Semporna/Sandakan,Klang/Rawang,Kluang/Pontian,Segamat/Muar,Sitiawan/Lumut,Kajang/Bangi,Besut/Setiu',
@@ -136,7 +136,8 @@ function advance(g,i,m){
   entry[i]=m.emoji;
  }else if(['discuss','vote','runoff'].includes(g.phase)&&g.options.online&&m.kind==='talk'&&text){
   if(g.chat.some(x=>x.id===m.id&&x.i===i)||!/^p?[a-f0-9]{24}$/.test(m.id))return false;
-  g.chat.push({i,text,id:m.id});
+  if(!allowTalk(g.players[i].seat))return false;
+  g.chat.push({i,text,id:m.id,at:Date.now()});
   if(g.chat.length>40)g.chat.shift();
  }else if(['vote','runoff'].includes(g.phase)&&m.kind==='vote'){
   const runoff=g.phase==='runoff', targets=runoff?g.tied:g.order;
@@ -206,10 +207,13 @@ const rules=`<details><summary>How to play</summary>
 <p>Everyone needs a phone. Open your secret card privately. Most players get the same word. An impostor gets a blank card or a similar word in Confusion mode. The impostor knows their role and has to blend in.</p>
 <p>Take turns giving one clue without saying your word. Speak at the table or type online. Discuss after every clue round, then tap Ready to continue. Vote privately when all clue rounds finish. A tie gives each suspect a defence and one more vote. Another tie means nobody leaves.</p>
 <p>Catch every impostor to win. Caught players watch from the sidelines. Impostors win when they match the detectives in numbers. Secret cards and clues use one word.</p></details>`;
+let chat;
+const allowTalk=limiter();
 let code,link,host=false,state,v,seat,rev=-1,pending,last=0,deadline,shown=false,connecting=false;
 const invite=roomCode(location.hash.slice(1),'sus');
 const randomId=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(n=>n.toString(16).padStart(2,'0')).join('');
 function entry(){
+ chat?.destroy();chat=null;
  desk.innerHTML=`<div style="height:115px;margin:14px auto -22px">${logo}</div><h1>Siapa Sus?</h1><p class="tag">3–20 players. Trust nobody.</p>`+panel(`
  <div id="avatars">${[4,5,6,7,8,9].map(i=>`<button data-sus="av${i}" aria-label="Avatar ${i}" aria-pressed="${me.ava===i}">${ava(i)}</button>`).join('')}</div>
  <input id="susName" aria-label="Nickname" maxlength="14" placeholder="Your nickname" value="${esc(me.name)}">
@@ -258,10 +262,17 @@ function render(next){
  const changed=next.step!==v?.step;
  if(next.phase!==v?.phase)shown=false;
  const draft=$('answer')?.value;
- const oldChat=$('susChat'),chatTop=oldChat?.scrollTop||0,atBottom=!oldChat||oldChat.scrollHeight-chatTop-oldChat.clientHeight<24;
  const wasOpen=desk.querySelector('.sus-discussion-notes')?.open;
- const message=$('debate')?.value,editing=document.activeElement===$('debate')&&!!$('debate');
  v=next;
+ const nav=document.querySelector('#lepak nav');
+ if(['lobby','end'].includes(v.phase))chat.mount(nav);
+ else if(v.online&&['discuss','vote','runoff'].includes(v.phase)){
+  chat.mount(nav,{
+   rows:v.chat.map(m=>({...v.players[m.i],mine:m.i===v.me,x:m.text,i:m.id,at:m.at})),
+   readOnly:v.out.includes(v.me),
+   send:text=>{if(pending)return false;send({kind:'talk',id:randomId(),text});return true}
+  });
+ }else chat.hide();
  desk.classList.toggle('sus-playing',v.phase!=='lobby');
  if(v.phase==='lobby')return lobby();
  const {phase:p,me:i,order,players,log,out,counts}=v;
@@ -309,11 +320,7 @@ function render(next){
  if(p==='discuss'&&log.length){
   body+='<details open class="sus-discussion-notes"><summary>Clues</summary><div class="clues">'+clueRows(v)+'</div></details>';
  }
- if(v.online&&['discuss','vote','runoff'].includes(p)){
-  body+='<h3>Chat</h3><div id="susChat" class="clues sus-chat">'+(v.chat.length?v.chat.map(x=>'<p><b>'+esc(players[x.i].name)+'</b> '+esc(x.text)+'</p>').join(''):'<p class="sus-empty">No messages yet</p>')+'</div>';
-  if(!out.includes(i))body+='<form id="talk" style="display:flex;align-items:center;gap:6px"><input id="debate" aria-label="Discussion" maxlength="90" placeholder="Who sounds sus?"><button type="submit">Send</button></form>';
 
- }
  if(p==='discuss'){
   const next=v.afterDiscussion==='clues'?'next clue':'voting';
   body+=`<div class="sus-ready">${out.includes(i)?'Spectating':v.voted?'<b>Ready!</b>':btn('doneTalk','Ready for '+next,'wide yellow')}<p class="sus-progress">${v.total}/${order.length} ready</p>${host?btn('continue','Continue now'):''}</div>`;
@@ -323,13 +330,8 @@ function render(next){
  desk.innerHTML=panel(title+body+(p!=='cards'&&!out.includes(i)?secret:'')+history+tally+
   `<details class="sus-more"><summary>Players (${order.length}/${players.length})</summary><div>${players.map((_,j)=>person(j,v)).join('')}</div>${rules}${host?btn('reset','Stop case'):''}</details>`);
  if($('clueForm')){$('clueForm').onsubmit=e=>{e.preventDefault();if(!oneWord(clean($('answer').value)))return notice('One word only, please.');send({kind:'clue',text:$('answer').value})};if(!changed&&draft)$('answer').value=draft}
- if($('susChat'))$('susChat').scrollTop=changed||atBottom?$('susChat').scrollHeight:chatTop;
  if(!changed&&wasOpen!==undefined&&desk.querySelector('.sus-discussion-notes'))desk.querySelector('.sus-discussion-notes').open=wasOpen;
- if($('talk')){
-  const input=$('debate');
-  if(!changed){input.value=message||'';if(editing){input.focus({preventScroll:true});input.setSelectionRange(input.value.length,input.value.length)}}
-  $('talk').onsubmit=e=>{e.preventDefault();const text=clean(input.value);if(!text||pending)return;input.value='';send({kind:'talk',id:randomId(),text})};
- }
+
  if(shown)reveal(true);
  if(changed)scrollTo(0,0);
 }
@@ -361,9 +363,9 @@ function publish(){
 }
 const blocked=new Set();
 function receive(from,msg){
- if(!msg||typeof msg!=='object')return;
+ if(!msg||typeof msg!=='object'||chat?.receive(from,msg))return;
  if(from==='host'){
-  if(msg.error){notice(msg.error);pending=null;if(!v){link?.close();link=null;connecting=false;entry()}return}
+  if(msg.error){notice(msg.error);pending=null;if(!v||msg.removed){link?.close();link=null;connecting=false;v=null;rev=-1;last=0;entry()}return}
   if(msg.version!==5||msg.rev<rev)return;
   last=Date.now();
   if(!host)notice('');
@@ -387,14 +389,18 @@ function receive(from,msg){
   const name=clean(msg.name).slice(0,14);
   if(!name||state.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))return reject('Name taken. Go back and choose another nickname.');
   state.players.push({name,ava:Number.isInteger(msg.ava)&&msg.ava>=4&&msg.ava<=9?msg.ava:4,seat:from});
+  chat.receive(from,msg);
   return publish();
  }
  if(msg.move&&advance(state,i,msg.move))return publish();
+ if(msg.move?.kind==='talk'&&msg.move.step===state.step&&!state.chat?.some(m=>m.i===i&&m.id===msg.move.id)){
+  return reject('Chat paused. Try again in a moment.');
+ }
  if(msg.rev!==state.rev||msg.move)sync(i);
  else link.send(from,{version:5,rev:state.rev});
 }
 function ping(){
- if(!host&&link)link.send('host',{version:5,name:me.name,ava:me.ava,rev,move:pending});
+ if(!host&&link)link.send('host',{version:5,chatSince:chat.cursor(),name:me.name,ava:me.ava,rev,move:pending});
 }
 function send(move){
  if(!host&&pending)return;
@@ -420,6 +426,8 @@ async function connect(asHost,resume){
   if(host)code=link.code;
   await wait(link.ready,15000,'No connection. Check your internet and try again.');
  }catch(e){link?.close();link=null;connecting=false;notice(e.message);return}
+ chat=roomChat({game:'sus',code,host,self:host?'host':seat,players:()=>state.players,link,resume,
+  enabled:()=>['lobby','end'].includes(state.phase)});
  history.replaceState(null,'','#'+code);save();last=Date.now();
  if(host)publish();
  else{desk.innerHTML=panel('Joining '+code+'…');notice('');ping()}
@@ -456,7 +464,7 @@ desk.onclick=async e=>{
  if(a==='deal')return start();
  if(a==='reset')return reset();
  if(a.startsWith('kick')&&state.phase==='lobby'&&confirm('Remove this player?')){
-  const [p]=state.players.splice(+a.slice(4),1);blocked.add(p.seat);link.send(p.seat,{error:'The host removed you.'});publish();
+  const [p]=state.players.splice(+a.slice(4),1);blocked.add(p.seat);link.send(p.seat,{error:'The host removed you.',removed:true});publish();
  }
  if(a==='skip'&&confirm('Skip this turn?'))skip();
 };

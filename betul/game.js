@@ -1,5 +1,5 @@
 /* Betul Ke? Phase 1 — isolated from the Sapu / Siapa Sus engines. */
-(async ({relay,wait,roomCode,hostRoom,esc,ava,profile,build})=>{
+(async ({roomChat,relay,wait,roomCode,hostRoom,esc,ava,profile,build})=>{
 const $=id=>document.getElementById(id),desk=$('desk'),notice=s=>$('notice').textContent=s;
 const E=window.BetulEngine,me=profile.me;
 let bank=window.BetulQuestions;
@@ -12,12 +12,14 @@ const read=(k)=>{try{return JSON.parse(sessionStorage.getItem(k))}catch{return n
 const put=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch{}};
 const personal=()=>{try{return JSON.parse(localStorage.getItem('betul-best-v1'))||{}}catch{return {}}};
 const key=c=>'betul-v1-'+c;
+let chat;
 let room='',seat='',host=false,solo=false,link=null,g=null,v=null,rev=-1,clockOffset=0,seenHost=0,connecting=false,pending=null,presence={},lastPing=0,viewKey='',draft={...E.defaults,categories:[]},joinStarted=0,lastBest='';
 const panel=s=>'<section class="paper">'+s+'</section>';
 const button=(a,t,cls='',disabled=false)=>'<button type="button" data-bq="'+a+'" class="'+cls+'" '+(disabled?'disabled':'')+'>'+t+'</button>';
 const person=p=>'<span class="person"><span class="face">'+ava(p.ava)+'</span><b>'+esc(p.name)+'</b></span>';
 const opts=(list,selected,format=x=>x)=>list.map(x=>'<option value="'+esc(x)+'" '+(x===selected?'selected':'')+'>'+esc(format(x))+'</option>').join('');
 function entry(){
+ chat?.destroy();chat=null;
  viewKey='';desk.innerHTML='<div class="bq-brand">?!</div><h1>Betul Ke?</h1><p class="tag">Pandai ke pandai hentam? Cuba jawab.</p>'+panel(
  '<div id="avatars">'+[4,5,6,7,8,9].map(i=>'<button data-bq="av-'+i+'" aria-label="Avatar '+i+'" aria-pressed="'+(me.ava===i)+'">'+ava(i)+'</button>').join('')+'</div>'+
  '<label for="bqName">Nickname</label><input id="bqName" maxlength="14" placeholder="Your nickname" value="'+esc(me.name||'')+'">'+
@@ -87,7 +89,9 @@ function end(){
  desk.innerHTML='<div class="bq-win bq-result-'+result.kind+' '+(celebrate?'bq-pop':'')+'">'+(celebrate?'<div class="bq-confetti" aria-hidden="true">'+Array.from({length:24},(_,i)=>'<i style="--x:'+(i*43%100)+'%;--delay:'+(i%8*.09)+'s;--h:'+(i*71%360)+'"></i>').join('')+'</div>':'')+'<h1 style="white-space:pre-line">'+esc(result.headline)+'</h1><p class="tag">'+esc(result.subtitle)+'</p></div>'+panel('<h2>Final leaderboard</h2>'+board(v.players,true)+best()+(v.review?.length?'<details><summary>Review '+v.review.length+' missed question(s)</summary>'+v.review.map(h=>'<div class="bq-review"><b>'+esc(h.q.text)+'</b><p>Correct: '+esc(h.q.options.find(o=>o.id===h.q.correctId).text)+'</p><p>'+esc(h.q.explanation)+'</p>'+source(h.q)+'</div>').join('')+'</details>':'')+(host?button('replay','Play Again','wide red')+button('settings','Change Settings','wide yellow'):'<p>Waiting for host to replay.</p>')+button('share','Share Results','wide')+button('exit','Back to Lepak Lah','wide'));
  viewKey=P.GAME_OVER+v.match;
 }
-function render(data){v=data;if(v.phase===P.LOBBY)lobby();else if(v.phase===P.GAME_OVER)end();else question()}
+function render(data){v=data;
+ if(!solo)chat?.mount(document.querySelector('#lepak nav'));
+ if(v.phase===P.LOBBY)lobby();else if(v.phase===P.GAME_OVER)end();else question()}
 function save(){if(room)put(key(room),host?{host:true,seat,g,at:Date.now()}:{host:false,seat,at:Date.now()})}
 function online(){return Object.fromEntries(g.players.map(p=>[p.id,p.id===seat||Date.now()-(presence[p.id]||0)<16000]))}
 function sendView(to){
@@ -111,7 +115,7 @@ function accept(m){
  render(d);
 }
 function receive(from,m){
- if(connecting||!m||m.version!==1)return;
+ if(connecting||!m||chat?.receive(from,m)||m.version!==1)return;
  if(!host){if(from==='host'){
   if(m.type==='error'){notice(m.text);link?.close();link=null;connecting=false;v=null;try{sessionStorage.removeItem(key(room))}catch{}entry();return}
   accept(m);
@@ -121,7 +125,7 @@ function receive(from,m){
  let p=g.players.find(p=>p.id===from);
  if(!p){
   if(!E.join(g,from,m.name,m.ava))return reject(g.blocked.includes(from)?'Host removed you.':g.phase!==P.LOBBY?'Match in progress. Try again in the lobby.':'Room full or nickname taken.');
-  presence[from]=Date.now();return publish();
+  chat.receive(from,m);presence[from]=Date.now();return publish();
  }
  const wasAway=Date.now()-(presence[from]||0)>=16000;presence[from]=Date.now();
  const move=m.move;
@@ -131,7 +135,7 @@ function receive(from,m){
  // Echoing latest state provides acknowledgement and refresh recovery without writing timers.
  if(m.rev===g.rev&&!move)link.send(from,{version:1,type:'heartbeat',rev:g.rev});else sendView(from);
 }
-function ping(){if(link&&!host&&!connecting&&joinStarted>0)link.send('host',{version:1,type:'hello',name:me.name,ava:me.ava,move:pending,rev})}
+function ping(){if(link&&!host&&!connecting&&joinStarted>0)link.send('host',{version:1,type:'hello',chatSince:chat.cursor(),name:me.name,ava:me.ava,move:pending,rev})}
 async function connect(asHost,resume=null){
  if(connecting)return;
  connecting=true;host=asHost;solo=false;joinStarted=0;lastPing=0;seenHost=0;rev=-1;v=null;pending=null;
@@ -151,6 +155,7 @@ async function connect(asHost,resume=null){
  let transport=null;
  try{transport=host?await hostRoom('betul1-',seat,receive,room):await relay('betul1-'+room,seat,receive);if(host)room=transport.code;await wait(transport.ready,15000,'Could not connect. Check internet and try again.');link=transport}
  catch(e){transport?.close();link=null;connecting=false;notice(e.message);return}
+ chat=roomChat({game:'betul',code:room,host,self:seat,players:()=>g.players,link,resume});
  history.replaceState(null,'','#'+room);save();
  if(!host){joinStarted=Date.now();desk.innerHTML=panel('<h2>Joining '+esc(room)+'…</h2><p>Looking for the host. Keep both devices online.</p>'+button('exit','Cancel','wide'));lastPing=joinStarted}
  connecting=false;

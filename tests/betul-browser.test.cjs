@@ -14,7 +14,8 @@ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local
  const host=await ctx.newPage(),guest=await ctx.newPage(),errors=[];for(const p of [host,guest])p.on('pageerror',e=>errors.push(e.message));
  await host.goto(url);await host.locator('a[href="?game=betul"]').click();await host.locator('#bqName').fill('Kir');await host.locator('[data-bq=create]').click();await host.locator('.bq-room strong').waitFor();
  const code=await host.locator('.bq-room strong').innerText();
- await guest.setViewportSize({width:1280,height:900});await guest.goto(url+'?game=betul#'+code);await guest.locator('#bqName').fill('Member');await guest.locator('[data-bq=join]').click();await guest.locator('[data-bq=ready]').click();await host.waitForFunction(()=>!document.querySelector('[data-bq=start]')?.disabled);await host.locator('#bqCount').selectOption('10');await host.locator('[data-bq=start]').click();
+ await guest.setViewportSize({width:1280,height:900});await guest.goto(url+'?game=betul#'+code);await guest.locator('#bqName').fill('Member');await guest.locator('[data-bq=join]').click();await require('./chat-browser.cjs')(host,guest);
+  await guest.locator('[data-bq=ready]').click();await host.waitForFunction(()=>!document.querySelector('[data-bq=start]')?.disabled);await host.locator('#bqCount').selectOption('10');await host.locator('[data-bq=start]').click();
  await Promise.all([host.locator('[data-answer]').first().waitFor(),guest.locator('[data-answer]').first().waitFor()]);
  assert(await host.locator('#bqProgress').count());assert(await host.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await host.locator('[data-answer]').first().click();await guest.getByText('1 / 2 answered').waitFor();assert.equal(await guest.locator('.bq-explain').count(),0);
@@ -25,7 +26,15 @@ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local
  const solo=await ctx.newPage();solo.on('pageerror',e=>errors.push(e.message));await solo.goto(url+'?game=betul');await solo.locator('#bqName').fill('Solo');await solo.locator('[data-bq=practice]').click();await solo.locator('#bqCount').selectOption('10');await solo.locator('[data-bq=start]').click();
  for(let i=0;i<10;i++){await solo.locator('[data-answer]').first().click();await solo.locator('[data-bq=next]').click()}
  await solo.locator('.bq-win').waitFor();assert(await solo.getByText('Personal best for these settings:').count());await solo.locator('[data-bq=replay]').click();await solo.getByText('QUESTION 1 / 10').waitFor();console.log('PASS solo 10-question match, final result, local best and replay');
- const hub=await ctx.newPage();hub.on('pageerror',e=>errors.push(e.message));await hub.goto(url+'?game=sus');await hub.locator('#susName').waitFor();await hub.goto(url+'?game=sapu');await hub.locator('#nick').waitFor();console.log('PASS existing Sapu and Siapa Sus entry screens load');
+ const hub=await ctx.newPage();hub.on('pageerror',e=>errors.push(e.message));await hub.goto(url+'?game=sus');await hub.locator('#susName').waitFor();
+ await hub.locator('#susName').fill('Kir');await hub.locator('[data-sus=host]').click();
+ await hub.locator('#guests').waitFor();
+ const friend=await ctx.newPage();friend.on('pageerror',e=>errors.push(e.message));
+ await friend.goto(hub.url());await friend.locator('#susName').fill('Friend');
+ await friend.locator('[data-sus=join]').click();
+ await require('./chat-browser.cjs')(hub,friend);
+ await friend.close();
+ await hub.goto(url+'?game=sapu');await hub.locator('#nick').waitFor();console.log('PASS existing Sapu and Siapa Sus entry screens load');
  assert.deepEqual(errors,[]);console.log('PASS no JavaScript page errors');
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});

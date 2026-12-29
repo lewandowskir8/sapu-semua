@@ -1,3 +1,6 @@
+## Unreleased · 2026122902
+- Share room chat across Tai Ti, Betul Ke, Harga Berapa and Siapa Sus. Keep case discussion and spectator restrictions. Add timestamps and shared reactions to Sapu.
+
 ## Unreleased · 2026122901
 - New rooms in all five games use four uppercase letters. Keep legacy invites and retry conflicting host claims over the existing relays.
 

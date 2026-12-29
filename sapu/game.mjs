@@ -1,8 +1,9 @@
-import {ACT, DUO, EVENT, LAST, LIMIT, PLACE, P_, REG, TOLL, act, activeCount, anchored, assets, bot, canRepair, cardName, cur, feeOf, full, gain, insertPlace, laid, legal, mainSet, newGame, okRule, playableWildRegs, previewBoard, pullReg, room, ruleTxt, score, stake, stars, sum, timeUp, tollCount, tollRegs, undo, viewFor, whereReg, wildLast} from './engine.mjs?v=2026122901'
-import {ART, CASH, PHOTO, artURL, paint, pic} from './artwork.mjs?v=2026122901'
-import {AVC, AVN, DEFS, ava} from '../shared/illustrations.mjs?v=2026122901'
-import {$, esc, store, INAPP, me, BUILD} from '../shared/platform.mjs?v=2026122901'
-import {relay, rid, wait, roomCode, hostRoom} from '../shared/network.mjs?v=2026122901'
+import {QUICK,cleanChat,chatTime,limiter} from '../shared/chat.mjs?v=2026122902'
+import {ACT, DUO, EVENT, LAST, LIMIT, PLACE, P_, REG, TOLL, act, activeCount, anchored, assets, bot, canRepair, cardName, cur, feeOf, full, gain, insertPlace, laid, legal, mainSet, newGame, okRule, playableWildRegs, previewBoard, pullReg, room, ruleTxt, score, stake, stars, sum, timeUp, tollCount, tollRegs, undo, viewFor, whereReg, wildLast} from './engine.mjs?v=2026122902'
+import {ART, CASH, PHOTO, artURL, paint, pic} from './artwork.mjs?v=2026122902'
+import {AVC, AVN, DEFS, ava} from '../shared/illustrations.mjs?v=2026122902'
+import {$, esc, store, INAPP, me, BUILD} from '../shared/platform.mjs?v=2026122902'
+import {relay, rid, wait, roomCode, hostRoom} from '../shared/network.mjs?v=2026122902'
 
 // Sapu Semua screens, host state and event wiring. Rules live in engine.mjs.
 let V=null,seen=0,had=new Set(),sel=null,picks=new Set(),info=null,mute=!!store.get('mute'),shownWin=false;
@@ -514,12 +515,14 @@ const NORELAY='Cannot reach the game servers. Check your internet, turn off any 
 const VER=7,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G});else store.del('save')},
- talk:[],talkN:0,rate:{},
+ talk:[],talkN:0,allowChat:limiter(),
  // a chat message from a player: check it, slow down spam, then pass it to everyone
- talkIn(id,m){const s=this.seats.find(s=>s.id==id),x=cleanChat(m.x),now=Date.now(),q=(this.rate[id]||[]).filter(t=>now-t<8000);if(!s||!x||q.length>7)return;const i=String(m.i).slice(0,20);if(this.talk.some(t=>t.i==i))return;q.push(now);this.rate[id]=q;
-  const o={n:++this.talkN,i,p:id,name:s.name,ava:s.ava,x};this.talk.push(o);this.talk=this.talk.slice(-40);for(const c in this.conns)this.to(c,{t:'chat',m:o});CHAT.add(o)},
+ talkIn(id,m){
+  const s=this.seats.find(s=>s.id==id),x=cleanChat(m.x),i=String(m.i).slice(0,20);
+  if(!s||!x||this.talk.some(t=>t.i==i)||!this.allowChat(id))return;
+  const o={at:Date.now(),n:++this.talkN,i,p:id,name:s.name,ava:s.ava,x};this.talk.push(o);this.talk=this.talk.slice(-40);for(const c in this.conns)this.to(c,{t:'chat',m:o});CHAT.add(o)},
  talkTo(id){if(this.talkN)this.to(id,{t:'talk',l:this.talk,n:this.talkN})},
- begin(code){this.talk=[];this.talkN=0;this.rate={};CHAT.reset();this.host=true;this.code=code||'';this.seats=[{id:'p0',name:me.name,ava:me.ava,pic:me.pic,token:me.token}]},
+ begin(code){this.talk=[];this.talkN=0;this.allowChat=limiter();CHAT.reset();this.host=true;this.code=code||'';this.seats=[{id:'p0',name:me.name,ava:me.ava,pic:me.pic,token:me.token}]},
  bump(){this.ver=Math.max(this.ver+1,Date.now())},
  to(id,m){const c=this.conns[id];if(c)this.link.send(c.cid,m)},
  lobbyMsg(){return{t:'lobby',ver:VER,n:this.ver,code:this.code,rule:this.rule,limit:this.limit,seats:this.seats.map(({id,name,ava,bot})=>({id,name,ava,bot}))}},
@@ -618,11 +621,11 @@ $('rwp').onclick=()=>{if(RW.i===RW.frames.length-1)return RW.start();RW.run=!RW.
 addEventListener('keydown',e=>{if(RW.on&&e.key=='Escape'){e.stopPropagation();RW.stop()}},true);
 
 // ===== Chat: rooms only. The host passes messages on, so everyone sees them in the same order =====
-const QUICK=['😂','😭','😡','👏','GG','Awal lah!'],cleanChat=x=>String(x??'').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]+/g,' ').trim().slice(0,140);
+
 const CHAT={list:[],wait:[],open:false,unread:0,n:0,
  reset(){this.list=[];this.wait=[];this.open=false;this.unread=0;this.n=0;this.paint()},
  mine(){return NET.host?'p0':V?V.you:NET.L&&NET.L.you},
- ok(m){return m&&typeof m=='object'&&typeof m.x=='string'?{n:m.n|0,i:String(m.i).slice(0,20),p:String(m.p).slice(0,4),name:String(m.name).slice(0,14),ava:(m.ava|0)%AVN.length,x:cleanChat(m.x)}:null},
+ ok(m){return m&&typeof m=='object'&&typeof m.x=='string'?{at:m.at,n:m.n|0,i:String(m.i).slice(0,20),p:String(m.p).slice(0,4),name:String(m.name).slice(0,14),ava:(m.ava|0)%AVN.length,x:cleanChat(m.x)}:null},
  all(l,n){this.list=(Array.isArray(l)?l:[]).map(m=>this.ok(m)).filter(Boolean).slice(-40);this.n=n|0;this.wait=this.wait.filter(w=>!this.list.some(m=>m.i==w.i));this.paint()},
  add(m){m=this.ok(m);if(!m||m.n<=this.n)return;this.n=m.n;const own=this.wait.some(w=>w.i==m.i)||m.p==this.mine();this.wait=this.wait.filter(w=>w.i!=m.i);this.list.push(m);this.list=this.list.slice(-40);
   if(!own){beep(720,960);if(!this.shown()){this.unread++;this.pop(m)}}this.paint()},
@@ -632,7 +635,7 @@ const CHAT={list:[],wait:[],open:false,unread:0,n:0,
  toggle(on){this.open=on;if(on){this.unread=0;$('say').hidden=true}this.paint();if(!on){settleAfterInput();$('chatin').blur()}level()},
  paint(){const room=!!NET.code&&$('home').hidden,game=!$('game').hidden,on=room&&(!game||this.open);document.documentElement.classList.toggle('room',room);$('chat').hidden=!on;if(!room||on)$('say').hidden=true;
   const b=document.querySelector('[data-do=chat]');if(b)b.innerHTML=chatLbl();if(!on)return;const L=$('chatlog'),end=L.scrollHeight-L.scrollTop-L.clientHeight<60||!L.childElementCount,me_=this.mine();
-  L.innerHTML=this.list.map(m=>`<div class="cm${m.p==me_?' my':''}"><span class="av">${head({id:m.p,ava:m.ava})}</span><p><b>${esc(m.name)}</b>${esc(m.x)}</p></div>`).join('')+this.wait.map(w=>`<div class="cm my wt"><p>${esc(w.x)}${w.bad?`<button class="link" data-resend="${w.i}">Not sent. Try again</button>`:''}</p></div>`).join('')||'<p class="none">No messages yet.</p>';
+  L.innerHTML=this.list.map(m=>`<div class="cm${m.p==me_?' my':''}"><span class="av">${head({id:m.p,ava:m.ava})}</span><p><b>${esc(m.name)} <time>${chatTime(m.at)}</time></b>${esc(m.x)}</p></div>`).join('')+this.wait.map(w=>`<div class="cm my wt"><p>${esc(w.x)}${w.bad?`<button class="link" data-resend="${w.i}">Not sent. Try again</button>`:''}</p></div>`).join('')||'<p class="none">No messages yet.</p>';
   if(end||this.wait.length)L.scrollTop=L.scrollHeight}};
 // feedback after a game. The site has no server, so it goes to the host's device and is kept there. Anyone can also share theirs as text
 const MOOD=[['😍','Loved it'],['🙂','It was OK'],['😴','Boring']],FB={r:-1,x:'',i:'',w:0,last:{},

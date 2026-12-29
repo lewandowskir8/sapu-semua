@@ -27,7 +27,7 @@ const context={
  localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},
  fetch:async()=>({ok:true,json:async()=>({products:[]})}),
  document:{querySelector:()=>root},
- window:{hargaHub:{relay,roomCode:()=>"",wait:p=>p,build:1,esc:String,ava:()=>'',me:{name:'Kir'}},addEventListener(){},scrollTo(){}},
+ window:{hargaHub:{roomChat:()=>({destroy(){},receive(){},cursor(){return 0},mount(){}}),relay,roomCode:()=>"",wait:p=>p,build:1,esc:String,ava:()=>'',me:{name:'Kir'}},addEventListener(){},scrollTo(){}},
  setInterval:fn=>intervals.push(fn)
 }
 await vm.runInNewContext('(async()=>{'+source.replace(/^import .*\n/,'')+'\nglobalThis.game={connect,leave,setCode(value){code=value}}})()',context)

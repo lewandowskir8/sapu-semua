@@ -1,3 +1,5 @@
+import {roomChat} from '../shared/chat.mjs?v=2026122902';
+import {me} from '../shared/platform.mjs?v=2026122902';
 import {ranks,suits,label,classify,beats,deal,ready,act,botMove,view,displayPlay,sortHand,groupHand} from './engine.mjs?v=5';
 import {relay,wait,roomCode,hostRoom} from '../shared/network.mjs?v=2026122901';
 const app=document.querySelector('#app'), params=new URLSearchParams(location.search);
@@ -7,6 +9,7 @@ const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toStrin
 const key='tai-ti-session-v1',orderKey='tai-ti-order-v1';
 const read=k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}};
 const save=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch{}};
+let chat;
 let session=read(key),code=roomCode(params.get('room'),'tai'),name='',soloSeats=3,soloTriples=false,id='',host=false,transport=null,epoch=0,room=null,state=null,snapshot=null,selected=new Set(),order=[],error='',pending=false,connecting=false,lastHost=0,botTimer,joinTimer,drag=null,online=false;
 let sortMode='manual',manualOrder=[],previousArrangement=null;
 const names=id=>snapshot?.players.find(p=>p.id===id)?.name||'Player';
@@ -57,13 +60,14 @@ function show(){
  const canPlay=turn&&s.phase==='play'&&combo&&(!s.opening||chosen.includes(0))&&beats(combo,classify(s.table,s.triples));
  const players=s.players.map(p=>'<div class="seat '+(s.phase==='play'&&s.turn===p.id?'turn':'')+'"><div class="avatar">'+(p.bot?'♠':esc(p.name[0]?.toUpperCase()||'?'))+'</div><div class="seat-info"><strong>'+esc(p.name)+(p.id===id&&p.name!=='You'?' (You)':'')+'</strong><small>'+(lobby?'Joined':positions.includes(p.id)?rankText(positions.indexOf(p.id)+1)+' place':(p.bot?'Bot · ':'')+p.count+' cards')+'</small></div>'+(s.phase==='arrange'&&s.ready.includes(p.id)?'<div class="ready-mark">Ready</div>':'')+'</div>').join('');
  const title=lobby?'Room lobby':s.phase==='arrange'?'Susun your cards':s.phase==='end'?names(s.winner)+' wins!':finished?'You finished '+rankText(myPlace)+' · Spectating':turn?'Turn kau!':names(s.turn)+'’s turn';
- app.innerHTML=head+'<div class="gamebar row"><h1>Tai Ti!</h1><strong class="roomtag">'+(solo?'Solo · '+(s.players.length-1)+' bots':'Room '+esc(code))+'</strong>'+(solo?'':'<button class="secondary" data-action="copy">Copy invite</button>')+'<button class="secondary" data-action="leave">Leave</button></div><div class="players">'+players+'</div><section class="panel game-panel '+(s.phase==='end'?'victory':'')+'"><h2>'+esc(title)+'</h2><p class="error" role="status">'+esc(error||(!host&&!online?'Host connection lost. Reconnecting…':''))+'</p>'+
+ app.innerHTML=head+'<div class="gamebar row">'+(solo?'<h1>Tai Ti!</h1>':'<span class="chat-slot"></span>')+'<strong class="roomtag">'+(solo?'Solo · '+(s.players.length-1)+' bots':'Room '+esc(code))+'</strong>'+(solo?'':'<button class="secondary" data-action="copy">Copy invite</button>')+'<button class="secondary" data-action="leave">Leave</button></div><div class="players">'+players+'</div><section class="panel game-panel '+(s.phase==='end'?'victory':'')+'"><h2>'+esc(title)+'</h2><p class="error" role="status">'+esc(error||(!host&&!online?'Host connection lost. Reconnecting…':''))+'</p>'+
  (lobby?'<label>Three-card sets</label><p>'+(s.triples?'Triples allowed':'Singles, pairs & five-card sets only')+'</p>'+(host?'<div class="row"><button class="secondary" data-action="toggle">Change rule</button><button data-action="start" '+(s.players.filter(p=>!p.bot).length<2?'disabled':'')+'>Start game</button></div>':'<p>Waiting for host to start.</p>'):'')+
  (s.phase==='arrange'?'<p>Take your time. Drag cards into any order, then tap Ready. Everyone must be ready before the first turn.</p><button data-action="ready" '+(s.ready.includes(id)||pending||!online?'disabled':'')+'>'+(s.ready.includes(id)?'Ready ✓':'Ready')+'</button>':'')+
  (s.phase==='play'?'<div class="table"><div class="table-meta">'+(finished?'<strong>'+esc(names(s.turn))+'’s turn</strong>':'')+'<div class="status">'+esc(s.table.length?names(s.leader)+' · '+classify(s.table,s.triples)?.name:s.opening?'First play must include 3♦':'New trick · any valid combination')+'</div></div><div class="cards">'+shown.cards.map(c=>cardHTML(c,false,shown.deciders.includes(c))).join('')+'</div>'+(shown.caption?'<div class="decider-label">'+esc(shown.caption)+'</div>':'')+'</div>':'')+
  (s.phase==='end'?'<div class="results">'+positions.map((player,i)=>'<div class="result-row"><strong>'+rankText(i+1)+'</strong><span>'+esc(names(player))+(player===id?' (You)':'')+'</span><small>'+s.players.find(p=>p.id===player)?.count+' cards left</small></div>').join('')+'</div><p>'+esc(mine?.id===s.winner?'Nice one!':'Next round boleh comeback.')+'</p>'+(host?'<button data-action="again">Play again</button>':'<p>Waiting for host to start another round.</p>'):'')+'</section>'+
  (!lobby&&s.phase!=='end'&&!finished?'<section class="panel hand-panel"><div class="row hand-heading"><strong>Build your combo</strong><small>'+chosen.length+'/5 cards</small></div><div id="builder" class="builder"><div class="cards">'+preview.cards.map(c=>cardHTML(c,true,preview.deciders.includes(c))).join('')+Array.from({length:5-chosen.length},()=>'<div class="empty-slot" aria-hidden="true">+</div>').join('')+'</div><p class="combo-check '+(combo?'valid':chosen.length===5?'invalid':'')+'" role="status">'+esc(check)+'</p><small>Tap or drag cards here · tap to return</small>'+(chosen.length>1?'<button class="group-handle secondary" data-group data-action="group" aria-label="Group selected cards together">↕ Move together</button>':'')+'</div><div class="controls"><button class="secondary" data-action="clear" '+(!chosen.length?'disabled':'')+'>Return cards</button>'+(s.phase==='play'?'<button class="yellow" data-action="play" '+(!canPlay||pending||!online?'disabled':'')+'>Play '+(chosen.length?chosen.length:'')+'</button><button class="secondary" data-action="pass" '+(!turn||!s.table.length||pending||!online?'disabled':'')+'>Pass</button>':'')+'</div><div class="row hand-heading hand-title"><strong>Your hand · '+order.length+'</strong><small>Drag to rearrange · tap to build</small></div>'+sortButtons()+'<div class="cards hand" id="hand">'+order.filter(c=>!selected.has(c)).map(c=>cardHTML(c,true)).join('')+'</div></section>':'')+
  (!lobby&&s.history.length?'<details class="play-log" '+(finished||s.phase==='end'?'open':'')+'><summary>'+(s.phase==='end'?'Round history':'Recent plays')+'</summary><div class="history">'+s.history.map(h=>'<span>'+esc(names(h.id))+': '+(h.cards.length?displayPlay(h.cards,s.triples).cards.map(label).join(' '):'Pass')+'</span>').join('')+'</div></details>':'')+rules();
+ if(!solo)chat?.mount(app.querySelector('.chat-slot'));
 }
 function rules(){return '<details class="rules"><summary>How to play / house rules</summary><p>Solo: choose 2 or 3 bots. Multiplayer: at least two humans. 3 is lowest, 2 highest. ♦ &lt; ♣ &lt; ♥ &lt; ♠. Three seats get 17 cards each; the 3♦ holder gets the extra card. Four seats get 13. Every deal starts with 3♦.</p><p>Singles, pairs, optional triples and five-card hands. Straight &lt; flush &lt; full house &lt; four of a kind + kicker &lt; straight flush. Same-size plays only. Flushes compare highest cards first. Straights run 3–7 through 10–A, then 2–6, then A–5; no other wraps.</p><p>You may re-enter after passing. When everyone else passes, the last player leads freely. First to empty their hand wins; play continues for other finishing positions. The only player left automatically places last. No money or automatic turns for humans.</p></details>'}
 function localRelay(namespace,mine,onmsg){
@@ -94,7 +98,7 @@ function hostMessage(from,m){
   if(!player){
    if(state||room.players.length>=4){transport.send(from,{type:'error',message:'Room is full or already playing.'});return}
    if(!/^[a-f0-9]{32}$/.test(from)||typeof m.name!=='string'||!m.name.trim())return;
-   room.players.push({id:from,name:m.name.trim().slice(0,24),bot:false});room.version++;
+   room.players.push({id:from,name:m.name.trim().slice(0,24),ava:Number.isInteger(m.ava)?m.ava:4,bot:false});chat.receive(from,m);room.version++;
   }
   publish();return;
  }
@@ -130,7 +134,7 @@ async function connect(asHost,resume=false){
  try{
   const open=local?localRelay:relay;
   const receivePacket=(from,m)=>{
-   if(attempt!==epoch)return;
+   if(attempt!==epoch||chat?.receive(from,m))return;
    if(host)hostMessage(from,m);else if(from==='host'){
     if(m.type==='snapshot')receive(m.v);
     if(m.type==='error'){pending=false;error=m.message;show()}
@@ -141,11 +145,13 @@ async function connect(asHost,resume=false){
   if(asHost)code=t.code;
   await wait(t.ready,18000,'Relay unavailable. Try again.');
   if(attempt!==epoch){t.close();return}
-  if(host){room=resume?session.room:{players:[{id,name,bot:false}],triples:false,round:uid(),version:0};state=resume?session.state:null;online=true;publish()}
-  else {t.send('host',{type:'hello',name});joinTimer=setTimeout(()=>{if(!snapshot){stop(false);error='No answer from host. Check the room code.';show()}},20000)}
+  chat=roomChat({game:'tai',code,host,self:id,players:()=>room.players,link:t,resume});
+  if(host){room=resume?session.room:{players:[{id,name,ava:me.ava,bot:false}],triples:false,round:uid(),version:0};state=resume?session.state:null;online=true;publish()}
+  else {t.send('host',{type:'hello',name,ava:me.ava,chatSince:chat.cursor()});joinTimer=setTimeout(()=>{if(!snapshot){stop(false);error='No answer from host. Check the room code.';show()}},20000)}
  }catch(e){if(attempt!==epoch)return;stop(false);error=e.message;show()}
 }
 function stop(clear=true){
+ chat?.destroy();chat=null;
  epoch++;clearTimeout(botTimer);clearTimeout(joinTimer);transport?.close();transport=null;connecting=false;pending=false;online=false;snapshot=null;room=null;state=null;selected.clear();order=[];sortMode='manual';manualOrder=[];previousArrangement=null;if(clear){save(key,null);save(orderKey,null)}show();
 }
 function start(){
@@ -221,7 +227,7 @@ app.addEventListener('keydown',e=>{
 });
 setInterval(()=>{
  if(!transport)return;
- if(!host){transport.send('host',{type:'hello',name});if(snapshot&&Date.now()-lastHost>9000&&online){online=false;show()}}
+ if(!host){transport.send('host',{type:'hello',name,ava:me.ava,chatSince:chat.cursor()});if(snapshot&&Date.now()-lastHost>9000&&online){online=false;show()}}
 },3000);
 try{document.documentElement.classList.toggle('night',(localStorage.getItem('ssTheme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark')}catch{}
 if(session&&(!params.has('room')||!session.room?.solo&&code===session.code)){({code,name}=session);if(session.room?.solo)soloStart(true);else connect(session.host,true)}else show();

@@ -11,7 +11,8 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
   await host.getByText('Room lobby').waitFor();const code=(await host.locator('.roomtag').textContent()).split(' ')[1];
   assert(await host.getByText('Start game',{exact:true}).isDisabled());
   await guest.goto(url);await guest.locator('#name').fill('Friend');await guest.locator('#code').fill(code);await guest.getByText('Join room',{exact:true}).click();
-  await guest.getByText('Room lobby').waitFor();await host.getByText('Change rule').click();await host.getByText('Triples allowed').waitFor();
+  await guest.getByText('Room lobby').waitFor();await require('./chat-browser.cjs')(host,guest);
+  await host.getByText('Change rule').click();await host.getByText('Triples allowed').waitFor();
   await host.getByText('Start game',{exact:true}).click();
   await Promise.all([host,guest].map(p=>p.getByText('Susun your cards').waitFor()));
   const hand=host.locator('#hand [data-card]');assert([17,18].includes(await hand.count()));

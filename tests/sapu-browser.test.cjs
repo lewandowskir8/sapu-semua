@@ -65,6 +65,9 @@ const server=http.createServer((req,res)=>{
   await guest.locator('#nick').fill('Member');
   await guest.locator('#join').click();
   await guest.locator('#lobby .code').waitFor({state:'visible'});
+  await guest.locator('#quick').getByText('GG weh',{exact:true}).click();
+  await host.locator('#chatlog').getByText('GG weh',{exact:false}).waitFor();
+  assert(await host.locator('#chatlog time').innerText());
   await host.locator('#start').click();
   await Promise.all([host.locator('#game').waitFor({state:'visible'}),guest.locator('#game').waitFor({state:'visible'})]);
   await guest.reload();

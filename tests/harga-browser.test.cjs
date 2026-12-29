@@ -48,6 +48,7 @@ const server=http.createServer((req,res)=>{
   await guest.locator('#hbname').fill('Member');
   await guest.locator('[data-action=join]').click();
   await host.getByText('Kir · Member',{exact:true}).waitFor();
+  await require('./chat-browser.cjs')(host,guest);
   await host.locator('#hbcount').selectOption('5');
   await host.locator('#hbtime').selectOption('0');
   await host.locator('[data-action=start]').click();
