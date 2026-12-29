@@ -1,3 +1,6 @@
+## Tai Ti · No finishing with 2
+- New optional Malaysian house rule, enabled by default for solo and new rooms. Prevents all-2 finishes, handles stranded 2s without deadlock, and applies to bots and timeouts. Existing rounds retain their rules.
+
 # Cosmetic action colours
 
 - Shared green confirm/play/ready, red pass/leave/end-turn and blue payment/copy controls across the five games. Disabled controls retain their existing styling with muted opacity; keyboard focus and tap feedback improved. No gameplay or protocol changes.

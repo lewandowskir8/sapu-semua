@@ -24,6 +24,12 @@ async function assertTableLayout(page,positions){
   assert(await host.getByText('Start game',{exact:true}).isDisabled());
   await guest.goto(url);await guest.locator('#name').fill('Friend');await guest.locator('#code').fill(code);await guest.getByText('Join room',{exact:true}).click();
   await guest.getByText('Room lobby').waitFor();await require('./chat-browser.cjs')(host,guest);
+  assert.equal(await host.locator('#room-finish-twos').inputValue(),'1');
+  await guest.getByText('No finishing with 2: On').waitFor();
+  await host.locator('#room-finish-twos').selectOption('0');
+  await guest.getByText('No finishing with 2: Off').waitFor();
+  await host.locator('#room-finish-twos').selectOption('1');
+  await guest.getByText('No finishing with 2: On').waitFor();
   await host.getByText('Change rule').click();await host.getByText('Triples allowed').waitFor();
   await host.getByText('Start game',{exact:true}).click();
   await Promise.all([host,guest].map(p=>p.getByText('Susun your cards').waitFor()));
@@ -49,6 +55,7 @@ async function assertTableLayout(page,positions){
   await solo.goto(url);
   await solo.getByRole('button',{name:'Llama',exact:true}).click();
   assert.equal(await solo.getByRole('button',{name:'Llama',exact:true}).getAttribute('aria-pressed'),'true');
+  assert.equal(await solo.locator('#solo-finish-twos').inputValue(),'1');
   await solo.locator('#solo-seats').selectOption('4');await solo.getByRole('button',{name:'Play solo'}).click();
   await solo.getByText('Susun your cards').waitFor();assert.equal(await solo.locator('.seat').count(),4);
   assert.equal(await solo.locator('#hand [data-card]').count(),13);

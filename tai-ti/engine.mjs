@@ -60,7 +60,7 @@ export function groupHand(cards,chosen,before=null){
  return rest;
 }
 export const beats=(a,b)=>!!a&&(!b||(a.n===b.n&&cmp(a.key,b.key)>0));
-export function deal(players,triples=false,random=Math.random){
+export function deal(players,triples=false,random=Math.random,noFinishTwos=false){
  if(players.length<3||players.length>4||players.filter(p=>!p.bot).length<1)throw Error('Need 3–4 seats and at least one human');
  const deck=Array.from({length:52},(_,i)=>i);
  for(let i=51;i>0;i--){const j=Math.floor(random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
@@ -70,7 +70,7 @@ export function deal(players,triples=false,random=Math.random){
  // If the 3♦ itself is the extra, assign it to a uniformly random seat.
  const starter=players.find(p=>hands[p.id].includes(0))?.id??players[Math.floor(random()*players.length)].id;
  hands[starter].push(...extra);
- return {players:players.map(p=>({...p})),hands,triples,phase:'arrange',ready:players.filter(p=>p.bot).map(p=>p.id),turn:starter,opening:true,table:[],leader:null,passes:0,history:[],played:[],winner:null,finishOrder:[],version:0};
+ return {players:players.map(p=>({...p})),hands,triples,noFinishTwos,blocked:[],phase:'arrange',ready:players.filter(p=>p.bot).map(p=>p.id),turn:starter,opening:true,table:[],leader:null,passes:0,history:[],played:[],winner:null,finishOrder:[],version:0};
 }
 export function ready(s,id){
  if(s.phase!=='arrange'||!s.players.some(p=>p.id===id)||s.ready.includes(id))return false;
@@ -78,13 +78,19 @@ export function ready(s,id){
  if(s.ready.length===s.players.length)s.phase='play';
  return true;
 }
+// Any all-2 finish is forbidden; five-card combinations remain legal.
+export const onlyTwos=cards=>cards.length>0&&cards.every(c=>rank(c)===12);
+export const forbiddenFinish=(hand,cards,enabled)=>enabled===true&&cards.length===hand.length&&onlyTwos(cards);
+export const strandsTwos=(hand,cards)=>onlyTwos(hand.filter(c=>!cards.includes(c)));
+const active=(s,id)=>!!s.hands[id]?.length&&!s.blocked?.includes(id);
 export function validate(s,id,cards){
- if(s.phase!=='play'||id!==s.turn||!s.hands[id]?.length)return 'Not your turn.';
+ if(s.phase!=='play'||id!==s.turn||!active(s,id))return 'Not your turn.';
  if(!Array.isArray(cards))return 'Invalid cards.';
  if(cards.length===0)return s.table.length?'':'You need to lead a play.';
  if(cards.some(c=>!s.hands[id].includes(c)))return 'That card is not in your hand.';
  const hand=classify(cards,s.triples);
  if(!hand)return 'Not a valid combination.';
+ if(forbiddenFinish(s.hands[id],cards,s.noFinishTwos))return 'Cannot finish with 2s. Play them earlier.';
  if(s.opening&&!cards.includes(0))return 'First play must include 3♦.';
  if(!beats(hand,classify(s.table,s.triples)))return 'Play a stronger combination of the same size.';
  return '';
@@ -92,19 +98,19 @@ export function validate(s,id,cards){
 // Find the next seat still holding cards, even when the previous leader finished.
 function nextActive(s,id){
  const at=s.players.findIndex(p=>p.id===id);
- for(let i=1;i<=s.players.length;i++){const next=s.players[(at+i)%s.players.length].id;if(s.hands[next].length)return next}
+ for(let i=1;i<=s.players.length;i++){const next=s.players[(at+i)%s.players.length].id;if(active(s,next))return next}
  return null;
 }
 export function act(s,id,cards){
  const error=validate(s,id,cards);if(error)return error;
- s.finishOrder??=[];
+ s.finishOrder??=[];s.blocked??=[];
  if(!cards.length){
   s.passes++;s.history.push({id,cards:[]});
-  const active=s.players.filter(p=>s.hands[p.id].length).length;
-  const leaderActive=!!s.hands[s.leader]?.length;
+  const activeCount=s.players.filter(p=>active(s,p.id)).length;
+  const leaderActive=active(s,s.leader);
   // A finished leader is not a contender. All remaining players must pass
   // before the trick resets, then the next active seat leads.
-  if(s.passes>=active-(leaderActive?1:0)){
+  if(s.passes>=activeCount-(leaderActive?1:0)){
    s.turn=leaderActive?s.leader:nextActive(s,s.leader);s.table=[];s.passes=0;s.leader=null;
   }else s.turn=nextActive(s,id);
  }else{
@@ -112,10 +118,14 @@ export function act(s,id,cards){
   s.history.push({id,cards:[...cards]});s.opening=false;s.leader=id;s.passes=0;
   if(!s.hands[id].length){
    s.finishOrder.push(id);s.winner=s.finishOrder[0];
-   const remaining=s.players.filter(p=>s.hands[p.id].length);
-   if(remaining.length===1){s.finishOrder.push(remaining[0].id);s.phase='end';s.turn=null}
-   else if(!remaining.length){s.phase='end';s.turn=null}
-   else s.turn=nextActive(s,id);
+  }else if(s.noFinishTwos&&onlyTwos(s.hands[id])){
+   // No legal way to empty this hand. Reserve bottom places in elimination order.
+   s.blocked.push(id);
+  }
+  const remaining=s.players.filter(p=>active(s,p.id));
+  if(remaining.length<=1){
+   s.finishOrder.push(...remaining.map(p=>p.id),...[...s.blocked].reverse());
+   s.winner=s.finishOrder[0];s.phase='end';s.turn=null;
   }else s.turn=nextActive(s,id);
  }
  s.version++;return '';
@@ -124,7 +134,7 @@ function* choose(a,n,start=0,prefix=[]){
  if(!n){yield prefix;return}
  for(let i=start;i<=a.length-n;i++)yield* choose(a,n-1,i+1,[...prefix,a[i]]);
 }
-export function botMove(hand,table,opening,triples){
+export function botMove(hand,table,opening,triples,noFinishTwos=false){
  // Uses only its own hand and public table. No opponent hand, deal order or future cards.
  const target=classify(table,triples), sizes=target?[target.n]:[5,...(triples?[3]:[]),2,1];
  for(const n of sizes){
@@ -132,7 +142,7 @@ export function botMove(hand,table,opening,triples){
   for(const cards of choose(hand,n)){
    if(opening&&!cards.includes(0))continue;
    const c=classify(cards,triples);
-   if(!beats(c,target))continue;
+   if(!beats(c,target)||forbiddenFinish(hand,cards,noFinishTwos)||noFinishTwos&&strandsTwos(hand,cards))continue;
    if(!best||cmp(c.key,bestClass.key)<0){best=cards;bestClass=c}
   }
   if(best)return best;
@@ -140,5 +150,5 @@ export function botMove(hand,table,opening,triples){
  return [];
 }
 export function view(s,id){
- return {players:s.players.map(p=>({...p,count:s.hands[p.id].length})),hand:[...s.hands[id]],phase:s.phase,triples:s.triples,ready:[...s.ready],turn:s.turn,opening:s.opening,table:[...s.table],leader:s.leader,passes:s.passes,winner:s.winner,finishOrder:[...(s.finishOrder??(s.winner?[s.winner]:[]))],version:s.version,history:s.phase==='end'?s.history:s.history.slice(-8)};
+ return {players:s.players.map(p=>({...p,count:s.hands[p.id].length})),hand:[...s.hands[id]],phase:s.phase,triples:s.triples,noFinishTwos:!!s.noFinishTwos,blocked:[...(s.blocked??[])],ready:[...s.ready],turn:s.turn,opening:s.opening,table:[...s.table],leader:s.leader,passes:s.passes,winner:s.winner,finishOrder:[...(s.finishOrder??(s.winner?[s.winner]:[]))],version:s.version,history:s.phase==='end'?s.history:s.history.slice(-8)};
 }
