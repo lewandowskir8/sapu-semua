@@ -1,4 +1,4 @@
-import {shuffle} from '../shared/random.mjs?v=2026122911'
+import {shuffle} from '../shared/random.mjs?v=2026122912'
 // ===== Rules engine. The host runs it; everyone else only sends moves. =====
 const REG={
  kl:{n:'Kuala Lumpur',sh:'KL',c:'#d92f4b',size:4,fee:[1,2,4,7]},
@@ -129,7 +129,7 @@ function tidy(s){
 const pull=(a,id)=>{const i=a.findIndex(c=>c.id==id);return i<0?null:a.splice(i,1)[0]};
 const pullReg=(p,id)=>{for(const r in p.reg){const c=pull(p.reg[r],id);if(c)return c}return null};
 const whereReg=(p,id)=>Object.keys(p.reg).find(r=>p.reg[r].some(c=>c.id==id));
-// where a place or Wildcard lands on a new owner's table. A Wildcard goes to the region closest to finished; it can be moved for free later
+// where a place or Wildcard lands on a new owner's table. A Wildcard goes to the region closest to finished; moving it later costs one move
 const wildLast=l=>[...l].sort((a,b)=>(a.t=="wild")-(b.t=="wild"));
 const landReg=(p,c)=>c.t=='place'?c.r:[...wildFor(p,c)].sort((a,b)=>(REG[a].size-activeCount(p,a))-(REG[b].size-activeCount(p,b))||REG[b].size-REG[a].size)[0]||fits(c).find(r=>p.reg[r].length)||fits(c)[0];
 const gain=(p,c)=>c.t=='place'||c.t=='wild'?insertPlace(p,landReg(p,c),c):p.bank.push(c);
@@ -180,7 +180,6 @@ function act(s,pid,a){
  const B=where(s),d=[],l=s.log.filter(x=>x.n>(s.us|0)).map(x=>[x.p||0,x.txt]),drew={};s.us=s.seq;
  for(const[id,[c,fr,r0]]of A){const[,to,r]=B.get(id);if(fr==to&&r0==r&&!!c.sp===!!B.get(id)[0].sp)continue;d.push([c,fr,r0||0,to,r||0]);if(fr=='d'&&to[0]=='h')drew[to.slice(1)]=(drew[to.slice(1)]||0)+1}
  const next=(s.tn|0)!=tn,q=cur(s);
- if(a.t=='move')l.unshift([pid,'moves a Wildcard to '+REG[a.r].n]);
  if(a.t=='reply'&&need=='discard'&&a.discard){const k=d.filter(m=>m[1]=='h'+pid&&m[3]=='u').length;if(k)l.unshift([pid,'throws away '+k+' card'+(k>1?'s':'')])}
  if(a.t=='reply'&&need=='pick'&&a.pick){const f=d.find(m=>m[3]=='h'+pid);if(f)l.unshift([pid,'takes a card from '+P_(s,f[1].slice(1)).name])}
  if(next&&!s.win&&drew[q.id])l.push([q.id,'draws '+drew[q.id]]);
@@ -208,11 +207,12 @@ function act1(s,pid,a){ // returns an error string, or nothing when the move is 
   insertPlace(p,r,pullReg(p,c.id));s.left--;say(s,p,'uses a spare in '+REG[r].n);tidy(s);return
  }
  if(a.t=='move'){
+  if(s.left<1)return'No moves left';
   const from=whereReg(p,a.id);if(!from||!REG[a.r]||from==a.r)return'Cannot move that';
   if(p.reg[from].find(c=>c.id==a.id).t!='wild')return'Only wildcards move';
   if(!fits(p.reg[from].find(c=>c.id==a.id)).includes(a.r))return'Not one of its regions';
   if(!anchored(p,a.r)||full(p,a.r))return'Choose a matching real place with space';
-  insertPlace(p,a.r,pull(p.reg[from],a.id));tidy(s);return;
+  const c=pull(p.reg[from],a.id);insertPlace(p,a.r,c);s.left--;say(s,p,'moves a Wildcard to '+REG[a.r].n,c.k);tidy(s);return;
  }
  if(s.left<1)return'No moves left';
  const c=p.hand.find(c=>c.id==a.id);if(!c)return'Card not found';

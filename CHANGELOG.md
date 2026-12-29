@@ -1,3 +1,6 @@
+## Sapu Semua · Wildcard relocation
+- Moving an existing wildcard now costs one move, enforced by the host for humans and bots. Disable relocation when out of moves, and record the movement in the live history.
+
 ## Tai Ti · Saved-room rule migration
 - Legacy rooms now default to no finishing with 2 on their next round rather than incorrectly retaining standard rules. Show the active rule and whether it changes next round; explicit Off and in-progress rounds are preserved.
 

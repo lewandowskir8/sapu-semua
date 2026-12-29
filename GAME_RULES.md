@@ -18,7 +18,7 @@ Baseline: Sapu Semua build 2026122508 (25 Dec 2026). Source code is authoritativ
 | Highlands | 2 | 2, 4 |
 
 - A full set earns its set size in stars. Only one scoring set per region; extra cards are spares, not extra stars or toll.
-- Wildcards can be played for one move even without a real place in the region. Two-region wildcards only fit the indicated regions; universal wildcards fit any. Wildcard-only regions can charge normal tolls based on their main cards, but need a real place before they can count as a finished set or earn stars. Each wildcard on the table is worth RM2 for payments. Eligible wildcard moves are free; repairing a broken set with a spare costs one move on your turn.
+- Wildcards can be played for one move even without a real place in the region. Two-region wildcards only fit the indicated regions; universal wildcards fit any. Wildcard-only regions can charge normal tolls based on their main cards, but need a real place before they can count as a finished set or earn stars. Each wildcard on the table is worth RM2 for payments. Moving an existing wildcard to an eligible region or repairing a broken set with a spare costs one move on your turn. No relocation is allowed with zero moves left.
 - Gajah removes ONE card from the main set, not from spares. A full 3-card region with a spare becomes an incomplete 2-card main set plus the spare; the spare does not auto-fill. Repair manually on your turn.
 - Property transfers go straight to the receiver's table. Properties and wildcards cannot be banked.
 - Payments use bank and property assets (not hand cards); no change. If unable to cover the debt, pay all assets. Show opponents' boards and warn players if proposed payments/swap complete an opponent's set or win.
