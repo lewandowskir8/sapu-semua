@@ -38,8 +38,7 @@ async function assertTableLayout(page,positions){
   const after=await hand.evaluateAll(els=>els.map(x=>x.dataset.card));assert.notDeepEqual(after,before);
   await host.reload();await host.getByText('Susun your cards').waitFor();
   assert.deepEqual(await hand.evaluateAll(els=>els.map(x=>x.dataset.card)),after);
-  await host.getByRole('button',{name:'Ready',exact:true}).click();await host.getByText('Ready ✓').waitFor();
-  await guest.getByRole('button',{name:'Ready',exact:true}).click();
+  await Promise.all([host,guest].map(p=>p.getByRole('button',{name:'Ready',exact:true}).click()));
   await host.locator('.table').waitFor();await guest.locator('.table').waitFor();
   // Reload preserves seat and private hand, including during a round.
   const guestCards=await guest.locator('#hand [data-card]').evaluateAll(els=>els.map(x=>x.dataset.card));

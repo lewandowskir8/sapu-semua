@@ -1,3 +1,6 @@
+## Unreleased · Phase 8
+- Harden Tai Ti concurrent readiness, duplicate moves, stale snapshots and pending actions.
+
 ## Unreleased · Phase 7
 - Shared card flight helpers, Tai Ti shuffle/deal/play/trick-clear effects, and an optional skip-motion setting in both card games.
 

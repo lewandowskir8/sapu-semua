@@ -1,3 +1,4 @@
+import {acceptsAction,snapshotStatus} from './session-guards.mjs?v=1';
 import {motionEnabled,setMotion} from '../shared/card-motion.mjs?v=2026122905';
 import {animateTable,cancelTableMotion} from './card-motion.mjs?v=1';
 import {timerChoices,DEFAULT_SECONDS,createClock,secondsLeft,warnClock} from '../shared/timers.mjs?v=2026122905';
@@ -19,7 +20,7 @@ const save=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch{}};
 let chat;
 let session=read(key),code=roomCode(params.get('room'),'tai'),name=me.name||'',soloSeats=3,soloTriples=false,id='',host=false,transport=null,epoch=0,room=null,state=null,snapshot=null,selected=new Set(),order=[],error='',pending=false,connecting=false,lastHost=0,botTimer,joinTimer,drag=null,online=false;
 let soloSeconds=0,botKey='',lastRenderedTurn='',lastRenderedSnapshot=null;
-const displayClock=createClock(),warnSound=sound.countdown();
+const displayClock=createClock(),warnSound=sound.countdown(),retiredRounds=new Set();
 const timerOptions=value=>timerChoices().map(n=>'<option value="'+n+'" '+(n===value?'selected':'')+'>'+(n?n+' seconds':'Unlimited')+'</option>').join('');
 function drawClock(){
  const el=app.querySelector('#tai-clock'),s=snapshot;
@@ -155,11 +156,11 @@ function publish(){
 }
 function receive(v){
  if(!v||!Array.isArray(v.players)||!v.players.some(p=>p.id===id))return;
+ const status=snapshotStatus(snapshot,v,retiredRounds);if(status==='stale')return;
  const wasOffline=!online;lastHost=Date.now();online=true;connecting=false;clearTimeout(joinTimer);
- if(snapshot&&v.round===snapshot.round&&v.version<snapshot.version)return;
  displayClock.sample(v.round+':'+v.version,v.deadline,v.hostNow);
- if(snapshot&&v.round===snapshot.round&&v.version===snapshot.version&&!pending){if(wasOffline)show();return}
- if(snapshot?.round!==v.round){order=[];selected.clear();sortMode='manual';manualOrder=[];previousArrangement=null}
+ if(status==='duplicate'){if(wasOffline)show();return}
+ if(snapshot?.round!==v.round){if(snapshot?.round){retiredRounds.add(snapshot.round);if(retiredRounds.size>32)retiredRounds.delete(retiredRounds.values().next().value)}order=[];selected.clear();sortMode='manual';manualOrder=[];previousArrangement=null}
  const prior=snapshot;
  if(prior&&prior.round!==v.round&&v.phase==='arrange'){sound.cue('shuffle');sound.cue('deal')}
  else if(prior&&prior.round===v.round){
@@ -186,7 +187,7 @@ function hostMessage(from,m){
  }
  if(!player)return;
  if(m.type==='ready'||m.type==='act'){
-  if(expireCurrent()||!state||m.round!==room.round||m.version!==state.version){publish();return}
+  if(expireCurrent()||!acceptsAction(state,room.round,m)){publish();return}
   const message=m.type==='ready'?(ready(state,from)?'':'Already ready.') : act(state,from,m.cards);
   if(message)transport.send(from,{type:'error',message});publish();
  }
@@ -196,7 +197,7 @@ function sendAction(type,cards){
  if(pending||!online)return;
  const packet={type,round:snapshot.round,version:snapshot.version,cards};
  if(host){if(expireCurrent())return;const msg=type==='ready'?(ready(state,id)?'':'Already ready.'):act(state,id,cards);if(msg){error=msg;show()}else publish()}
- else {pending=true;transport.send('host',packet);show();setTimeout(()=>{if(pending){pending=false;error='No confirmation yet. Try again after reconnecting.';show()}},4000)}
+ else {const request={round:packet.round,version:packet.version};pending=request;transport.send('host',packet);show();setTimeout(()=>{if(pending===request){pending=false;error='No confirmation yet. Try again after reconnecting.';show()}},4000)}
 }
 function scheduleBot(){
  if(!state||state.phase!=='play'||!state.players.find(p=>p.id===state.turn)?.bot){clearTimeout(botTimer);botKey='';return}
@@ -235,10 +236,10 @@ async function connect(asHost,resume=false){
 }
 function stop(clear=true){
  chat?.destroy();chat=null;cancelTableMotion();
- epoch++;botKey='';displayClock.reset();clearTimeout(botTimer);clearTimeout(joinTimer);transport?.close();transport=null;connecting=false;pending=false;online=false;snapshot=null;room=null;state=null;selected.clear();order=[];sortMode='manual';manualOrder=[];previousArrangement=null;if(clear){save(key,null);save(orderKey,null)}show();
+ epoch++;botKey='';retiredRounds.clear();displayClock.reset();clearTimeout(botTimer);clearTimeout(joinTimer);transport?.close();transport=null;connecting=false;pending=false;online=false;snapshot=null;room=null;state=null;selected.clear();order=[];sortMode='manual';manualOrder=[];previousArrangement=null;if(clear){save(key,null);save(orderKey,null)}show();
 }
 function start(){
- if(!host||!room||(!room.solo&&room.players.filter(p=>!p.bot).length<2))return;
+ if(!host||!room||state&&state.phase!=='end'||(!room.solo&&room.players.filter(p=>!p.bot).length<2))return;
  if(room.players.length===2)room.players.push({id:'bot-1',name:'Bot Ah Huat',ava:0,bot:true});
  room.moveSeconds??=room.solo?0:DEFAULT_SECONDS;room.round=uid();state=deal(room.players,room.triples);publish();
 }

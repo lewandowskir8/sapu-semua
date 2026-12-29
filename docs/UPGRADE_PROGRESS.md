@@ -1,8 +1,8 @@
 # Lepak Lah upgrade progress
 
-29 Dec 2026 · Phase 1 implemented on `feature/room-codes` from main `1427936`. Unpublished. Phase 2 implemented on `feature/shared-chat` based on `feature/room-codes` at `7e381fa`. Phase 3 implemented on `feature/shared-audio` based on `feature/shared-chat` at `017895d`. Phase 4 implemented on `feature/shared-timers` based on `feature/shared-audio` at `bff1df8`. Phase 5 implemented on `feature/tai-ti-tabletop` based on `feature/shared-timers` at `686744b`. Phase 6 implemented on `feature/tai-ti-avatars`; Phase 7 implemented on `feature/card-animations`; phases 8–10 approved and in progress.
+29 Dec 2026 · Phase 1 implemented on `feature/room-codes` from main `1427936`. Unpublished. Phase 2 implemented on `feature/shared-chat` based on `feature/room-codes` at `7e381fa`. Phase 3 implemented on `feature/shared-audio` based on `feature/shared-chat` at `017895d`. Phase 4 implemented on `feature/shared-timers` based on `feature/shared-audio` at `bff1df8`. Phase 5 implemented on `feature/tai-ti-tabletop` based on `feature/shared-timers` at `686744b`. Phase 6 implemented on `feature/tai-ti-avatars`; Phase 7 implemented on `feature/card-animations`; Phase 8 implemented on `feature/reliability-audit`; phases 9–10 approved and in progress.
 
-Read AGENTS.md and docs/LEPAK_LAH_UPGRADE_PLAN.md first. Continue from `feature/card-animations` while main lacks these changes.
+Read AGENTS.md and docs/LEPAK_LAH_UPGRADE_PLAN.md first. Continue from `feature/reliability-audit` while main lacks these changes.
 
 ## Phase 1
 
@@ -51,3 +51,8 @@ Read AGENTS.md and docs/LEPAK_LAH_UPGRADE_PLAN.md first. Continue from `feature/
 ## Phase 7
 - Shared card-motion.mjs calculates lightweight curved flight paths, bounded animation budgets and round-robin deal order; Sapu reuses trajectories and retains its existing shuffle/deal/art. Tai Ti overlays face-down shuffle and individual deal cards, public plays from the correct seat and cleared tricks. Cosmetic overlays never hide or lock the real hand or delay host deadlines; existing action cues accompany transitions.
 - Added persisted shared motion preference, skip control and reduced-motion support. Changed shared/card-motion.mjs, tai-ti/{card-motion.mjs,game.mjs,style.css,index.html}, sapu/game.mjs and tests. Motion, tabletop, timer, Tai Ti and Sapu engine tests passed. Browser animation timing still awaits Chromium/physical devices. No publish.
+
+## Phase 8
+- Fixed simultaneous Tai Ti Ready packets (independent same-round readiness), stale/duplicate move rejection, prior-round snapshot rejection and pending-request timeout isolation; guard duplicate starts. New session-guards.mjs and reliability tests. Guest/host reload still depends on preserved sessionStorage and an available host; no host migration.
+- All 12 automated/simulated suites passed: 300 Tai Ti and 100 Sapu full matches, 10,000 Harga matches, Betul rules, timer, chat, audio, relay, Harga join, tabletop, card motion and new session guards. Four Playwright suites attempted; Chromium/headless shell absent. No physical-device or live relay tests; browser portrait/landscape, reconnect, animation pacing and final screenshots still pending.
+- Reviewed each active game's host snapshots and engine rules: bets/guesses/answers and hands use existing filtered views; Sapu's intentional Bawang peek and end replay remain. Reviewed scoped kes/sw.js remotely: network-first offline case-only cache, no root SW/manifest; cache keys will be bumped at Phase 9. No new dependencies or downloaded assets. Harga audit found 730 active records and no missing source/duplicate/invalid entries, but 730 image reads failed because binary photo packs are absent from the partial checkout. Must rerun with full assets before publish. No publish.
