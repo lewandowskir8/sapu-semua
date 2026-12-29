@@ -1,4 +1,4 @@
-import {shuffle} from '../shared/random.mjs?v=2026122912'
+import {shuffle} from '../shared/random.mjs?v=2026122913'
 // ===== Rules engine. The host runs it; everyone else only sends moves. =====
 const REG={
  kl:{n:'Kuala Lumpur',sh:'KL',c:'#d92f4b',size:4,fee:[1,2,4,7]},
@@ -79,10 +79,10 @@ function insertPlace(p,r,c){
 const canRepair=(p,r,c)=>c.sp&&!full(p,r)&&(c.t=='place'||anchored(p,r));
 const stars=p=>Object.keys(REG).reduce((s,r)=>s+(full(p,r)?REG[r].size:0),0);
 // win target chosen by the host: a number of stars, or a number of finished regions
-const RULE={k:'stars',n:8,ev:false},LIMIT={stars:[4,12],regions:[2,4]};
-const okRule=r=>{const k=r&&Object.hasOwn(LIMIT,r.k)?r.k:RULE.k,n=r&&Number.isInteger(r.n)?r.n:RULE.n;return{k,n:Math.min(LIMIT[k][1],Math.max(LIMIT[k][0],n)),ev:!!(r&&r.ev)}};
+const RULE={k:'regions',n:3,ev:false},LIMIT={stars:[4,12],regions:[2,4]};
+const okRule=r=>{const k=r&&Object.hasOwn(LIMIT,r.k)?r.k:RULE.k,n=r&&Number.isInteger(r.n)?r.n:k==='stars'?8:3;return{k,n:Math.min(LIMIT[k][1],Math.max(LIMIT[k][0],n)),ev:!!(r&&r.ev)}};
 const ruleTxt=r=>r.n+(r.k=='stars'?' stars':' finished regions');
-const score=(s,p)=>s.rule&&s.rule.k=='regions'?Object.keys(REG).filter(r=>full(p,r)).length:stars(p);
+const score=(s,p)=>(s.rule||RULE).k=='regions'?Object.keys(REG).filter(r=>full(p,r)).length:stars(p);
 const sum=a=>a.reduce((s,c)=>s+c.v,0);
 const feeOf=(s,p,r)=>{const n=tollCount(p,r);return n?REG[r].fee[n-1]+(p.mkt[r]&&full(p,r)?3:0)+(s.event=='cuti'?2:0):0};
 const assets=p=>[...p.bank,...Object.values(p.reg).flat()];

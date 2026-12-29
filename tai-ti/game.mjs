@@ -1,6 +1,6 @@
 import {acceptsAction,snapshotStatus,nextRoundNoFinishTwos} from './session-guards.mjs?v=2';
 import {motionEnabled,setMotion} from '../shared/card-motion.mjs?v=2026122909';
-import {animateTable,cancelTableMotion} from './card-motion.mjs?v=2';
+import {animateTable,cancelTableMotion,botDelay} from './card-motion.mjs?v=3';
 import {timerChoices,DEFAULT_SECONDS,createClock,secondsLeft,warnClock} from '../shared/timers.mjs?v=2026122909';
 import {ensureTurnClock,expireTurn} from './turn-clock.mjs?v=4';
 import {sound} from '../shared/audio.mjs?v=2026122909';
@@ -211,7 +211,7 @@ function scheduleBot(){
  botTimer=setTimeout(()=>{if(state?.version!==version||room?.round!==round)return;
   const bot=state.turn,move=botMove(state.hands[bot],state.table,state.opening,state.triples,state.noFinishTwos);
   if(!act(state,bot,move))publish();
- },650);
+ },botDelay(!room.solo||motionEnabled()));
 }
 async function connect(asHost,resume=false){
  if(connecting)return;error='';name=(name||'').trim();

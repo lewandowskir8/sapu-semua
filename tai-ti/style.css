@@ -55,7 +55,7 @@ input,select{width:100%;border:2px solid var(--edge);background:var(--panel);col
 .at-table .table-scene .seat-left{top:24%;left:11%}.at-table .table-scene .seat-right{top:24%;left:89%}
 .at-table .table-scene .avatar{width:clamp(43px,6.2vw,67px);height:clamp(43px,6.2vw,67px);border:3px solid #fff2d1;box-shadow:0 3px #773b30,0 7px 0 4px #d64d44,0 12px 13px #3f4f3855;background:#f6c074;z-index:2;margin-bottom:3px}
 .at-table .table-scene .seat.turn .avatar,.at-table .player-zone .seat.turn .avatar{outline:3px solid #ffd34d;outline-offset:2px;box-shadow:0 0 0 2px #25343b,0 5px 0 #79502f}
-.at-table .seat.turn-pulse .avatar{animation:seat-in .25s ease-out}
+.at-table .seat.turn-pulse .avatar{animation:seat-in .4s ease-out}
 @keyframes seat-in{from{scale:.89}to{scale:1}}
 .at-table .table-scene .seat-info{width:100%;padding:4px 5px 3px;border-radius:11px;background:#fff9e8;color:#251936;border:1.5px solid #384c49;box-shadow:0 2px #3c6a60;position:relative;z-index:3;line-height:1.15}
 .at-table .table-scene .seat.turn .seat-info{background:#ffdd68;border-color:#805927}
@@ -184,11 +184,11 @@ input,select{width:100%;border:2px solid var(--edge);background:var(--panel);col
 .seat[data-pose=thinking] .character .avatar{animation:think-head 2.4s ease-in-out infinite}
 .seat[data-pose=holding] .character .avatar{animation:idle-head 4.2s ease-in-out infinite}
 .seat-right[data-pose=holding] .character .avatar,.seat-far-right[data-pose=holding] .character .avatar{animation-delay:-1.8s}
-.seat[data-reaction=receive] .character-body{animation:receive-cards .48s ease-out}
-.seat[data-reaction=play] .character-body{animation:play-cards .36s ease-out}
-.seat[data-reaction=pass] .character .avatar{animation:pass-head .42s ease-out}
-.seat[data-reaction=win] .avatar,.seat[data-reaction=finish] .avatar{animation:celebrate-head .56s ease-out}
-.seat[data-reaction=lose] .avatar{animation:lose-head .48s ease-out}
+.seat[data-reaction=receive] .character-body{animation:receive-cards .7s ease-out}
+.seat[data-reaction=play] .character-body{animation:play-cards .62s ease-out}
+.seat[data-reaction=pass] .character .avatar{animation:pass-head .7s ease-out}
+.seat[data-reaction=win] .avatar,.seat[data-reaction=finish] .avatar{animation:celebrate-head .85s ease-out}
+.seat[data-reaction=lose] .avatar{animation:lose-head .7s ease-out}
 @keyframes idle-head{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 @keyframes think-head{0%,100%{transform:rotate(0)}45%,65%{transform:rotate(6deg) translateY(2px)}}
 @keyframes receive-cards{from{transform:translateY(6px) scale(.9)}to{transform:none}}

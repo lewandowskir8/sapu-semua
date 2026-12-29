@@ -1,3 +1,7 @@
+## Tai Ti and Sapu · Pace and defaults
+- Slow Tai Ti shuffle, deal, card flights, trick clear, reactions and bot turns; skip-motion stays responsive.
+- Default new Sapu games to three finished regions, retaining explicit custom rules and existing rooms.
+
 ## Sapu Semua · Wildcard relocation
 - Moving an existing wildcard now costs one move, enforced by the host for humans and bots. Disable relocation when out of moves, and record the movement in the live history.
 

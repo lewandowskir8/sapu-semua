@@ -1,5 +1,14 @@
 import assert from 'node:assert/strict'
-import {act,bot,cur,makeDeck,newGame,viewFor} from '../sapu/engine.mjs'
+import {act,bot,cur,makeDeck,newGame,viewFor,okRule,score,insertPlace} from '../sapu/engine.mjs'
+
+assert.deepEqual(okRule(),{k:'regions',n:3,ev:false});
+assert.deepEqual(okRule({k:'stars',n:8,ev:true}),{k:'stars',n:8,ev:true});
+assert.deepEqual(okRule({k:'stars'}),{k:'stars',n:8,ev:false});
+assert.deepEqual(okRule({k:'regions',n:2}),{k:'regions',n:2,ev:false});
+const defaultState=newGame([{id:'a',name:'A'},{id:'b',name:'B'}]);
+assert.deepEqual(defaultState.rule,{k:'regions',n:3,ev:false});
+const defaultPlayer=defaultState.players[0];insertPlace(defaultPlayer,'sw',{t:'place',k:'mulu',r:'sw'});insertPlace(defaultPlayer,'sw',{t:'place',k:'kuching',r:'sw'});
+assert.equal(score(defaultState,defaultPlayer),1);
 
 // Seeded bot games exercise the extracted engine without loading the browser.
 let seed=207
