@@ -1,6 +1,6 @@
 import {acceptsAction,snapshotStatus,nextRoundNoFinishTwos} from './session-guards.mjs?v=2';
 import {motionEnabled,setMotion} from '../shared/card-motion.mjs?v=2026122909';
-import {animateTable,cancelTableMotion,botDelay} from './card-motion.mjs?v=3';
+import {animateTable,cancelTableMotion,botDelay,dealArrivals,dealLength} from './card-motion.mjs?v=4';
 import {timerChoices,DEFAULT_SECONDS,createClock,secondsLeft,warnClock} from '../shared/timers.mjs?v=2026122909';
 import {ensureTurnClock,expireTurn} from './turn-clock.mjs?v=4';
 import {sound} from '../shared/audio.mjs?v=2026122909';
@@ -19,6 +19,7 @@ const read=k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch{return nul
 const save=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch{}};
 let chat;
 let session=read(key),code=roomCode(params.get('room'),'tai'),name=me.name||'',soloSeats=3,soloTriples=false,soloNoFinishTwos=true,id='',host=false,transport=null,epoch=0,room=null,state=null,snapshot=null,selected=new Set(),order=[],error='',pending=false,connecting=false,lastHost=0,botTimer,joinTimer,drag=null,online=false;
+let dealRound=null,dealStarted=0,dealTimer;
 let soloSeconds=0,botKey='',lastRenderedTurn='',lastRenderedSnapshot=null;
 const displayClock=createClock(),warnSound=sound.countdown(),retiredRounds=new Set();
 const timerOptions=value=>timerChoices().map(n=>'<option value="'+n+'" '+(n===value?'selected':'')+'>'+(n?n+' seconds':'Unlimited')+'</option>').join('');
@@ -87,6 +88,7 @@ function show(){
  if(drag)return;
  const atTable=['arrange','play'].includes(snapshot?.phase);
  const previous=lastRenderedSnapshot;lastRenderedSnapshot=snapshot;
+ if(snapshot?.phase==='arrange'&&dealRound!==snapshot.round){dealRound=snapshot.round;dealStarted=motionEnabled()&&!document.hidden&&Element.prototype.animate?performance.now():0;clearTimeout(dealTimer);if(dealStarted)dealTimer=setTimeout(()=>{dealStarted=0;show()},dealLength(snapshot.players)+30)}
  const turnKey=snapshot?.phase==='play'?snapshot.round+':'+snapshot.turn:'';
  const pulse=!!turnKey&&turnKey!==lastRenderedTurn;lastRenderedTurn=turnKey;
  app.classList.toggle('at-table',atTable);app.classList.toggle('skip-motion',!motionEnabled());
@@ -132,7 +134,13 @@ function show(){
   app.innerHTML=head+bar+status+'<div class="tabletop"><section class="table-scene seats-'+s.players.length+' '+(arranging?'arranging':'')+'" aria-label="Table and opponents"><div class="floor" aria-hidden="true"></div><div class="table-surface" aria-hidden="true"></div><div class="table-props" aria-hidden="true"><i class="cup"></i><i class="cup second"></i></div>'+opponents+centre+'</section>'+foreground+'</div><div class="table-footer"><button class="secondary motion-toggle" data-action="motion" aria-pressed="'+motionEnabled()+'">Motion: '+(motionEnabled()?'On':'Off')+'</button><span class="roomtag" id="finish-rule-status">'+esc(finishStatus)+'</span>'+history+rules()+'</div>';
   // Keep the legacy play-table selector for browser tests and accessibility.
   if(!arranging)app.querySelector('.table-scene').classList.add('table');
-  layoutHand();animateTable(app,previous,s,id);
+  layoutHand();
+   if(arranging&&dealStarted&&motionEnabled()){
+    const elapsed=performance.now()-dealStarted, arrivals=dealArrivals(s.players,id);
+    app.querySelector('.player-zone').inert=true;
+    app.querySelectorAll('#hand [data-card]').forEach((card,i)=>{const delay=arrivals[i]-elapsed;if(delay>0)card.animate([{visibility:'hidden'},{visibility:'hidden'}],{duration:delay,fill:'none'});});
+   }
+   animateTable(app,previous,s,id);
  }else{
   cancelTableMotion();
   app.innerHTML=head+bar+'<div class="players">'+players+'</div><section class="panel game-panel '+(s.phase==='end'?'victory':'')+'"><h2>'+esc(title)+'</h2>'+status+
@@ -199,7 +207,7 @@ function hostMessage(from,m){
  if(m.type==='leave'&&!state&&from!==id){room.players=room.players.filter(p=>p.id!==from);room.version++;publish()}
 }
 function sendAction(type,cards){
- if(pending||!online)return;
+ if(pending||!online||(type==='ready'&&dealStarted&&motionEnabled()))return;
  const packet={type,round:snapshot.round,version:snapshot.version,cards};
  if(host){if(expireCurrent())return;const msg=type==='ready'?(ready(state,id)?'':'Already ready.'):act(state,id,cards);if(msg){error=msg;show()}else publish()}
  else {const request={round:packet.round,version:packet.version};pending=request;transport.send('host',packet);show();setTimeout(()=>{if(pending===request){pending=false;error='No confirmation yet. Try again after reconnecting.';show()}},4000)}
@@ -240,7 +248,7 @@ async function connect(asHost,resume=false){
  }catch(e){if(attempt!==epoch)return;stop(false);error=e.message;show()}
 }
 function stop(clear=true){
- chat?.destroy();chat=null;cancelTableMotion();
+ chat?.destroy();chat=null;cancelTableMotion();clearTimeout(dealTimer);dealStarted=0;dealRound=null;
  epoch++;botKey='';retiredRounds.clear();displayClock.reset();clearTimeout(botTimer);clearTimeout(joinTimer);transport?.close();transport=null;connecting=false;pending=false;online=false;snapshot=null;room=null;state=null;selected.clear();order=[];sortMode='manual';manualOrder=[];previousArrangement=null;if(clear){save(key,null);save(orderKey,null)}show();
 }
 function start(){

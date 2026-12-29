@@ -1,3 +1,7 @@
+## Tai Ti dealing fix
+
+- Match Sapu's 130 ms dealing cadence; reveal each local card on arrival and lock hand controls until dealing completes.
+
 ## Tai Ti and Sapu · Pace and defaults
 - Slow Tai Ti shuffle, deal, card flights, trick clear, reactions and bot turns; skip-motion stays responsive.
 - Default new Sapu games to three finished regions, retaining explicit custom rules and existing rooms.

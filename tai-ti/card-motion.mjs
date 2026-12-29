@@ -2,7 +2,9 @@ import {motionEnabled,flightFrames,dealSchedule} from '../shared/card-motion.mjs
 import {label} from './engine.mjs?v=6';
 import {seatLayout} from './tabletop.mjs?v=3';
 // Keep the longest five-card play under the normal bot decision delay.
-export const TAI_MOTION=Object.freeze({shuffleGap:50,shuffleDuration:430,dealStart:810,dealGap:34,dealDuration:480,playGap:65,playDuration:620,clearGap:45,clearDuration:420,botDelay:1400,skipBotDelay:650});
+export const TAI_MOTION=Object.freeze({shuffleGap:50,shuffleDuration:430,dealStart:810,dealGap:130,dealDuration:480,playGap:65,playDuration:620,clearGap:45,clearDuration:420,botDelay:1400,skipBotDelay:650});
+export const dealArrivals=(players,self)=>dealSchedule(players).flatMap((id,i)=>id===self?[TAI_MOTION.dealStart+i*TAI_MOTION.dealGap+TAI_MOTION.dealDuration]:[]);
+export const dealLength=players=>TAI_MOTION.dealStart+Math.max(0,dealSchedule(players).length-1)*TAI_MOTION.dealGap+TAI_MOTION.dealDuration;
 export const botDelay=(enabled)=>enabled?TAI_MOTION.botDelay:TAI_MOTION.skipBotDelay;
 let layer;
 export function cancelTableMotion(){layer?.remove();layer=null}
@@ -31,7 +33,7 @@ export function animateTable(app,before,after,self){
   card.style.opacity='0';a.onfinish=a.oncancel=()=>card.remove();setTimeout(()=>card.remove(),delay+duration+100);
  }
  if(event.kind==='deal'){
-  // Shuffle two face-down stacks, then deal individual backs. Hands are usable immediately.
+  // Shuffle two face-down stacks, then deal individual backs. Reveal the local hand as cards arrive.
   for(let n=0;n<8;n++)fly({x:centre.x+(n%2?45:-45),y:centre.y-10},{x:centre.x,y:centre.y},'',n*TAI_MOTION.shuffleGap,TAI_MOTION.shuffleDuration);
   event.ids.forEach((id,i)=>fly(centre,loc(id),'',TAI_MOTION.dealStart+i*TAI_MOTION.dealGap,TAI_MOTION.dealDuration));
  }else if(event.kind==='play'){
