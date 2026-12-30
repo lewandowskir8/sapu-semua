@@ -4,7 +4,10 @@ import { simulate, validShot } from './physics.mjs?v=2026123009';
 // long-range result, or the exact stopping/holed point. At most one bank.
 export function aimGuide(ball,shot,course,tick=ball.tick){
   if(!validShot(shot))return {points:[],bounce:null};
-  const sim=simulate({...ball,tick},shot,course,{sampleEvery:3,limit:96});
+  // A timing obstacle may move before release. Preview the unobstructed
+  // line against permanent geometry only; real shots still use the full course.
+  const previewCourse=course.movers.length?{...course,movers:[]}:course;
+  const sim=simulate({...ball,tick},shot,previewCourse,{sampleEvery:3,limit:96});
   if(!sim)return {points:[],bounce:null};
   let total=0,bounce=null,after=0;
   const max=Math.min(255,35+245*Math.hypot(shot.x,shot.y));

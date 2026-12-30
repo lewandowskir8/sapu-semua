@@ -2,7 +2,7 @@ import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123009';
 import { VIEW, orbitView, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=terrain1';
 import { obstacleAt } from './physics.mjs?v=2026123009';
 import { heightAt } from './terrain.mjs?v=2026123009';
-import { aimGuide } from './guide.mjs?v=2026123009';
+import { aimGuide } from './guide.mjs?v=terrain2';
 import { terrainGeometry, downhill, cameraDepth } from './terrain-view.mjs?v=terrain1';
 
 // Synchronous drawing only: each draw explicitly selects its projection.
@@ -34,10 +34,12 @@ function corners(r){
   return pts.map(q=>({x:cx+(q.x-cx)*co-(q.y-cy)*si,y:cy+(q.x-cx)*si+(q.y-cy)*co}));
 }
 const xy=p=>[p.x,p.y];
-function wall3d(ctx,r,p,c,height=24){
+function wallGeometry(r,c,height=24){
   const footprint=corners(r),base=footprint.map(q=>lift(q,heightAt(c,q)));
   const top=footprint.map(q=>lift(q,heightAt(c,q)+height));
-  poly(ctx,base.map(q=>xy(offset(q,4,5))),'#162c3850');
+  return {footprint,base,top};
+}
+function wall3d(ctx,{footprint,base,top},p){
   for(let i=0;i<4;i++)if(exposed(footprint,i)){
     const j=(i+1)%4,face=[base[i],base[j],top[j],top[i]].map(xy);
     poly(ctx,face,p.side);if(i%2===0)poly(ctx,face,'#00000028');
@@ -58,7 +60,8 @@ function surfaceFace(ctx,pts,color){
 }
 const onGround=(cell,x,y)=>({x,y,z:cell.mid.z+(x-cell.mid.x)*cell.gx+(y-cell.mid.y)*cell.gy});
 function terrain3d(ctx,c,p,options){
-  const mesh=terrainGeometry(c),queue=[],add=(pos,draw)=>queue.push({d:cameraDepth(pos,view),draw});
+  const mesh=terrainGeometry(c),queue=[],solids=[],shadows=[];
+  const add=(pos,draw,layer=queue)=>layer.push({d:cameraDepth(pos,view),draw});
   const project=pts=>pts.map(q=>xy(lift(q,q.z)));
   const isVisible=f=>f.dy*view.b-f.dx*view.d>1e-6;
   const maxZ=Math.max(1,...c.terrain.map(r=>Math.max(r.from,r.to)));
@@ -117,15 +120,24 @@ function terrain3d(ctx,c,p,options){
       else surfaceFace(ctx,project([c0,c1,high(c1),high(c0)]),tint(p.side,8));
       surfaceFace(ctx,project(points),p.rail);
       const [u,v]=points.map(q=>lift(q,q.z));line(ctx,u.x,u.y,v.x,v.y,'#ffffff55',1.2);
-    });
+    },solids);
   }
-  // Static obstacles also participate in terrain depth order. A wall should
-  // not magically float over a foreground hillside when viewed from the side.
-  for(const w of c.walls){const q={x:w.x+w.w/2,y:w.y+w.h/2};add({...q,z:heightAt(c,q)+12},()=>wall3d(ctx,w,p,c));}
-  for(const m of c.movers){const r=obstacleAt(m,options.tick??0),q={x:r.x+r.w/2,y:r.y+r.h/2};
-    add({...q,z:heightAt(c,q)+12},()=>{wall3d(ctx,r,{rail:'#f1bd68',side:'#8c5c37'},c,24);if(m.spin){const v=lift(q,heightAt(c,q)+27);circle(ctx,v.x,v.y,10,'#8b5f38');circle(ctx,v.x,v.y,5,'#f9dc90');}});
-  }
+  // Terrain tiles have large projected footprints: a centre-depth sort can
+  // incorrectly paint them over a raised wall. Keep playable barriers above
+  // the terrain, and draw all ground shadows before any barrier faces.
+  const obstacle=(r,colors,spin=false)=>{
+    const q={x:r.x+r.w/2,y:r.y+r.h/2},g=wallGeometry(r,c);
+    shadows.push(()=>poly(ctx,g.base.map(v=>xy(offset(v,4,5))),'#162c3850'));
+    add({...q,z:heightAt(c,q)+12},()=>{
+      wall3d(ctx,g,colors);
+      if(spin){const v=lift(q,heightAt(c,q)+27);circle(ctx,v.x,v.y,10,'#8b5f38');circle(ctx,v.x,v.y,5,'#f9dc90');}
+    },solids);
+  };
+  for(const w of c.walls)obstacle(w,p);
+  for(const m of c.movers)obstacle(obstacleAt(m,options.tick??0),{rail:'#f1bd68',side:'#8c5c37'},m.spin);
   queue.sort((a,b)=>a.d-b.d);for(const item of queue)item.draw();
+  for(const shadow of shadows)shadow();
+  solids.sort((a,b)=>a.d-b.d);for(const item of solids)item.draw();
 }
 function palm(ctx, x, y, scale = 1) {
   ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
@@ -276,9 +288,8 @@ export function drawCourse(ctx, c, ball, shot = null, trail = [], options = {}) 
 
 let lastGuide=null;
 function drawGuide(ctx,c,ball,shot,tick){
-  const phase=c.movers.length?Math.floor(tick/12)*12:0;
-  const key=[c.id,ball.x,ball.y,ball.z,shot.x,shot.y,phase].join('/');
-  if(lastGuide?.key!==key)lastGuide={key,...aimGuide(ball,shot,c,phase)};
+  const key=[c.id,ball.x,ball.y,ball.z,shot.x,shot.y].join('/');
+  if(lastGuide?.key!==key)lastGuide={key,...aimGuide(ball,shot,c,tick)};
   const pts=lastGuide.points.map(p=>lift(p,(p.z??heightAt(c,p))+RADIUS*.55)),power=Math.hypot(shot.x,shot.y);
   if(pts.length<2)return;
   let walked=0,next=12;

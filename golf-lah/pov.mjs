@@ -1,7 +1,7 @@
 import { WIDTH, HEIGHT, RADIUS } from './courses.mjs?v=2026123009';
 import { heightAt } from './terrain.mjs?v=2026123009';
 import { obstacleAt } from './physics.mjs?v=2026123009';
-import { aimGuide } from './guide.mjs?v=2026123009';
+import { aimGuide } from './guide.mjs?v=terrain2';
 
 // A lightweight perspective camera, independent of the authoritative simulation.
 // Canvas polygons are clipped to the near plane and painted far to near.
@@ -126,8 +126,8 @@ export function drawGolfer(ctx,c,anchor,heading,pitch,balls,shot,ball,options={}
   const f=projectPoint(flag,camera),g=projectPoint(cup,camera);
   if(f&&g)queue.push({d:g.d-.8,draw:()=>{ctx.strokeStyle='#fff9e5';ctx.lineWidth=Math.max(1,2*g.scale);ctx.beginPath();ctx.moveTo(g.x,g.y);ctx.lineTo(f.x,f.y);ctx.stroke();face(ctx,[f,{x:f.x+24*f.scale,y:f.y+7*f.scale},{x:f.x,y:f.y+17*f.scale}],'#ef614c');}});
   if(shot){
-    const tick=options.tick??ball.tick,phase=c.movers.length?Math.floor(tick/12)*12:0,key=[c.id,ball.x,ball.y,ball.z,shot.x,shot.y,phase].join('/');
-    if(cachedGuide?.key!==key)cachedGuide={key,guide:aimGuide(ball,shot,c,phase)};const guide=cachedGuide.guide;
+    const tick=options.tick??ball.tick,key=[c.id,ball.x,ball.y,ball.z,shot.x,shot.y].join('/');
+    if(cachedGuide?.key!==key)cachedGuide={key,guide:aimGuide(ball,shot,c,tick)};const guide=cachedGuide.guide;
     for(let i=0;i<guide.points.length;i+=3){const pt=guide.points[i];marker({...pt,z:(pt.z||0)+1.5},q=>circle(ctx,q.x,q.y,Math.max(1.2,Math.min(5,2*q.scale)),'#fff8d7'),-.5);}
   }
   for(const b of balls)if(b.status!=='holed'){

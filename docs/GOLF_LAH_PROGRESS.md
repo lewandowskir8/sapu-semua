@@ -84,3 +84,12 @@ Base: main `e9090f7e797b9149739428691a2143e766fc6d77` (build 2026122913). Featur
 3. Phase 2: add pure scoring/rules, round progression, caps and penalties, deterministic bots with bounded shot search, Solo Practice and 3-hole Quick Match. Keep protocol independent, update this document and commit separately.
 
 
+
+## Barrier visibility and moving-obstacle aim preview (feature/golf-lah-3d)
+- Base: `01be3d4fd584d4e97b8f86619e93e293298b7b72`. Scope: original premium 2.5D course renderer and shared aim preview; no change to course data, authoritative physics, room protocol or stable publication.
+- Replaced the single terrain/obstacle centre-depth queue with terrain, ground-shadow and solid-barrier passes. Rails and barriers retain camera-depth order relative to one another. At steep terrain overlaps, barrier readability takes priority over physically exact terrain occlusion in the orthographic renderer.
+- Guide simulation uses the existing physics against a shallow course copy without moving obstacles; still banks off fixed walls and responds to terrain, water and surface friction. Real shots continue using the complete course, including moving and spinning obstacles. Both Wide and Golfer POV share the preview calculation; the latter retains its perspective depth occlusion. Guide cache no longer invalidates on mover timing.
+- Branch-only runtime import revision `terrain2`; shared BUILD unchanged because this is not a public release.
+- Tests: `node --test golf-lah/*.test.mjs`: 50 passed, 0 failed, including guide phase/real collision regression and 1,152 recorded Canvas paint-order frames spanning all 18 holes, twelve yaw angles (30-degree increments), three pitches and three mover phases on moving-obstacle holes. Syntax checks passed for all changed JS.
+- Additional local native Canvas raster audit: 648 rendered frames (all 18 holes × 12 yaw angles × 3 pitches); sampled 1,872 fixed barrier instances and 252 moving barrier instances. All 2,124 had visible opaque top or side pixels; seven low-angle/overlap cases were side-only at the sampled points. Inspected Genting side views visually. Native Canvas is not a browser/device test; actual iPhone Safari and Android verification remains pending.
+- Next: pull the feature branch and inspect the affected holes on a real device; keep the experimental renderer out of main until approved.

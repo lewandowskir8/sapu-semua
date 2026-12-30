@@ -1,3 +1,7 @@
+## Golf Lah! · Barrier visibility and aiming (unreleased feature branch)
+- Paint terrain, obstacle shadows and solid rails/barriers in separate passes, keeping fixed and moving obstacles legible during camera rotation.
+- Aim preview ignores moving barriers only; static banks, actual collisions, hole layouts and room protocol are unchanged.
+
 ## Golf Lah! · Premium 2.5D terrain (unreleased feature branch)
 - Solid height-field terrain with exposed profiles, ramp shading, downhill markers, cup height/lie information, lower isometric default, animated Top/Side/Iso transitions and local-only camera controls preserving locked aim. Original 18 layouts, physics, scoring and room protocol unchanged.
 - Genting layered scenery and moving gondolas, static terrain cache and reduced ambient rendering. No public publication or build change.
