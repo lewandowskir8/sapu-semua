@@ -19,15 +19,10 @@ export function courseOrder(mode,now=Date.now(),practice=0){
     const start=seedFrom(dailyKey(now))%COURSES.length;
     return [start,(start+7)%COURSES.length,(start+13)%COURSES.length];
   }
-  // Quick match samples three distinct holes; the host shares the resulting order.
-  if(mode==='quick'){
-    const pool=COURSES.map((_,i)=>i);
-    for(let i=0;i<3;i++){const j=i+Math.floor(Math.random()*(pool.length-i));[pool[i],pool[j]]=[pool[j],pool[i]];}
-    return pool.slice(0,3);
-  }
-  // Other modes retain their original course order.
-  const quick=[0,4,13], classic=[0,1,2,5,7,9,11,14,17];
-  return mode==='full'?COURSES.map((_,i)=>i):MODES[mode]===9?classic:quick;
+  // Sample without replacement; the host shares the resulting order.
+  const pool=COURSES.map((_,i)=>i), count=Math.min(pool.length,MODES[mode]??3);
+  for(let i=0;i<count;i++){const j=i+Math.floor(Math.random()*(pool.length-i));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  return pool.slice(0,count);
 }
 export function settings(raw={}){
   const mode=Object.hasOwn(MODES,raw.mode)?raw.mode:'quick';
@@ -137,7 +132,8 @@ function extraHole(m){
   const ranking=standings(m),ties=ranking.filter(p=>p.rank===1&&!p.left&&p.active);
   if(ties.length<2)return false;
   const ids=new Set(ties.map(p=>p.id));for(const p of m.players)p.active=ids.has(p.id);
-  m.holes.push((m.holes.at(-1)+5)%COURSES.length);m.extra++;return true;
+  const remaining=COURSES.map((_,i)=>i).filter(i=>!m.holes.includes(i));if(!remaining.length)return false;
+  m.holes.push(remaining[Math.floor(Math.random()*remaining.length)]);m.extra++;return true;
 }
 export function updateMatch(m,now=Date.now()){
   const old=m.revision;
