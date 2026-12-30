@@ -1,8 +1,8 @@
-import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123008';
-import { VIEW, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=2026123008';
-import { obstacleAt } from './physics.mjs?v=2026123008';
-import { heightAt } from './terrain.mjs?v=2026123008';
-import { aimGuide } from './guide.mjs?v=2026123008';
+import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123009';
+import { VIEW, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=2026123009';
+import { obstacleAt } from './physics.mjs?v=2026123009';
+import { heightAt } from './terrain.mjs?v=2026123009';
+import { aimGuide } from './guide.mjs?v=2026123009';
 
 // Synchronous drawing only: each draw explicitly selects its projection.
 let view=VIEW;
@@ -52,9 +52,12 @@ function terrain3d(ctx,c,p){
     const base=corners(r),top=base.map(q=>lift(q,heightAt(c,q)));
     // Show only the soil faces that face the current local camera.
     for(let i=0;i<4;i++)if(exposed(base,i)){
-      const j=(i+1)%4;poly(ctx,[base[i],base[j],top[j],top[i]].map(xy),i%2?'#52675b':'#4a6357');
+      const j=(i+1)%4,a=base[i],b=base[j],dx=b.x-a.x,dy=b.y-a.y,n=Math.hypot(dx,dy)||1;
+      const sample=q=>heightAt(c,{x:q.x+dy/n*.1,y:q.y-dx/n*.1});
+      const za=sample(a),zb=sample(b),ta=heightAt(c,a),tb=heightAt(c,b);
+      if(ta>za+.1||tb>zb+.1)poly(ctx,[lift(a,Math.min(za,ta)),lift(b,Math.min(zb,tb)),top[j],top[i]].map(xy),i%2?'#52675b':'#4a6357');
     }
-    poly(ctx,top.map(xy),p.grass);
+    poly(ctx,top.map(xy),r.from===r.to?p.grass:'#739b65');
     for(let y=r.y+12;y<r.y+r.h;y+=24){
       const y2=Math.min(r.y+r.h,y+12);
       poly(ctx,[{x:r.x,y},{x:r.x+r.w,y},{x:r.x+r.w,y:y2},{x:r.x,y:y2}].map(q=>xy(lift(q,heightAt(c,q)))),p.stripe);
@@ -99,7 +102,7 @@ function roof(ctx,x,y,w,h,color='#ad6941') {
 }
 function scenery(ctx, p, c, time) {
   const WIDTH=360,HEIGHT=540;
-  rect(ctx, { x: 0, y: 0, w: WIDTH, h: HEIGHT }, p.ground);
+  if(c.theme!=='Genting Adventure')rect(ctx, { x: 0, y: 0, w: WIDTH, h: HEIGHT }, p.ground);
   const b={x:c.bounds.x*.75,y:c.bounds.y*.75,w:c.bounds.w*.75,h:c.bounds.h*.75};
   if(c.theme==='KL After Dark'){
     for(let side=0;side<2;side++)for(let y=12;y<HEIGHT;y+=73){
@@ -142,6 +145,33 @@ function scenery(ctx, p, c, time) {
     circle(ctx,x,y,1.5,p===C.kl?'#9aafb8':'#f5e6b255');
   }
 }
+function mountainBackdrop(ctx,c){
+  rect(ctx,{x:0,y:0,w:WIDTH,h:HEIGHT},'#b3c9c4');
+  for(let j=0;j<3;j++){
+    const pts=[[-80,HEIGHT]];
+    for(let i=-1;i<=10;i++)pts.push([i*65,110+j*130-(Math.sin(i*1.63+j*.7)*.5+.5)*(90-j*16)]);
+    pts.push([WIDTH+80,HEIGHT]);poly(ctx,pts,['#91aaa4','#6f9286','#477263'][j]);
+  }
+  // Cable gondolas and their cables are scenery only; never collide with the ball.
+  if(c.id==='genting-down'){
+    line(ctx,-20,86,WIDTH+20,16,'#344f4e',2);line(ctx,-20,94,WIDTH+20,24,'#758b86',1);
+    for(const x of [37,430]){
+      const y=86-(x+20)*70/(WIDTH+40);
+      line(ctx,x,y,x,y+13,'#374c48',2);rect(ctx,{x:x-12,y:y+13,w:24,h:19},'#c46b4c');
+      rect(ctx,{x:x-9,y:y+16,w:18,h:9},'#dce8df');rect(ctx,{x:x-12,y:y+30,w:24,h:3},'#744b39');
+    }
+  }
+}
+function mountainPlatform(ctx,c){
+  const b=c.bounds,pts=corners(b),top=pts.map(q=>lift(q,0)),bottom=pts.map(q=>lift(q,-62));
+  for(let i=0;i<4;i++)if(exposed(pts,i)){
+    const j=(i+1)%4;
+    poly(ctx,[top[i],top[j],bottom[j],bottom[i]].map(xy),i%2?'#5e7169':'#425f55');
+    const mid=pts[i],end=pts[j];
+    for(let k=.16;k<.95;k+=.2){const q={x:mid.x+(end.x-mid.x)*k,y:mid.y+(end.y-mid.y)*k};
+      const a=lift(q,-3),b=lift(q,-55);line(ctx,a.x,a.y,b.x,b.y,'#2f514b66',3);}
+  }
+}
 function drawBall(ctx,ball,color,skin='classic',scale=1){
   const r=RADIUS*Math.max(.16,scale);
   circle(ctx,ball.x+2,ball.y+4,r+2,'#173a2d65');
@@ -157,9 +187,10 @@ export function drawCourse(ctx, c, ball, shot = null, trail = [], options = {}) 
   view=options.view||VIEW;
   const p = palette(c), b = c.bounds;
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
-  rect(ctx,{x:0,y:0,w:WIDTH,h:HEIGHT},p.side);
+  if(c.theme==='Genting Adventure')mountainBackdrop(ctx,c);else rect(ctx,{x:0,y:0,w:WIDTH,h:HEIGHT},p.side);
   ctx.save();ctx.transform(view.a,view.b,view.c,view.d,view.e,view.f);
   ctx.save();ctx.scale(4/3,4/3);scenery(ctx,p,c,options.time||0);ctx.restore();
+  if(c.theme==='Genting Adventure')mountainPlatform(ctx,c);
   rect(ctx,{x:b.x-10,y:b.y+9,w:b.w+23,h:b.h+14},'#17253042');
   rect(ctx,{x:b.x-7,y:b.y+4,w:b.w+14,h:b.h+12},p.side);
   rect(ctx, { x: b.x - 8, y: b.y - 5, w: b.w + 16, h: b.h + 18 }, '#27452d32');
@@ -202,7 +233,7 @@ export function drawCourse(ctx, c, ball, shot = null, trail = [], options = {}) 
     }
   }
   for(const v of c.voids||[]){
-    rect(ctx,v,p.ground);
+    rect(ctx,v,c.theme==='Genting Adventure'?'#385a50':p.ground);
     const xs=[v.x,v.x+v.w],ys=[v.y,v.y+v.h];
     for(let y=v.y+8;y<v.y+v.h;y+=22)for(let x=v.x+8;x<v.x+v.w;x+=22)circle(ctx,x,y,3,'#172b3030');
     // Exposed vertical turf/soil edge. Disconnected perimeter is a penalty.

@@ -1,15 +1,16 @@
-import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2026123008';
-import { DT, createBall } from './physics.mjs?v=2026123008';
-import { bindAimStick } from './aim-stick.mjs?v=2026123008';
-import { bindCamera } from './camera.mjs?v=2026123008';
-import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=2026123008';
-import { drawCourse } from './renderer.mjs?v=2026123008';
-import { createMatch, settings, takeShot, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=2026123008';
-import { botShot } from './bots.mjs?v=2026123008';
-import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2026123008';
-import { readRecords, recordResult, unlocked } from './records.mjs?v=2026123008';
-import { roomChat } from '../shared/chat.mjs?v=2026123008';
-import { sound, beep, flick } from '../shared/audio.mjs?v=2026123008';
+import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2026123009';
+import { DT, createBall } from './physics.mjs?v=2026123009';
+import { bindAimStick } from './aim-stick.mjs?v=2026123009';
+import { bindCamera } from './camera.mjs?v=2026123009';
+import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=2026123009';
+import { drawGolfer } from './pov.mjs?v=2026123009';
+import { drawCourse } from './renderer.mjs?v=2026123009';
+import { createMatch, settings, takeShot, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=2026123009';
+import { botShot } from './bots.mjs?v=2026123009';
+import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2026123009';
+import { readRecords, recordResult, unlocked } from './records.mjs?v=2026123009';
+import { roomChat } from '../shared/chat.mjs?v=2026123009';
+import { sound, beep, flick } from '../shared/audio.mjs?v=2026123009';
 
 const $=id=>document.getElementById(id);
 const canvas=$('course'),ctx=canvas.getContext('2d'),cover=$('cover');
@@ -180,20 +181,21 @@ function leave(notify=true){
   if(notify&&isOnline&&!isHost)pipe?.send('host',{type:'leave'});
   chat?.destroy();chat=null;
   const oldPipe=pipe;setTimeout(()=>oldPipe?.close(),notify?150:0);pipe=null;joinGeneration++;joinDeadline=0;
-  room=null;isOnline=false;isHost=false;seat='local';pending=null;scoreOpen=false;replay=null;aim=null;lastUi='';lastHole='';lastPhase='';watchId=null;lobbyStatus='';clearSeat();cancelPointer();camera.reset();
+  room=null;isOnline=false;isHost=false;seat='local';pending=null;scoreOpen=false;replay=null;aim=null;lastUi='';lastHole='';lastPhase='';watchId=null;lobbyStatus='';clearSeat();pov=false;povAnchor=null;cancelPointer();camera.reset();
   showScreen();setOpening(false);
 }
 $('leaveLobby').onclick=()=>leave();$('exit').onclick=()=>{if(confirm('Leave this game?'))leave();};$('backHome').onclick=()=>leave();
 let aimMode=stored('golf-aim-mode','precision'),direction=null,dragging=false;
+let pov=false,povHeading=0,povPitch=.23,povAnchor=null,povSwing=0;
 if(!['precision','aim-controller','classic'].includes(aimMode))aimMode='precision';
 $('aimMode').value=aimMode;
-const isController=()=>aimMode==='aim-controller';
-const isPrecision=()=>aimMode!=='classic';
+const isController=()=>aimMode==='aim-controller'&&!pov;
+const isPrecision=()=>pov||aimMode!=='classic';
 const distanceLabel=m=>m<1?Math.round(m*100)+' cm':m.toFixed(1)+' m';
 function powerPercent(){return +$('powerSlider').value;}
 function setPower(s){const n=s?Math.round(Math.hypot(s.x,s.y)*100):0;$('power').value=n;setText('powerText',n+'%');}
 function updateAimUI(){
-  $('classicPower').hidden=isPrecision();$('precisionPower').hidden=!isPrecision();$('aimStick').hidden=!isController();$('cameraStick').hidden=isController();$('lookCamera').hidden=isController();canvas.setAttribute('aria-label',isController()?'Drag course to rotate camera.':'Drag backwards to aim.');
+  $('classicPower').hidden=isPrecision();$('precisionPower').hidden=!isPrecision();$('aimStick').hidden=!isController();$('cameraStick').hidden=isController();$('lookCamera').hidden=isController()||pov;$('povCamera').setAttribute('aria-pressed',String(pov));setText('povCamera',pov?'Wide view':'Golfer POV');setText('viewStickLabel',pov?'AIM':'VIEW');canvas.setAttribute('aria-label',pov?'Drag to aim the golfer view.':isController()?'Drag course to rotate camera.':'Drag backwards to aim.');
   const enabled=ready()&&!scoreOpen&&!camera.blocked();
   $('powerSlider').disabled=!enabled;$('powerDown').disabled=!enabled||powerPercent()<=2;$('powerUp').disabled=!enabled||powerPercent()>=100;
   $('putt').disabled=!enabled||!direction||dragging;$('aimStick').disabled=!enabled;
@@ -204,12 +206,13 @@ function updateAimUI(){
 function clearAim(){direction=null;dragging=false;aim=null;$('aimAnchor').hidden=true;setPower(null);updateAimUI();queue();}
 function commitShot(s){
   const m=match(),p=me();if(!ready()||!p||scoreOpen||camera.blocked())return;
+  if(pov){povAnchor={...p.ball};povSwing=performance.now();}
   clearAim();replay=null;sfx('putt');const packet={type:'shot',match:m.id,hole:m.index,seq:p.seq+1,shot:s};
   if(isHost){if(takeShot(m,seat,s,m.index,p.seq+1,Date.now()))publish();}
   else{pending={...packet,at:Date.now(),sent:Date.now()};pipe.send('host',packet);showMatch(true);}
 }
-const camera=bindCamera(canvas,$('cameraStick'),$('cameraKnob'),$('lookCamera'),$('resetCamera'),$('topCamera'),{onLook:()=>{if(!isController()||dragging)cancelPointer();},direct:isController,canLook:()=>!dragging,redraw:()=>{updateAimUI();queue();},course:()=>match()?currentCourse(match()):COURSES[0],isVisible:()=>!!match()&&!$('game').hidden&&!document.hidden});
-const cancelDrag=bindAim(canvas,{getView:camera.view,canAim:()=>!isController()&&!camera.blocked()&&!scoreOpen,getBall:()=>ready()?me().ball:{status:'blocked',x:0,y:0},aim(s,active,marker){
+const camera=bindCamera(canvas,$('cameraStick'),$('cameraKnob'),$('lookCamera'),$('resetCamera'),$('topCamera'),{onLook:()=>{if(!pov&&(!isController()||dragging))cancelPointer();},direct:isController,alwaysLook:()=>pov,onRotate:(dx,dy)=>{if(!pov)return false;povHeading+=dx;povPitch=Math.max(.10,Math.min(.48,povPitch+dy));if(ready()&&!scoreOpen){direction={x:Math.cos(povHeading),y:Math.sin(povHeading)};aim=precisionShot(direction,powerPercent());}updateAimUI();queue();return true;},onPreset:()=>{if(pov){pov=false;povAnchor=null;cancelPointer();showMatch(true);}},canLook:()=>!dragging,redraw:()=>{updateAimUI();queue();},course:()=>match()?currentCourse(match()):COURSES[0],isVisible:()=>!!match()&&!$('game').hidden&&!document.hidden});
+const cancelDrag=bindAim(canvas,{getView:camera.view,canAim:()=>!pov&&!isController()&&!camera.blocked()&&!scoreOpen,getBall:()=>ready()?me().ball:{status:'blocked',x:0,y:0},aim(s,active,marker){
   dragging=true;direction=null;aim=isPrecision()?precisionShot(s,powerPercent()):s;setPower(aim);
   const a=$('aimAnchor');a.hidden=!marker;if(marker){a.style.left=marker.x+'px';a.style.top=marker.y+'px';a.classList.toggle('in-zone',marker.cancelling);}updateAimUI();queue();
 },cancel:clearAim,lock(s){
@@ -222,8 +225,17 @@ const cancelStick=bindAimStick($('aimStick'),$('aimKnob'),{canvas,getView:camera
   lock(d){dragging=false;direction=d;aim=precisionShot(d,powerPercent());updateAimUI();queue();},cancel:clearAim
 });
 function cancelPointer(){cancelDrag();cancelStick();clearAim();}
+$('povCamera').onclick=()=>{
+  if(!match()||!me())return;
+  const previous=direction||aim;cancelPointer();pov=!pov;povAnchor=null;povSwing=0;
+  if(pov){const p=me().ball,c=currentCourse(match());const d=previous||{x:c.cup.x-p.x,y:c.cup.y-p.y};
+    povHeading=Math.atan2(d.y,d.x);povPitch=.23;
+    if(ready()){direction={x:Math.cos(povHeading),y:Math.sin(povHeading)};aim=precisionShot(direction,powerPercent());}
+  }else if(previous&&ready()&&aimMode!=='classic'){direction=previous;aim=precisionShot(direction,powerPercent());}
+  camera.refresh();showMatch(true);
+};
 $('cancel').addEventListener('pointerdown',e=>{e.preventDefault();cancelPointer();});$('cancel').onclick=cancelPointer;
-$('aimMode').onchange=()=>{aimMode=$('aimMode').value;setStored('golf-aim-mode',aimMode);cancelPointer();camera.refresh();showMatch(true);};
+$('aimMode').onchange=()=>{aimMode=$('aimMode').value;setStored('golf-aim-mode',aimMode);pov=false;povAnchor=null;cancelPointer();camera.refresh();showMatch(true);};
 function changePower(){if(direction)aim=precisionShot(direction,powerPercent());updateAimUI();queue();}
 $('powerSlider').oninput=changePower;
 $('powerDown').onclick=()=>{$('powerSlider').stepDown();changePower();};
@@ -253,13 +265,13 @@ function finishCue(p){
 function showMatch(force=false){
   const m=match(),p=me();if(!m||!p)return;
   const c=currentCourse(m),key=m.id+':'+m.index;
-  if(key!==lastHole){lastHole=key;lastPhase='';scoreOpen=false;watchId=null;replay=null;lastFlights.clear();heard.clear();cancelPointer();camera.halt();$('boardToast').hidden=true;}
+  if(key!==lastHole){pov=false;povAnchor=null;povSwing=0;lastHole=key;lastPhase='';scoreOpen=false;watchId=null;replay=null;lastFlights.clear();heard.clear();cancelPointer();camera.halt();$('boardToast').hidden=true;}
   if(m.phase!==lastPhase){if(m.phase==='summary')sfx('finish');if(m.phase==='finished'){sfx('finish');recordResult(records,m,seat,COURSES.map(q=>q.id));}lastPhase=m.phase;}
   const k=[m.id,m.revision,watchId,pending?.seq,isOnline&&!isHost&&Date.now()-lastHost>10000].join(':');
   if(force||lastUi!==k){
     lastUi=k;setText('themeName',c.theme);setText('holeName',c.name);setText('holeCount','Hole '+(m.index+1)+' / '+m.holes.length);setText('par','Par '+c.par);setText('hint',c.hint);
     $('players').replaceChildren(...m.players.filter(q=>q.active).map(playerChip));
-    const status=isOnline&&!isHost&&Date.now()-lastHost>10000?'Host reconnecting…':pending?'Sending putt…':m.phase!=='play'?'Round complete':p.done?(p.finish!==null?'Holed! Watch your friends.':'Stroke limit reached.'):p.flight?'Rolling…':!ready()?('Waiting for '+(m.players[m.turn]?.name||'turn')):p.outcome==='water'?'Water penalty. Try again.':p.outcome==='recovered'?'Out of bounds. Try again.':p.outcome==='close'?'Almost! Your next putt.':isController()?'Swipe to look · aim stick · set power · putt.':isPrecision()?'Drag backwards to aim, then set power and putt.':'Drag anywhere to aim · longer pull, more power.';
+    const status=isOnline&&!isHost&&Date.now()-lastHost>10000?'Host reconnecting…':pending?'Sending putt…':m.phase!=='play'?'Round complete':p.done?(p.finish!==null?'Holed! Watch your friends.':'Stroke limit reached.'):p.flight?'Rolling…':!ready()?('Waiting for '+(m.players[m.turn]?.name||'turn')):p.outcome==='water'?'Water penalty. Try again.':p.outcome==='recovered'?'Out of bounds. Try again.':p.outcome==='close'?'Almost! Your next putt.':pov?'Turn to aim · set power · PUTT.':isController()?'Swipe to look · aim stick · set power · putt.':isPrecision()?'Drag backwards to aim, then set power and putt.':'Drag anywhere to aim · longer pull, more power.';
     setText('status',status);
     $('replay').disabled=!(p.done&&lastFlights.has(watchId||seat));
     if(m.phase==='summary'||m.phase==='finished'||scoreOpen)showSummary();
@@ -269,6 +281,7 @@ function showMatch(force=false){
   const active=turnBased(m)?m.players[m.turn]:p;
   setText('clock',m.phase==='play'&&active?.deadline!==null&&active?.deadline!==undefined?Math.max(0,Math.ceil((active.deadline-hostNow())/1000))+'s':'');
   if(!ready()&&(aim||dragging||direction))cancelPointer();
+  if(pov&&povAnchor&&ready()){povAnchor=null;povSwing=0;direction={x:Math.cos(povHeading),y:Math.sin(povHeading)};aim=precisionShot(direction,powerPercent());}
   updateAimUI();
   for(const r of m.reactions){const key=r.id+':'+r.at;if(!heard.has(key)&&hostNow()-r.at<1800){heard.add(key);notice((m.players.find(q=>q.id===r.id)?.name||'')+': '+r.text);}}
   for(const q of m.players)if(q.flight)lastFlights.set(q.id,q.flight);
@@ -324,9 +337,14 @@ function render(){
   }
   // Draw our ball on top when several players are still at the same tee.
   balls.sort((a,b)=>Number(a.id===seat)-Number(b.id===seat));
-  drawCourse(ctx,c,p.ball,ready()?aim:null,trail,{balls,effects,tick:Math.max(0,Math.floor((now-m.started)/(DT*1000))),time:now,view:camera.view()});
+  const tick=Math.max(0,Math.floor((now-m.started)/(DT*1000)));
+  if(pov){
+    const anchor=(p.flight||pending)&&povAnchor?povAnchor:p.ball;
+    const swing=povSwing?Math.min(1,(performance.now()-povSwing)/280):-1;
+    drawGolfer(ctx,c,anchor,povHeading,povPitch,balls,ready()?aim:null,p.ball,{tick,putter:ready()||((p.flight||pending)&&swing>=0&&swing<1),swing:reduced.matches?-1:swing});
+  }else drawCourse(ctx,c,p.ball,ready()?aim:null,trail,{balls,effects,tick,time:now,view:camera.view()});
   if(toastUntil && performance.now()>=toastUntil){$('boardToast').hidden=true;toastUntil=0;}
-  if(camera.active()||(m.phase==='play'&&(c.movers.length||c.water.length||m.players.some(q=>q.flight)||replay||toastUntil||aim)))queue();
+  if(camera.active()||(m.phase==='play'&&(c.movers.length||c.water.length||m.players.some(q=>q.flight)||replay||toastUntil)))queue();
 }
 new ResizeObserver(resize).observe(canvas);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(frame)cancelAnimationFrame(frame);frame=0;}else{hello();showScreen();queue();}});

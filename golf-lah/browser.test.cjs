@@ -121,3 +121,17 @@ test('controller mode on portrait: swipe look, lock aim from stick, adjust and p
   assert.deepEqual(errors,[]);
  }finally{await context.close();}
 });
+
+test('golfer perspective toggles without a stroke, then puts using existing power control',async()=>{
+ const context=await browser.newContext({viewport:{width:1280,height:800}}),page=await context.newPage();
+ try{
+  const errors=await load(page);await page.locator('#mode').selectOption('practice');await page.locator('#solo').click();await page.locator('#aimMode').selectOption('precision');
+  await page.locator('#povCamera').click();
+  assert.match(await page.locator('#povCamera').textContent(),/Wide view/);
+  assert.match(await page.locator('#players').innerText(),/0 putts/);
+  assert.ok(await page.locator('#putt').isEnabled());
+  await page.locator('#powerSlider').fill('15');await page.locator('#putt').click();
+  await page.waitForFunction(()=>document.querySelector('#players').textContent.includes('1 putt'));
+  await page.locator('#povCamera').click();assert.match(await page.locator('#povCamera').textContent(),/Golfer POV/);assert.deepEqual(errors,[]);
+ }finally{await context.close();}
+});

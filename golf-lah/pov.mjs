@@ -1,0 +1,152 @@
+import { WIDTH, HEIGHT, RADIUS } from './courses.mjs?v=2026123009';
+import { heightAt } from './terrain.mjs?v=2026123009';
+import { obstacleAt } from './physics.mjs?v=2026123009';
+import { aimGuide } from './guide.mjs?v=2026123009';
+
+// A lightweight perspective camera, independent of the authoritative simulation.
+// Canvas polygons are clipped to the near plane and painted far to near.
+export const NEAR=12;
+export function golferCamera(ball,heading,pitch=.23){
+  const fx=Math.cos(heading),fy=Math.sin(heading),z=ball.z||0;
+  return {x:ball.x-fx*92,y:ball.y-fy*92,z:z+50,fx,fy,rx:-fy,ry:fx,sp:Math.sin(pitch),cp:Math.cos(pitch),focal:395,cx:WIDTH/2,cy:HEIGHT*.51};
+}
+export function cameraPoint(p,c){
+  const dx=p.x-c.x,dy=p.y-c.y,dz=(p.z||0)-c.z,f=dx*c.fx+dy*c.fy;
+  return {x:dx*c.rx+dy*c.ry,y:f*c.sp+dz*c.cp,d:f*c.cp-dz*c.sp};
+}
+export function projectPoint(p,c){
+  const q=cameraPoint(p,c);if(q.d<NEAR)return null;
+  return {x:c.cx+c.focal*q.x/q.d,y:c.cy-c.focal*q.y/q.d,d:q.d,scale:c.focal/q.d};
+}
+export function clipPolygon(points,c){
+  const a=points.map(p=>cameraPoint(p,c)),out=[];
+  for(let i=0;i<a.length;i++){
+    const p=a[i],q=a[(i+1)%a.length],inside=p.d>=NEAR,next=q.d>=NEAR;
+    if(inside)out.push(p);
+    if(inside!==next){const t=(NEAR-p.d)/(q.d-p.d);out.push({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t,d:NEAR});}
+  }
+  return out.map(p=>({x:c.cx+c.focal*p.x/p.d,y:c.cy-c.focal*p.y/p.d,d:p.d}));
+}
+const inside=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
+const point=(x,y,z)=>({x,y,z});
+function face(ctx,pts,color){ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(const p of pts.slice(1))ctx.lineTo(p.x,p.y);ctx.closePath();ctx.fillStyle=color;ctx.fill();}
+function circle(ctx,x,y,r,fill){ctx.beginPath();ctx.arc(x,y,Math.max(.1,r),0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();}
+function ring(x,y,z,r,n=16){return Array.from({length:n},(_,i)=>{const a=i*Math.PI*2/n;return point(x+r*Math.cos(a),y+r*Math.sin(a),z);});}
+function boxPoints(r){
+  const p=[point(r.x,r.y,0),point(r.x+r.w,r.y,0),point(r.x+r.w,r.y+r.h,0),point(r.x,r.y+r.h,0)];
+  if(!r.angle)return p;const cx=r.x+r.w/2,cy=r.y+r.h/2,co=Math.cos(r.angle),si=Math.sin(r.angle);
+  return p.map(q=>point(cx+(q.x-cx)*co-(q.y-cy)*si,cy+(q.x-cx)*si+(q.y-cy)*co,0));
+}
+const themes={'Genting Adventure':['#9db7b6','#81a86e','#99b77c','#b1b5a1','#627568'],'KL After Dark':['#263b53','#3f8f80','#50a092','#719da3','#2b505d'],'Langkawi Escape':['#a9d9db','#76ac6c','#8dbb7d','#b78b56','#755939'],'Mamak Madness':['#efd5bd','#619b72','#73aa80','#be7359','#824737'],'Pasar Malam':['#dbc2a1','#609879','#77af8d','#ba7455','#765141']};
+function backdrop(ctx,c,colors,heading){
+  const mountain=c.theme==='Genting Adventure';
+  ctx.fillStyle=colors[0];ctx.fillRect(0,0,WIDTH,HEIGHT);
+  // Draw layered landscape silhouettes rather than a flat muddy void.
+  if(mountain){
+    for(let j=0;j<3;j++){
+      const pts=[{x:-80,y:HEIGHT}];for(let i=-1;i<=9;i++)pts.push({x:i*72,y:HEIGHT*.32+j*65-(Math.sin(i*1.8+heading+j)*.5+.5)*(75-j*13)});
+      pts.push({x:WIDTH+80,y:HEIGHT});face(ctx,pts,['#8fa7a7','#708e89','#496d63'][j]);
+    }
+    if(c.id==='genting-down'){
+      ctx.strokeStyle='#496464';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-20,105);ctx.lineTo(WIDTH+20,26);ctx.stroke();
+      for(const x of [75,390]){const y=105-(x+20)*79/(WIDTH+40);
+        ctx.strokeStyle='#3d544c';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+13);ctx.stroke();
+        ctx.fillStyle='#bd6f52';ctx.fillRect(x-11,y+13,22,18);ctx.fillStyle='#d4e3d9';ctx.fillRect(x-8,y+16,16,9);}
+    }
+  }else {
+    // Low hills or city silhouettes give the horizon a sense of depth.
+    const city=c.theme==='KL After Dark';
+    if(city){for(let i=0;i<10;i++){const h=45+(i*47%92);ctx.fillStyle=i%2?'#45566d':'#37485e';ctx.fillRect(i*49,302-h,43,h);for(let y=316-h;y<290;y+=16)for(let x=i*49+8;x<i*49+38;x+=12){ctx.fillStyle='#d5ba77';ctx.fillRect(x,y,4,6);}}}
+    else {const pts=[{x:0,y:360}];for(let i=0;i<9;i++)pts.push({x:i*60,y:292-Math.sin(i*1.2+heading)*30});pts.push({x:WIDTH,y:360});face(ctx,pts,'#8ca688');}
+    ctx.fillStyle=city?'#425c64':'#9bab7e';ctx.fillRect(0,350,WIDTH,370);
+  }
+}
+function heightOn(r,x,y){
+  if(!r)return 0;const a=r.axis||'y',t=Math.max(0,Math.min(1,((a==='x'?x:y)-r[a])/(a==='x'?r.w:r.h)));return r.from+(r.to-r.from)*t;
+}
+let meshCache=new WeakMap();
+export function groundMesh(c){
+  if(meshCache.has(c))return meshCache.get(c);
+  const b=c.bounds,xs=new Set([b.x,b.x+b.w]),ys=new Set([b.y,b.y+b.h]);
+  for(let x=b.x+44;x<b.x+b.w;x+=44)xs.add(x);
+  for(let y=b.y+44;y<b.y+b.h;y+=44)ys.add(y);
+  for(const r of [...c.terrain,...c.voids,...c.water,...c.surfaces]){
+    for(const x of [r.x,r.x+r.w])if(x>b.x&&x<b.x+b.w)xs.add(x);
+    for(const y of [r.y,r.y+r.h])if(y>b.y&&y<b.y+b.h)ys.add(y);
+  }
+  const xx=[...xs].sort((a,b)=>a-b),yy=[...ys].sort((a,b)=>a-b),cells=[];
+  for(let j=0;j<yy.length-1;j++)for(let i=0;i<xx.length-1;i++){
+    const x=xx[i],y=yy[j],w=xx[i+1]-x,h=yy[j+1]-y,mid={x:x+w/2,y:y+h/2};
+    if(c.voids.some(r=>inside(mid,r)))continue;
+    const terrain=c.terrain.find(r=>inside(mid,r)),surface=c.water.some(r=>inside(mid,r))?'water':c.surfaces.find(r=>inside(mid,r))?.type;
+    const points=boxPoints({x,y,w,h}).map(p=>({...p,z:heightOn(terrain,p.x,p.y)}));
+    cells.push({points,surface,stripe:Math.floor((y-b.y)/44)%2,mid});
+  }
+  meshCache.set(c,cells);return cells;
+}
+let cachedGuide=null;
+export function drawGolfer(ctx,c,anchor,heading,pitch,balls,shot,ball,options={}){
+  const camera=golferCamera(anchor,heading,pitch), colors=themes[c.theme]||['#c7dbb5','#6ba262','#80b775','#99764c','#6f5035'],queue=[];
+  ctx.clearRect(0,0,WIDTH,HEIGHT);backdrop(ctx,c,colors,heading);
+  const add=(pts,color,bias=0)=>{
+    const clipped=clipPolygon(pts,camera);if(clipped.length<3)return;
+    const depth=pts.reduce((s,p)=>s+cameraPoint(p,camera).d,0)/pts.length;
+    queue.push({d:depth+bias,draw:()=>face(ctx,clipped,color)});
+  };
+  const marker=(p,draw,bias=0)=>{const q=projectPoint(p,camera);if(q)queue.push({d:q.d+bias,draw:()=>draw(q)});};
+  const surf={sand:'#d9b579',mud:'#987358',ice:'#a8dae8',water:'#368da6',boost:'#c9b65c',slope:'#a1b98c'};
+  // Rock/soil sides, well below the playable greens, make the mountain drop visible.
+  for(const cell of groundMesh(c)){
+    const pts=cell.points,base=c.theme==='Genting Adventure'?-68:-12;
+    for(let i=0;i<4;i++){
+      const a=pts[i],b=pts[(i+1)%4],mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2},dx=b.x-a.x,dy=b.y-a.y,n=Math.hypot(dx,dy)||1;
+      const out={x:mid.x+dy/n*.5,y:mid.y-dx/n*.5};
+      if(!inside(out,c.bounds)||c.voids.some(r=>inside(out,r)))add([a,b,{...b,z:base},{...a,z:base}],colors[4]);
+    }
+    add(pts,surf[cell.surface]||colors[1+cell.stripe],.04);
+  }
+  const wall=(r,height=24)=>{
+    const base=boxPoints(r).map(q=>({...q,z:heightAt(c,q)})),top=base.map(q=>({...q,z:q.z+height}));
+    for(let i=0;i<4;i++)add([base[i],base[(i+1)%4],top[(i+1)%4],top[i]],i%2?colors[4]:'#52665a');
+    add(top,colors[3],-.05);
+  };
+  for(const r of c.walls)wall(r);
+  for(const m of c.movers)wall(obstacleAt(m,options.tick??ball.tick));
+  const b=c.bounds;
+  // Section rails follow the actual height field; gaps are never filled over voids.
+  for(let y=b.y;y<b.y+b.h;y+=44)for(const x of [b.x,b.x+b.w-5]){
+    const h=Math.min(44,b.y+b.h-y);if(!c.voids.some(v=>inside({x:x+2,y:y+h/2},v)))wall({x,y,w:5,h},13);
+  }
+  for(let x=b.x;x<b.x+b.w;x+=44)for(const y of [b.y,b.y+b.h-5]){
+    const w=Math.min(44,b.x+b.w-x);if(!c.voids.some(v=>inside({x:x+w/2,y:y+2},v)))wall({x,y,w,h:5},13);
+  }
+  const z=heightAt(c,c.cup),cup=point(c.cup.x,c.cup.y,z+1);
+  add(ring(cup.x,cup.y,cup.z,c.cup.r+2),'#b4d99b',-.3);add(ring(cup.x,cup.y,cup.z+.1,c.cup.r),'#182d26',-.4);
+  const flag=point(cup.x,cup.y,z+46);
+  const f=projectPoint(flag,camera),g=projectPoint(cup,camera);
+  if(f&&g)queue.push({d:g.d-.8,draw:()=>{ctx.strokeStyle='#fff9e5';ctx.lineWidth=Math.max(1,2*g.scale);ctx.beginPath();ctx.moveTo(g.x,g.y);ctx.lineTo(f.x,f.y);ctx.stroke();face(ctx,[f,{x:f.x+24*f.scale,y:f.y+7*f.scale},{x:f.x,y:f.y+17*f.scale}],'#ef614c');}});
+  if(shot){
+    const tick=options.tick??ball.tick,phase=c.movers.length?Math.floor(tick/12)*12:0,key=[c.id,ball.x,ball.y,ball.z,shot.x,shot.y,phase].join('/');
+    if(cachedGuide?.key!==key)cachedGuide={key,guide:aimGuide(ball,shot,c,phase)};const guide=cachedGuide.guide;
+    for(let i=0;i<guide.points.length;i+=3){const pt=guide.points[i];marker({...pt,z:(pt.z||0)+1.5},q=>circle(ctx,q.x,q.y,Math.max(1.2,Math.min(5,2*q.scale)),'#fff8d7'),-.5);}
+  }
+  for(const b of balls)if(b.status!=='holed'){
+    marker({x:b.x,y:b.y,z:(b.z??heightAt(c,b))+RADIUS},q=>{
+      const r=Math.max(1.5,Math.min(40,RADIUS*q.scale*(b.scale??1)));
+      ctx.fillStyle='#18372b77';ctx.beginPath();ctx.ellipse(q.x,q.y+r*.85,r*1.05,r*.3,0,0,Math.PI*2);ctx.fill();
+      circle(ctx,q.x,q.y,r,'#25352d');circle(ctx,q.x,q.y,r*.86,b.color||'#f7f8ef');circle(ctx,q.x-r*.28,q.y-r*.32,r*.22,'#fffef4');
+    },-.75);
+  }
+  queue.sort((a,b)=>b.d-a.d);for(const p of queue)p.draw();
+  // Visible original putter, animated through the ball only upon accepted shot.
+  if(options.putter){
+    const pos=projectPoint({x:anchor.x,y:anchor.y,z:(anchor.z||0)+RADIUS},camera);
+    if(pos){
+      const t=options.swing??-1,delta=t<0?0:(Math.sin(t*Math.PI*2)*45);
+      const x=pos.x+delta,y=pos.y+Math.max(10,22-20*Math.sin(Math.max(0,t)*Math.PI));
+      ctx.lineCap='round';ctx.strokeStyle='#303b43';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(WIDTH*.8,HEIGHT+15);ctx.lineTo(x+12,y);ctx.stroke();
+      ctx.strokeStyle='#c7d2d2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(WIDTH*.8-2,HEIGHT+15);ctx.lineTo(x+10,y);ctx.stroke();
+      ctx.fillStyle='#273a3c';ctx.fillRect(x-24,y-5,52,13);ctx.fillStyle='#adbac1';ctx.fillRect(x-21,y-5,46,4);
+    }
+  }
+}

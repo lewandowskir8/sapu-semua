@@ -1,3 +1,9 @@
+## Golf Lah! · Golfer perspective and larger course (2026123009)
+
+- Optional Golfer POV renders a true low behind-ball perspective with original animated putter. Turn the view to aim, adjust power, and press PUTT; Wide view restores the normal controls. Local-only camera, same authoritative physics, no new room protocol.
+- Phone uses the full available width while preserving course aspect ratio; desktop course grows when height permits. Short screens may scroll to reach the controls.
+- Genting terrain presentation includes mountain ridges, cliff side faces and Cable Car Drop gondolas; continuous terrain joins no longer draw false cliffs. No changes to hole geometry.
+
 ## Golf Lah! · Slower camera controller (2026123008)
 
 - Restore Precision drag-to-aim and the camera joystick as the default. Cap yaw at 0.60 rad/s (67% slower than the original), pitch at 0.38 rad/s, with a 16% dead zone and quadratic stick response. Direct look drag is also slower.

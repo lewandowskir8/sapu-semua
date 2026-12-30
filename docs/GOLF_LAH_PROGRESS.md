@@ -1,5 +1,9 @@
 # Golf Lah! — progress / handoff
 
+## Golfer POV and larger screen (30 Dec 2026, build 2026123009)
+- Full-width portrait board, larger desktop height-fit. Optional perspective camera behind ball, near-plane clipped geometry, height mesh, raised walls, guide, animated putter, power confirmation. Wide and Top modes retained. POV heading controls use existing slow joystick or drag; no physics or protocol edits. Genting mountain scenery, visible cliff base and Cable Car Drop gondolas.
+- 40 automated Node tests passed, including perspective projection, near clipping, mesh height/cutouts and prior physics/bot/room tests. Native Canvas rendered 72 views across all 18 holes (not browser tests). Actual mobile testing pending.
+
 ## Slower camera joystick (30 Dec 2026, build 2026123008)
 - User requested prior joystick camera default; restore Precision drag-to-aim with power confirmation, 0.60 rad/s yaw, 0.38 rad/s pitch, dead zone and quadratic speed response. Keep optional Aim controller swipe-camera mode and classic drag-release. Public homepage remains unchanged. No physics or network changes. 37 Node tests passed; build and syntax checks passed. Physical mobile testing pending.
 

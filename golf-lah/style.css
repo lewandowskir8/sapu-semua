@@ -41,3 +41,17 @@ button,select,input{font:inherit;font-size:14px;min-height:44px;min-width:0;bord
 .aim-stick-label{position:absolute;bottom:3px;font-size:9px;line-height:11px;font-weight:850;letter-spacing:.1em;pointer-events:none}.aim-stick:disabled{opacity:.48}.aim-knob{width:29px;height:29px}.aim-stick{touch-action:none}
 
 .board canvas.camera-direct{cursor:grab}.board canvas.camera-direct:active{cursor:grabbing}
+
+/* Full-width phone course. Preserve the native 2:3 projection; small screens
+   may scroll rather than shrinking the playable field to thumbnail size. */
+@media(max-width:630px) and (orientation:portrait){
+ .shell{padding-left:max(5px,env(safe-area-inset-left));padding-right:max(5px,env(safe-area-inset-right))}
+ .game{max-width:520px;gap:4px}.board{width:100%;max-width:520px;min-width:0}
+ .top{min-height:34px}.match-head{padding:0 3px}.control-panel{padding:0 3px 4px}
+ .camera-buttons{gap:3px;left:5px;top:5px}.camera-buttons button{padding:4px 6px}
+ .aim-stick{width:68px;height:68px}
+}
+@media(min-width:631px) and (min-height:601px){
+ .game{grid-template-columns:minmax(190px,1fr) minmax(0,min(520px,calc((100svh - 60px)*.6667)))}
+ .board{max-width:520px}
+}
