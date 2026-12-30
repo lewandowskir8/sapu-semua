@@ -1,3 +1,9 @@
+## Golf Lah! · Camera and precision putting beta (2026123006)
+
+- Local orbit camera with a virtual right stick, look-drag mode, overhead and reset controls. Aim direction remains aligned with the rotated course.
+- Precision mode by default: drag to set direction, choose 2–100% power in 1% increments, then confirm PUTT. Display straight-line cup distance and approximate flat-grass roll in game metres, not the final resting point or cup outcome.
+- Classic drag and release remains selectable, with gentler low-power response and return-to-origin cancellation. No physics, room protocol or course changes; direct-link beta only.
+
 ## Golf Lah! · Elevation and course challenge beta (2026123005)
 
 - Enlarge the playable coordinate world by 78% (480×720 vs 360×540), retain ball size and maximum speed, and rebalance all 18 original holes with additional banks, bottlenecks, hazard cutouts and turns.

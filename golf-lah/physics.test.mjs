@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { COURSES, RADIUS } from './courses.mjs';
 import { createBall, startShot, step, simulate, MAX_SPEED, MAX_TICKS, validShot, obstacleAt } from './physics.mjs';
-import { shotFromDrag } from './input.mjs';
+import { shotFromDrag, powerFromPull } from './input.mjs';
 
 const base = { ...COURSES[0], bounds: { x: 0, y: 0, w: 360, h: 540 },
   walls:[],surfaces:[],water:[],movers:[],terrain:[], tee: { x: 180, y: 400 }, cup: { x: 320, y: 30, r: 11 } };
@@ -100,7 +100,7 @@ test('preview and live simulation use identical state and first bounce', () => {
 test('drag uses inverse vector, dead zone and power clamp', () => {
   const p = {x:100,y:100};
   assert.equal(shotFromDrag(p,{x:101,y:101}),null);
-  const shot = shotFromDrag(p,{x:100,y:158}); close(shot.y,-0.5);
+  const shot = shotFromDrag(p,{x:100,y:158}); close(shot.y,-powerFromPull(58));
   const max = shotFromDrag(p,{x:1000,y:1000}); assert.ok(validShot(max)); close(Math.hypot(max.x,max.y),1);
 });
 test('seeded stress: 150 shots per course terminate, remain finite and preserve bounds', () => {

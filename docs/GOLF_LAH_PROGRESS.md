@@ -1,5 +1,10 @@
 # Golf Lah! — progress / handoff
 
+## Camera and precision beta (30 Dec 2026, build 2026123006)
+- Local adjustable orthographic orbit, virtual right stick, right-mouse/Look drag, overhead, reset; projection and inverse input follow yaw/pitch. All 18 holes fit across tested angles. Camera state never affects host physics or room packets.
+- Default Precision controls lock direction on release; explicit PUTT confirms independent power (2–100%, 1% increments), estimated flat-grass roll and straight-line cup distance (40 world units per game metre). No cup-outcome prediction. Classic drag-release persists as a local preference, now with softer low-power curve and 12 CSS pixel return-to-origin cancel circle.
+- No new courses or obstacle mechanics in this feedback pass. 35 Node tests passed, including 2,700 random shots, 54 bot-hole rounds, camera inversion and input lock/cancel. Build and syntax checks passed. Playwright could not start Chromium; six browser cases did not run. Physical phone testing remains pending.
+
 ## Elevation/challenge beta (30 Dec 2026, build 2026123005)
 - User rejected the shallow visual tilt and direction-only aim. Original 18 layouts enlarged to 480×720 (78% larger coordinate area); same RADIUS and max shot speed. More walls, cutouts, bottlenecks, ramp/bridge routes and actual z coordinate, velocity, gravity, rollbacks, launches, landings, elevation-aware contacts, cup and flight interpolation. Genting hills, KL Skybridge, Pasar ramp jump. Orthographic 2.5D Canvas, not a full 3D camera or copyrighted game recreation.
 - Limited power-dependent guide uses same deterministic physics, at most one bank and short continuation; does not show final stop/cup capture. Moving obstacle prediction uses phase sampled at 12-tick intervals. Dry cutouts reset with a stroke penalty.

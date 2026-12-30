@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { COURSES } from './courses.mjs';
+import { DEFAULT_CAMERA, moveCamera, orbitView, viewPoint, worldPoint } from './projection.mjs';
+import { bindCamera } from './camera.mjs';
+import { bindAim, powerFromPull, shotFromDrag, pullLimit } from './input.mjs';
+
+test('orbit at every octant and all pitch extremes fits raised course; aim inverse exact',()=>{
+  for(const c of COURSES)for(let yaw=-Math.PI;yaw<Math.PI;yaw+=Math.PI/8)for(const pitch of [.6,1.02,Math.PI/2]){
+    const v=orbitView(c,{yaw,pitch}),b=c.bounds,z=Math.max(0,...(c.terrain||[]).flatMap(t=>[t.from,t.to]))+52;
+    for(const x of [b.x,b.x+b.w])for(const y of [b.y,b.y+b.h]){
+      for(const zz of [0,z]){const p=viewPoint({x,y,z:zz},v);assert.ok(p.x>=0&&p.x<=480&&p.y>=0&&p.y<=720);}
+      const q=worldPoint(viewPoint({x,y},v),v);assert.ok(Math.hypot(q.x-x,q.y-y)<1e-7);
+    }
+  }
+  assert.equal(moveCamera(DEFAULT_CAMERA,0,100).pitch,Math.PI/2);
+  assert.equal(moveCamera(DEFAULT_CAMERA,0,-100).pitch,.6);
+});
+test('gentler low power, full power and forgiving return-to-origin cancel',()=>{
+  assert.equal(powerFromPull(11),0);assert.ok(powerFromPull(24)<.08);
+  assert.ok(powerFromPull(45)<.2);assert.ok(powerFromPull(90)<.5);
+  assert.ok(powerFromPull(144)>.99);
+  assert.equal(shotFromDrag({x:0,y:0},{x:90,y:90},10),null);
+  for(const yaw of [-2,0,1.7]){const v=orbitView(COURSES[0],{yaw,pitch:.75}),a={x:140,y:200},b={x:140,y:290};
+    const s=shotFromDrag(worldPoint(viewPoint(a,v),v),worldPoint(viewPoint(b,v),v),30,pullLimit(340));
+    assert.ok(Math.abs(s.x)<1e-9&&s.y<0);}
+});
+test('joystick and look drag never shoot; camera release stops and aim resumes',()=>{
+  const w=globalThis.window,d=globalThis.document;
+  function el(){let id=null;const handlers={};return {style:{},classList:{toggle(){}},setAttribute(){},addEventListener(t,f){(handlers[t]??=[]).push(f);},getBoundingClientRect(){return {left:0,top:0,width:480,height:720};},setPointerCapture(x){id=x;},hasPointerCapture(x){return id===x;},releasePointerCapture(){id=null;},fire(t,x=100,y=100,more={}){let stop=false;for(const f of handlers[t]||[]){f({clientX:x,clientY:y,pointerId:1,button:0,isPrimary:true,preventDefault(){},stopImmediatePropagation(){stop=true;},...more});if(stop)break;}}};}
+  const canvas=el(),stick=el(),knob=el(),look=el(),reset=el(),top=el();let n=0;
+  globalThis.window=el();globalThis.document=el();
+  try{
+    const camera=bindCamera(canvas,stick,knob,look,reset,top,{cancelAim:()=>cancel(),redraw(){},course:()=>COURSES[0],isVisible:()=>true});
+    const cancel=bindAim(canvas,{getBall:()=>({status:'ready'}),getView:camera.view,canAim:()=>!camera.blocked(),aim(){},cancel(){},shoot(){n++;}});
+    const v=camera.view();stick.fire('pointerdown',450,360);camera.tick(1);camera.tick(30);assert.notDeepEqual(camera.view(),v);
+    canvas.fire('pointerdown',100,120);canvas.fire('pointerup',100,200);assert.equal(n,0);
+    stick.fire('pointerup');const stopped=camera.view();camera.tick(60);assert.deepEqual(camera.view(),stopped);
+    look.onclick();canvas.fire('pointerdown',120,120);canvas.fire('pointermove',200,170);canvas.fire('pointerup',200,170);assert.equal(n,0);assert.notDeepEqual(camera.view(),stopped);
+    look.onclick();canvas.fire('pointerdown',100,120);canvas.fire('pointermove',100,200);canvas.fire('pointerup',100,120);assert.equal(n,0);
+    canvas.fire('pointerdown',100,120);canvas.fire('pointerup',100,200);assert.equal(n,1);
+    reset.onclick();assert.deepEqual(camera.view(),v);
+    top.onclick();assert.ok(camera.view().zScale<1e-8);
+  }finally{globalThis.window=w;globalThis.document=d;}
+});

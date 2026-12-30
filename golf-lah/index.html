@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark"><meta name="robots" content="noindex">
-  <title>Golf Lah! — Beta</title><link rel="stylesheet" href="../shared/chat.css?v=2026123005"><link rel="stylesheet" href="./style.css?v=2026123005">
+  <title>Golf Lah! — Beta</title><link rel="stylesheet" href="../shared/chat.css?v=2026123006"><link rel="stylesheet" href="./style.css?v=2026123006">
 </head>
 <body>
 <main class="shell">
@@ -31,11 +31,21 @@
   <section id="game" class="game" hidden>
     <div class="match-head"><div><p id="themeName" class="eyebrow"></p><h2 id="holeName"></h2></div><div class="hole-meta"><strong id="holeCount"></strong><span id="par"></span></div></div>
     <div id="players" class="players" aria-label="Player scores"></div>
-    <div class="board"><canvas id="course" width="480" height="720" aria-label="Drag backwards anywhere on the course and release to putt."></canvas>
+    <div class="board"><canvas id="course" width="480" height="720" aria-label="Drag backwards anywhere to aim."></canvas>
+      <div class="camera-controls" aria-label="Camera controls">
+        <div class="camera-buttons"><button id="lookCamera" type="button" aria-pressed="false" title="Drag the course to look around">Look</button><button id="topCamera" type="button" title="Straight overhead view">Top</button><button id="resetCamera" type="button" title="Reset camera angle">Reset</button></div>
+        <button id="cameraStick" class="camera-stick" type="button" aria-label="Rotate camera: drag stick up, down, left or right. Arrow keys also work." title="Drag to orbit"><span class="camera-cross" aria-hidden="true">✥</span><span id="cameraKnob" class="camera-knob" aria-hidden="true"></span></button>
+      </div>
+      <div id="aimAnchor" class="aim-anchor" hidden aria-hidden="true"><span>Cancel</span></div>
       <div id="boardToast" class="board-toast" hidden role="status"></div>
     </div>
     <div class="control-panel"><div class="status-row"><p id="status" role="status">Drag anywhere to aim.</p><span id="clock" class="clock"></span></div>
-      <div class="power"><label for="power">Power</label><output id="powerText">0%</output><progress id="power" max="100" value="0"></progress></div>
+      <div class="aim-mode-row"><label for="aimMode">Controls</label><select id="aimMode"><option value="precision">Precision</option><option value="classic">Drag &amp; release</option></select><span id="cupDistance"></span></div>
+      <div id="classicPower" class="power"><label for="power">Power</label><output id="powerText">0%</output><progress id="power" max="100" value="0"></progress></div>
+      <div id="precisionPower" class="precision-power">
+        <div class="power-label"><label for="powerSlider">Power <output id="precisionText">30%</output></label><span id="rollEstimate">Flat roll —</span></div>
+        <div class="precision-row"><button id="powerDown" type="button" aria-label="Decrease power by one percent">−</button><input id="powerSlider" type="range" min="2" max="100" step="1" value="30" aria-label="Putt power"><button id="powerUp" type="button" aria-label="Increase power by one percent">+</button><button id="putt" class="primary" type="button" disabled>PUTT</button></div>
+      </div>
       <div class="game-actions"><button id="cancel" type="button" disabled>Cancel aim</button><button id="replay" type="button" disabled>Replay</button><button id="scorecard" type="button">Scores</button><button id="exit" type="button">Leave</button></div>
       <div id="reactions" class="reactions" aria-label="Quick reactions"></div>
       <p id="hint" class="sub"></p>
@@ -43,6 +53,6 @@
   </section>
   <section id="summary" class="summary" hidden><div class="summary-sheet"><p id="summaryKicker" class="eyebrow"></p><h2 id="summaryTitle"></h2><p id="summaryNote" class="sub"></p><div id="standingRows"></div><p id="continueText" class="sub"></p><button id="playAgain" type="button" class="primary" hidden>Play again</button><button id="closeScores" type="button" hidden>Back to course</button><button id="backHome" type="button" hidden>Clubhouse</button></div></section>
 </main>
-<script type="module" src="./prototype.mjs?v=2026123005"></script>
+<script type="module" src="./prototype.mjs?v=2026123006"></script>
 </body>
 </html>

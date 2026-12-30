@@ -1,9 +1,15 @@
-import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123005';
-import { VIEW, lift } from './projection.mjs?v=2026123005';
-import { obstacleAt } from './physics.mjs?v=2026123005';
-import { heightAt } from './terrain.mjs?v=2026123005';
-import { aimGuide } from './guide.mjs?v=2026123005';
+import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123006';
+import { VIEW, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=2026123006';
+import { obstacleAt } from './physics.mjs?v=2026123006';
+import { heightAt } from './terrain.mjs?v=2026123006';
+import { aimGuide } from './guide.mjs?v=2026123006';
 
+// Synchronous drawing only: each draw explicitly selects its projection.
+let view=VIEW;
+const lift=(p,z=p.z||0)=>projectLift(p,z,view);
+const offset=(p,x,y)=>{const q=viewPoint(p,view);return worldPoint({x:q.x+x,y:q.y+y},view);};
+const depth=p=>view.b*p.x+view.d*p.y;
+function exposed(pts,i){const a=pts[i],b=pts[(i+1)%4];return (b.y-a.y)*view.b-(b.x-a.x)*view.d>1e-6;}
 const C = {
   kampung: { ground: '#c0ca83', grass: '#69a762', stripe: '#77b36a', rail: '#896b46', side: '#654e36' },
   mamak: { ground: '#e1bd91', grass: '#619d73', stripe: '#70a77d', rail: '#b75340', side: '#783e36' },
@@ -29,25 +35,25 @@ function corners(r){
 }
 const xy=p=>[p.x,p.y];
 function wall3d(ctx,r,p,c,height=24){
-  const base=corners(r).map(q=>lift(q,heightAt(c,q)));
-  const top=corners(r).map(q=>lift(q,heightAt(c,q)+height));
-  poly(ctx,base.map(q=>[q.x+4,q.y+5]),'#162c3850');
-  poly(ctx,[base[1],base[2],top[2],top[1]].map(xy),p.side);
-  poly(ctx,[base[2],base[3],top[3],top[2]].map(xy),'#00000025');
-  poly(ctx,[base[2],base[3],top[3],top[2]].map(xy),p.side);
-  poly(ctx,[base[2],base[3],top[3],top[2]].map(xy),'#00000028');
+  const footprint=corners(r),base=footprint.map(q=>lift(q,heightAt(c,q)));
+  const top=footprint.map(q=>lift(q,heightAt(c,q)+height));
+  poly(ctx,base.map(q=>xy(offset(q,4,5))),'#162c3850');
+  for(let i=0;i<4;i++)if(exposed(footprint,i)){
+    const j=(i+1)%4,face=[base[i],base[j],top[j],top[i]].map(xy);
+    poly(ctx,face,p.side);if(i%2===0)poly(ctx,face,'#00000028');
+  }
   poly(ctx,top.map(xy),p.rail);
   line(ctx,top[0].x,top[0].y,top[1].x,top[1].y,'#ffffff7b',1.8);
   line(ctx,top[0].x,top[0].y,top[3].x,top[3].y,'#ffffff42',1.4);
 }
 function terrain3d(ctx,c,p){
   const areas=c.terrain||[];
-  for(const r of [...areas].sort((a,b)=>a.y-b.y)){
+  for(const r of [...areas].sort((a,b)=>depth({x:a.x+a.w/2,y:a.y+a.h/2})-depth({x:b.x+b.w/2,y:b.y+b.h/2}))){
     const base=corners(r),top=base.map(q=>lift(q,heightAt(c,q)));
-    // Side faces show the soil/cliff under the playing surface.
-    poly(ctx,[base[1],base[2],top[2],top[1]].map(xy),'#52675b');
-    if(r.y+r.h===c.bounds.y+c.bounds.h||!areas.some(o=>Math.abs(o.y-(r.y+r.h))<.01))
-      poly(ctx,[base[2],base[3],top[3],top[2]].map(xy),'#4a6357');
+    // Show only the soil faces that face the current local camera.
+    for(let i=0;i<4;i++)if(exposed(base,i)){
+      const j=(i+1)%4;poly(ctx,[base[i],base[j],top[j],top[i]].map(xy),i%2?'#52675b':'#4a6357');
+    }
     poly(ctx,top.map(xy),p.grass);
     for(let y=r.y+12;y<r.y+r.h;y+=24){
       const y2=Math.min(r.y+r.h,y+12);
@@ -148,10 +154,11 @@ function drawBall(ctx,ball,color,skin='classic',scale=1){
   circle(ctx,ball.x-r*.35,ball.y-r*.35,1.7,'#ffffffb0');
 }
 export function drawCourse(ctx, c, ball, shot = null, trail = [], options = {}) {
+  view=options.view||VIEW;
   const p = palette(c), b = c.bounds;
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
   rect(ctx,{x:0,y:0,w:WIDTH,h:HEIGHT},p.side);
-  ctx.save();ctx.transform(VIEW.a,VIEW.b,VIEW.c,VIEW.d,VIEW.e,VIEW.f);
+  ctx.save();ctx.transform(view.a,view.b,view.c,view.d,view.e,view.f);
   ctx.save();ctx.scale(4/3,4/3);scenery(ctx,p,c,options.time||0);ctx.restore();
   rect(ctx,{x:b.x-10,y:b.y+9,w:b.w+23,h:b.h+14},'#17253042');
   rect(ctx,{x:b.x-7,y:b.y+4,w:b.w+14,h:b.h+12},p.side);
@@ -203,7 +210,7 @@ export function drawCourse(ctx, c, ball, shot = null, trail = [], options = {}) 
     for(const y of ys)if(y>c.bounds.y+1&&y<c.bounds.y+c.bounds.h-1)line(ctx,v.x,y,v.x+v.w,y,'#324b3d',7);
   }
   sideRails(ctx,c,p);
-  for (const w of [...c.walls].sort((a,b)=>a.y-b.y)) wall3d(ctx,w,p,c);
+  for (const w of [...c.walls].sort((a,b)=>depth({x:a.x+a.w/2,y:a.y+a.h/2})-depth({x:b.x+b.w/2,y:b.y+b.h/2}))) wall3d(ctx,w,p,c);
   for (const m of c.movers) {
     const r=obstacleAt(m,options.tick??ball.tick);
     wall3d(ctx,r,{rail:'#f1bd68',side:'#8c5c37'},c,24);
@@ -215,14 +222,16 @@ export function drawCourse(ctx, c, ball, shot = null, trail = [], options = {}) 
   circle(ctx,tee.x,tee.y,13,'#ffffff25');
   circle(ctx,cup.x,cup.y,c.cup.r+3,'#b2d89a');circle(ctx,cup.x,cup.y,c.cup.r,'#193c30');circle(ctx,cup.x+1,cup.y+1,c.cup.r-3,'#0b241e');
   line(ctx,cup.x,cup.y,flag.x,flag.y,'#fff9e5',2.5);
-  poly(ctx,[[flag.x,flag.y],[flag.x+27,flag.y+9],[flag.x,flag.y+17]],'#ee644d');
+  poly(ctx,[flag,offset(flag,25,8),offset(flag,0,17)].map(xy),'#ee644d');
   trail.forEach((pt,i)=>{const q=lift(pt,pt.z??heightAt(c,pt));circle(ctx,q.x,q.y,RADIUS*(i+1)/(trail.length+2),'#f9f9ea55');});
   if(shot)drawGuide(ctx,c,ball,shot,options.tick??ball.tick);
   const balls=options.balls||[{...ball,color:'#fffef3'}];
   for(const b of balls)if(b.status!=='holed'){
     const ground=lift(b,heightAt(c,b)),q=lift(b,b.z??heightAt(c,b));
     circle(ctx,ground.x+3,ground.y+5,RADIUS+2,'#102f3b66');
-    drawBall(ctx,{...b,...q},b.color||'#fffef3',b.skin,b.scale??1);
+    const screen=viewPoint(q,view),det=view.a*view.d-view.b*view.c;
+    ctx.save();ctx.transform(view.d/det,-view.b/det,-view.c/det,view.a/det,-(view.d*view.e-view.c*view.f)/det,(view.b*view.e-view.a*view.f)/det);
+    drawBall(ctx,{...b,...screen},b.color||'#fffef3',b.skin,(b.scale??1)*Math.hypot(view.a,view.c));ctx.restore();
   }
   for(const e of options.effects||[]){
     ctx.save();ctx.globalAlpha=1-e.progress;ctx.strokeStyle=e.color||'#fffde8';ctx.lineWidth=2;

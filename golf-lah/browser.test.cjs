@@ -5,7 +5,7 @@ const {chromium,devices}=require('playwright');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const mime={'.html':'text/html','.mjs':'text/javascript','.css':'text/css'};
-let server,browser,base,viewPoint;
+let server,browser,base,viewPoint,orbitView,COURSES,pullLimit;
 test.before(async()=>{
   server=http.createServer((req,res)=>{
     const file=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname.replace(/\/$/,'/index.html'));
@@ -14,31 +14,39 @@ test.before(async()=>{
   });
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   base='http://127.0.0.1:'+server.address().port+'/golf-lah/';
-  ({viewPoint}=await import('./projection.mjs'));
+  ({viewPoint,orbitView}=await import('./projection.mjs'));({COURSES}=await import('./courses.mjs'));({pullLimit}=await import('./input.mjs'));
   browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
 });
 test.after(async()=>{await browser?.close();if(server)await new Promise(r=>server.close(r));});
 async function load(page,local=false){
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>localStorage.setItem('golf-aim-mode','classic'));
  await page.goto(base+(local?'?localRelay=1':''));
  await page.waitForFunction(()=>document.querySelector('#holes').options.length===18);
  return errors;
 }
 async function coords(page,x,y){
- const b=await page.locator('#course').boundingBox(),q=viewPoint({x,y});
+ const b=await page.locator('#course').boundingBox(),q=viewPoint({x,y},orbitView(COURSES[0]));
  const v=page.viewportSize();
  assert.ok(b.x>=0&&b.y>=0&&b.x+b.width<=v.width+1&&b.y+b.height<=v.height+1,'whole course visible');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow');
  return{x:b.x+q.x*b.width/480,y:b.y+q.y*b.height/720};
 }
+async function shotCoords(page){
+ const a=await coords(page,150,300),direction=await coords(page,150-11.0252,398.5653);
+ const board=await page.locator('#course').boundingBox(),dx=direction.x-a.x,dy=direction.y-a.y,l=Math.hypot(dx,dy);
+ const power=Math.hypot(.09504483418766632,-.8497008176377372),pull=12+(pullLimit(board.width)-12)*((power-.05)/.95)**(1/1.55);
+ return [a,{x:a.x+dx/l*pull,y:a.y+dy/l*pull}];
+}
 async function drag(page,release=true){
- const a=await coords(page,90,300),b=await coords(page,78.9748,398.5653);
+ const [a,b]=await shotCoords(page);
  await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(b.x,b.y,{steps:6});if(release)await page.mouse.up();
 }
 test('desktop solo, off-ball aiming, cancellation and automatic next hole',async()=>{
  const context=await browser.newContext({viewport:{width:1280,height:800}}),page=await context.newPage();
  try{
   const errors=await load(page);await page.locator('#solo').click();await page.locator('#game').waitFor({state:'visible'});
+  await page.locator('#lookCamera').click();const a=await coords(page,180,300),b=await coords(page,220,340);await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(b.x,b.y);await page.mouse.up();assert.match(await page.locator('#players').innerText(),/0 putts/);await page.locator('#resetCamera').click();
   await drag(page,false);assert.notEqual(await page.locator('#powerText').textContent(),'0%');await page.keyboard.press('Escape');await page.mouse.up();
   await drag(page);await page.waitForFunction(()=>document.querySelector('#summaryTitle').textContent==='Hole-in-one!',{},{timeout:6000});
   await page.waitForFunction(()=>document.querySelector('#holeCount').textContent.includes('Hole 2'),{},{timeout:6000});
@@ -49,7 +57,7 @@ for(const [name,options] of [['iPhone viewport',{...devices['iPhone 13'],default
  const context=await browser.newContext(options),page=await context.newPage();
  try{
   const errors=await load(page);await page.locator('#solo').click();
-  const a=await coords(page,90,300),b=await coords(page,78.9748,398.5653),cdp=await context.newCDPSession(page);
+  const [a,b]=await shotCoords(page),cdp=await context.newCDPSession(page);
   const fire=(type,p)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:p?[{x:p.x,y:p.y,id:1}]:[]});
   await fire('touchStart',a);await fire('touchMove',b);assert.notEqual(await page.locator('#powerText').textContent(),'0%');await fire('touchCancel');
   await fire('touchStart',a);await fire('touchMove',b);await fire('touchEnd');
@@ -71,5 +79,21 @@ test('two pages share local room, simultaneous putts, guest reload, automatic ro
   await host.waitForFunction(()=>document.querySelector('#summaryKicker').textContent==='HOLE 1 COMPLETE',{},{timeout:7000});
   await guest.waitForFunction(()=>document.querySelector('#holeCount').textContent.includes('Hole 2'),{},{timeout:10000});
   assert.deepEqual(he,[]);assert.deepEqual(ge,[]);
+ }finally{await context.close();}
+});
+
+test('precision mode locks direction on release; slider changes power, explicit putt submits once',async()=>{
+ const context=await browser.newContext({viewport:{width:1280,height:800}}),page=await context.newPage();
+ try{
+  const errors=await load(page);await page.locator('#solo').click();
+  await page.locator('#aimMode').selectOption('precision');await drag(page);
+  assert.match(await page.locator('#players').innerText(),/0 putts/);
+  assert.equal(await page.locator('#putt').isEnabled(),true);
+  await page.locator('#powerSlider').fill('5');
+  assert.equal(await page.locator('#precisionText').textContent(),'5%');
+  await page.locator('#cancel').click();assert.equal(await page.locator('#putt').isEnabled(),false);
+  await drag(page);await page.locator('#putt').click();
+  await page.waitForFunction(()=>document.querySelector('#players').textContent.includes('1 putt'));
+  assert.equal(await page.locator('#putt').isEnabled(),false);assert.deepEqual(errors,[]);
  }finally{await context.close();}
 });
