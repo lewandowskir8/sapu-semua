@@ -43,3 +43,7 @@ Implementation covers phases 2–6 in one cohesive feature update; core automate
 
 ## Elevation/challenge checkpoint
 Replaced cosmetic tilt with fixed oblique height-aware rendering and deterministic elevation, ramp/launch/landing physics. Revised courses, first-bank guide and isolated golf v2 room protocol. Fixed camera and Canvas remain intentionally lightweight. Further art/layout polish and actual phone testing remain the next gate, not an exact reproduction of a commercial game.
+
+
+## 3D experiment (separate branch)
+Prototype renderer in `golf-lah/3d/`, shared physics/match modules unchanged. Gate: actual browser/mobile tests on Paddy Putt, Roti Terbang, Cable Car Drop; only then integrate with rooms and expand remaining 15 holes. Keep main and stable release intact until Kir explicitly approves merge.

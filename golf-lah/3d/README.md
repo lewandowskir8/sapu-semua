@@ -1,0 +1,8 @@
+# Golf Lah! 3D Lab (experimental)
+Standalone solo practice preview on feature/golf-lah-3d. Serve the repo root with `python3 -m http.server 8000` and open `http://localhost:8000/golf-lah/3d/`. WebGL 2 required. Nothing links here from the stable hub. The preview intentionally does not join rooms yet; it uses the existing authoritative match and deterministic shot simulation directly. The stable game, networking, records, cache files and homepage are untouched.
+- Three original holes: Paddy Putt, Roti Terbang and Cable Car Drop.
+- Drag horizontally to aim, use arrow taps for 1-degree adjustment; pinch or buttons to zoom. Overview for planning. Short putt checkbox maps slider to 2–35% with one-percent steps. PUTT is the only shot trigger. Cancel restores direction at start of current lie.
+- The terrain mesh is split on all physics terrain and hazard boundaries, with real z, opaque depth-tested geometry and ball-centre offset by radius. The cup is a visual dark disk rather than an excavated mesh; rails and props are visual, existing collision geometry remains authoritative. Contact shadows are simplified. No full golfer character.
+- Vendor: Three.js r180, official distribution build (MIT, license in vendor/); no CDN or additional runtime service.
+- Node tests: `node --test golf-lah/3d/model.test.mjs golf-lah/physics.test.mjs`. Optional browser check: start local server and run `node --test golf-lah/3d/browser.test.cjs` (requires installed Playwright and Chromium; CHROMIUM environment variable may point to a binary).
+- Next gate: browser WebGL smoke test, inspect mobile view/terrain and tune, real iPhone/Android testing, then merge decision. Multiplayer renderer integration follows this gate, not before.

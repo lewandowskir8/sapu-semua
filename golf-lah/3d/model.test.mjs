@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {COURSES,RADIUS} from '../courses.mjs?v=2026123009';
+import {createBall,validShot,simulate} from '../physics.mjs?v=2026123009';
+import {heightAt} from '../terrain.mjs?v=2026123009';
+import {createMatch,takeShot,updateMatch} from '../match.mjs?v=2026123009';
+import {HOLES,terrainCells,guide,shotFor,cameraPose,inside} from './model.mjs?v=1';
+test('three playable holes use original data; no void surface triangles',()=>{for(const i of HOLES){const c=COURSES[i],cells=terrainCells(c);assert.ok(cells.length>0);for(const q of cells){assert.ok(q.z.every(Number.isFinite));assert.ok(!c.voids.some(r=>inside(q.x+q.w/2,q.y+q.h/2,r)));}const expected=c.bounds.w*c.bounds.h-c.voids.reduce((s,v)=>s+v.w*v.h,0);assert.ok(Math.abs(cells.reduce((s,q)=>s+q.w*q.h,0)-expected)<.1);}});
+test('power always produces legal shots, including 2% and 100%',()=>{for(let p=2;p<=100;p++)for(const a of [-Math.PI,0,.1,3,7])assert.ok(validShot(shotFor(a,p)));});
+test('prediction remains above terrain and deterministic, matches exact simulation',()=>{for(const i of HOLES){const c=COURSES[i],b=createBall(c);for(const p of [2,10,30,70,100]){const h=Math.atan2(c.cup.y-b.y,c.cup.x-b.x),g=guide(c,b,h,p,12),actual=simulate({...b,tick:12},shotFor(h,p),c,{sampleEvery:3});assert.deepEqual(g,guide(c,b,h,p,12));for(const d of g){assert.ok(d.z>=heightAt(c,d)+RADIUS);assert.ok(actual.points.some(q=>q.x===d.x&&q.y===d.y&&q.tick===d.tick));}}}});
+test('finite camera above ball and behind direction at all zooms',()=>{for(const i of HOLES){const c=COURSES[i],b=createBall(c);for(const h of [0,1,2,3,4,5,6])for(const zoom of [.72,1,1.55]){const p=cameraPose(c,b,h,zoom,false,.45);assert.ok([...p.eye,...p.target].every(Number.isFinite));assert.ok(p.eye[1]>b.z+RADIUS);assert.ok((p.eye[0]-b.x)*Math.cos(h)+(p.eye[2]-b.y)*Math.sin(h)<0);}}});
+test('same authoritative practice scoring; duplicate shot is rejected',()=>{for(const i of HOLES){const m=createMatch([{id:'local',name:'You'}],{mode:'practice',practice:i},1000),p=m.players[0],s=shotFor(0,12);assert.ok(takeShot(m,'local',s,0,1,1000));assert.equal(takeShot(m,'local',s,0,1,1000),false);updateMatch(m,p.flight.to);assert.ok(p.strokes>=1&&!p.flight);}});

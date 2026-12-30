@@ -1,3 +1,9 @@
+## 3D Lab — separate experimental branch (30 Dec 2026)
+- Branch `feature/golf-lah-3d`, base `942ab19a5cb0a32e5adf5ab3c04c21c262756074`. No main merge or publication authorized. Standalone path `golf-lah/3d/`.
+- Pinned Three.js r180 MIT vendor, depth-tested terrain, three existing courses, camera follow and overview, pinch/zoom, fine short-putt slider, single-degree adjustment and explicit PUTT. Uses existing course definitions, physics and match scoring; no stable runtime/network edits. Solo-only lab, no rooms or shared records yet.
+- 17 Node tests passed (5 new model tests + 12 existing physics tests, including the seeded stress run). Syntax passed. Browser smoke test attempted but Playwright Chromium binary missing; no WebGL visual or phone compatibility claim. Public Pages still serves main; only branch-local preview available.
+- Resume: read golf-lah/3d/README.md, run browser gate and inspect all 3 holes (including short shots and actual Safari), then tune graphics and consider opt-in integration after approval.
+
 # Golf Lah! — progress / handoff
 
 ## Golfer POV and larger screen (30 Dec 2026, build 2026123009)
@@ -68,3 +74,4 @@ Base: main `e9090f7e797b9149739428691a2143e766fc6d77` (build 2026122913). Featur
 1. From repo root on feature/golf-lah: `node --test golf-lah/physics.test.mjs`. Serve locally with `python -m http.server 8000`, open `http://localhost:8000/golf-lah/`.
 2. Install Playwright Chromium in a permitted development environment or supply `CHROMIUM=/path/to/chromium node --test golf-lah/browser.test.cjs`. Test physical Safari and Android if possible; tune drag/feel, viewport, gate and cup if needed. Do not publish to test without approval.
 3. Phase 2: add pure scoring/rules, round progression, caps and penalties, deterministic bots with bounded shot search, Solo Practice and 3-hole Quick Match. Keep protocol independent, update this document and commit separately.
+

@@ -1,3 +1,6 @@
+## Golf Lah! · 3D Lab (unreleased feature branch)
+- Standalone WebGL solo prototype using Three.js r180 and existing match/physics for three original holes. Camera follow, overview, precision angle and short putt power, mobile safe-area layout. No main or public deployment, no stable room/cache changes.
+
 ## Golf Lah! · Golfer perspective and larger course (2026123009)
 
 - Optional Golfer POV renders a true low behind-ball perspective with original animated putter. Turn the view to aim, adjust power, and press PUTT; Wide view restores the normal controls. Local-only camera, same authoritative physics, no new room protocol.
@@ -205,3 +208,4 @@
 Earlier changes (summarized; not a complete commit history): Lepak Lah hub, original Malaysian comic card art and meme avatars, light/dark modes, mamak table layout, simplified tutorials, payment and opponent board previews, grouped money, rewind, wildcard anchors, Gajah/spare rules, clearer chat and mobile improvements.
 
 The actual Git history remains the detailed record. This file is the concise handover history; add entries for future runtime releases.
+
