@@ -1,3 +1,7 @@
+## Golf Lah! · Premium 2.5D terrain (unreleased feature branch)
+- Solid height-field terrain with exposed profiles, ramp shading, downhill markers, cup height/lie information, lower isometric default, animated Top/Side/Iso transitions and local-only camera controls preserving locked aim. Original 18 layouts, physics, scoring and room protocol unchanged.
+- Genting layered scenery and moving gondolas, static terrain cache and reduced ambient rendering. No public publication or build change.
+
 ## Golf Lah! · 3D Lab (unreleased feature branch)
 - Standalone WebGL solo prototype using Three.js r180 and existing match/physics for three original holes. Camera follow, overview, precision angle and short putt power, mobile safe-area layout. No main or public deployment, no stable room/cache changes.
 
@@ -208,4 +212,5 @@
 Earlier changes (summarized; not a complete commit history): Lepak Lah hub, original Malaysian comic card art and meme avatars, light/dark modes, mamak table layout, simplified tutorials, payment and opponent board previews, grouped money, rewind, wildcard anchors, Gajah/spare rules, clearer chat and mobile improvements.
 
 The actual Git history remains the detailed record. This file is the concise handover history; add entries for future runtime releases.
+
 

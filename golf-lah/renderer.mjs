@@ -1,14 +1,14 @@
 import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123009';
-import { VIEW, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=2026123009';
+import { VIEW, orbitView, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=terrain1';
 import { obstacleAt } from './physics.mjs?v=2026123009';
 import { heightAt } from './terrain.mjs?v=2026123009';
 import { aimGuide } from './guide.mjs?v=2026123009';
+import { terrainGeometry, downhill, cameraDepth } from './terrain-view.mjs?v=terrain1';
 
 // Synchronous drawing only: each draw explicitly selects its projection.
 let view=VIEW;
 const lift=(p,z=p.z||0)=>projectLift(p,z,view);
 const offset=(p,x,y)=>{const q=viewPoint(p,view);return worldPoint({x:q.x+x,y:q.y+y},view);};
-const depth=p=>view.b*p.x+view.d*p.y;
 function exposed(pts,i){const a=pts[i],b=pts[(i+1)%4];return (b.y-a.y)*view.b-(b.x-a.x)*view.d>1e-6;}
 const C = {
   kampung: { ground: '#c0ca83', grass: '#69a762', stripe: '#77b36a', rail: '#896b46', side: '#654e36' },
@@ -46,39 +46,86 @@ function wall3d(ctx,r,p,c,height=24){
   line(ctx,top[0].x,top[0].y,top[1].x,top[1].y,'#ffffff7b',1.8);
   line(ctx,top[0].x,top[0].y,top[3].x,top[3].y,'#ffffff42',1.4);
 }
-function terrain3d(ctx,c,p){
-  const areas=c.terrain||[];
-  for(const r of [...areas].sort((a,b)=>depth({x:a.x+a.w/2,y:a.y+a.h/2})-depth({x:b.x+b.w/2,y:b.y+b.h/2}))){
-    const base=corners(r),top=base.map(q=>lift(q,heightAt(c,q)));
-    // Show only the soil faces that face the current local camera.
-    for(let i=0;i<4;i++)if(exposed(base,i)){
-      const j=(i+1)%4,a=base[i],b=base[j],dx=b.x-a.x,dy=b.y-a.y,n=Math.hypot(dx,dy)||1;
-      const sample=q=>heightAt(c,{x:q.x+dy/n*.1,y:q.y-dx/n*.1});
-      const za=sample(a),zb=sample(b),ta=heightAt(c,a),tb=heightAt(c,b);
-      if(ta>za+.1||tb>zb+.1)poly(ctx,[lift(a,Math.min(za,ta)),lift(b,Math.min(zb,tb)),top[j],top[i]].map(xy),i%2?'#52675b':'#4a6357');
-    }
-    poly(ctx,top.map(xy),r.from===r.to?p.grass:'#739b65');
-    for(let y=r.y+12;y<r.y+r.h;y+=24){
-      const y2=Math.min(r.y+r.h,y+12);
-      poly(ctx,[{x:r.x,y},{x:r.x+r.w,y},{x:r.x+r.w,y:y2},{x:r.x,y:y2}].map(q=>xy(lift(q,heightAt(c,q)))),p.stripe);
-    }
-    if(r.from!==r.to)for(let x=r.x+36;x<r.x+r.w-20;x+=66){
-      const y=r.y+r.h/2,dir=r.from>r.to?-1:1;
-      const a=lift({x:x-7,y:y-dir*5},heightAt(c,{x:x-7,y:y-dir*5})),b=lift({x,y:y+dir*7},heightAt(c,{x,y:y+dir*7})),d=lift({x:x+7,y:y-dir*5},heightAt(c,{x:x+7,y:y-dir*5}));
-      line(ctx,a.x,a.y,b.x,b.y,'#e4f3c0ab',2);line(ctx,b.x,b.y,d.x,d.y,'#e4f3c0ab',2);
-    }
-  }
+// Small per-tile shading adjustments preserve the original palette and read
+// as a solid hill, rather than a green rectangle with an arrow on it.
+function tint(hex,n){
+  const v=parseInt(hex.slice(1),16),clamp=x=>Math.max(0,Math.min(255,Math.round(x)));
+  return '#'+[v>>16,(v>>8)&255,v&255].map(x=>clamp(x+n).toString(16).padStart(2,'0')).join('');
 }
-function sideRails(ctx,c,p){
-  const b=c.bounds,cuts=[b.y,b.y+b.h,...[...(c.terrain||[]),...(c.voids||[])].flatMap(t=>[t.y,t.y+t.h])].filter(y=>y>=b.y&&y<=b.y+b.h).sort((a,b)=>a-b);
-  for(let i=1;i<cuts.length;i++){const y=cuts[i-1],h=cuts[i]-y;if(h<.01)continue;
-    // Sample the height just inside the playing area, not outside its edge.
-    const absent=x=>(c.voids||[]).some(v=>x>=v.x-1&&x<=v.x+v.w+1&&y+h/2>=v.y&&y+h/2<=v.y+v.h);if(!absent(b.x))wall3d(ctx,{x:b.x,y,w:5,h},p,c,18);if(!absent(b.x+b.w))wall3d(ctx,{x:b.x+b.w-5,y,w:5,h},p,c,18);
+function surfaceFace(ctx,pts,color){
+  // A narrow same-colour stroke eliminates antialias seams between contiguous cells.
+  poly(ctx,pts,color);ctx.strokeStyle=color;ctx.lineWidth=.65;ctx.stroke();
+}
+const onGround=(cell,x,y)=>({x,y,z:cell.mid.z+(x-cell.mid.x)*cell.gx+(y-cell.mid.y)*cell.gy});
+function terrain3d(ctx,c,p,options){
+  const mesh=terrainGeometry(c),queue=[],add=(pos,draw)=>queue.push({d:cameraDepth(pos,view),draw});
+  const project=pts=>pts.map(q=>xy(lift(q,q.z)));
+  const isVisible=f=>f.dy*view.b-f.dx*view.d>1e-6;
+  const maxZ=Math.max(1,...c.terrain.map(r=>Math.max(r.from,r.to)));
+  for(const t of mesh.tops)add(t.mid,()=>{
+    const slope=downhill(t),surface=t.surface;
+    const colors={water:'#399ab1',sand:'#deb87d',mud:'#987358',ice:'#a5dcea',boost:'#cbb855',slope:'#a2b790',bridge:'#b58c59'};
+    let col=colors[surface]||(t.stripe?p.stripe:p.grass);
+    if(surface==='grass'||surface==='slope')
+      col=tint(col,Math.round(t.mid.z/maxZ*12-(t.gx*.65+t.gy*.45)*34));
+    const pts=project(t.points);surfaceFace(ctx,pts,col);
+    if(surface==='water'&&t.w>12&&t.h>10){
+      const y=t.mid.y,x=t.mid.x+Math.sin((options.time||0)/900+t.mid.y)*Math.min(4,t.w*.12);
+      const a=onGround(t,x-t.w*.23,y),b=onGround(t,x+t.w*.23,y);
+      const q=lift(a,a.z+.4),r=lift(b,b.z+.4);line(ctx,q.x,q.y,r.x,r.y,'#a9e7eb99',1.6);
+    }else if(surface==='bridge'&&t.h>6){
+      for(let y=t.points[0].y+5;y<t.points[2].y;y+=9){const a=onGround(t,t.points[0].x,y),b=onGround(t,t.points[1].x,y);const q=lift(a,a.z+.2),r=lift(b,b.z+.2);line(ctx,q.x,q.y,r.x,r.y,'#77583e75',1);}
+    }else if(surface==='grass'&&t.w>12&&t.h>10){
+      const q=onGround(t,t.mid.x-4,t.mid.y+3),a=lift(q,q.z+.25);circle(ctx,a.x,a.y,.7,'#ffffff24');
+    }
+    if(slope&&surface!=='water'&&surface!=='bridge'){
+      // Contours are perpendicular to gravity, even on a future x-axis ramp.
+      // They remain visible in the true overhead view.
+      const a=onGround(t,t.mid.x-slope.y*Math.min(t.w,t.h)*.44,t.mid.y+slope.x*Math.min(t.w,t.h)*.44);
+      const b=onGround(t,t.mid.x+slope.y*Math.min(t.w,t.h)*.44,t.mid.y-slope.x*Math.min(t.w,t.h)*.44);
+      const q=lift(a,a.z+.5),r=lift(b,b.z+.5);line(ctx,q.x,q.y,r.x,r.y,'#ebf5d36b',1.2);
+      if(options.slopes!==false&&t.stripe&&t.w>23&&t.h>12){
+        const d=8,wing=5,tail={x:t.mid.x-slope.x*d*.4,y:t.mid.y-slope.y*d*.4},tip={x:t.mid.x+slope.x*d,y:t.mid.y+slope.y*d};
+        const pts=[{x:tail.x-slope.y*wing,y:tail.y+slope.x*wing},tip,{x:tail.x+slope.y*wing,y:tail.y-slope.x*wing}].map(v=>{const a=onGround(t,v.x,v.y);return lift(a,a.z+1);});
+        line(ctx,pts[0].x,pts[0].y,pts[1].x,pts[1].y,'#183e34aa',3.5);line(ctx,pts[1].x,pts[1].y,pts[2].x,pts[2].y,'#183e34aa',3.5);
+        line(ctx,pts[0].x,pts[0].y,pts[1].x,pts[1].y,'#fff5cb',1.7);line(ctx,pts[1].x,pts[1].y,pts[2].x,pts[2].y,'#fff5cb',1.7);
+      }
+    }
+    // Boost force is a surface effect, not a fictional gradient.
+    if(surface==='boost'&&t.w>20&&t.h>12){
+      const r=c.surfaces.find(r=>t.mid.x>=r.x&&t.mid.x<=r.x+r.w&&t.mid.y>=r.y&&t.mid.y<=r.y+r.h);const n=Math.hypot(r?.ax||0,r?.ay||0)||1,dx=(r?.ax||0)/n,dy=(r?.ay||0)/n;const q=[{x:t.mid.x-dy*5-dx*4,y:t.mid.y+dx*5-dy*4},{x:t.mid.x+dx*6,y:t.mid.y+dy*6},{x:t.mid.x+dy*5-dx*4,y:t.mid.y-dx*5-dy*4}].map(v=>lift(v,t.mid.z+.5));line(ctx,q[0].x,q[0].y,q[1].x,q[1].y,'#fffbd8',2);line(ctx,q[1].x,q[1].y,q[2].x,q[2].y,'#fffbd8',2);
+    }
+  });
+  for(const f of mesh.faces)if(isVisible(f))add(f.mid,()=>{
+    const color=tint(p.side,c.theme==='Genting Adventure'?-6:0);
+    surfaceFace(ctx,project(f.points),color);
+    // Rock/soil strata follow the true profile (not the screen's horizontal).
+    const [a,b,d,e]=f.points;
+    for(const k of [.38,.72]){
+      const q={...a,z:a.z+(e.z-a.z)*k},r={...b,z:b.z+(d.z-b.z)*k};
+      const u=lift(q,q.z),v=lift(r,r.z);line(ctx,u.x,u.y,v.x,v.y,k===.38?'#ffffff26':'#142b3055',1.7);
+    }
+  });
+  // Border strips share the same endpoints as the surface, including ramps.
+  // Void cutouts have a bare cliff, not a pretend collision rail.
+  for(const r of mesh.rails){
+    const {a,b,dx,dy}=r,n=Math.hypot(dx,dy),ix=-dy/n*5,iy=dx/n*5,h=14;
+    const c0={x:a.x+ix,y:a.y+iy,z:a.z},c1={x:b.x+ix,y:b.y+iy,z:b.z};
+    const high=q=>({...q,z:q.z+h}),points=[high(a),high(b),high(c1),high(c0)],mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:(a.z+b.z)/2+h/2};
+    add(mid,()=>{
+      if(isVisible(r))surfaceFace(ctx,project([a,b,high(b),high(a)]),p.side);
+      else surfaceFace(ctx,project([c0,c1,high(c1),high(c0)]),tint(p.side,8));
+      surfaceFace(ctx,project(points),p.rail);
+      const [u,v]=points.map(q=>lift(q,q.z));line(ctx,u.x,u.y,v.x,v.y,'#ffffff55',1.2);
+    });
   }
-  const xs=[b.x,b.x+b.w,...(c.voids||[]).flatMap(v=>[v.x,v.x+v.w])].filter(x=>x>=b.x&&x<=b.x+b.w).sort((a,b)=>a-b);
-  for(let i=1;i<xs.length;i++){const x=xs[i-1],w=xs[i]-x;if(w<.01)continue;for(const y of [b.y,b.y+b.h-5]){
-    if(!(c.voids||[]).some(v=>x+w/2>=v.x&&x+w/2<=v.x+v.w&&y>=v.y-5&&y<=v.y+v.h+5))wall3d(ctx,{x,y,w,h:5},p,c,18);
-  }}
+  // Static obstacles also participate in terrain depth order. A wall should
+  // not magically float over a foreground hillside when viewed from the side.
+  for(const w of c.walls){const q={x:w.x+w.w/2,y:w.y+w.h/2};add({...q,z:heightAt(c,q)+12},()=>wall3d(ctx,w,p,c));}
+  for(const m of c.movers){const r=obstacleAt(m,options.tick??0),q={x:r.x+r.w/2,y:r.y+r.h/2};
+    add({...q,z:heightAt(c,q)+12},()=>{wall3d(ctx,r,{rail:'#f1bd68',side:'#8c5c37'},c,24);if(m.spin){const v=lift(q,heightAt(c,q)+27);circle(ctx,v.x,v.y,10,'#8b5f38');circle(ctx,v.x,v.y,5,'#f9dc90');}});
+  }
+  queue.sort((a,b)=>a.d-b.d);for(const item of queue)item.draw();
 }
 function palm(ctx, x, y, scale = 1) {
   ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
@@ -145,31 +192,21 @@ function scenery(ctx, p, c, time) {
     circle(ctx,x,y,1.5,p===C.kl?'#9aafb8':'#f5e6b255');
   }
 }
-function mountainBackdrop(ctx,c){
+function mountainBackdrop(ctx,c,time=0){
   rect(ctx,{x:0,y:0,w:WIDTH,h:HEIGHT},'#b3c9c4');
-  for(let j=0;j<3;j++){
+  for(let j=0;j<4;j++){
     const pts=[[-80,HEIGHT]];
-    for(let i=-1;i<=10;i++)pts.push([i*65,110+j*130-(Math.sin(i*1.63+j*.7)*.5+.5)*(90-j*16)]);
-    pts.push([WIDTH+80,HEIGHT]);poly(ctx,pts,['#91aaa4','#6f9286','#477263'][j]);
+    for(let i=-1;i<=10;i++)pts.push([i*65,94+j*132-(Math.sin(i*1.63+j*.7)*.5+.5)*(90-j*16)]);
+    pts.push([WIDTH+80,HEIGHT]);poly(ctx,pts,['#a1b8b3','#829e95','#64897b','#477263'][j]);
   }
   // Cable gondolas and their cables are scenery only; never collide with the ball.
   if(c.id==='genting-down'){
     line(ctx,-20,86,WIDTH+20,16,'#344f4e',2);line(ctx,-20,94,WIDTH+20,24,'#758b86',1);
-    for(const x of [37,430]){
+    for(const x of [37,430].map(x=>((x+time/95+40)%560+560)%560-40)){
       const y=86-(x+20)*70/(WIDTH+40);
       line(ctx,x,y,x,y+13,'#374c48',2);rect(ctx,{x:x-12,y:y+13,w:24,h:19},'#c46b4c');
       rect(ctx,{x:x-9,y:y+16,w:18,h:9},'#dce8df');rect(ctx,{x:x-12,y:y+30,w:24,h:3},'#744b39');
     }
-  }
-}
-function mountainPlatform(ctx,c){
-  const b=c.bounds,pts=corners(b),top=pts.map(q=>lift(q,0)),bottom=pts.map(q=>lift(q,-62));
-  for(let i=0;i<4;i++)if(exposed(pts,i)){
-    const j=(i+1)%4;
-    poly(ctx,[top[i],top[j],bottom[j],bottom[i]].map(xy),i%2?'#5e7169':'#425f55');
-    const mid=pts[i],end=pts[j];
-    for(let k=.16;k<.95;k+=.2){const q={x:mid.x+(end.x-mid.x)*k,y:mid.y+(end.y-mid.y)*k};
-      const a=lift(q,-3),b=lift(q,-55);line(ctx,a.x,a.y,b.x,b.y,'#2f514b66',3);}
   }
 }
 function drawBall(ctx,ball,color,skin='classic',scale=1){
@@ -183,71 +220,37 @@ function drawBall(ctx,ball,color,skin='classic',scale=1){
   if(skin==='star')circle(ctx,ball.x,ball.y,2.2,'#fff6ca');
   circle(ctx,ball.x-r*.35,ball.y-r*.35,1.7,'#ffffffb0');
 }
+let terrainLayer=null;
+function drawTerrainLayer(ctx,c,p,options){
+  const w=ctx.canvas.width,h=ctx.canvas.height;
+  // One bounded offscreen layer, at actual board resolution. Static courses
+  // reuse it while the ball rolls. Dynamic water and barriers need depth sorting.
+  if(typeof document==='undefined'||c.movers.length||c.water.length){
+    ctx.save();ctx.transform(view.a,view.b,view.c,view.d,view.e,view.f);terrain3d(ctx,c,p,options);ctx.restore();return;
+  }
+  const key=[c.id,w,h,view.a,view.b,view.c,view.d,view.e,view.f,view.zScale,options.slopes!==false].join('/');
+  if(terrainLayer?.key!==key){
+    const canvas=terrainLayer?.canvas||document.createElement('canvas');
+    canvas.width=w;canvas.height=h;
+    const layer=canvas.getContext('2d');layer.setTransform(w/WIDTH,0,0,h/HEIGHT,0,0);layer.transform(view.a,view.b,view.c,view.d,view.e,view.f);
+    terrain3d(layer,c,p,options);terrainLayer={key,canvas};
+  }
+  ctx.drawImage(terrainLayer.canvas,0,0,WIDTH,HEIGHT);
+}
 export function drawCourse(ctx, c, ball, shot = null, trail = [], options = {}) {
-  view=options.view||VIEW;
+  view=options.view||orbitView(c);
   const p = palette(c), b = c.bounds;
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
-  if(c.theme==='Genting Adventure')mountainBackdrop(ctx,c);else rect(ctx,{x:0,y:0,w:WIDTH,h:HEIGHT},p.side);
+  if(c.theme==='Genting Adventure')mountainBackdrop(ctx,c,options.time||0);else rect(ctx,{x:0,y:0,w:WIDTH,h:HEIGHT},p.ground);
   ctx.save();ctx.transform(view.a,view.b,view.c,view.d,view.e,view.f);
   ctx.save();ctx.scale(4/3,4/3);scenery(ctx,p,c,options.time||0);ctx.restore();
-  if(c.theme==='Genting Adventure')mountainPlatform(ctx,c);
-  rect(ctx,{x:b.x-10,y:b.y+9,w:b.w+23,h:b.h+14},'#17253042');
-  rect(ctx,{x:b.x-7,y:b.y+4,w:b.w+14,h:b.h+12},p.side);
-  rect(ctx, { x: b.x - 8, y: b.y - 5, w: b.w + 16, h: b.h + 18 }, '#27452d32');
-  rect(ctx, b, p.grass);
-  ctx.save(); ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip();
-  for (let y = b.y; y < b.y + b.h; y += 44) rect(ctx, { x: b.x, y, w: b.w, h: 22 }, p.stripe);
-  for(let i=0;i<150;i++)circle(ctx,b.x+((i*73+19)%b.w),b.y+((i*103+11)%b.h),.6,'#ffffff18');
-  for (const s of c.surfaces) {
-    const color = { sand: '#deb87d', mud: '#987358', ice: '#a5dcea', slope:'#a2b790', boost:'#cbb855' }[s.type] || p.grass;
-    rect(ctx, s, color);
-    if(s.type==='slope'||s.type==='boost'){
-      for(let x=s.x+17;x<s.x+s.w-8;x+=36){
-        const y=s.y+s.h/2, d=s.ay<0?-1:1;
-        line(ctx,x-5,y-d*3,x,y+d*4,'#fff9d5',2);line(ctx,x,y+d*4,x+5,y-d*3,'#fff9d5',2);
-      }
-    }
-    for (let y = s.y + 8; y < s.y + s.h; y += 12) {
-      for (let x = s.x + 7; x < s.x + s.w; x += 13) circle(ctx, x, y, 0.8, '#ffffff55');
-    }
-  }
-  for (const w of c.water) {
-    rect(ctx, w, '#246f88');
-    rect(ctx,{...w,y:w.y+3,h:Math.max(0,w.h-3)},'#399ab1');
-    for (let y = w.y + 11; y < w.y + w.h; y += 15) {
-      for (let x = w.x + 5; x < w.x + w.w - 14; x += 28) line(ctx, x+((options.time||0)/1300)%5, y, x + 15+((options.time||0)/1300)%5, y, '#99deebaa', 2);
-    }
-  }
-  for(const a of c.water)for(const w of c.water){
-    if(a.y!==w.y||a.x+a.w>=w.x||w.x-(a.x+a.w)>140)continue;
-    const x=a.x+a.w, width=w.x-x;
-    rect(ctx,{x,y:a.y,w:width,h:Math.min(a.h,w.h)},'#b58c59');
-    for(let y=a.y+7;y<a.y+Math.min(a.h,w.h);y+=9)line(ctx,x,y,w.x,y,'#77583e75',1);
+  if(c.theme!=='Genting Adventure'){
+    const shadow=corners(b).map(q=>xy(offset(lift(q,-22),4,8)));
+    poly(ctx,shadow,'#1d312b25');
   }
   ctx.restore();
-  terrain3d(ctx,c,p);
-  for(const s of c.surfaces)if(s.type==='ice')for(const t of c.terrain||[]){
-    const x=Math.max(s.x,t.x),y=Math.max(s.y,t.y),w=Math.min(s.x+s.w,t.x+t.w)-x,h=Math.min(s.y+s.h,t.y+t.h)-y;
-    if(w>0&&h>0){poly(ctx,corners({x,y,w,h}).map(q=>xy(lift(q,heightAt(c,q)))),'#9bd0e5');
-      for(let yy=y+8;yy<y+h;yy+=15){const a=lift({x:x+4,y:yy},heightAt(c,{x:x+4,y:yy})),b=lift({x:x+w-4,y:yy},heightAt(c,{x:x+w-4,y:yy}));line(ctx,a.x,a.y,b.x,b.y,'#e4f6fa88',1.5);}
-    }
-  }
-  for(const v of c.voids||[]){
-    rect(ctx,v,c.theme==='Genting Adventure'?'#385a50':p.ground);
-    const xs=[v.x,v.x+v.w],ys=[v.y,v.y+v.h];
-    for(let y=v.y+8;y<v.y+v.h;y+=22)for(let x=v.x+8;x<v.x+v.w;x+=22)circle(ctx,x,y,3,'#172b3030');
-    // Exposed vertical turf/soil edge. Disconnected perimeter is a penalty.
-    for(const x of xs)if(x>c.bounds.x+1&&x<c.bounds.x+c.bounds.w-1)line(ctx,x,v.y,x,v.y+v.h,'#324b3d',7);
-    for(const y of ys)if(y>c.bounds.y+1&&y<c.bounds.y+c.bounds.h-1)line(ctx,v.x,y,v.x+v.w,y,'#324b3d',7);
-  }
-  sideRails(ctx,c,p);
-  for (const w of [...c.walls].sort((a,b)=>depth({x:a.x+a.w/2,y:a.y+a.h/2})-depth({x:b.x+b.w/2,y:b.y+b.h/2}))) wall3d(ctx,w,p,c);
-  for (const m of c.movers) {
-    const r=obstacleAt(m,options.tick??ball.tick);
-    wall3d(ctx,r,{rail:'#f1bd68',side:'#8c5c37'},c,24);
-    if(m.spin){const q={x:r.x+r.w/2,y:r.y+r.h/2},v=lift(q,heightAt(c,q)+27);circle(ctx,v.x,v.y,10,'#8b5f38');circle(ctx,v.x,v.y,5,'#f9dc90');}
-  }
-
+  drawTerrainLayer(ctx,c,p,{...options,tick:options.tick??ball.tick});
+  ctx.save();ctx.transform(view.a,view.b,view.c,view.d,view.e,view.f);
   // Cup, tee and flag sit on the real terrain, including elevated greens.
   const tee=lift(c.tee,heightAt(c,c.tee)),cup=lift(c.cup,heightAt(c,c.cup)),flag=lift(c.cup,heightAt(c,c.cup)+46);
   circle(ctx,tee.x,tee.y,13,'#ffffff25');
@@ -258,7 +261,7 @@ export function drawCourse(ctx, c, ball, shot = null, trail = [], options = {}) 
   if(shot)drawGuide(ctx,c,ball,shot,options.tick??ball.tick);
   const balls=options.balls||[{...ball,color:'#fffef3'}];
   for(const b of balls)if(b.status!=='holed'){
-    const ground=lift(b,heightAt(c,b)),q=lift(b,b.z??heightAt(c,b));
+    const ground=lift(b,heightAt(c,b)),q=lift(b,(b.z??heightAt(c,b))+RADIUS);
     circle(ctx,ground.x+3,ground.y+5,RADIUS+2,'#102f3b66');
     const screen=viewPoint(q,view),det=view.a*view.d-view.b*view.c;
     ctx.save();ctx.transform(view.d/det,-view.b/det,-view.c/det,view.a/det,-(view.d*view.e-view.c*view.f)/det,(view.b*view.e-view.a*view.f)/det);
@@ -276,7 +279,7 @@ function drawGuide(ctx,c,ball,shot,tick){
   const phase=c.movers.length?Math.floor(tick/12)*12:0;
   const key=[c.id,ball.x,ball.y,ball.z,shot.x,shot.y,phase].join('/');
   if(lastGuide?.key!==key)lastGuide={key,...aimGuide(ball,shot,c,phase)};
-  const pts=lastGuide.points.map(p=>lift(p,p.z)),power=Math.hypot(shot.x,shot.y);
+  const pts=lastGuide.points.map(p=>lift(p,(p.z??heightAt(c,p))+RADIUS*.55)),power=Math.hypot(shot.x,shot.y);
   if(pts.length<2)return;
   let walked=0,next=12;
   const color=power>.8?'#ffd084':'#fffef3';
@@ -286,7 +289,7 @@ function drawGuide(ctx,c,ball,shot,tick){
       circle(ctx,x,y,4.3,'#193e3ab9');circle(ctx,x,y,2.7,color);next+=14;}
     walked+=len;
   }
-  if(lastGuide.bounce){const b=lift(lastGuide.bounce,lastGuide.bounce.z);ctx.beginPath();ctx.arc(b.x,b.y,8,0,Math.PI*2);ctx.strokeStyle='#ffe29c';ctx.lineWidth=2;ctx.stroke();}
+  if(lastGuide.bounce){const b=lift(lastGuide.bounce,(lastGuide.bounce.z??heightAt(c,lastGuide.bounce))+RADIUS*.55);ctx.beginPath();ctx.arc(b.x,b.y,8,0,Math.PI*2);ctx.strokeStyle='#ffe29c';ctx.lineWidth=2;ctx.stroke();}
   const bank=lastGuide.bounce?lastGuide.points.indexOf(lastGuide.bounce):pts.length-1;
   const tip=Math.max(1,bank),end=pts[tip],prev=pts[Math.max(0,tip-2)],d=Math.hypot(end.x-prev.x,end.y-prev.y);
   // The arrowhead moves with power on the first leg; dots keep the rebound
@@ -295,3 +298,4 @@ function drawGuide(ctx,c,ball,shot,tick){
     poly(ctx,[[x+dx*6,y+dy*6],[x-dx*7-dy*6,y-dy*7+dx*6],[x-dx*7+dy*6,y-dy*7-dx*6]],color);
   }
 }
+

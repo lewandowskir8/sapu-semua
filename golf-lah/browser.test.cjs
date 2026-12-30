@@ -46,7 +46,7 @@ test('desktop solo, off-ball aiming, cancellation and automatic next hole',async
  const context=await browser.newContext({viewport:{width:1280,height:800}}),page=await context.newPage();
  try{
   const errors=await load(page);await page.locator('#solo').click();await page.locator('#game').waitFor({state:'visible'});
-  await page.locator('#lookCamera').click();const a=await coords(page,180,300),b=await coords(page,220,340);await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(b.x,b.y);await page.mouse.up();assert.match(await page.locator('#players').innerText(),/0 putts/);await page.locator('#resetCamera').click();
+  await page.locator('#lookCamera').click();const a=await coords(page,180,300),b=await coords(page,220,340);await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(b.x,b.y);await page.mouse.up();assert.match(await page.locator('#players').innerText(),/0 putts/);await page.locator('#resetCamera').click();await page.waitForTimeout(350);
   await drag(page,false);assert.notEqual(await page.locator('#powerText').textContent(),'0%');await page.keyboard.press('Escape');await page.mouse.up();
   await drag(page);await page.waitForFunction(()=>document.querySelector('#summaryTitle').textContent==='Hole-in-one!',{},{timeout:6000});
   await page.waitForFunction(()=>document.querySelector('#holeCount').textContent.includes('Hole 2'),{},{timeout:6000});
@@ -134,4 +134,26 @@ test('golfer perspective toggles without a stroke, then puts using existing powe
   await page.waitForFunction(()=>document.querySelector('#players').textContent.includes('1 putt'));
   await page.locator('#povCamera').click();assert.match(await page.locator('#povCamera').textContent(),/Golfer POV/);assert.deepEqual(errors,[]);
  }finally{await context.close();}
+});
+
+
+test('terrain views preserve locked aim and expose slope controls',async()=>{
+ const page=await browser.newPage();try{
+  await page.goto(base);
+  await page.locator('#mode').selectOption('practice');
+  await page.locator('#holes').selectOption('13');
+  await page.locator('#solo').click();
+  await page.locator('#course').waitFor({state:'visible'});
+  const a=await coords(page,210,300),b=await coords(page,210,380);
+  await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(b.x,b.y);await page.mouse.up();
+  assert.equal(await page.locator('#putt').isEnabled(),true);
+  for(const id of ['sideCamera','topCamera','resetCamera']){
+   await page.locator('#'+id).click();await page.waitForTimeout(350);
+   assert.equal(await page.locator('#putt').isEnabled(),true);
+   assert.match(await page.locator('#players').innerText(),/0 putts/);
+  }
+  assert.match(await page.locator('#terrainInfo').innerText(),/Cup ↓/);
+  await page.locator('#terrainToggle').click();assert.equal(await page.locator('#terrainInfo').isVisible(),false);
+  await page.locator('#putt').click();assert.match(await page.locator('#players').innerText(),/1 putt/);
+ }finally{await page.close();}
 });

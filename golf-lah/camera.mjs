@@ -1,4 +1,4 @@
-import { DEFAULT_CAMERA, moveCamera, orbitView } from './projection.mjs?v=2026123009';
+import { DEFAULT_CAMERA, SIDE_CAMERA, blendCamera, moveCamera, orbitView } from './projection.mjs?v=terrain1';
 
 // Direct camera drag: no velocity/inertia. A long swipe turns gradually.
 export function dragCamera(camera,dx,dy,width){
@@ -12,10 +12,10 @@ export function cameraVelocity(x,y){
   const t=(Math.min(1,n)-.16)/.84, strength=t*t;
   return {x:x/n*strength*.60,y:-y/n*strength*.38};
 }
-export function bindCamera(canvas,stick,knob,look,reset,top,{onLook,redraw,course,isVisible,direct,canLook=()=>true,alwaysLook=()=>false,onRotate=()=>false,onPreset=()=>{}}){
-  let camera={...DEFAULT_CAMERA},lookMode=false,drag=null,stickId=null,axis={x:0,y:0},last=0;
-  const blocked=()=>lookMode||!!drag||stickId!==null;
-  const turn=(dx,dy)=>{if(!onRotate(dx,dy))camera=moveCamera(camera,dx,dy);};
+export function bindCamera(canvas,stick,knob,look,reset,top,{onLook,redraw,course,isVisible,direct,canLook=()=>true,alwaysLook=()=>false,onRotate=()=>false,onPreset=()=>{},side=null,reduced=()=>false}){
+  let camera={...DEFAULT_CAMERA},lookMode=false,drag=null,stickId=null,axis={x:0,y:0},last=0,transition=null;
+  const blocked=()=>lookMode||!!drag||stickId!==null||!!transition;
+  const turn=(dx,dy)=>{transition=null;if(!onRotate(dx,dy))camera=moveCamera(camera,dx,dy);};
   const showMode=()=>{look.hidden=direct()||alwaysLook();stick.hidden=direct();look.setAttribute('aria-pressed',String(lookMode));look.textContent=lookMode?'Done looking':'Look';canvas.classList.toggle('looking',lookMode);canvas.classList.toggle('camera-direct',direct());};
   function halt(){
     const id=drag?.id;drag=null;
@@ -32,7 +32,7 @@ export function bindCamera(canvas,stick,knob,look,reset,top,{onLook,redraw,cours
     redraw();
   }
   stick.addEventListener('pointerdown',e=>{
-    if(direct()||stickId!==null||drag||e.button!==0||!isVisible()||!canLook())return;
+    if(transition||direct()||stickId!==null||drag||e.button!==0||!isVisible()||!canLook())return;
     e.preventDefault();onLook();stickId=e.pointerId;last=0;stick.setPointerCapture(stickId);setAxis(e);
   });
   stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId){e.preventDefault();setAxis(e);}});
@@ -43,7 +43,7 @@ export function bindCamera(canvas,stick,knob,look,reset,top,{onLook,redraw,cours
   });
   // Runs before legacy aiming. In controller mode the whole board is camera-only.
   canvas.addEventListener('pointerdown',e=>{
-    if(!isVisible()||drag||stickId!==null||!canLook()||!(e.button===2||((direct()||lookMode||alwaysLook())&&e.button===0)))return;
+    if(transition||!isVisible()||drag||stickId!==null||!canLook()||!(e.button===2||((direct()||lookMode||alwaysLook())&&e.button===0)))return;
     e.preventDefault();e.stopImmediatePropagation();onLook();drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);redraw();
   });
   canvas.addEventListener('pointermove',e=>{
@@ -56,17 +56,27 @@ export function bindCamera(canvas,stick,knob,look,reset,top,{onLook,redraw,cours
   });
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
   look.onclick=()=>{onLook();halt();lookMode=!lookMode;showMode();redraw();};
-  reset.onclick=()=>{onPreset();onLook();halt();camera={...DEFAULT_CAMERA};lookMode=false;showMode();redraw();};
-  top.onclick=()=>{onPreset();onLook();halt();camera={yaw:0,pitch:Math.PI/2};lookMode=false;showMode();redraw();};
+  function preset(target){
+    onPreset();onLook();halt();lookMode=false;
+    if(reduced()){camera={...target};transition=null;}
+    else transition={from:{...camera},to:target,start:performance.now()};
+    showMode();redraw();
+  }
+  reset.onclick=()=>preset(DEFAULT_CAMERA);
+  top.onclick=()=>preset({yaw:0,pitch:Math.PI/2});
+  if(side)side.onclick=()=>preset(SIDE_CAMERA);
   window.addEventListener('blur',halt);document.addEventListener('visibilitychange',()=>{if(document.hidden)halt();});
   window.addEventListener('keydown',e=>{if(e.key==='Escape'&&lookMode){halt();lookMode=false;showMode();redraw();}});
-  return {blocked,view:()=>orbitView(course(),camera),halt,active:()=>stickId!==null,
+  return {blocked,view:()=>orbitView(course(),camera),halt,active:()=>stickId!==null||!!transition,
     tick(now){
-      if(!isVisible()){halt();return;}if(stickId===null)return;
+      if(!isVisible()){halt();transition=null;return;}
+      if(transition){const t=Math.max(0,Math.min(1,(now-transition.start)/300));camera=blendCamera(transition.from,transition.to,t*t*(3-2*t));if(t===1)transition=null;redraw();}
+      if(stickId===null)return;
       const dt=last?Math.min(.045,(now-last)/1000):1/60;last=now;
       const v=cameraVelocity(axis.x,axis.y);if(v.x||v.y)turn(v.x*dt,v.y*dt);
     },
-    refresh(){halt();lookMode=false;showMode();redraw();},
-    reset(){halt();lookMode=false;showMode();camera={...DEFAULT_CAMERA};}
+    refresh(){halt();transition=null;lookMode=false;showMode();redraw();},
+    reset(){halt();transition=null;lookMode=false;showMode();camera={...DEFAULT_CAMERA};}
   };
 }
+

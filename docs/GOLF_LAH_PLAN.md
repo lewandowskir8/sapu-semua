@@ -47,3 +47,7 @@ Replaced cosmetic tilt with fixed oblique height-aware rendering and determinist
 
 ## 3D experiment (separate branch)
 Prototype renderer in `golf-lah/3d/`, shared physics/match modules unchanged. Gate: actual browser/mobile tests on Paddy Putt, Roti Terbang, Cable Car Drop; only then integrate with rooms and expand remaining 15 holes. Keep main and stable release intact until Kir explicitly approves merge.
+
+
+## Revised priority: premium 2.5D
+Keep the 18 original layouts and authoritative physics. Test the terrain mesh / camera presets in the original `/golf-lah/` interface on `feature/golf-lah-3d`, preserve the standalone three-hole Three.js experiment as optional development work. Real device tests and Kir's approval are mandatory before main merge.

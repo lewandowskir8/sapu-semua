@@ -1,4 +1,4 @@
-import { worldPoint } from './projection.mjs?v=2026123009';
+import { worldPoint } from './projection.mjs?v=terrain1';
 import { WIDTH, HEIGHT } from './courses.mjs?v=2026123009';
 
 // Stick points where the ball will travel, independent of shot power.
@@ -40,3 +40,4 @@ export function bindAimStick(stick,knob,{canvas,getView,canAim,preview,lock,canc
   window.addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
   return clear;
 }
+

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark"><meta name="robots" content="noindex">
-  <title>Golf Lah! — Beta</title><link rel="stylesheet" href="../shared/chat.css?v=2026123009"><link rel="stylesheet" href="./style.css?v=2026123009">
+  <title>Golf Lah! — Beta</title><link rel="stylesheet" href="../shared/chat.css?v=2026123009"><link rel="stylesheet" href="./style.css?v=terrain1">
 </head>
 <body>
 <main class="shell">
@@ -33,7 +33,7 @@
     <div id="players" class="players" aria-label="Player scores"></div>
     <div class="board"><canvas id="course" width="480" height="720" aria-label="Drag backwards to aim."></canvas>
       <div class="camera-controls" aria-label="Camera controls">
-        <div class="camera-buttons"><button id="lookCamera" type="button" aria-pressed="false" title="Drag the course to look around">Look</button><button id="povCamera" type="button" aria-pressed="false" title="Low behind-ball view">Golfer POV</button><button id="topCamera" type="button" title="Straight overhead view">Top</button><button id="resetCamera" type="button" title="Reset camera angle">Reset</button></div>
+        <div class="camera-buttons"><button id="lookCamera" type="button" aria-pressed="false" title="Drag the course to look around">Look</button><button id="povCamera" type="button" aria-pressed="false" title="Low behind-ball view">Golfer POV</button><button id="topCamera" type="button" title="Straight overhead view">Top</button><button id="resetCamera" type="button" title="Default diorama angle">Iso</button><button id="sideCamera" type="button" title="Inspect the course from the side">Side</button><button id="terrainToggle" type="button" aria-pressed="true" title="Toggle downhill direction markers">Slope</button></div>
         <button id="cameraStick" class="aim-stick" type="button" aria-label="Camera controller: drag and hold to slowly rotate the view" title="Rotate the view"><span class="aim-cross" aria-hidden="true">✥</span><span id="cameraKnob" class="aim-knob" aria-hidden="true"></span><span id="viewStickLabel" class="aim-stick-label">VIEW</span></button>
         <button id="aimStick" hidden class="aim-stick" type="button" aria-label="Aim controller: drag towards your shot. Release to lock aim." title="Drag towards your shot"><span class="aim-cross" aria-hidden="true">✥</span><span id="aimKnob" class="aim-knob" aria-hidden="true"></span><span class="aim-stick-label">AIM</span></button>
       </div>
@@ -41,7 +41,7 @@
       <div id="boardToast" class="board-toast" hidden role="status"></div>
     </div>
     <div class="control-panel"><div class="status-row"><p id="status" role="status">Drag anywhere to aim.</p><span id="clock" class="clock"></span></div>
-      <div class="aim-mode-row"><label for="aimMode">Controls</label><select id="aimMode"><option value="precision">Precision</option><option value="aim-controller">Aim controller</option><option value="classic">Drag &amp; release</option></select><span id="cupDistance"></span></div>
+      <div class="aim-mode-row"><label for="aimMode">Controls</label><select id="aimMode"><option value="precision">Precision</option><option value="aim-controller">Aim controller</option><option value="classic">Drag &amp; release</option></select><span id="cupDistance"></span></div><div id="terrainInfo" class="terrain-info" hidden></div>
       <div id="classicPower" class="power"><label for="power">Power</label><output id="powerText">0%</output><progress id="power" max="100" value="0"></progress></div>
       <div id="precisionPower" class="precision-power">
         <div class="power-label"><label for="powerSlider">Power <output id="precisionText">30%</output></label><span id="rollEstimate">Flat roll —</span></div>
@@ -54,6 +54,7 @@
   </section>
   <section id="summary" class="summary" hidden><div class="summary-sheet"><p id="summaryKicker" class="eyebrow"></p><h2 id="summaryTitle"></h2><p id="summaryNote" class="sub"></p><div id="standingRows"></div><p id="continueText" class="sub"></p><button id="playAgain" type="button" class="primary" hidden>Play again</button><button id="closeScores" type="button" hidden>Back to course</button><button id="backHome" type="button" hidden>Clubhouse</button></div></section>
 </main>
-<script type="module" src="./prototype.mjs?v=2026123009"></script>
+<script type="module" src="./prototype.mjs?v=terrain1"></script>
 </body>
 </html>
+

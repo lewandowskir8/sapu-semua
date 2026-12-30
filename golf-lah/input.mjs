@@ -1,5 +1,5 @@
 import { WIDTH, HEIGHT, SURFACES } from './courses.mjs?v=2026123009';
-import { worldPoint } from './projection.mjs?v=2026123009';
+import { worldPoint } from './projection.mjs?v=terrain1';
 import { validShot, MAX_SPEED, STOP_SPEED } from './physics.mjs?v=2026123009';
 
 export const MAX_PULL = 144;
@@ -62,3 +62,4 @@ export function bindAim(canvas,{getBall,aim,shoot,cancel,lock=null,getView=()=>u
   document.addEventListener('keydown',e=>{if(e.key==='Escape')clear();});
   return clear;
 }
+
