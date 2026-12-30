@@ -12,7 +12,7 @@
     <div class="hero"><div><h1>Golf Lah! <small class="beta">BETA</small></h1><p>Aim, putt, jangan masuk longkang.</p></div><canvas id="cover" width="480" height="720" aria-hidden="true"></canvas></div>
     <div class="setup-form">
       <label>Player name<input id="name" maxlength="18" autocomplete="nickname" placeholder="Your name"></label>
-      <label>Game mode<select id="mode"><option value="quick">Quick Match · 3 holes</option><option value="classic">Classic · 9 holes</option><option value="full">Full Course · 18 holes</option><option value="race">Speed Golf · 3 holes</option><option value="chaos">Chaos · ball collisions</option><option value="office">Office Mode · turn-based</option><option value="sudden">Sudden Death · tie-break holes</option><option value="daily">Daily Challenge · 3 holes</option><option value="practice">Solo Practice · choose a hole</option></select></label>
+      <label>Game mode<select id="mode"><option value="quick">Quick Match · 3 holes</option><option value="classic" selected>Classic · 9 holes</option><option value="full">Full Course · 18 holes</option><option value="race">Speed Golf · 3 holes</option><option value="chaos">Chaos · ball collisions</option><option value="office">Office Mode · turn-based</option><option value="sudden">Sudden Death · tie-break holes</option><option value="daily">Daily Challenge · 3 holes</option><option value="practice">Solo Practice · choose a hole</option></select></label>
       <label id="practiceField" hidden>Practice hole<select id="holes"></select></label>
       <div class="form-row"><label>Stroke limit<select id="cap"><option>8</option><option selected>10</option><option>12</option></select></label><label>Shot timer<select id="timer"><option value="15">15 sec</option><option value="30" selected>30 sec</option><option value="60">60 sec</option><option value="0">Unlimited</option></select></label></div>
       <div class="form-row"><label>Bots<select id="bots"><option value="0">None</option><option value="1">1 bot</option><option value="2">2 bots</option><option value="3">3 bots</option></select></label><label>Bot difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label></div>
@@ -55,7 +55,7 @@
   </section>
   <section id="summary" class="summary" hidden><div class="summary-sheet"><p id="summaryKicker" class="eyebrow"></p><h2 id="summaryTitle"></h2><p id="summaryNote" class="sub"></p><div id="standingRows"></div><p id="continueText" class="sub"></p><button id="playAgain" type="button" class="primary" hidden>Play again</button><button id="closeScores" type="button" hidden>Back to course</button><button id="backHome" type="button" hidden>Clubhouse</button></div></section>
 </main>
-<script type="module" src="./prototype.mjs?v=terrain3"></script>
+<script type="module" src="./prototype.mjs?v=drag-default1"></script>
 </body>
 </html>
 
