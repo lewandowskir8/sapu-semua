@@ -124,7 +124,7 @@ test('all prototype holes have a legal finishing route (bounded search)', () => 
     assert.ok(solved,course.id+' has no found route');
   }
 });
-test('seeded stress: 450 shots terminate, remain finite and preserve bounds', () => {
+test('seeded stress: 150 shots per course terminate, remain finite and preserve bounds', () => {
   let seed=739;
   const rng=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
   for(const c of COURSES) for(let i=0;i<150;i++){

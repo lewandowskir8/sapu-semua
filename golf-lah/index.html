@@ -1,43 +1,48 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
-  <meta name="robots" content="noindex">
-  <title>Golf Lah! — Beta</title>
-  <link rel="stylesheet" href="./style.css?v=2026123003">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark"><meta name="robots" content="noindex">
+  <title>Golf Lah! — Beta</title><link rel="stylesheet" href="../shared/chat.css?v=2026123003"><link rel="stylesheet" href="./style.css?v=2026123003">
 </head>
 <body>
-  <main class="shell">
-    <header>
-      <div><a class="back" href="../">Lepak Lah!</a><h1>Golf Lah<span>!</span> <small class="beta">BETA</small></h1>
-      <p class="tagline">Aim, putt, jangan masuk longkang.</p></div>
-      <button id="theme" type="button" aria-label="Toggle light and dark mode">Dark mode</button>
-    </header>
-    <section class="game" aria-label="Golf practice prototype">
-      <div class="panel">
-        <p class="eyebrow" id="themeName">Kampung Classic</p>
-        <h2 id="holeName">Paddy Putt</h2>
-        <div class="stats"><div><span>Hole</span><strong id="holeCount">1 / 3</strong></div>
-          <div><span>Par</span><strong id="par">2</strong></div>
-          <div><span>Strokes</span><strong id="strokes">0</strong></div></div>
-        <p id="hint" class="hint"></p>
-        <p class="status" id="status" role="status">Drag anywhere on the course to aim.</p>
-        <div class="power"><label for="power">Power</label><output id="powerText">0%</output><progress id="power" max="100" value="0">0%</progress></div>
-        <div class="controls">
-          <button id="cancel" type="button" disabled>Cancel aim</button>
-          <button id="reset" type="button">Retry hole</button>
-          <button id="next" class="primary" type="button">Next hole</button>
-        </div>
-        <label class="choose">Practice hole<select id="holes"></select></label>
-        <p class="prototype-note">Beta preview · 3 practice holes · solo only. Multiplayer coming later.</p>
-      </div>
-      <div class="board">
-        <canvas id="course" width="360" height="540" aria-label="Mini golf course. Drag backwards anywhere on the course and release to putt."></canvas>
-      </div>
-    </section>
-  </main>
-  <script type="module" src="./prototype.mjs?v=2026123003"></script>
+<main class="shell">
+  <header class="top"><a class="back" href="../">‹ Lepak Lah!</a><div class="tools"><span id="chatMount"></span><button id="sound" type="button" aria-label="Sound settings">Sound</button><button id="theme" type="button" aria-label="Toggle light and dark mode">Dark</button></div></header>
+  <section id="setup" class="setup">
+    <div class="hero"><div><h1>Golf Lah! <small class="beta">BETA</small></h1><p>Aim, putt, jangan masuk longkang.</p></div><canvas id="cover" width="360" height="540" aria-hidden="true"></canvas></div>
+    <div class="setup-form">
+      <label>Player name<input id="name" maxlength="18" autocomplete="nickname" placeholder="Your name"></label>
+      <label>Game mode<select id="mode"><option value="quick">Quick Match · 3 holes</option><option value="classic">Classic · 9 holes</option><option value="full">Full Course · 18 holes</option><option value="race">Speed Golf · 3 holes</option><option value="chaos">Chaos · ball collisions</option><option value="office">Office Mode · turn-based</option><option value="sudden">Sudden Death · tie-break holes</option><option value="daily">Daily Challenge · 3 holes</option><option value="practice">Solo Practice · choose a hole</option></select></label>
+      <label id="practiceField" hidden>Practice hole<select id="holes"></select></label>
+      <div class="form-row"><label>Stroke limit<select id="cap"><option>8</option><option selected>10</option><option>12</option></select></label><label>Shot timer<select id="timer"><option value="15">15 sec</option><option value="30" selected>30 sec</option><option value="60">60 sec</option><option value="0">Unlimited</option></select></label></div>
+      <div class="form-row"><label>Bots<select id="bots"><option value="0">None</option><option value="1">1 bot</option><option value="2">2 bots</option><option value="3">3 bots</option></select></label><label>Bot difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label></div>
+      <button class="primary" id="solo" type="button">Play solo</button>
+      <button id="host" type="button">Create private room</button>
+      <div class="join"><input id="joinCode" maxlength="4" autocomplete="off" aria-label="Room code" placeholder="ABCD"><button id="join" type="button">Join room</button></div>
+      <button id="resume" type="button" hidden>Rejoin saved room</button>
+      <p class="sub" id="setupStatus" role="status"></p>
+    </div>
+    <div class="records"><h2>Your clubhouse</h2><div id="recordStats" class="record-stats"></div><label>Ball style<select id="skin"><option value="classic">Classic</option><option value="striped">Stripe · 3 matches</option><option value="star">Star · 1 hole-in-one</option><option value="trail">Trail · 5 matches</option></select></label><details><summary>Personal bests by hole</summary><div id="personalBests" class="personal-bests"></div></details><p class="sub">Cosmetics only. No power advantage. Records stay on this device.</p></div>
+  </section>
+  <section id="lobby" class="lobby panel" hidden>
+    <div class="lobby-header"><div><p class="eyebrow">PRIVATE ROOM</p><h1 id="roomCode">----</h1></div><button id="invite" type="button">Copy invite</button></div>
+    <p id="lobbyStatus" role="status"></p><div id="lobbyPlayers" class="lobby-players"></div><button id="start" class="primary" type="button" hidden>Start match</button><button id="leaveLobby" type="button">Leave room</button>
+  </section>
+  <section id="game" class="game" hidden>
+    <div class="match-head"><div><p id="themeName" class="eyebrow"></p><h2 id="holeName"></h2></div><div class="hole-meta"><strong id="holeCount"></strong><span id="par"></span></div></div>
+    <div id="players" class="players" aria-label="Player scores"></div>
+    <div class="board"><canvas id="course" width="360" height="540" aria-label="Drag backwards anywhere on the course and release to putt."></canvas>
+      <div id="boardToast" class="board-toast" hidden role="status"></div>
+    </div>
+    <div class="control-panel"><div class="status-row"><p id="status" role="status">Drag anywhere to aim.</p><span id="clock" class="clock"></span></div>
+      <div class="power"><label for="power">Power</label><output id="powerText">0%</output><progress id="power" max="100" value="0"></progress></div>
+      <div class="game-actions"><button id="cancel" type="button" disabled>Cancel aim</button><button id="replay" type="button" disabled>Replay</button><button id="scorecard" type="button">Scores</button><button id="exit" type="button">Leave</button></div>
+      <div id="reactions" class="reactions" aria-label="Quick reactions"></div>
+      <p id="hint" class="sub"></p>
+    </div>
+  </section>
+  <section id="summary" class="summary" hidden><div class="summary-sheet"><p id="summaryKicker" class="eyebrow"></p><h2 id="summaryTitle"></h2><p id="summaryNote" class="sub"></p><div id="standingRows"></div><p id="continueText" class="sub"></p><button id="playAgain" type="button" class="primary" hidden>Play again</button><button id="closeScores" type="button" hidden>Back to course</button><button id="backHome" type="button" hidden>Clubhouse</button></div></section>
+</main>
+<script type="module" src="./prototype.mjs?v=2026123003"></script>
 </body>
 </html>

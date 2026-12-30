@@ -14,6 +14,7 @@ const inside = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= 
 
 export function obstacleAt(m, tick) {
   // Triangle wave: deterministic and cheap; tick is simulation time, never wall-clock time.
+  if (m.spin) return {...m, angle: tick / m.period * Math.PI * 2};
   const phase = ((tick % m.period) + m.period) % m.period / m.period;
   const offset = m.travel * (1 - Math.abs(2 * phase - 1));
   return { ...m, [m.axis]: m[m.axis] + offset };
@@ -57,6 +58,12 @@ function withinBounds(b, r) {
 // Circle vs rectangle. Closest-point normal handles rounded corners; inside fallback
 // pushes to the nearest face, preserving a valid normal even for exact overlap.
 function contact(b, r) {
+  if (r.angle !== undefined) {
+    const cx=r.x+r.w/2, cy=r.y+r.h/2, cs=Math.cos(r.angle), sn=Math.sin(r.angle);
+    const dx=b.x-cx,dy=b.y-cy;
+    const hit=contact({x:cx+dx*cs+dy*sn,y:cy-dx*sn+dy*cs},{x:r.x,y:r.y,w:r.w,h:r.h});
+    return hit ? {nx:hit.nx*cs-hit.ny*sn,ny:hit.nx*sn+hit.ny*cs,depth:hit.depth}:null;
+  }
   const dx = b.x - clamp(b.x, r.x, r.x + r.w);
   const dy = b.y - clamp(b.y, r.y, r.y + r.h);
   const d = Math.hypot(dx, dy);
@@ -116,7 +123,7 @@ export function step(ball, c) {
   if (!validState(b, c) || b.shotTicks >= MAX_TICKS) {
     recover(b, c, 'recovered'); return [{ type: 'recovered' }];
   }
-  const moverSpeed = Math.max(0, ...c.movers.map(m => 2 * Math.abs(m.travel) / (m.period * DT)));
+  const moverSpeed = Math.max(0, ...c.movers.map(m => m.spin ? Math.PI * Math.hypot(m.w,m.h)/(m.period*DT) : 2 * Math.abs(m.travel) / (m.period * DT)));
   const parts = Math.max(1, Math.ceil((MAX_SPEED + moverSpeed) * DT / MAX_MOVED_PER_SUBSTEP));
   const dt = DT / parts;
   for (let i = 0; i < parts; i++) {
@@ -125,6 +132,10 @@ export function step(ball, c) {
     b.x += b.vx * dt; b.y += b.vy * dt;
     const moving = c.movers.map(m => {
       const now = obstacleAt(m, t), before = obstacleAt(m, t - 1 / parts);
+      if(m.spin) {
+        const omega=2*Math.PI/(m.period*DT);
+        return {rect:now,vx:-omega*(b.y-now.y-now.h/2),vy:omega*(b.x-now.x-now.w/2)};
+      }
       return { rect: now, vx: (now.x - before.x) / dt, vy: (now.y - before.y) / dt };
     });
     for (let pass = 0; pass < 5; pass++) {
@@ -164,13 +175,13 @@ export function step(ball, c) {
 export function simulate(ball, shot, course, { sampleEvery = 5, limit = MAX_TICKS + 1 } = {}) {
   const state = startShot(ball, shot);
   if (!state) return null;
-  const points = [{ x: state.x, y: state.y }], events = [];
+  const points = [{ x: state.x, y: state.y, tick: 0 }], events = [];
   while (state.status === 'rolling' && state.shotTicks < limit) {
     const hits = step(state, course);
     for (const hit of hits) events.push({ ...hit, tick: state.shotTicks });
     if (hits.some(h => h.type === 'bounce' || h.type === 'water') || state.shotTicks % sampleEvery === 0 || state.status !== 'rolling') {
       const water = hits.find(h => h.type === 'water');
-      points.push({ x: water?.x ?? state.x, y: water?.y ?? state.y, bounces: hits.filter(h => h.type === 'bounce').length });
+      points.push({ x: water?.x ?? state.x, y: water?.y ?? state.y, tick: state.shotTicks, bounces: hits.filter(h => h.type === 'bounce').length });
     }
   }
   return { state, points, events };

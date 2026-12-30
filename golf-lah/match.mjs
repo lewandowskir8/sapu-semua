@@ -1,0 +1,175 @@
+import { COURSES } from './courses.mjs?v=2026123003';
+import { createBall, simulate, validShot, DT } from './physics.mjs?v=2026123003';
+import { simulateChaos } from './chaos.mjs?v=2026123003';
+
+export const COLORS=['#ffca54','#ff8279','#74c9ff','#bd9dff','#f9faf1','#ffac65','#59e3a6','#e78ad9'];
+export const MODES={quick:3,classic:9,full:18,race:3,office:3,chaos:3,daily:3,practice:1,sudden:3};
+export const REACTIONS=['Nice shot!','Aduh!','Power lah!','Longkang!','GG'];
+export const HOLE_PAUSE=3000;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const cleanName=s=>String(s??'').trim().slice(0,18)||'Golfer';
+const seedFrom=s=>[...String(s)].reduce((a,c)=>Math.imul(a^c.charCodeAt(0),16777619)>>>0,2166136261);
+export function dailyKey(now=Date.now()){
+  // Fixed Malaysia day for a common challenge irrespective of device zone.
+  return new Date(now+8*3600000).toISOString().slice(0,10);
+}
+export function courseOrder(mode,now=Date.now(),practice=0){
+  if(mode==='practice')return [clamp(Number.isInteger(practice)?practice:0,0,COURSES.length-1)];
+  if(mode==='daily'){
+    const start=seedFrom(dailyKey(now))%COURSES.length;
+    return [start,(start+7)%COURSES.length,(start+13)%COURSES.length];
+  }
+  // Quick match deliberately mixes themes; full course plays every original hole.
+  const quick=[0,4,13], classic=[0,1,2,5,7,9,11,14,17];
+  return mode==='full'?COURSES.map((_,i)=>i):MODES[mode]===9?classic:quick;
+}
+export function settings(raw={}){
+  const mode=Object.hasOwn(MODES,raw.mode)?raw.mode:'quick';
+  return {mode,cap:mode==='practice'?999:[8,10,12].includes(Number(raw.cap))?Number(raw.cap):10,
+    timer:mode==='practice'?0:[15,30,60,0].includes(Number(raw.timer))?Number(raw.timer):(mode==='office'?0:30),
+    practice:clamp(Number.isInteger(+raw.practice)?+raw.practice:0,0,COURSES.length-1)};
+}
+export function createMatch(seats,raw,now=Date.now(),id=String(now)){
+  if(!Array.isArray(seats)||!seats.length||seats.length>8||new Set(seats.map(p=>p.id)).size!==seats.length)throw Error('Invalid seats');
+  const config=settings(raw);
+  const players=seats.map((p,i)=>({id:p.id,name:cleanName(p.name),bot:p.bot||null,color:COLORS[i],scores:[],holedHistory:[],points:0,done:false,strokes:0,ball:null,flight:null,seq:0,finish:null,left:false,active:true,aces:0}));
+  const m={id,config,holes:courseOrder(config.mode,now,config.practice),index:0,phase:'play',players,revision:0,started:now,nextAt:null,turn:0,deadline:null,extra:0,daily:dailyKey(now),reactions:[]};
+  openHole(m,now);
+  return m;
+}
+export const currentCourse=m=>COURSES[m.holes[m.index]];
+export const turnBased=m=>m.config.mode==='office'||m.config.mode==='chaos';
+export function canShoot(m,id,now=Date.now()){
+  const p=m.players.find(p=>p.id===id);
+  return !!p&&m.phase==='play'&&p.active&&!p.left&&!p.done&&!p.flight&&
+    (!turnBased(m)||(m.players[m.turn]?.id===id&&!m.players.some(q=>q.flight)))&&
+    (p.deadline===null||now<p.deadline);
+}
+function deadline(m,now){return m.config.timer?now+m.config.timer*1000:null;}
+function openHole(m,now){
+  m.phase='play';m.started=now;m.nextAt=null;m.turn=0;
+  for(const p of m.players){
+    p.ball=createBall(currentCourse(m));
+    if(m.config.mode==='chaos'){
+      const r=currentCourse(m).bounds,span=(m.players.length-1)*17;
+      p.ball.x=clamp(p.ball.x-span/2,r.x+7,r.x+r.w-7-span)+m.players.indexOf(p)*17;
+      p.ball.checkpoint={x:p.ball.x,y:p.ball.y};
+    }
+    p.strokes=0;p.flight=null;p.done=p.left||!p.active;
+    p.finish=null;p.seq=0;p.deadline=turnBased(m)?null:deadline(m,now);p.outcome=p.done?'DNF':'';
+  }
+  if(turnBased(m)){
+    const i=m.players.findIndex(p=>!p.done);m.turn=i<0?0:i;
+    if(i>=0)m.players[i].deadline=deadline(m,now);
+  }
+  m.revision++;
+}
+function nextTurn(m,now){
+  if(!turnBased(m))return;
+  for(let i=1;i<=m.players.length;i++){
+    const j=(m.turn+i)%m.players.length,p=m.players[j];
+    if(!p.done&&!p.left&&p.active){m.turn=j;p.deadline=deadline(m,now);return;}
+  }
+}
+function endPlayer(p,now,outcome){
+  p.done=true;p.finish=outcome==='holed'?now:null;p.deadline=null;p.outcome=outcome;
+}
+export function takeShot(m,id,shot,hole,seq,now=Date.now()){
+  if(!validShot(shot)||hole!==m.index||!Number.isInteger(seq)||!canShoot(m,id,now))return false;
+  const p=m.players.find(p=>p.id===id);if(seq!==p.seq+1)return false;
+  const c=currentCourse(m);
+  // All players use the host's course clock for moving obstacle phase. Independent
+  // balls cannot interfere in normal modes. Transmit a bounded path, not frame updates.
+  const ball={...p.ball,tick:Math.max(0,Math.floor((now-m.started)/(DT*1000)))};
+  if(m.config.mode==='chaos'){
+    const r=simulateChaos(m.players,id,shot,c,ball.tick);
+    if(!r)return false;
+    p.strokes++;p.seq=seq;p.deadline=null;
+    const to=now+Math.max(170,Math.ceil(r.ticks*DT*1000));
+    for(const state of r.states){
+      const q=m.players.find(x=>x.id===state.id);
+      q.flight={from:now,to,points:state.points,result:state.b,events:state.events.slice(0,12),impacted:q.id!==id};
+    }
+    m.revision++;return true;
+  }
+  const result=simulate(ball,shot,c,{sampleEvery:5});
+  if(!result)return false;
+  p.strokes++;p.seq=seq;p.deadline=null;
+  const duration=Math.max(170,Math.ceil(result.state.shotTicks*DT*1000));
+  const points=result.points.map(q=>[Math.round(q.x*10)/10,Math.round(q.y*10)/10,q.tick]);
+  p.flight={from:now,to:now+duration,points,result:result.state,events:result.events.slice(0,12),near:result.state.status==='ready'&&result.points.some(q=>Math.hypot(q.x-c.cup.x,q.y-c.cup.y)<18)};
+  m.revision++;return true;
+}
+function settle(m,p,now){
+  const f=p.flight;p.ball=f.result;p.flight=null;
+  if(p.ball.status==='water'){if(!f.impacted)p.strokes=Math.min(m.config.cap,p.strokes+1);p.outcome=f.impacted?'knocked-water':'water';}
+  else p.outcome=f.near?'close':p.ball.status;
+  if(p.ball.status==='holed'){p.strokes=Math.max(1,p.strokes);if(p.strokes===1&&!f.impacted)p.aces++;endPlayer(p,f.to,'holed');}
+  else if(p.strokes>=m.config.cap)endPlayer(p,f.to,'DNF');
+  else p.deadline=turnBased(m)?null:deadline(m,now);
+  if(!m.players.some(q=>q.flight))nextTurn(m,now);
+}
+function scoreHole(m,now){
+  const finishers=m.players.filter(p=>p.finish!==null);
+  for(const p of m.players){
+    if(!p.active){p.scores.push(null);p.holedHistory.push(false);continue;}
+    const n=p.finish===null?m.config.cap:p.strokes;
+    p.scores.push(n);p.holedHistory.push(p.finish!==null);
+    if(m.config.mode==='race'&&p.finish!==null)p.points+=m.players.filter(q=>q.active).length-finishers.filter(q=>q.finish<p.finish).length;
+  }
+  m.phase='summary';m.nextAt=now+HOLE_PAUSE;m.revision++;
+}
+export function standings(m){
+  const total=p=>p.scores.reduce((s,n)=>s+(n??0),0);
+  const sorted=m.players.map(p=>({id:p.id,name:p.name,color:p.color,total:total(p),points:p.points,scores:[...p.scores],left:p.left,aces:p.aces,active:p.active})).sort((a,b)=>
+    (m.config.mode==='sudden'?Number(b.active)-Number(a.active):0)||(m.config.mode==='race'?b.points-a.points:a.total-b.total)||a.name.localeCompare(b.name));
+  return sorted.map((p,i)=>({...p,rank:i&&p.active===sorted[i-1].active&&(m.config.mode==='race'?p.points===sorted[i-1].points:p.total===sorted[i-1].total)?sorted.slice(0,i).findIndex(q=>q.active===p.active&&(m.config.mode==='race'?q.points===p.points:q.total===p.total))+1:i+1}));
+}
+function extraHole(m){
+  if(m.config.mode!=='sudden'||m.extra>=3)return false;
+  const ranking=standings(m),ties=ranking.filter(p=>p.rank===1&&!p.left&&p.active);
+  if(ties.length<2)return false;
+  const ids=new Set(ties.map(p=>p.id));for(const p of m.players)p.active=ids.has(p.id);
+  m.holes.push((m.holes.at(-1)+5)%COURSES.length);m.extra++;return true;
+}
+export function updateMatch(m,now=Date.now()){
+  const old=m.revision;
+  if(m.phase==='play'){
+    for(const p of m.players){
+      if(p.flight&&now>=p.flight.to){settle(m,p,now);m.revision++;}
+      else if(!p.done&&!p.flight&&p.deadline!==null&&now>=p.deadline){
+        p.strokes++;p.outcome='timeout';p.deadline=null;
+        if(p.strokes>=m.config.cap)endPlayer(p,now,'DNF');
+        else if(!turnBased(m))p.deadline=deadline(m,now);
+        nextTurn(m,now);m.revision++;
+      }
+    }
+    if(m.players.every(p=>p.done))scoreHole(m,now);
+  }
+  if(m.phase==='summary'&&now>=m.nextAt){
+    if(m.index+1<m.holes.length||extraHole(m)){m.index++;openHole(m,now);}
+    else{m.phase='finished';m.nextAt=null;m.revision++;}
+  }
+  return old!==m.revision;
+}
+export function abandon(m,id,now=Date.now()){
+  const p=m.players.find(q=>q.id===id);
+  if(!p||p.left)return false;
+  p.left=true;
+  if(m.phase==='play'&&!p.done){p.flight=null;p.strokes=m.config.cap;endPlayer(p,now,'DNF');if(m.players[m.turn]===p)nextTurn(m,now);}
+  m.revision++;updateMatch(m,now);return true;
+}
+export function addReaction(m,id,index,now=Date.now()){
+  if(!m.players.some(p=>p.id===id&&!p.left)||!REACTIONS[index])return false;
+  const recent=m.reactions.findLast(r=>r.id===id);
+  if(recent&&now-recent.at<1600)return false;
+  m.reactions=[...m.reactions.slice(-7),{id,text:REACTIONS[index],at:now}];m.revision++;return true;
+}
+export function sampleFlight(f,now){
+  if(!f)return null;
+  const t=clamp((now-f.from)/1000/DT,0,Infinity),a=f.points;
+  let i=1;while(i<a.length&&a[i][2]<t)i++;
+  if(i>=a.length)return {x:a.at(-1)[0],y:a.at(-1)[1]};
+  const left=a[i-1],right=a[i],k=clamp((t-left[2])/Math.max(1,right[2]-left[2]),0,1);
+  return {x:left[0]+(right[0]-left[0])*k,y:left[1]+(right[1]-left[1])*k};
+}

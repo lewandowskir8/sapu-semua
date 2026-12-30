@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { viewPoint, worldPoint } from './projection.mjs';
 import { bindAim } from './input.mjs';
 
 test('anywhere drag uses displacement, taps and cancellation never shoot, rolling locks input', () => {
@@ -15,15 +16,17 @@ test('anywhere drag uses displacement, taps and cancellation never shoot, rollin
   };
   globalThis.window={addEventListener(){}};
   globalThis.document={addEventListener(){}};
-  const fire=(type,x,y,extra={})=>listeners.get(type)({pointerId:1,isPrimary:true,button:0,clientX:x,clientY:y,preventDefault(){},...extra});
+  const fire=(type,x,y,extra={})=>{const q=viewPoint({x,y});listeners.get(type)({pointerId:1,isPrimary:true,button:0,clientX:q.x,clientY:q.y,preventDefault(){},...extra});};
   try {
     bindAim(canvas,{getBall:()=>({x:180,y:419,status}),aim:(s)=>aims.push(s),shoot:(s)=>shots.push(s),cancel(){}});
     fire('pointerdown',30,90);fire('pointerup',30,90);
     assert.equal(shots.length,0);
     fire('pointerdown',30,90);fire('pointermove',30,131);fire('pointerup',30,131);
-    assert.equal(shots.length,1);assert.equal(shots[0].y,-0.5);assert.equal(shots[0].x,0);
+    assert.equal(shots.length,1);assert.ok(Math.abs(shots[0].y+.5)<1e-9);assert.ok(Math.abs(shots[0].x)<1e-9);
     fire('pointerdown',200,200);fire('pointermove',200,241);fire('pointercancel',200,241);fire('pointerup',200,241);
     assert.equal(shots.length,1);
     status='rolling';fire('pointerdown',30,90);fire('pointerup',30,131);assert.equal(shots.length,1);
   } finally {globalThis.window=prevWindow;globalThis.document=prevDocument;}
 });
+
+test('oblique view and pointer inverse align at every course corner',()=>{for(const p of [{x:0,y:0},{x:360,y:540},{x:180,y:419},{x:25,y:200}]){const q=worldPoint(viewPoint(p));assert.ok(Math.abs(q.x-p.x)<1e-9&&Math.abs(q.y-p.y)<1e-9);}});

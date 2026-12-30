@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { COURSES } from './courses.mjs';
+import { createMatch, takeShot, updateMatch, canShoot, standings, abandon, courseOrder, dailyKey, sampleFlight } from './match.mjs';
+import { botShot } from './bots.mjs';
+import { validShot } from './physics.mjs';
+
+const seats=[{id:'h',name:'Host'},{id:'g',name:'Guest'}];
+const STRAIGHT={x:0,y:-59/82};
+test('simultaneous shots, duplicate/stale rejection, no waiting during flight, auto next in three seconds',()=>{
+ const m=createMatch(seats,{mode:'quick',cap:8,timer:15},1000,'m');
+ assert.ok(takeShot(m,'h',STRAIGHT,0,1,1100));assert.ok(takeShot(m,'g',STRAIGHT,0,1,1200));
+ assert.equal(takeShot(m,'h',STRAIGHT,0,1,1100),false);
+ assert.equal(takeShot(m,'h',{x:5,y:1},0,2,1100),false);
+ assert.equal(canShoot(m,'h',1200),false);
+ const f=m.players[0].flight;assert.ok(Number.isFinite(sampleFlight(f,1400).x));
+ const end=Math.max(...m.players.map(p=>p.flight.to));updateMatch(m,end);
+ assert.equal(m.phase,'summary');assert.deepEqual(m.players.map(p=>p.scores),[[1],[1]]);
+ updateMatch(m,end+2999);assert.equal(m.index,0);updateMatch(m,end+3000);
+ assert.equal(m.index,1);assert.equal(m.phase,'play');assert.equal(takeShot(m,'g',STRAIGHT,0,1,end+3100),false);
+});
+test('office uses one turn, timeout is paused during ball flight, next player receives full timer',()=>{
+ const m=createMatch(seats,{mode:'office',timer:15},0,'office');
+ assert.equal(canShoot(m,'g',0),false);assert.ok(takeShot(m,'h',{x:.01,y:-.25},0,1,14900));
+ assert.equal(m.players[0].deadline,null);updateMatch(m,15001);
+ updateMatch(m,m.players[0].flight?.to??15500);
+ assert.equal(m.turn,1);assert.ok(canShoot(m,'g',15500));assert.ok(m.players[1].deadline>15000);
+});
+test('stroke cap and leave do not strand round',()=>{
+ let m=createMatch(seats,{mode:'quick',cap:8,timer:15},0);
+ for(let n=1;n<=8;n++)updateMatch(m,n*15000);
+ assert.equal(m.phase,'summary');assert.equal(m.players[0].scores[0],8);
+ m=createMatch(seats,{mode:'quick'},0);abandon(m,'g',0);takeShot(m,'h',STRAIGHT,0,1,100);
+ updateMatch(m,m.players[0].flight.to);assert.equal(m.phase,'summary');assert.deepEqual(m.players.map(p=>p.scores[0]),[1,10]);
+});
+test('race awards sooner finish more points and common daily course selection',()=>{
+ const m=createMatch(seats,{mode:'race'},1000);
+ takeShot(m,'h',STRAIGHT,0,1,1100);takeShot(m,'g',STRAIGHT,0,1,2100);
+ updateMatch(m,6000);assert.deepEqual(m.players.map(p=>p.points),[2,1]);assert.equal(standings(m)[0].id,'h');
+ assert.equal(dailyKey(Date.parse('2026-12-30T16:05:00Z')),'2026-12-31');
+ assert.deepEqual(courseOrder('daily',Date.parse('2026-12-30T16:05:00Z')),courseOrder('daily',Date.parse('2026-12-31T05:00:00Z')));
+});
+test('all 18 courses represented and legal bot shots',()=>{
+ assert.equal(new Set(courseOrder('full')).size,18);
+ for(const [i,c] of COURSES.entries()){
+  const m=createMatch([{id:'h',name:'Bot'}],{mode:'practice',practice:i},1000);
+  for(const d of ['easy','normal','hard'])assert.ok(validShot(botShot(m.players[0],c,0,d)));
+ }
+});
+test('host rejects unknown seat, malformed shot, replay, and ended game',()=>{
+ const m=createMatch(seats,{mode:'quick'},1000);
+ assert.equal(takeShot(m,'intruder',STRAIGHT,0,1,1000),false);
+ assert.equal(takeShot(m,'h',{x:NaN,y:0},0,1,1000),false);
+ assert.equal(takeShot(m,'h',STRAIGHT,0,2,1000),false);
+ assert.ok(takeShot(m,'h',STRAIGHT,0,1,1000));
+ assert.equal(takeShot(m,'h',STRAIGHT,0,1,1100),false);
+});
+test('chaos transfers momentum to another ball and advances once all flights stop',()=>{
+ const m=createMatch(seats,{mode:'chaos',timer:30},1000);
+ const a=m.players[0],b=m.players[1];a.ball.x=b.ball.x=180;a.ball.y=405;b.ball.y=374;
+ assert.equal(canShoot(m,'g',1000),false);
+ assert.ok(takeShot(m,'h',{x:0,y:-.55},0,1,1000));
+ assert.ok(b.flight,'opponent was knocked');
+ assert.ok(b.flight.result.y<374);assert.equal(b.strokes,0);
+ assert.equal(canShoot(m,'g',1001),false);
+ const to=a.flight.to;updateMatch(m,to);
+ assert.equal(m.turn,1);assert.equal(canShoot(m,'g',to),true);
+});

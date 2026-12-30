@@ -1,93 +1,320 @@
 import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2026123003';
-import { createBall, DT, startShot, step } from './physics.mjs?v=2026123003';
+import { DT, createBall } from './physics.mjs?v=2026123003';
 import { bindAim } from './input.mjs?v=2026123003';
 import { drawCourse } from './renderer.mjs?v=2026123003';
+import { createMatch, settings, takeShot, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=2026123003';
+import { botShot } from './bots.mjs?v=2026123003';
+import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2026123003';
+import { readRecords, recordResult, unlocked } from './records.mjs?v=2026123003';
+import { roomChat } from '../shared/chat.mjs?v=2026123003';
+import { sound, beep, flick } from '../shared/audio.mjs?v=2026123003';
 
-const $ = id => document.getElementById(id);
-const canvas = $('course'), ctx = canvas.getContext('2d');
-let courseIndex = 0, course = COURSES[0], ball = createBall(course), strokes = 0;
-let aiming = false, pendingShot = null, trail = [], frame = 0, last = null, accumulator = 0;
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-function updateStatus(text) { $('status').textContent = text; }
-function setPower(shot) {
-  const power = shot ? Math.round(Math.hypot(shot.x, shot.y) * 100) : 0;
-  $('power').value = power; $('powerText').textContent = power + '%';
+const $=id=>document.getElementById(id);
+const canvas=$('course'),ctx=canvas.getContext('2d'),cover=$('cover');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const localRelay=['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('localRelay')==='1';
+const stored=(key,fallback)=>{try{return localStorage.getItem(key)||fallback;}catch{return fallback;}};
+const setStored=(key,value)=>{try{localStorage.setItem(key,value);}catch{}};
+let chat=null,room=null,pipe=null,seat='local',isHost=false,isOnline=false,opening=false,lastHost=0,offset=0,pending=null;
+let aim=null,frame=0,lastUi='',lastHole='',lastPhase='',watchId=null,replay=null,lastFlights=new Map(),heard=new Set(),records=readRecords();
+let scoreOpen=false,toastUntil=0,botAt=new Map(),lobbyStatus='',lastHeartbeat=0,joinGeneration=0,joinDeadline=0;
+let skin=stored('golf-skin','classic'),night=stored('ssTheme',matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')==='dark';
+const match=()=>room?.match;
+const me=()=>match()?.players.find(p=>p.id===seat);
+const hostNow=()=>Date.now()+offset;
+const ready=()=>!!match()&&(!isOnline||isHost||Date.now()-lastHost<10000)&&!pending&&canShoot(match(),seat,hostNow());
+const setText=(id,v)=>{$(id).textContent=v;};
+function button(label,cls,action){const b=document.createElement('button');b.type='button';b.textContent=label;if(cls)b.className=cls; b.onclick=action;return b;}
+function paintTheme(){document.documentElement.classList.toggle('night',night);setText('theme',night?'Light':'Dark');}
+$('theme').onclick=()=>{night=!night;setStored('ssTheme',night?'dark':'light');paintTheme();};
+$('sound').onclick=()=>sound.open();
+function sfx(kind){
+  if(match()?.config.mode==='office')return;
+  if(kind==='putt')flick();else if(kind==='bounce')beep(260);else if(kind==='water')beep(275,175);
+  else if(kind==='ace'){sound.cue('win');try{if(!reduced.matches)navigator.vibrate?.(40);}catch{}}
+  else if(kind==='hole')beep(740,980);else if(kind==='finish')sound.cue('complete');
 }
-function queue() { if (!frame && !document.hidden) frame = requestAnimationFrame(render); }
-function render(now) {
-  frame = 0;
-  if (ball.status === 'rolling') {
-    accumulator += last === null ? 0 : Math.min(0.1, (now - last) / 1000);
-    while (accumulator >= DT && ball.status === 'rolling') {
-      accumulator -= DT;
-      if (!reducedMotion.matches && ball.tick % 4 === 0) { trail.push({ x: ball.x, y: ball.y }); if (trail.length > 7) trail.shift(); }
-      step(ball, course);
+function notice(t){setText('boardToast',t);$('boardToast').hidden=false;toastUntil=performance.now()+1600;queue();}
+function playerName(){return $('name').value.trim().slice(0,18)||'Golfer';}
+function config(){return settings({mode:$('mode').value,cap:+$('cap').value,timer:+$('timer').value,practice:+$('holes').value});}
+function setupFields(){
+  const practice=$('mode').value==='practice',daily=$('mode').value==='daily';
+  $('practiceField').hidden=!practice;
+  for(const id of ['cap','timer','bots','difficulty'])$(id).disabled=practice||(daily&&id==='bots');
+  $('host').disabled=practice||daily||opening;$('solo').disabled=opening;
+  $('join').disabled=opening;
+}
+$('mode').onchange=()=>{if($('mode').value==='office')$('timer').value='0';else if($('timer').value==='0')$('timer').value='30';setupFields();};
+$('name').value=stored('golf-name','');
+try{if(!$('name').value)$('name').value=JSON.parse(localStorage.getItem('jk-me'))?.name||'';}catch{}
+for(const [i,c] of COURSES.entries()){const o=document.createElement('option');o.value=i;o.textContent=c.name+' · Par '+c.par;$('holes').append(o);}
+$('holes').onchange=()=>{const c=COURSES[+$('holes').value];drawCourse(cover.getContext('2d'),c,createBall(c));};
+function showRecords(){
+  const stats=$('recordStats');stats.replaceChildren(...[['Matches',records.rounds],['Aces',records.aces],['Wins',records.wins],['Best holes',Object.keys(records.best).length]].map(([a,b])=>{const s=document.createElement('span');s.textContent=a+' '+b;return s;}));
+  const today=new Date(Date.now()+8*3600000).toISOString().slice(0,10);if(records.daily[today]!==undefined){const el=document.createElement('span');el.textContent='Today '+records.daily[today]+' strokes';stats.append(el);}
+  $('personalBests').replaceChildren(...COURSES.map(c=>{const d=document.createElement('div');d.textContent=c.name+' · '+(records.best[c.id]??'—');return d;}));
+  const keys=unlocked(records);if(!keys[skin])skin='classic';$('skin').value=skin;
+  for(const o of $('skin').options)o.disabled=!keys[o.value];
+}
+$('skin').onchange=()=>{skin=$('skin').value;setStored('golf-skin',skin);};
+function showScreen(){
+  const m=match();$('setup').hidden=!!room;$('lobby').hidden=!room||!!m;$('game').hidden=!m;
+  $('summary').hidden=!m||(!scoreOpen&&m.phase==='play');
+  $('resume').hidden=!savedSeat()||opening;
+  if(m){resize();showMatch(true);}else if(room)showLobby();else{showRecords();setupFields();}
+}
+function member(name,id,bot=null){return {id,name,bot,seen:Date.now()};}
+function botSeats(count,difficulty){
+  const names=['Ah Huat','Kak Long','Muthu','Pak Din','Mei','Afiq','Siti'];
+  return Array.from({length:count},(_,i)=>member(names[i],'bot-'+i,difficulty));
+}
+function makeRoom(cfg,players,code=''){return {code,config:cfg,members:players,match:null,version:0};}
+function setupLocal(){
+  setStored('golf-name',playerName());clearSeat();
+  isHost=true;isOnline=false;seat='local';offset=0;
+  const cfg=config(),count=['practice','daily'].includes(cfg.mode)?0:+$('bots').value;
+  room=makeRoom(cfg,[member(playerName(),seat),...botSeats(count,$('difficulty').value)]);
+  startMatch();showScreen();
+}
+$('solo').onclick=setupLocal;
+function saveRoom(){
+  if(!isOnline||!room)return;
+  persistSeat({host:isHost,code:room.code,seat,name:playerName(),room:isHost?room:null,localRelay});
+}
+function snapshot(to){
+  if(!pipe||!room)return;
+  pipe.send(to,{type:'snapshot',room,at:Date.now()});
+}
+function publish(){
+  if(!room||!isHost)return;room.version++;
+  saveRoom();
+  if(isOnline)for(const p of room.members)if(p.id!=='host'&&!p.bot&&!p.left)snapshot(p.id);
+  showScreen();
+}
+function startMatch(){
+  if(!room||!isHost||room.match&&room.match.phase!=='finished')return;
+  const members=room.members.filter(p=>!p.left);
+  if(isOnline&&members.length<2){lobbyStatus='Need at least two players (bots count).';showLobby();return;}
+  room.match=createMatch(members,room.config,Date.now(),makeId());
+  lastHole='';lastPhase='';scoreOpen=false;watchId=null;replay=null;pending=null;botAt.clear();lastFlights.clear();heard.clear();
+  publish();
+}
+$('start').onclick=startMatch;$('playAgain').onclick=()=>{if(isHost)startMatch();};
+function showLobby(){
+  setText('roomCode',room.code);setText('lobbyStatus',lobbyStatus||(isHost?'Share the room code with friends.':'Waiting for host to start.'));
+  const rows=room.members.filter(p=>!p.left).map(p=>{const d=document.createElement('div');d.className='lobby-seat';const n=document.createElement('strong');n.textContent=p.name+(p.id===seat?' (You)':'');const t=document.createElement('span');t.className='sub';t.textContent=p.bot?'Bot · '+p.bot:p.id==='host'?'Host':'Player';d.append(n,t);return d;});
+  $('lobbyPlayers').replaceChildren(...rows);$('start').hidden=!isHost;$('start').disabled=rows.length<2;
+}
+function initChat(resume){
+  chat?.destroy();chat=roomChat({game:'golf',code:room.code,host:isHost,self:seat,resume:!!resume,players:()=>room?.members.filter(p=>!p.left)||[],link:pipe,enabled:()=>!!room});chat.mount($('chatMount'));
+}
+function onHostPacket(from,msg){
+  if(!room||!pipe||!msg||typeof from!=='string'||from.length>100||from==='host'||from.startsWith('bot-'))return;
+  let p=room.members.find(q=>q.id===from);
+  if(msg.type==='hello'){
+    if(!p){
+      if(room.match||room.members.filter(q=>!q.left).length>=8||room.members.length>=8){pipe.send(from,{type:'error',text:'Room full or already playing.'});return;}
+      p=member(String(msg.name||'Golfer').slice(0,18),from);room.members.push(p);chat?.receive(from,msg);publish();return;
     }
-    if (ball.status !== 'rolling') {
-      trail = []; accumulator = 0;
-      if (ball.status === 'holed') updateStatus(strokes === 1 ? 'Hole-in-one! Gila lah!' : 'Nice putt weh!');
-      else if (ball.status === 'water') updateStatus('Pergi mandi ke? Back to your last spot.');
-      else if (ball.status === 'recovered') updateStatus('Ball reset to a safe spot. Try again.');
-      else updateStatus('Your next putt.');
-    }
+    if(p.left){pipe.send(from,{type:'error',text:'This seat has left the room.'});return;}
+    p.seen=Date.now();chat?.receive(from,msg);
+    if(msg.version!==room.version)snapshot(from);else pipe.send(from,{type:'alive',at:Date.now()});
+    return;
   }
-  drawCourse(ctx, course, ball, pendingShot, trail);
-  last = now;
-  if (ball.status === 'rolling') queue(); else { last = null; accumulator = 0; }
-  $('cancel').disabled = !aiming;
+  if(!p||p.left||p.bot)return;
+  p.seen=Date.now();if(chat?.receive(from,msg))return;
+  if(msg.type==='leave'){
+    p.left=true;if(room.match)abandon(room.match,from,Date.now());else room.members=room.members.filter(q=>q.id!==from);
+    publish();return;
+  }
+  if(!room.match||msg.match!==room.match.id)return;
+  if(msg.type==='shot'){
+    if(takeShot(room.match,from,msg.shot,msg.hole,msg.seq,Date.now()))publish();
+    else snapshot(from);
+  }else if(msg.type==='reaction'&&addReaction(room.match,from,msg.index,Date.now()))publish();
 }
-function cancelAim() {
-  aiming = false; pendingShot = null;
-  setPower(null); $('cancel').disabled = true; queue();
+function onGuestPacket(from,msg){
+  if(from!=='host'||!msg)return;
+  if(chat?.receive(from,msg)){lastHost=Date.now();return;}
+  if(msg.type==='error'){leave(false);setText('setupStatus',String(msg.text||'Unable to join.'));return;}
+  if(msg.type==='alive'){lastHost=Date.now();offset=Number.isFinite(msg.at)?msg.at-Date.now():offset;return;}
+  if(msg.type!=='snapshot'||!msg.room||msg.room.code!==room?.code||!Array.isArray(msg.room.members)||!msg.room.members.some(p=>p.id===seat))return;
+  if(msg.room.version<(room?.version??-1))return;
+  lastHost=Date.now();joinDeadline=0;lobbyStatus='Waiting for host to start.';offset=Number.isFinite(msg.at)?msg.at-Date.now():0;
+  const old=room.match,oldMine=old?.players.find(p=>p.id===seat);
+  // Preserve last trajectory for optional spectator replay, even after settlement.
+  for(const p of old?.players||[])if(p.flight)lastFlights.set(p.id,p.flight);
+  room=msg.room;
+  const mine=me();
+  if(pending&&(!mine||pending.match!==match().id||pending.hole!==match().index||mine.seq>=pending.seq))pending=null;
+  if(old?.id!==match()?.id||old?.index!==match()?.index){replay=null;scoreOpen=false;lastFlights.clear();heard.clear();}
+  if(oldMine?.flight&&!mine?.flight&&old?.index===match()?.index)finishCue(mine);
+  saveRoom();showScreen();
 }
-const cancelPointer = bindAim(canvas, {
-  getBall: () => ball,
-  aim(shot, active) {
-    pendingShot = shot; aiming = active;
-    $('cancel').disabled = !active; setPower(shot); queue();
-  },
-  shoot(shot) {
-    const next = startShot(ball, shot); if (!next) return;
-    ball = next; strokes++; $('strokes').textContent = strokes;
-    last = null; accumulator = 0; updateStatus('Rolling…'); queue();
-  },
-  cancel: cancelAim,
-});
-$('cancel').addEventListener('pointerdown', e => { e.preventDefault(); cancelPointer(); });
-$('cancel').addEventListener('click', cancelPointer);
-function loadHole(index) {
-  cancelPointer(); cancelAim();
-  courseIndex = index; course = COURSES[index]; ball = createBall(course);
-  strokes = 0; trail = []; last = null; accumulator = 0;
-  $('themeName').textContent = course.theme; $('holeName').textContent = course.name;
-  $('par').textContent = course.par; $('holeCount').textContent = (index + 1) + ' / ' + COURSES.length;
-  $('strokes').textContent = '0'; $('hint').textContent = course.hint;
-  $('holes').value = String(index); updateStatus('Drag anywhere on the course to aim.'); queue();
+function setOpening(v,text=''){opening=v;setupFields();setText('setupStatus',text);}
+async function connect(asHost,code='',resume=null){
+  if(opening)return;
+  const generation=++joinGeneration;
+  setStored('golf-name',playerName());setOpening(true,'Connecting to room…');
+  isHost=asHost;isOnline=true;seat=asHost?'host':resume?.seat||makeId();offset=0;
+  const cfg=config();
+  if(asHost)room=resume?.room||makeRoom(cfg,[member(playerName(),'host'),...botSeats(+$('bots').value,$('difficulty').value)],code);
+  else room=null;
+  try {
+    const t=await openRoom(asHost,code,seat,(from,msg)=>{if(generation!==joinGeneration)return;(asHost?onHostPacket:onGuestPacket)(from,msg);},localRelay);
+    if(generation!==joinGeneration){t.close();return;}
+    pipe=t;
+    if(asHost){room.code=t.code;initChat(resume);for(const p of room.members)p.seen=Date.now();saveRoom();setOpening(false);showScreen();publish();}
+    else{room=makeRoom(cfg,[],code);room.version=-1;initChat(resume);lastHost=Date.now();joinDeadline=Date.now()+20000;hello();setOpening(false);showScreen();lobbyStatus='Joining…';showLobby();}
+  }catch(e){if(generation!==joinGeneration)return;room=null;pipe=null;isOnline=false;setOpening(false,String(e.message||'Relay unavailable.'));showScreen();}
 }
-COURSES.forEach((c, i) => { const opt = document.createElement('option'); opt.value = String(i); opt.textContent = c.name; $('holes').append(opt); });
-$('holes').addEventListener('change', e => loadHole(Number(e.target.value)));
-$('reset').addEventListener('click', () => loadHole(courseIndex));
-$('next').addEventListener('click', () => loadHole((courseIndex + 1) % COURSES.length));
-
-function resize() {
-  const r = canvas.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
-  canvas.width = Math.max(1, Math.round(r.width * dpr)); canvas.height = Math.max(1, Math.round(r.height * dpr));
-  ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0); queue();
+$('host').onclick=()=>connect(true);
+$('join').onclick=()=>{const c=parseCode($('joinCode').value);if(!c){setText('setupStatus','Enter a four-letter room code.');return;}connect(false,c);};
+$('joinCode').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);};
+$('invite').onclick=async()=>{if(!room)return;const u=new URL(location.href);u.search='';u.searchParams.set('room',room.code);if(localRelay)u.searchParams.set('localRelay','1');try{await navigator.clipboard.writeText(u.href);lobbyStatus='Invite copied!';}catch{lobbyStatus='Room code: '+room.code;}showLobby();};
+$('resume').onclick=()=>{const s=savedSeat();if(!s||Date.now()-s.updated>6*3600000){clearSeat();showScreen();return;}if(s.name)$('name').value=s.name;connect(s.host,s.code,s);};
+function hello(){if(pipe&&room&&!isHost)pipe.send('host',{type:'hello',name:playerName(),version:room.version,chatSince:chat?.cursor()??-1});}
+function leave(notify=true){
+  if(notify&&isOnline&&!isHost)pipe?.send('host',{type:'leave'});
+  chat?.destroy();chat=null;
+  const oldPipe=pipe;setTimeout(()=>oldPipe?.close(),notify?150:0);pipe=null;joinGeneration++;joinDeadline=0;
+  room=null;isOnline=false;isHost=false;seat='local';pending=null;scoreOpen=false;replay=null;aim=null;lastUi='';lastHole='';lastPhase='';watchId=null;lobbyStatus='';clearSeat();
+  showScreen();setOpening(false);
+}
+$('leaveLobby').onclick=()=>leave();$('exit').onclick=()=>{if(confirm('Leave this game?'))leave();};$('backHome').onclick=()=>leave();
+function setPower(s){const n=s?Math.round(Math.hypot(s.x,s.y)*100):0;$('power').value=n;setText('powerText',n+'%');}
+const cancelPointer=bindAim(canvas,{getBall:()=>ready()?me().ball:{status:'blocked',x:0,y:0},aim(s){aim=s;setPower(s);$('cancel').disabled=false;queue();},cancel(){aim=null;setPower(null);$('cancel').disabled=true;queue();},shoot(s){
+  const m=match(),p=me();if(!ready()||!p)return;
+  replay=null;sfx('putt');const packet={type:'shot',match:m.id,hole:m.index,seq:p.seq+1,shot:s};
+  if(isHost){if(takeShot(m,seat,s,m.index,p.seq+1,Date.now()))publish();}
+  else{pending={...packet,at:Date.now(),sent:Date.now()};pipe.send('host',packet);showMatch(true);}
+}});
+$('cancel').addEventListener('pointerdown',e=>{e.preventDefault();cancelPointer();});$('cancel').onclick=cancelPointer;
+function playerChip(p){
+  const b=button('','player'+((watchId||seat)===p.id?' selected':''),()=>{if(!me()?.done&&p.id!==seat)return;watchId=p.id;replay=null;showMatch(true);});
+  const dot=document.createElement('span');dot.className='dot';dot.style.background=p.color;
+  const info=document.createElement('span');info.className='player-info';
+  const name=document.createElement('span');name.className='player-name';name.textContent=p.name+(p.id===seat?' · You':'');
+  const score=document.createElement('span');score.className='player-strokes';score.textContent=p.strokes+' putt'+(p.strokes===1?'':'s');
+  info.append(name,score);const mark=document.createElement('span');mark.className='mark';mark.textContent=p.done?(p.finish!==null?'✓':'×'):p.flight?'↗':'';
+  b.append(dot,info,mark);return b;
+}
+function finishCue(p){
+  if(!p)return;
+  if(p.outcome==='holed'){sfx(p.strokes===1?'ace':'hole');notice(p.strokes===1?'HOLE-IN-ONE!':p.strokes<currentCourse(match()).par?'Birdie!':'Nice putt!');}
+  else if(p.outcome==='water'){sfx('water');notice('Masuk longkang! +1');}
+  else if(p.outcome==='knocked-water'){sfx('water');notice('Knocked into the water!');}
+  else if(p.outcome==='close')notice('Aduh! So close.');
+}
+function showMatch(force=false){
+  const m=match(),p=me();if(!m||!p)return;
+  const c=currentCourse(m),key=m.id+':'+m.index;
+  if(key!==lastHole){lastHole=key;lastPhase='';scoreOpen=false;watchId=null;replay=null;lastFlights.clear();heard.clear();cancelPointer();$('boardToast').hidden=true;}
+  if(m.phase!==lastPhase){if(m.phase==='summary')sfx('finish');if(m.phase==='finished'){sfx('finish');recordResult(records,m,seat,COURSES.map(q=>q.id));}lastPhase=m.phase;}
+  const k=[m.id,m.revision,watchId,pending?.seq,isOnline&&!isHost&&Date.now()-lastHost>10000].join(':');
+  if(force||lastUi!==k){
+    lastUi=k;setText('themeName',c.theme);setText('holeName',c.name);setText('holeCount','Hole '+(m.index+1)+' / '+m.holes.length);setText('par','Par '+c.par);setText('hint',c.hint);
+    $('players').replaceChildren(...m.players.filter(q=>q.active).map(playerChip));
+    const status=isOnline&&!isHost&&Date.now()-lastHost>10000?'Host reconnecting…':pending?'Sending putt…':m.phase!=='play'?'Round complete':p.done?(p.finish!==null?'Holed! Watch your friends.':'Stroke limit reached.'):p.flight?'Rolling…':!ready()?('Waiting for '+(m.players[m.turn]?.name||'turn')):p.outcome==='water'?'Water penalty. Try again.':p.outcome==='close'?'Almost! Your next putt.':'Drag anywhere to aim.';
+    setText('status',status);
+    $('replay').disabled=!(p.done&&lastFlights.has(watchId||seat));
+    if(m.phase==='summary'||m.phase==='finished'||scoreOpen)showSummary();
+    else $('summary').hidden=true;
+  }
+  if(m.phase==='summary')setText('continueText','Next hole in '+Math.max(0,Math.ceil((m.nextAt-hostNow())/1000))+'s');
+  const active=turnBased(m)?m.players[m.turn]:p;
+  setText('clock',m.phase==='play'&&active?.deadline!==null&&active?.deadline!==undefined?Math.max(0,Math.ceil((active.deadline-hostNow())/1000))+'s':'');
+  if(!ready()&&aim)cancelPointer();
+  for(const r of m.reactions){const key=r.id+':'+r.at;if(!heard.has(key)&&hostNow()-r.at<1800){heard.add(key);notice((m.players.find(q=>q.id===r.id)?.name||'')+': '+r.text);}}
+  for(const q of m.players)if(q.flight)lastFlights.set(q.id,q.flight);
+  queue();
+}
+function showSummary(){
+  const m=match(),p=me(),rows=standings(m),finished=m.phase==='finished',summary=m.phase==='summary';
+  $('summary').hidden=false;
+  setText('summaryKicker',finished?'FINAL STANDINGS':summary?'HOLE '+(m.index+1)+' COMPLETE':'LIVE SCORECARD');
+  const leaders=rows.filter(q=>q.rank===1);
+  setText('summaryTitle',finished?(m.players.length===1?'Nice round!':leaders.length>1?'It’s a tie!':leaders[0].name+' wins!'):summary?(p.finish===null?'Next hole awaits':p.strokes===1?'Hole-in-one!':p.strokes<currentCourse(m).par?'Under par!':'Hole complete'):'Scorecard');
+  setText('summaryNote',m.config.mode==='race'?'Highest points wins.':'Lowest total strokes wins.');
+  $('standingRows').replaceChildren(...rows.map(r=>{const d=document.createElement('div');d.className='score-row';const rank=document.createElement('strong');rank.textContent='#'+r.rank;const name=document.createElement('span');name.textContent=r.name+(r.id===seat?' · You':'')+(r.left?' · Left':'');const score=document.createElement('strong');score.textContent=m.config.mode==='race'?r.points+' pts':r.total+' strokes';const detail=document.createElement('span');detail.className='sub';detail.textContent=r.scores.length?'Holes: '+r.scores.map(n=>n??'–').join(' · '):'No finished holes yet';d.append(rank,name,score,detail);return d;}));
+  $('closeScores').hidden=summary||finished;$('playAgain').hidden=!finished||!isHost;$('backHome').hidden=!finished;
+  if(finished)setText('continueText',isHost?'Ready for another round?': 'Waiting for host or return to clubhouse.');
+  else if(!summary)setText('continueText','The game continues while you view scores.');
+}
+$('scorecard').onclick=()=>{scoreOpen=true;showSummary();};$('closeScores').onclick=()=>{scoreOpen=false;$('summary').hidden=true;};
+$('replay').onclick=()=>{const f=lastFlights.get(watchId||seat);if(f&&me()?.done){replay={f,at:hostNow(),id:watchId||seat};queue();}};
+for(const [i,r] of REACTIONS.entries())$('reactions').append(button(r,'',()=>{
+  const m=match();if(!m)return;
+  if(isHost){if(addReaction(m,seat,i,Date.now()))publish();}
+  else pipe?.send('host',{type:'reaction',match:m.id,index:i});
+}));
+function resize(){
+  if($('game').hidden)return;
+  const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;ctx.setTransform(w/WIDTH,0,0,h/HEIGHT,0,0);}
+  queue();
+}
+function queue(){if(!frame&&!document.hidden&&match())frame=requestAnimationFrame(render);}
+function render(){
+  frame=0;const m=match(),p=me();if(!m||!p||document.hidden)return;
+  const c=currentCourse(m),now=hostNow(),effects=[],trail=[],balls=[];
+  const watching=watchId||seat;
+  for(const q of m.players){
+    if(!q.active||q.left)continue;
+    let f=q.flight,clock=now;
+    if(replay?.id===q.id){f=replay.f;clock=f.from+(now-replay.at);if(clock>=f.to+300){replay=null;f=q.flight;clock=now;}}
+    let pos=f?sampleFlight(f,clock):q.ball,scale=1,status=f?'rolling':q.ball.status;
+    if(f){
+      if(f.result.status==='holed'&&!reduced.matches)scale=Math.max(.16,Math.min(1,(f.to-clock)/130));
+      if(q.id===watching&&!reduced.matches)for(let k=(skin==='trail'&&q.id===seat?9:5);k>=1;k--){const old=sampleFlight(f,clock-k*35);if(clock-k*35>=f.from&&old)trail.push(old);}
+      for(const e of f.events){
+        const eventTime=f.from+e.tick*DT*1000,age=clock-eventTime;
+        if(age>=0&&age<340&&!reduced.matches)effects.push({x:e.x??c.cup.x,y:e.y??c.cup.y,progress:age/340,color:e.type==='water'?'#a6efff':'#fff4b4'});
+        const key=m.id+':'+m.index+':'+q.id+':'+f.from+':'+e.tick+':'+e.type;
+        if(!replay&&q.id===seat&&age>=0&&age<200&&e.type==='bounce'&&!heard.has(key)){heard.add(key);sfx('bounce');}
+      }
+    }
+    balls.push({...pos,status,scale,color:q.color,skin:q.id===seat?skin:'classic',id:q.id});
+  }
+  // Draw our ball on top when several players are still at the same tee.
+  balls.sort((a,b)=>Number(a.id===seat)-Number(b.id===seat));
+  drawCourse(ctx,c,p.ball,ready()?aim:null,trail,{balls,effects,tick:Math.max(0,Math.floor((now-m.started)/(DT*1000))),time:now});
+  if(toastUntil && performance.now()>=toastUntil){$('boardToast').hidden=true;toastUntil=0;}
+  if(m.phase==='play'&&(c.movers.length||c.water.length||m.players.some(q=>q.flight)||replay||toastUntil||aim))queue();
 }
 new ResizeObserver(resize).observe(canvas);
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (frame) cancelAnimationFrame(frame); frame = 0; last = null; accumulator = 0; }
-  else queue();
-});
-let night = false;
-try { night = localStorage.getItem('ssTheme') === 'dark' || (!localStorage.getItem('ssTheme') && matchMedia('(prefers-color-scheme: dark)').matches); } catch {}
-function paintTheme() {
-  document.documentElement.classList.toggle('night', night);
-  $('theme').textContent = night ? 'Light mode' : 'Dark mode'; queue();
-}
-$('theme').addEventListener('click', () => {
-  night = !night; try { localStorage.setItem('ssTheme', night ? 'dark' : 'light'); } catch {}
-  paintTheme();
-});
-paintTheme(); loadHole(0); resize();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(frame)cancelAnimationFrame(frame);frame=0;}else{hello();showScreen();queue();}});
+setInterval(()=>{
+  if(!room)return;
+  const now=Date.now(),m=match();
+  if(isOnline&&!isHost){
+    if(now-lastHeartbeat>3000){lastHeartbeat=now;hello();}
+    if(joinDeadline&&now>joinDeadline){leave(false);setText('setupStatus','No answer from host. Check the code.');return;}
+    if(pending&&now-pending.at>7000){pending=null;notice('No confirmation. Try again.');}
+    else if(pending&&now-pending.sent>1500){pending.sent=now;pipe?.send('host',pending);}
+  }
+  if(isHost&&isOnline&&!m){
+    const before=room.members.length;room.members=room.members.filter(q=>q.id==='host'||q.bot||now-q.seen<=90000);if(room.members.length!==before)publish();
+  }
+  if(isHost&&m){
+    const before=me()?.flight,previousIndex=m.index;
+    let changed=updateMatch(m,now);
+    if(before&&!me()?.flight&&previousIndex===m.index)finishCue(me());
+    if(isOnline&&m.phase==='play')for(const member of room.members){
+      if(member.id!=='host'&&!member.bot&&!member.left&&now-member.seen>90000){member.left=true;changed=abandon(m,member.id,now)||changed;}
+    }
+    if(m.phase==='play')for(const q of m.players){
+      if(!q.bot||!canShoot(m,q.id,now)){botAt.delete(q.id);continue;}
+      if(!botAt.has(q.id)){botAt.set(q.id,now+650+(q.seq%3)*220);continue;}
+      if(now>=botAt.get(q.id)){
+        const shot=botShot(q,currentCourse(m),now-m.started,q.bot);
+        changed=takeShot(m,q.id,shot,m.index,q.seq+1,now)||changed;botAt.delete(q.id);break;
+      }
+    }
+    if(changed)publish();
+  }
+  if(m)showMatch();
+},150);
+paintTheme();showRecords();setupFields();drawCourse(cover.getContext('2d'),COURSES[2],createBall(COURSES[2]));
+const invite=parseCode(new URLSearchParams(location.search).get('room'));if(invite)$('joinCode').value=invite;
+showScreen();

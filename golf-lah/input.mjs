@@ -1,10 +1,11 @@
 import { WIDTH, HEIGHT } from './courses.mjs?v=2026123003';
+import { worldPoint } from './projection.mjs?v=2026123003';
 import { validShot } from './physics.mjs?v=2026123003';
 
 export const MAX_PULL = 82;
 export function coursePoint(canvas, event) {
   const r = canvas.getBoundingClientRect();
-  return { x: (event.clientX - r.left) * WIDTH / r.width, y: (event.clientY - r.top) * HEIGHT / r.height };
+  return worldPoint({ x: (event.clientX - r.left) * WIDTH / r.width, y: (event.clientY - r.top) * HEIGHT / r.height });
 }
 export function shotFromDrag(origin, point) {
   const x = origin.x - point.x, y = origin.y - point.y;
