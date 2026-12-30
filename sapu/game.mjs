@@ -1,12 +1,12 @@
-import {motionEnabled,setMotion,flightFrames,fitFlight} from '../shared/card-motion.mjs?v=2026122913'
-import {timerChoices,createClock,warnClock} from '../shared/timers.mjs?v=2026122913'
-import {sound,beep,flick,riffle,coins} from '../shared/audio.mjs?v=2026122913'
-import {QUICK,cleanChat,chatTime,limiter} from '../shared/chat.mjs?v=2026122913'
-import {ACT, DUO, EVENT, LAST, LIMIT, PLACE, P_, REG, TOLL, act, activeCount, anchored, assets, bot, canRepair, cardName, cur, feeOf, full, gain, insertPlace, laid, legal, mainSet, newGame, okRule, playableWildRegs, previewBoard, pullReg, room, ruleTxt, score, stake, stars, sum, timeUp, tollCount, tollRegs, undo, viewFor, whereReg, wildLast} from './engine.mjs?v=2026122913'
-import {ART, CASH, PHOTO, artURL, paint, pic} from './artwork.mjs?v=2026122913'
-import {AVC, AVN, DEFS, ava} from '../shared/illustrations.mjs?v=2026122913'
-import {$, esc, store, INAPP, me, BUILD} from '../shared/platform.mjs?v=2026122913'
-import {relay, rid, wait, roomCode, hostRoom} from '../shared/network.mjs?v=2026122913'
+import {motionEnabled,setMotion,flightFrames,fitFlight} from '../shared/card-motion.mjs?v=2026123001'
+import {timerChoices,createClock,warnClock} from '../shared/timers.mjs?v=2026123001'
+import {sound,beep,flick,riffle,coins} from '../shared/audio.mjs?v=2026123001'
+import {QUICK,cleanChat,chatTime,limiter} from '../shared/chat.mjs?v=2026123001'
+import {ACT, DUO, EVENT, LAST, LIMIT, PLACE, P_, REG, TOLL, act, activeCount, anchored, assets, bot, canRepair, cardName, cur, feeOf, full, gain, insertPlace, laid, legal, mainSet, newGame, okRule, playableWildRegs, previewBoard, pullReg, room, ruleTxt, score, stake, stars, sum, timeUp, tollCount, tollRegs, undo, viewFor, whereReg, wildLast} from './engine.mjs?v=2026123001'
+import {ART, CASH, PHOTO, artURL, paint, pic} from './artwork.mjs?v=2026123001'
+import {AVC, AVN, DEFS, ava} from '../shared/illustrations.mjs?v=2026123001'
+import {$, esc, store, INAPP, me, BUILD} from '../shared/platform.mjs?v=2026123001'
+import {relay, rid, wait, roomCode, hostRoom} from '../shared/network.mjs?v=2026123001'
 
 // Sapu Semua screens, host state and event wiring. Rules live in engine.mjs.
 let V=null,seen=0,had=new Set(),sel=null,picks=new Set(),info=null,shownWin=false;

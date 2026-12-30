@@ -1,5 +1,17 @@
 const {chromium}=require('playwright');const assert=require('node:assert/strict');const {spawn}=require('node:child_process');
+async function assertTableGeometry(page){
+ const layout=await page.evaluate(()=>{
+  const scene=document.querySelector('.table-scene'),centre=scene.querySelector('.centre-play');
+  const box=el=>el.getBoundingClientRect(),table=box(scene),content=box(centre);
+  const opponents=[...scene.querySelectorAll('.seat')].map(box);
+  const cards=[...centre.querySelectorAll('.card')].map(box);
+  return {clear:opponents.every(seat=>seat.bottom+2<=content.top),contained:[content,...cards].every(rect=>rect.top>=table.top&&rect.bottom+4<=table.bottom&&rect.left>=table.left&&rect.right<=table.right)};
+ });
+ assert(layout.clear,'Turn text must sit below opponent labels');
+ assert(layout.contained,'Turn text and played cards must stay inside the table');
+}
 async function assertTableLayout(page,positions){
+ await assertTableGeometry(page);
  await page.evaluate(()=>window.scrollTo(0,0));
  const result=await page.evaluate(()=>{
   const scene=document.querySelector('.table-scene'),hand=document.querySelector('#hand'),controls=document.querySelector('.controls');
@@ -96,6 +108,9 @@ async function assertTableLayout(page,positions){
   const groupedOrder=await soloHand.evaluateAll(els=>els.map(el=>el.dataset.card));
   assert.equal(groupedOrder[0],baseOrder[0]);assert.equal(groupedOrder[1],baseOrder[3]);
   await solo.getByRole('button',{name:'Ready',exact:true}).click();await solo.locator('.table').waitFor();
+  for(const vp of [{width:1024,height:488},{width:1366,height:768},{width:360,height:640},{width:390,height:844},{width:412,height:915}]){
+   await solo.setViewportSize(vp);await assertTableGeometry(solo);
+  }
   await solo.reload();await solo.locator('.table').waitFor();
   assert.equal(await solo.locator('.seat').count(),4);
   assert.deepEqual(errors,[]);

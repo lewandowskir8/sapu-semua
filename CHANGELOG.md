@@ -1,3 +1,7 @@
+## Tai Ti · Responsive table spacing
+
+- Reserve separate layout rows for opponents and the turn indicator/played cards; prevent overlap and clipped cards on short desktop and mobile viewports.
+
 - Tai Ti: explicitly hide undealt cards and disable Ready during dealing, including Safari.
 
 ## Tai Ti dealing fix
