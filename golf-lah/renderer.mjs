@@ -1,6 +1,8 @@
-import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123004';
-import { VIEW } from './projection.mjs?v=2026123004';
-import { obstacleAt } from './physics.mjs?v=2026123004';
+import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123005';
+import { VIEW, lift } from './projection.mjs?v=2026123005';
+import { obstacleAt } from './physics.mjs?v=2026123005';
+import { heightAt } from './terrain.mjs?v=2026123005';
+import { aimGuide } from './guide.mjs?v=2026123005';
 
 const C = {
   kampung: { ground: '#c0ca83', grass: '#69a762', stripe: '#77b36a', rail: '#896b46', side: '#654e36' },
@@ -19,13 +21,55 @@ function line(ctx, x, y, x2, y2, color, width = 1) {
 function circle(ctx, x, y, r, fill) {
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
 }
-function rail(ctx, r, p) {
-  rect(ctx, { ...r, x:r.x+3, y:r.y+7 }, '#172c3040');
-  rect(ctx, { ...r, y: r.y + 8 }, p.side);
-  rect(ctx, r, p.rail);
-  if(r.w>35 && r.h<35) for(let x=r.x+18;x<r.x+r.w-3;x+=19)line(ctx,x,r.y+2,x,r.y+r.h-1,'#ffffff22',1);
-  line(ctx, r.x + 1, r.y + 1, r.x + r.w - 1, r.y + 1, '#ffffff70', 2);
-  line(ctx,r.x+2,r.y+r.h-1,r.x+r.w-2,r.y+r.h-1,'#172b333d',1);
+function corners(r){
+  const pts=[{x:r.x,y:r.y},{x:r.x+r.w,y:r.y},{x:r.x+r.w,y:r.y+r.h},{x:r.x,y:r.y+r.h}];
+  if(!r.angle)return pts;
+  const cx=r.x+r.w/2,cy=r.y+r.h/2,co=Math.cos(r.angle),si=Math.sin(r.angle);
+  return pts.map(q=>({x:cx+(q.x-cx)*co-(q.y-cy)*si,y:cy+(q.x-cx)*si+(q.y-cy)*co}));
+}
+const xy=p=>[p.x,p.y];
+function wall3d(ctx,r,p,c,height=24){
+  const base=corners(r).map(q=>lift(q,heightAt(c,q)));
+  const top=corners(r).map(q=>lift(q,heightAt(c,q)+height));
+  poly(ctx,base.map(q=>[q.x+4,q.y+5]),'#162c3850');
+  poly(ctx,[base[1],base[2],top[2],top[1]].map(xy),p.side);
+  poly(ctx,[base[2],base[3],top[3],top[2]].map(xy),'#00000025');
+  poly(ctx,[base[2],base[3],top[3],top[2]].map(xy),p.side);
+  poly(ctx,[base[2],base[3],top[3],top[2]].map(xy),'#00000028');
+  poly(ctx,top.map(xy),p.rail);
+  line(ctx,top[0].x,top[0].y,top[1].x,top[1].y,'#ffffff7b',1.8);
+  line(ctx,top[0].x,top[0].y,top[3].x,top[3].y,'#ffffff42',1.4);
+}
+function terrain3d(ctx,c,p){
+  const areas=c.terrain||[];
+  for(const r of [...areas].sort((a,b)=>a.y-b.y)){
+    const base=corners(r),top=base.map(q=>lift(q,heightAt(c,q)));
+    // Side faces show the soil/cliff under the playing surface.
+    poly(ctx,[base[1],base[2],top[2],top[1]].map(xy),'#52675b');
+    if(r.y+r.h===c.bounds.y+c.bounds.h||!areas.some(o=>Math.abs(o.y-(r.y+r.h))<.01))
+      poly(ctx,[base[2],base[3],top[3],top[2]].map(xy),'#4a6357');
+    poly(ctx,top.map(xy),p.grass);
+    for(let y=r.y+12;y<r.y+r.h;y+=24){
+      const y2=Math.min(r.y+r.h,y+12);
+      poly(ctx,[{x:r.x,y},{x:r.x+r.w,y},{x:r.x+r.w,y:y2},{x:r.x,y:y2}].map(q=>xy(lift(q,heightAt(c,q)))),p.stripe);
+    }
+    if(r.from!==r.to)for(let x=r.x+36;x<r.x+r.w-20;x+=66){
+      const y=r.y+r.h/2,dir=r.from>r.to?-1:1;
+      const a=lift({x:x-7,y:y-dir*5},heightAt(c,{x:x-7,y:y-dir*5})),b=lift({x,y:y+dir*7},heightAt(c,{x,y:y+dir*7})),d=lift({x:x+7,y:y-dir*5},heightAt(c,{x:x+7,y:y-dir*5}));
+      line(ctx,a.x,a.y,b.x,b.y,'#e4f3c0ab',2);line(ctx,b.x,b.y,d.x,d.y,'#e4f3c0ab',2);
+    }
+  }
+}
+function sideRails(ctx,c,p){
+  const b=c.bounds,cuts=[b.y,b.y+b.h,...[...(c.terrain||[]),...(c.voids||[])].flatMap(t=>[t.y,t.y+t.h])].filter(y=>y>=b.y&&y<=b.y+b.h).sort((a,b)=>a-b);
+  for(let i=1;i<cuts.length;i++){const y=cuts[i-1],h=cuts[i]-y;if(h<.01)continue;
+    // Sample the height just inside the playing area, not outside its edge.
+    const absent=x=>(c.voids||[]).some(v=>x>=v.x-1&&x<=v.x+v.w+1&&y+h/2>=v.y&&y+h/2<=v.y+v.h);if(!absent(b.x))wall3d(ctx,{x:b.x,y,w:5,h},p,c,18);if(!absent(b.x+b.w))wall3d(ctx,{x:b.x+b.w-5,y,w:5,h},p,c,18);
+  }
+  const xs=[b.x,b.x+b.w,...(c.voids||[]).flatMap(v=>[v.x,v.x+v.w])].filter(x=>x>=b.x&&x<=b.x+b.w).sort((a,b)=>a-b);
+  for(let i=1;i<xs.length;i++){const x=xs[i-1],w=xs[i]-x;if(w<.01)continue;for(const y of [b.y,b.y+b.h-5]){
+    if(!(c.voids||[]).some(v=>x+w/2>=v.x&&x+w/2<=v.x+v.w&&y>=v.y-5&&y<=v.y+v.h+5))wall3d(ctx,{x,y,w,h:5},p,c,18);
+  }}
 }
 function palm(ctx, x, y, scale = 1) {
   ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
@@ -48,8 +92,9 @@ function roof(ctx,x,y,w,h,color='#ad6941') {
   for(let k=7;k<w;k+=8)line(ctx,x+k,y+4,x+k,y+h-2,'#684b3435');
 }
 function scenery(ctx, p, c, time) {
+  const WIDTH=360,HEIGHT=540;
   rect(ctx, { x: 0, y: 0, w: WIDTH, h: HEIGHT }, p.ground);
-  const b=c.bounds;
+  const b={x:c.bounds.x*.75,y:c.bounds.y*.75,w:c.bounds.w*.75,h:c.bounds.h*.75};
   if(c.theme==='KL After Dark'){
     for(let side=0;side<2;side++)for(let y=12;y<HEIGHT;y+=73){
       let x=side?333:2,w=24,h=48+(y%3)*5;
@@ -107,7 +152,7 @@ export function drawCourse(ctx, c, ball, shot = null, trail = [], options = {}) 
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
   rect(ctx,{x:0,y:0,w:WIDTH,h:HEIGHT},p.side);
   ctx.save();ctx.transform(VIEW.a,VIEW.b,VIEW.c,VIEW.d,VIEW.e,VIEW.f);
-  scenery(ctx, p, c, options.time||0);
+  ctx.save();ctx.scale(4/3,4/3);scenery(ctx,p,c,options.time||0);ctx.restore();
   rect(ctx,{x:b.x-10,y:b.y+9,w:b.w+23,h:b.h+14},'#17253042');
   rect(ctx,{x:b.x-7,y:b.y+4,w:b.w+14,h:b.h+12},p.side);
   rect(ctx, { x: b.x - 8, y: b.y - 5, w: b.w + 16, h: b.h + 18 }, '#27452d32');
@@ -142,58 +187,71 @@ export function drawCourse(ctx, c, ball, shot = null, trail = [], options = {}) 
     for(let y=a.y+7;y<a.y+Math.min(a.h,w.h);y+=9)line(ctx,x,y,w.x,y,'#77583e75',1);
   }
   ctx.restore();
-  for (const r of [
-    { x: b.x - 7, y: b.y - 7, w: b.w + 14, h: 7 },
-    { x: b.x - 7, y: b.y + b.h, w: b.w + 14, h: 7 },
-    { x: b.x - 7, y: b.y, w: 7, h: b.h },
-    { x: b.x + b.w, y: b.y, w: 7, h: b.h },
-  ]) rail(ctx, r, p);
-  for (const w of c.walls) rail(ctx, w, p);
-  for (const m of c.movers) {
-    const r=obstacleAt(m,options.tick??ball.tick);
-    if(m.spin){
-      const cx=r.x+r.w/2,cy=r.y+r.h/2;
-      circle(ctx,cx+3,cy+4,13,'#284a3866');ctx.save();ctx.translate(cx,cy);ctx.rotate(r.angle);
-      rail(ctx,{x:-r.w/2,y:-r.h/2,w:r.w,h:r.h},{rail:'#ebbc65',side:'#a46c37'});
-      ctx.restore();circle(ctx,cx,cy,9,'#7a5b3d');circle(ctx,cx,cy-1,5,'#f4d59c');
-    }else rail(ctx,r,{rail:'#e4a43c',side:'#926629'});
-  }
-
-  // Tee marker and cup.
-  circle(ctx, c.tee.x, c.tee.y, 14, '#ffffff24');
-  circle(ctx, c.cup.x, c.cup.y, c.cup.r + 3, '#90c381');
-  circle(ctx, c.cup.x, c.cup.y, c.cup.r, '#193c30');
-  circle(ctx, c.cup.x + 1, c.cup.y + 2, c.cup.r - 3, '#10281f');
-  line(ctx, c.cup.x, c.cup.y - 6, c.cup.x, c.cup.y - 39, '#f8f4d9', 2);
-  ctx.fillStyle = '#ef6950'; ctx.beginPath(); ctx.moveTo(c.cup.x, c.cup.y - 39);
-  ctx.lineTo(c.cup.x + 23, c.cup.y - 32); ctx.lineTo(c.cup.x, c.cup.y - 24); ctx.fill();
-
-  trail.forEach((pt, i) => circle(ctx, pt.x, pt.y, RADIUS * (i + 1) / (trail.length + 2), '#f9f9ea50'));
-  if (shot) {
-    // Direction only. No simulation path, bounce marker or predicted endpoint.
-    const length = Math.hypot(shot.x, shot.y);
-    if (length > 0) {
-      const dx = shot.x / length, dy = shot.y / length;
-      const tipX = ball.x + dx * 48, tipY = ball.y + dy * 48;
-      const startX = ball.x + dx * (RADIUS + 5), startY = ball.y + dy * (RADIUS + 5);
-      ctx.save();
-      ctx.lineCap = 'round';
-      line(ctx, startX, startY, tipX, tipY, '#173a2ab0', 7);
-      line(ctx, startX, startY, tipX, tipY, '#fffde8', 4);
-      ctx.beginPath();
-      ctx.moveTo(tipX + dx * 6, tipY + dy * 6);
-      ctx.lineTo(tipX - dx * 9 - dy * 7, tipY - dy * 9 + dx * 7);
-      ctx.lineTo(tipX - dx * 9 + dy * 7, tipY - dy * 9 - dx * 7);
-      ctx.closePath();
-      ctx.fillStyle = '#fffde8'; ctx.fill();
-      ctx.restore();
+  terrain3d(ctx,c,p);
+  for(const s of c.surfaces)if(s.type==='ice')for(const t of c.terrain||[]){
+    const x=Math.max(s.x,t.x),y=Math.max(s.y,t.y),w=Math.min(s.x+s.w,t.x+t.w)-x,h=Math.min(s.y+s.h,t.y+t.h)-y;
+    if(w>0&&h>0){poly(ctx,corners({x,y,w,h}).map(q=>xy(lift(q,heightAt(c,q)))),'#9bd0e5');
+      for(let yy=y+8;yy<y+h;yy+=15){const a=lift({x:x+4,y:yy},heightAt(c,{x:x+4,y:yy})),b=lift({x:x+w-4,y:yy},heightAt(c,{x:x+w-4,y:yy}));line(ctx,a.x,a.y,b.x,b.y,'#e4f6fa88',1.5);}
     }
   }
+  for(const v of c.voids||[]){
+    rect(ctx,v,p.ground);
+    const xs=[v.x,v.x+v.w],ys=[v.y,v.y+v.h];
+    for(let y=v.y+8;y<v.y+v.h;y+=22)for(let x=v.x+8;x<v.x+v.w;x+=22)circle(ctx,x,y,3,'#172b3030');
+    // Exposed vertical turf/soil edge. Disconnected perimeter is a penalty.
+    for(const x of xs)if(x>c.bounds.x+1&&x<c.bounds.x+c.bounds.w-1)line(ctx,x,v.y,x,v.y+v.h,'#324b3d',7);
+    for(const y of ys)if(y>c.bounds.y+1&&y<c.bounds.y+c.bounds.h-1)line(ctx,v.x,y,v.x+v.w,y,'#324b3d',7);
+  }
+  sideRails(ctx,c,p);
+  for (const w of [...c.walls].sort((a,b)=>a.y-b.y)) wall3d(ctx,w,p,c);
+  for (const m of c.movers) {
+    const r=obstacleAt(m,options.tick??ball.tick);
+    wall3d(ctx,r,{rail:'#f1bd68',side:'#8c5c37'},c,24);
+    if(m.spin){const q={x:r.x+r.w/2,y:r.y+r.h/2},v=lift(q,heightAt(c,q)+27);circle(ctx,v.x,v.y,10,'#8b5f38');circle(ctx,v.x,v.y,5,'#f9dc90');}
+  }
+
+  // Cup, tee and flag sit on the real terrain, including elevated greens.
+  const tee=lift(c.tee,heightAt(c,c.tee)),cup=lift(c.cup,heightAt(c,c.cup)),flag=lift(c.cup,heightAt(c,c.cup)+46);
+  circle(ctx,tee.x,tee.y,13,'#ffffff25');
+  circle(ctx,cup.x,cup.y,c.cup.r+3,'#b2d89a');circle(ctx,cup.x,cup.y,c.cup.r,'#193c30');circle(ctx,cup.x+1,cup.y+1,c.cup.r-3,'#0b241e');
+  line(ctx,cup.x,cup.y,flag.x,flag.y,'#fff9e5',2.5);
+  poly(ctx,[[flag.x,flag.y],[flag.x+27,flag.y+9],[flag.x,flag.y+17]],'#ee644d');
+  trail.forEach((pt,i)=>{const q=lift(pt,pt.z??heightAt(c,pt));circle(ctx,q.x,q.y,RADIUS*(i+1)/(trail.length+2),'#f9f9ea55');});
+  if(shot)drawGuide(ctx,c,ball,shot,options.tick??ball.tick);
   const balls=options.balls||[{...ball,color:'#fffef3'}];
-  for(const b of balls)if(b.status!=='holed')drawBall(ctx,b,b.color||'#fffef3',b.skin,b.scale??1);
+  for(const b of balls)if(b.status!=='holed'){
+    const ground=lift(b,heightAt(c,b)),q=lift(b,b.z??heightAt(c,b));
+    circle(ctx,ground.x+3,ground.y+5,RADIUS+2,'#102f3b66');
+    drawBall(ctx,{...b,...q},b.color||'#fffef3',b.skin,b.scale??1);
+  }
   for(const e of options.effects||[]){
     ctx.save();ctx.globalAlpha=1-e.progress;ctx.strokeStyle=e.color||'#fffde8';ctx.lineWidth=2;
-    ctx.beginPath();ctx.arc(e.x,e.y,7+e.progress*20,0,Math.PI*2);ctx.stroke();ctx.restore();
+    const q=lift(e,e.z??heightAt(c,e));ctx.beginPath();ctx.arc(q.x,q.y,7+e.progress*20,0,Math.PI*2);ctx.stroke();ctx.restore();
   }
   ctx.restore();
+}
+
+let lastGuide=null;
+function drawGuide(ctx,c,ball,shot,tick){
+  const phase=c.movers.length?Math.floor(tick/12)*12:0;
+  const key=[c.id,ball.x,ball.y,ball.z,shot.x,shot.y,phase].join('/');
+  if(lastGuide?.key!==key)lastGuide={key,...aimGuide(ball,shot,c,phase)};
+  const pts=lastGuide.points.map(p=>lift(p,p.z)),power=Math.hypot(shot.x,shot.y);
+  if(pts.length<2)return;
+  let walked=0,next=12;
+  const color=power>.8?'#ffd084':'#fffef3';
+  for(let i=1;i<pts.length;i++){
+    const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.y-a.y);
+    while(walked+len>=next&&len>0){const k=(next-walked)/len,x=a.x+(b.x-a.x)*k,y=a.y+(b.y-a.y)*k;
+      circle(ctx,x,y,4.3,'#193e3ab9');circle(ctx,x,y,2.7,color);next+=14;}
+    walked+=len;
+  }
+  if(lastGuide.bounce){const b=lift(lastGuide.bounce,lastGuide.bounce.z);ctx.beginPath();ctx.arc(b.x,b.y,8,0,Math.PI*2);ctx.strokeStyle='#ffe29c';ctx.lineWidth=2;ctx.stroke();}
+  const bank=lastGuide.bounce?lastGuide.points.indexOf(lastGuide.bounce):pts.length-1;
+  const tip=Math.max(1,bank),end=pts[tip],prev=pts[Math.max(0,tip-2)],d=Math.hypot(end.x-prev.x,end.y-prev.y);
+  // The arrowhead moves with power on the first leg; dots keep the rebound
+  // visible without pretending a moving barrier is a guaranteed collision.
+  if(d>3){const dx=(end.x-prev.x)/d,dy=(end.y-prev.y)/d,x=end.x,y=end.y;
+    poly(ctx,[[x+dx*6,y+dy*6],[x-dx*7-dy*6,y-dy*7+dx*6],[x-dx*7+dy*6,y-dy*7-dx*6]],color);
+  }
 }

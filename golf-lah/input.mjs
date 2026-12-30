@@ -1,8 +1,8 @@
-import { WIDTH, HEIGHT } from './courses.mjs?v=2026123004';
-import { worldPoint } from './projection.mjs?v=2026123004';
-import { validShot } from './physics.mjs?v=2026123004';
+import { WIDTH, HEIGHT } from './courses.mjs?v=2026123005';
+import { worldPoint } from './projection.mjs?v=2026123005';
+import { validShot } from './physics.mjs?v=2026123005';
 
-export const MAX_PULL = 82;
+export const MAX_PULL = 116;
 export function coursePoint(canvas, event) {
   const r = canvas.getBoundingClientRect();
   return worldPoint({ x: (event.clientX - r.left) * WIDTH / r.width, y: (event.clientY - r.top) * HEIGHT / r.height });

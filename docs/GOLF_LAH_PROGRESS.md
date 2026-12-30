@@ -1,5 +1,11 @@
 # Golf Lah! — progress / handoff
 
+## Elevation/challenge beta (30 Dec 2026, build 2026123005)
+- User rejected the shallow visual tilt and direction-only aim. Original 18 layouts enlarged to 480×720 (78% larger coordinate area); same RADIUS and max shot speed. More walls, cutouts, bottlenecks, ramp/bridge routes and actual z coordinate, velocity, gravity, rollbacks, launches, landings, elevation-aware contacts, cup and flight interpolation. Genting hills, KL Skybridge, Pasar ramp jump. Orthographic 2.5D Canvas, not a full 3D camera or copyrighted game recreation.
+- Limited power-dependent guide uses same deterministic physics, at most one bank and short continuation; does not show final stop/cup capture. Moving obstacle prediction uses phase sampled at 12-tick intervals. Dry cutouts reset with a stroke penalty.
+- Isolated golf v2 room namespace and session key to avoid incompatible geometry/flight traces with old clients. Old records retained under old key; new course PBs/cosmetics restart in v2.
+- Automated regression suite includes 2,700 random shots, full 54 bot-hole match, terrain, ramp, airborne/landing, cup elevation, guide, height trace and out-of-bounds. 30 tests passed; Hard 51 strokes and Normal 53, both holed all 18; Easy 107 strokes and reached seven caps. All 18 courses rendered in native Canvas. Full Playwright suite still blocked by missing Chromium executable. Previous live desktop smoke tested putting on beta 2 only. Next: phone and real relay checks, tune courses from user feedback.
+
 ## Expanded beta (30 Dec 2026; build 2026123004)
 Implementation commit: 15a4a6e1d8d2d402607f3ee6ee55ed26d7990417. Direct-link scope retained, no homepage tile. 
 - 18 handcrafted holes across six themes, original procedural scenery, raised walls, wood bridges, slopes, boost, ice, sand, mud, water, moving barriers and rotating obstacles. Shallow 2.5D projection with inverse pointer transform; direction-only aiming and power retained.

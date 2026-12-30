@@ -1,3 +1,11 @@
+## Golf Lah! · Elevation and course challenge beta (2026123005)
+
+- Enlarge the playable coordinate world by 78% (480×720 vs 360×540), retain ball size and maximum speed, and rebalance all 18 original holes with additional banks, bottlenecks, hazard cutouts and turns.
+- Restore a power-sensitive, limited simulated aim guide and first-bank marker; keep drag-anywhere input. Guide does not mark the cup or full stopping point.
+- Real elevation fields, gravity, slope rollbacks, airborne ramp launches, landing, elevated greens and height-aware wall/ball contacts; render with an oblique orthographic camera and extruded walls/terrain.
+- Height included in authoritative shot traces, replays and Chaos. New room namespace isolates incompatible old beta games; revised-course records start fresh rather than mixing different layouts.
+- Remains a direct-link beta; physical mobile and real relay tests still pending.
+
 ## Golf Lah! · Expanded beta (2026123004)
 
 - Expand to 18 original Malaysian-themed holes, with shallow 2.5D projection, surface effects, moving and rotating hazards, and direction-only drag-anywhere aiming.

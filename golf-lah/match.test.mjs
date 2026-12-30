@@ -6,7 +6,7 @@ import { botShot } from './bots.mjs';
 import { validShot } from './physics.mjs';
 
 const seats=[{id:'h',name:'Host'},{id:'g',name:'Guest'}];
-const STRAIGHT={x:0,y:-59/82};
+const STRAIGHT={x:0.09504483418766632,y:-0.8497008176377372};
 test('simultaneous shots, duplicate/stale rejection, no waiting during flight, auto next in three seconds',()=>{
  const m=createMatch(seats,{mode:'quick',cap:8,timer:15},1000,'m');
  assert.ok(takeShot(m,'h',STRAIGHT,0,1,1100));assert.ok(takeShot(m,'g',STRAIGHT,0,1,1200));

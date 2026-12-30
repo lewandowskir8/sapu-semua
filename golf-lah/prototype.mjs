@@ -1,13 +1,13 @@
-import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2026123004';
-import { DT, createBall } from './physics.mjs?v=2026123004';
-import { bindAim } from './input.mjs?v=2026123004';
-import { drawCourse } from './renderer.mjs?v=2026123004';
-import { createMatch, settings, takeShot, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=2026123004';
-import { botShot } from './bots.mjs?v=2026123004';
-import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2026123004';
-import { readRecords, recordResult, unlocked } from './records.mjs?v=2026123004';
-import { roomChat } from '../shared/chat.mjs?v=2026123004';
-import { sound, beep, flick } from '../shared/audio.mjs?v=2026123004';
+import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2026123005';
+import { DT, createBall } from './physics.mjs?v=2026123005';
+import { bindAim } from './input.mjs?v=2026123005';
+import { drawCourse } from './renderer.mjs?v=2026123005';
+import { createMatch, settings, takeShot, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=2026123005';
+import { botShot } from './bots.mjs?v=2026123005';
+import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2026123005';
+import { readRecords, recordResult, unlocked } from './records.mjs?v=2026123005';
+import { roomChat } from '../shared/chat.mjs?v=2026123005';
+import { sound, beep, flick } from '../shared/audio.mjs?v=2026123005';
 
 const $=id=>document.getElementById(id);
 const canvas=$('course'),ctx=canvas.getContext('2d'),cover=$('cover');
@@ -204,6 +204,7 @@ function finishCue(p){
   if(p.outcome==='holed'){sfx(p.strokes===1?'ace':'hole');notice(p.strokes===1?'HOLE-IN-ONE!':p.strokes<currentCourse(match()).par?'Birdie!':'Nice putt!');}
   else if(p.outcome==='water'){sfx('water');notice('Masuk longkang! +1');}
   else if(p.outcome==='knocked-water'){sfx('water');notice('Knocked into the water!');}
+  else if(p.outcome==='recovered'){sfx('water');notice('Out of bounds! +1');}
   else if(p.outcome==='close')notice('Aduh! So close.');
 }
 function showMatch(force=false){
@@ -215,7 +216,7 @@ function showMatch(force=false){
   if(force||lastUi!==k){
     lastUi=k;setText('themeName',c.theme);setText('holeName',c.name);setText('holeCount','Hole '+(m.index+1)+' / '+m.holes.length);setText('par','Par '+c.par);setText('hint',c.hint);
     $('players').replaceChildren(...m.players.filter(q=>q.active).map(playerChip));
-    const status=isOnline&&!isHost&&Date.now()-lastHost>10000?'Host reconnecting…':pending?'Sending putt…':m.phase!=='play'?'Round complete':p.done?(p.finish!==null?'Holed! Watch your friends.':'Stroke limit reached.'):p.flight?'Rolling…':!ready()?('Waiting for '+(m.players[m.turn]?.name||'turn')):p.outcome==='water'?'Water penalty. Try again.':p.outcome==='close'?'Almost! Your next putt.':'Drag anywhere to aim.';
+    const status=isOnline&&!isHost&&Date.now()-lastHost>10000?'Host reconnecting…':pending?'Sending putt…':m.phase!=='play'?'Round complete':p.done?(p.finish!==null?'Holed! Watch your friends.':'Stroke limit reached.'):p.flight?'Rolling…':!ready()?('Waiting for '+(m.players[m.turn]?.name||'turn')):p.outcome==='water'?'Water penalty. Try again.':p.outcome==='recovered'?'Out of bounds. Try again.':p.outcome==='close'?'Almost! Your next putt.':'Drag anywhere to aim · longer pull, more power.';
     setText('status',status);
     $('replay').disabled=!(p.done&&lastFlights.has(watchId||seat));
     if(m.phase==='summary'||m.phase==='finished'||scoreOpen)showSummary();
@@ -269,7 +270,7 @@ function render(){
       if(q.id===watching&&!reduced.matches)for(let k=(skin==='trail'&&q.id===seat?9:5);k>=1;k--){const old=sampleFlight(f,clock-k*35);if(clock-k*35>=f.from&&old)trail.push(old);}
       for(const e of f.events){
         const eventTime=f.from+e.tick*DT*1000,age=clock-eventTime;
-        if(age>=0&&age<340&&!reduced.matches)effects.push({x:e.x??c.cup.x,y:e.y??c.cup.y,progress:age/340,color:e.type==='water'?'#a6efff':'#fff4b4'});
+        if(age>=0&&age<340&&!reduced.matches)effects.push({x:e.x??c.cup.x,y:e.y??c.cup.y,z:e.z,progress:age/340,color:e.type==='water'?'#a6efff':'#fff4b4'});
         const key=m.id+':'+m.index+':'+q.id+':'+f.from+':'+e.tick+':'+e.type;
         if(!replay&&q.id===seat&&age>=0&&age<200&&e.type==='bounce'&&!heard.has(key)){heard.add(key);sfx('bounce');}
       }

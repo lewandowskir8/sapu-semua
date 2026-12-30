@@ -1,6 +1,6 @@
-import { COURSES } from './courses.mjs?v=2026123004';
-import { createBall, simulate, validShot, DT } from './physics.mjs?v=2026123004';
-import { simulateChaos } from './chaos.mjs?v=2026123004';
+import { COURSES } from './courses.mjs?v=2026123005';
+import { createBall, simulate, validShot, DT } from './physics.mjs?v=2026123005';
+import { simulateChaos } from './chaos.mjs?v=2026123005';
 
 export const COLORS=['#ffca54','#ff8279','#74c9ff','#bd9dff','#f9faf1','#ffac65','#59e3a6','#e78ad9'];
 export const MODES={quick:3,classic:9,full:18,race:3,office:3,chaos:3,daily:3,practice:1,sudden:3};
@@ -96,7 +96,7 @@ export function takeShot(m,id,shot,hole,seq,now=Date.now()){
   if(!result)return false;
   p.strokes++;p.seq=seq;p.deadline=null;
   const duration=Math.max(170,Math.ceil(result.state.shotTicks*DT*1000));
-  const points=result.points.map(q=>[Math.round(q.x*10)/10,Math.round(q.y*10)/10,q.tick]);
+  const points=result.points.map(q=>[Math.round(q.x*10)/10,Math.round(q.y*10)/10,q.tick,Math.round(q.z*10)/10]);
   p.flight={from:now,to:now+duration,points,result:result.state,events:result.events.slice(0,12),near:result.state.status==='ready'&&result.points.some(q=>Math.hypot(q.x-c.cup.x,q.y-c.cup.y)<18)};
   m.revision++;return true;
 }
@@ -170,7 +170,7 @@ export function sampleFlight(f,now){
   if(!f)return null;
   const t=clamp((now-f.from)/1000/DT,0,Infinity),a=f.points;
   let i=1;while(i<a.length&&a[i][2]<t)i++;
-  if(i>=a.length)return {x:a.at(-1)[0],y:a.at(-1)[1]};
+  if(i>=a.length)return {x:a.at(-1)[0],y:a.at(-1)[1],z:a.at(-1)[3]||0};
   const left=a[i-1],right=a[i],k=clamp((t-left[2])/Math.max(1,right[2]-left[2]),0,1);
-  return {x:left[0]+(right[0]-left[0])*k,y:left[1]+(right[1]-left[1])*k};
+  return {x:left[0]+(right[0]-left[0])*k,y:left[1]+(right[1]-left[1])*k,z:(left[3]||0)+((right[3]||0)-(left[3]||0))*k};
 }

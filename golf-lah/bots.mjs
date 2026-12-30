@@ -1,5 +1,5 @@
-import { RADIUS } from './courses.mjs?v=2026123004';
-import { simulate, DT } from './physics.mjs?v=2026123004';
+import { RADIUS } from './courses.mjs?v=2026123005';
+import { simulate, DT } from './physics.mjs?v=2026123005';
 // Navigation field is geometry-only, cached per authored hole. It helps bots
 // choose a route around walls instead of repeatedly aiming at a blocked cup.
 const fields=new Map(),G=18;
@@ -7,7 +7,7 @@ function field(c){
   if(fields.has(c.id))return fields.get(c.id);
   const b=c.bounds,blocked=(x,y)=>x<b.x+RADIUS||x>b.x+b.w-RADIUS||y<b.y+RADIUS||y>b.y+b.h-RADIUS||
     c.walls.some(r=>Math.hypot(x-Math.max(r.x,Math.min(r.x+r.w,x)),y-Math.max(r.y,Math.min(r.y+r.h,y)))<RADIUS+1)||
-    c.water.some(r=>x>=r.x-2&&x<=r.x+r.w+2&&y>=r.y-2&&y<=r.y+r.h+2);
+    [...c.water,...(c.voids||[])].some(r=>x>=r.x-2&&x<=r.x+r.w+2&&y>=r.y-2&&y<=r.y+r.h+2);
   const nodes=new Map();
   for(let x=b.x+RADIUS+2,i=0;x<=b.x+b.w-RADIUS;x+=G,i++)for(let y=b.y+RADIUS+2,j=0;y<=b.y+b.h-RADIUS;y+=G,j++)if(!blocked(x,y))nodes.set(i+','+j,{x,y,i,j,d:Infinity});
   const near=[...nodes.values()].sort((a,b)=>Math.hypot(a.x-c.cup.x,a.y-c.cup.y)-Math.hypot(b.x-c.cup.x,b.y-c.cup.y))[0];

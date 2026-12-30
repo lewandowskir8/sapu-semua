@@ -29,10 +29,10 @@ async function coords(page,x,y){
  const v=page.viewportSize();
  assert.ok(b.x>=0&&b.y>=0&&b.x+b.width<=v.width+1&&b.y+b.height<=v.height+1,'whole course visible');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow');
- return{x:b.x+q.x*b.width/360,y:b.y+q.y*b.height/540};
+ return{x:b.x+q.x*b.width/480,y:b.y+q.y*b.height/720};
 }
 async function drag(page,release=true){
- const a=await coords(page,90,300),b=await coords(page,90,359);
+ const a=await coords(page,90,300),b=await coords(page,78.9748,398.5653);
  await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(b.x,b.y,{steps:6});if(release)await page.mouse.up();
 }
 test('desktop solo, off-ball aiming, cancellation and automatic next hole',async()=>{
@@ -49,7 +49,7 @@ for(const [name,options] of [['iPhone viewport',{...devices['iPhone 13'],default
  const context=await browser.newContext(options),page=await context.newPage();
  try{
   const errors=await load(page);await page.locator('#solo').click();
-  const a=await coords(page,90,300),b=await coords(page,90,359),cdp=await context.newCDPSession(page);
+  const a=await coords(page,90,300),b=await coords(page,78.9748,398.5653),cdp=await context.newCDPSession(page);
   const fire=(type,p)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:p?[{x:p.x,y:p.y,id:1}]:[]});
   await fire('touchStart',a);await fire('touchMove',b);assert.notEqual(await page.locator('#powerText').textContent(),'0%');await fire('touchCancel');
   await fire('touchStart',a);await fire('touchMove',b);await fire('touchEnd');

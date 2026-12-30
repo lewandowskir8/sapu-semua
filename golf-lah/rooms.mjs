@@ -1,6 +1,6 @@
-import { relay, hostRoom, wait, rid, roomCode } from '../shared/network.mjs?v=2026123004';
-const PREFIX='golf-lah-v1/';
-const KEY='golf-lah-seat-v1';
+import { relay, hostRoom, wait, rid, roomCode } from '../shared/network.mjs?v=2026123005';
+const PREFIX='golf-lah-v2/';
+const KEY='golf-lah-seat-v2';
 const now=()=>Date.now();
 const read=()=>{try{return JSON.parse(sessionStorage.getItem(KEY));}catch{return null;}};
 const save=v=>{try{if(v)sessionStorage.setItem(KEY,JSON.stringify(v));else sessionStorage.removeItem(KEY);}catch{}};

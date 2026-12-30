@@ -9,7 +9,7 @@ test('anywhere drag uses displacement, taps and cancellation never shoot, rollin
   let captured=null, status='ready';
   const canvas={
     addEventListener(type,fn){listeners.set(type,fn)},
-    getBoundingClientRect(){return {left:0,top:0,width:360,height:540}},
+    getBoundingClientRect(){return {left:0,top:0,width:480,height:720}},
     setPointerCapture(id){captured=id},
     hasPointerCapture(id){return captured===id},
     releasePointerCapture(){captured=null}
@@ -21,11 +21,11 @@ test('anywhere drag uses displacement, taps and cancellation never shoot, rollin
     bindAim(canvas,{getBall:()=>({x:180,y:419,status}),aim:(s)=>aims.push(s),shoot:(s)=>shots.push(s),cancel(){}});
     fire('pointerdown',30,90);fire('pointerup',30,90);
     assert.equal(shots.length,0);
-    fire('pointerdown',30,90);fire('pointermove',30,131);fire('pointerup',30,131);
+    fire('pointerdown',30,90);fire('pointermove',30,148);fire('pointerup',30,148);
     assert.equal(shots.length,1);assert.ok(Math.abs(shots[0].y+.5)<1e-9);assert.ok(Math.abs(shots[0].x)<1e-9);
-    fire('pointerdown',200,200);fire('pointermove',200,241);fire('pointercancel',200,241);fire('pointerup',200,241);
+    fire('pointerdown',200,200);fire('pointermove',200,258);fire('pointercancel',200,258);fire('pointerup',200,258);
     assert.equal(shots.length,1);
-    status='rolling';fire('pointerdown',30,90);fire('pointerup',30,131);assert.equal(shots.length,1);
+    status='rolling';fire('pointerdown',30,90);fire('pointerup',30,148);assert.equal(shots.length,1);
   } finally {globalThis.window=prevWindow;globalThis.document=prevDocument;}
 });
 

@@ -13,5 +13,6 @@ test('three bots complete all 18 holes within stroke cap, no invalid actions',()
  }
  assert.equal(m.phase,'finished');
  for(const p of m.players){assert.equal(p.scores.length,18);assert.ok(p.scores.every(n=>n>=1&&n<=10));}
+ assert.equal(m.players[0].holedHistory.filter(Boolean).length,18,'Hard bot must have a finishing route on all 18');
  console.log(standings(m).map(p=>({name:p.name,total:p.total,completed:m.players.find(x=>x.id===p.id).holedHistory.filter(Boolean).length})));
 });

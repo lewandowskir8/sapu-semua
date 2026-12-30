@@ -39,3 +39,7 @@ Keep commits phase-scoped. Update GOLF_LAH_PROGRESS.md after each phase. Resume 
 
 ## Expanded beta checkpoint (2026123004)
 Implementation covers phases 2–6 in one cohesive feature update; core automated gates and course rendering passed. See GOLF_LAH_PROGRESS.md for results. Release gate remains partial: browser/actual mobile and public relay tests must be run before homepage visibility. Polish deliberately uses light Canvas 2.5D rather than full 3D. Actual airborne ramps, portals, fans, moving platforms and one-way gates are not implemented; add only if they improve gameplay after feedback. Next: test two real phones, tune course balance and add more distinctive course shapes after playtest.
+
+
+## Elevation/challenge checkpoint
+Replaced cosmetic tilt with fixed oblique height-aware rendering and deterministic elevation, ramp/launch/landing physics. Revised courses, first-bank guide and isolated golf v2 room protocol. Fixed camera and Canvas remain intentionally lightweight. Further art/layout polish and actual phone testing remain the next gate, not an exact reproduction of a commercial game.
