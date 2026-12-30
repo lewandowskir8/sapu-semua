@@ -19,7 +19,13 @@ export function courseOrder(mode,now=Date.now(),practice=0){
     const start=seedFrom(dailyKey(now))%COURSES.length;
     return [start,(start+7)%COURSES.length,(start+13)%COURSES.length];
   }
-  // Quick match deliberately mixes themes; full course plays every original hole.
+  // Quick match samples three distinct holes; the host shares the resulting order.
+  if(mode==='quick'){
+    const pool=COURSES.map((_,i)=>i);
+    for(let i=0;i<3;i++){const j=i+Math.floor(Math.random()*(pool.length-i));[pool[i],pool[j]]=[pool[j],pool[i]];}
+    return pool.slice(0,3);
+  }
+  // Other modes retain their original course order.
   const quick=[0,4,13], classic=[0,1,2,5,7,9,11,14,17];
   return mode==='full'?COURSES.map((_,i)=>i):MODES[mode]===9?classic:quick;
 }
