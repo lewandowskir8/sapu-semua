@@ -186,10 +186,10 @@ function leave(notify=true){
   showScreen();setOpening(false);
 }
 $('leaveLobby').onclick=()=>leave();$('exit').onclick=()=>{if(confirm('Leave this game?'))leave();};$('backHome').onclick=()=>leave();
-let aimMode=stored('golf-aim-mode','precision'),direction=null,dragging=false;
+let aimMode=stored('golf-aim-mode-v2','classic'),direction=null,dragging=false;
 let pov=false,povHeading=0,povPitch=.23,povAnchor=null,povSwing=0;
 let slopes=stored('golf-terrain-markers','on')!=='off';
-if(!['precision','aim-controller','classic'].includes(aimMode))aimMode='precision';
+if(!['precision','aim-controller','classic'].includes(aimMode))aimMode='classic';
 $('aimMode').value=aimMode;
 const isController=()=>aimMode==='aim-controller'&&!pov;
 const isPrecision=()=>pov||aimMode!=='classic';
@@ -239,7 +239,7 @@ $('povCamera').onclick=()=>{
 };
 $('terrainToggle').onclick=()=>{slopes=!slopes;setStored('golf-terrain-markers',slopes?'on':'off');updateAimUI();queue();};
 $('cancel').addEventListener('pointerdown',e=>{e.preventDefault();cancelPointer();});$('cancel').onclick=cancelPointer;
-$('aimMode').onchange=()=>{aimMode=$('aimMode').value;setStored('golf-aim-mode',aimMode);pov=false;povAnchor=null;cancelPointer();camera.refresh();showMatch(true);};
+$('aimMode').onchange=()=>{aimMode=$('aimMode').value;setStored('golf-aim-mode-v2',aimMode);pov=false;povAnchor=null;cancelPointer();camera.refresh();showMatch(true);};
 function changePower(){if(direction)aim=precisionShot(direction,powerPercent());updateAimUI();queue();}
 $('powerSlider').oninput=changePower;
 $('powerDown').onclick=()=>{$('powerSlider').stepDown();changePower();};
