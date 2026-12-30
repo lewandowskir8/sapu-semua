@@ -1,0 +1,177 @@
+import { RADIUS, SURFACES } from './courses.mjs?v=2026123002';
+
+export const DT = 1 / 120;
+export const MAX_SPEED = 620;
+export const MAX_TICKS = 120 * 12;
+export const STOP_SPEED = 5;
+export const CUP_SPEED = 110;
+const RESTITUTION = 0.72;
+const EPS = 0.001;
+const MAX_MOVED_PER_SUBSTEP = RADIUS / 3;
+const speed = b => Math.hypot(b.vx, b.vy);
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+const inside = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+
+export function obstacleAt(m, tick) {
+  // Triangle wave: deterministic and cheap; tick is simulation time, never wall-clock time.
+  const phase = ((tick % m.period) + m.period) % m.period / m.period;
+  const offset = m.travel * (1 - Math.abs(2 * phase - 1));
+  return { ...m, [m.axis]: m[m.axis] + offset };
+}
+
+export function createBall(course) {
+  return { ...course.tee, vx: 0, vy: 0, tick: 0, shotTicks: 0, status: 'ready',
+    checkpoint: { ...course.tee } };
+}
+
+export function validShot(shot) {
+  return !!shot && Number.isFinite(shot.x) && Number.isFinite(shot.y) &&
+    Math.hypot(shot.x, shot.y) >= 0.015 && Math.hypot(shot.x, shot.y) <= 1;
+}
+
+export function startShot(ball, shot) {
+  if (!['ready', 'water', 'recovered'].includes(ball.status) || !validShot(shot)) return null;
+  return { ...ball, vx: shot.x * MAX_SPEED, vy: shot.y * MAX_SPEED,
+    shotTicks: 0, status: 'rolling', checkpoint: { x: ball.x, y: ball.y } };
+}
+
+function stop(b, status) {
+  b.vx = b.vy = 0;
+  b.status = status;
+}
+function recover(b, c, status) {
+  const p = b.checkpoint;
+  const safe = p && Number.isFinite(p.x) && Number.isFinite(p.y) &&
+    withinBounds(p, c.bounds) && !c.water.some(r => inside(p, r)) &&
+    !c.walls.some(r => contact(p, r)) &&
+    !c.movers.some(m => contact(p, obstacleAt(m, b.tick)));
+  Object.assign(b, safe ? p : c.tee);
+  if (!Number.isFinite(b.tick)) b.tick = 0;
+  stop(b, status);
+}
+function withinBounds(b, r) {
+  return b.x >= r.x + RADIUS - EPS && b.x <= r.x + r.w - RADIUS + EPS &&
+    b.y >= r.y + RADIUS - EPS && b.y <= r.y + r.h - RADIUS + EPS;
+}
+
+// Circle vs rectangle. Closest-point normal handles rounded corners; inside fallback
+// pushes to the nearest face, preserving a valid normal even for exact overlap.
+function contact(b, r) {
+  const dx = b.x - clamp(b.x, r.x, r.x + r.w);
+  const dy = b.y - clamp(b.y, r.y, r.y + r.h);
+  const d = Math.hypot(dx, dy);
+  if (d >= RADIUS - EPS) return null;
+  if (d > EPS) return { nx: dx / d, ny: dy / d, depth: RADIUS - d };
+  const faces = [
+    [b.x - r.x, -1, 0], [r.x + r.w - b.x, 1, 0],
+    [b.y - r.y, 0, -1], [r.y + r.h - b.y, 0, 1],
+  ];
+  const [dist, nx, ny] = faces.reduce((a, f) => f[0] < a[0] ? f : a);
+  return { nx, ny, depth: RADIUS + Math.max(0, dist) };
+}
+
+function resolve(b, hit, events, vx = 0, vy = 0) {
+  b.x += hit.nx * (hit.depth + EPS);
+  b.y += hit.ny * (hit.depth + EPS);
+  const vn = (b.vx - vx) * hit.nx + (b.vy - vy) * hit.ny;
+  if (vn < 0) {
+    b.vx -= (1 + RESTITUTION) * vn * hit.nx;
+    b.vy -= (1 + RESTITUTION) * vn * hit.ny;
+    events.push({ type: 'bounce', x: b.x, y: b.y });
+  }
+}
+
+function boundaryContacts(b, r, events) {
+  const sides = [
+    { nx: 1, ny: 0, depth: r.x + RADIUS - b.x },
+    { nx: -1, ny: 0, depth: b.x - (r.x + r.w - RADIUS) },
+    { nx: 0, ny: 1, depth: r.y + RADIUS - b.y },
+    { nx: 0, ny: -1, depth: b.y - (r.y + r.h - RADIUS) },
+  ];
+  for (const hit of sides) if (hit.depth > 0) resolve(b, hit, events);
+}
+
+function applySurface(b, c, dt) {
+  // Constant rolling resistance gives a predictable finite stopping distance.
+  const zone = c.surfaces.find(r => inside(b, r));
+  const drag = SURFACES[zone?.type || 'grass'].drag;
+  if (zone?.ax || zone?.ay) { b.vx += (zone.ax || 0) * dt; b.vy += (zone.ay || 0) * dt; }
+  const v = speed(b);
+  const next = Math.max(0, Math.min(MAX_SPEED, v - drag * dt));
+  const scale = v ? next / v : 0;
+  b.vx *= scale; b.vy *= scale;
+}
+
+function validState(b, c) {
+  return [b.x, b.y, b.vx, b.vy, b.tick, b.shotTicks].every(Number.isFinite) &&
+    withinBounds(b, c.bounds) && speed(b) <= MAX_SPEED + EPS;
+}
+
+// Mutates only the ball state supplied by the caller. A fixed tick, with bounded
+// relative movement per substep, prevents a fast ball from skipping a thin wall.
+// Rectangular hazards use centre-entry; walls use the entire ball radius.
+export function step(ball, c) {
+  const b = ball, events = [];
+  if (b.status !== 'rolling') return events;
+  if (!validState(b, c) || b.shotTicks >= MAX_TICKS) {
+    recover(b, c, 'recovered'); return [{ type: 'recovered' }];
+  }
+  const moverSpeed = Math.max(0, ...c.movers.map(m => 2 * Math.abs(m.travel) / (m.period * DT)));
+  const parts = Math.max(1, Math.ceil((MAX_SPEED + moverSpeed) * DT / MAX_MOVED_PER_SUBSTEP));
+  const dt = DT / parts;
+  for (let i = 0; i < parts; i++) {
+    const t = b.tick + (i + 1) / parts;
+    applySurface(b, c, dt);
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    const moving = c.movers.map(m => {
+      const now = obstacleAt(m, t), before = obstacleAt(m, t - 1 / parts);
+      return { rect: now, vx: (now.x - before.x) / dt, vy: (now.y - before.y) / dt };
+    });
+    for (let pass = 0; pass < 5; pass++) {
+      boundaryContacts(b, c.bounds, events);
+      for (const r of c.walls) {
+        const hit = contact(b, r); if (hit) resolve(b, hit, events);
+      }
+      for (const m of moving) {
+        const hit = contact(b, m.rect); if (hit) resolve(b, hit, events, m.vx, m.vy);
+      }
+    }
+    const velocity = speed(b);
+    if (velocity > MAX_SPEED) { b.vx *= MAX_SPEED / velocity; b.vy *= MAX_SPEED / velocity; }
+    if (!validState(b, c) || c.walls.some(r => contact(b, r)) || moving.some(m => contact(b, m.rect))) {
+      recover(b, c, 'recovered'); events.push({ type: 'recovered' }); break;
+    }
+    if (c.water.some(r => inside(b, r))) {
+      events.push({ type: 'water', x: b.x, y: b.y });
+      recover(b, c, 'water'); break;
+    }
+    if (Math.hypot(b.x - c.cup.x, b.y - c.cup.y) <= c.cup.r - 2 && speed(b) <= CUP_SPEED) {
+      b.x = c.cup.x; b.y = c.cup.y; stop(b, 'holed');
+      events.push({ type: 'holed' }); break;
+    }
+    if (speed(b) <= STOP_SPEED) { stop(b, 'ready'); break; }
+  }
+  b.tick++; b.shotTicks++;
+  // The renderer uses the same integral obstacle tick. If a stopped ball would
+  // overlap a moving object at the end of the tick, restore its previous lie.
+  if (b.status !== 'rolling' && b.status !== 'holed' &&
+      c.movers.some(m => contact(b, obstacleAt(m, b.tick)))) {
+    recover(b, c, 'recovered'); events.push({ type: 'recovered' });
+  }
+  return events;
+}
+
+export function simulate(ball, shot, course, { sampleEvery = 5, limit = MAX_TICKS + 1 } = {}) {
+  const state = startShot(ball, shot);
+  if (!state) return null;
+  const points = [{ x: state.x, y: state.y }], events = [];
+  while (state.status === 'rolling' && state.shotTicks < limit) {
+    const hits = step(state, course);
+    for (const hit of hits) events.push({ ...hit, tick: state.shotTicks });
+    if (hits.some(h => h.type === 'bounce' || h.type === 'water') || state.shotTicks % sampleEvery === 0 || state.status !== 'rolling') {
+      const water = hits.find(h => h.type === 'water');
+      points.push({ x: water?.x ?? state.x, y: water?.y ?? state.y, bounces: hits.filter(h => h.type === 'bounce').length });
+    }
+  }
+  return { state, points, events };
+}

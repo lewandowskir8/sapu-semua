@@ -1,3 +1,7 @@
+## Golf Lah! · Beta preview (2026123002)
+
+- Publish an isolated, direct-link-only solo physics preview with a prominent BETA label, three original practice holes and no multiplayer yet. Existing homepage tiles and game protocols are unchanged.
+
 ## Tai Ti · Responsive table spacing
 
 - Reserve separate layout rows for opponents and the turn indicator/played cards; prevent overlap and clipped cards on short desktop and mobile viewports.
