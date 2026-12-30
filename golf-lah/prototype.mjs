@@ -200,7 +200,7 @@ function updateAimUI(){
   $('classicPower').hidden=isPrecision();$('precisionPower').hidden=!isPrecision();$('aimStick').hidden=!isController();$('cameraStick').hidden=isController();$('lookCamera').hidden=isController()||pov;$('povCamera').setAttribute('aria-pressed',String(pov));setText('povCamera',pov?'Wide view':'Golfer POV');setText('viewStickLabel',pov?'AIM':'VIEW');canvas.setAttribute('aria-label',pov?'Drag to aim the golfer view.':isController()?'Drag course to rotate camera.':'Drag backwards to aim.');
   $('terrainToggle').setAttribute('aria-pressed',String(slopes));
   const enabled=ready()&&!scoreOpen&&!camera.blocked();
-  const hud=$('boardPower'),n=isPrecision()?powerPercent():Number($('power').value);hud.hidden=!enabled;setText('boardPowerText',n+'%');$('boardPowerFill').style.width=n+'%';
+  const hud=$('boardPower'),n=isPrecision()?powerPercent():Number($('power').value);hud.hidden=false;setText('boardPowerText',n+'%');$('boardPowerFill').style.width=n+'%';
   $('powerSlider').disabled=!enabled;$('powerDown').disabled=!enabled||powerPercent()<=2;$('powerUp').disabled=!enabled||powerPercent()>=100;
   $('putt').disabled=!enabled||!direction||dragging;$('aimStick').disabled=!enabled;
   $('cancel').disabled=!direction&&!dragging;
