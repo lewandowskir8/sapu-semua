@@ -1,3 +1,8 @@
+## Golf Lah! · Slower camera controller (2026123008)
+
+- Restore Precision drag-to-aim and the camera joystick as the default. Cap yaw at 0.60 rad/s (67% slower than the original), pitch at 0.38 rad/s, with a 16% dead zone and quadratic stick response. Direct look drag is also slower.
+- Keep Aim controller (swipe-to-look) and classic drag-release selectable. No physics, course or network changes.
+
 ## Golf Lah! · Public beta and controller controls (2026123007)
 
 - Publish Golf Lah! on the Lepak Lah homepage with an original illustrated tile and BETA label.

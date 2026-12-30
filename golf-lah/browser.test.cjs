@@ -86,7 +86,7 @@ test('precision mode locks direction on release; slider changes power, explicit 
  const context=await browser.newContext({viewport:{width:1280,height:800}}),page=await context.newPage();
  try{
   const errors=await load(page);await page.locator('#solo').click();
-  await page.locator('#aimMode').selectOption('drag-aim');await drag(page);
+  await page.locator('#aimMode').selectOption('precision');await drag(page);
   assert.match(await page.locator('#players').innerText(),/0 putts/);
   assert.equal(await page.locator('#putt').isEnabled(),true);
   await page.locator('#powerSlider').fill('5');
@@ -102,7 +102,7 @@ test('controller mode on portrait: swipe look, lock aim from stick, adjust and p
  const context=await browser.newContext({...devices['iPhone 13'],defaultBrowserType:'chromium'}),page=await context.newPage();
  try{
   const errors=await load(page);await page.locator('#mode').selectOption('practice');await page.locator('#solo').click();
-  await page.locator('#aimMode').selectOption('precision');
+  await page.locator('#aimMode').selectOption('aim-controller');
   const cdp=await context.newCDPSession(page);
   const fire=(type,p)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:p?[{x:p.x,y:p.y,id:1}]:[]});
   const swipe=async(a,b)=>{await fire('touchStart',a);await fire('touchMove',b);await fire('touchEnd');};

@@ -1,8 +1,8 @@
-import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123007';
-import { VIEW, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=2026123007';
-import { obstacleAt } from './physics.mjs?v=2026123007';
-import { heightAt } from './terrain.mjs?v=2026123007';
-import { aimGuide } from './guide.mjs?v=2026123007';
+import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123008';
+import { VIEW, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=2026123008';
+import { obstacleAt } from './physics.mjs?v=2026123008';
+import { heightAt } from './terrain.mjs?v=2026123008';
+import { aimGuide } from './guide.mjs?v=2026123008';
 
 // Synchronous drawing only: each draw explicitly selects its projection.
 let view=VIEW;

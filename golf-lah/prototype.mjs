@@ -1,15 +1,15 @@
-import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2026123007';
-import { DT, createBall } from './physics.mjs?v=2026123007';
-import { bindAimStick } from './aim-stick.mjs?v=2026123007';
-import { bindCamera } from './camera.mjs?v=2026123007';
-import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=2026123007';
-import { drawCourse } from './renderer.mjs?v=2026123007';
-import { createMatch, settings, takeShot, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=2026123007';
-import { botShot } from './bots.mjs?v=2026123007';
-import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2026123007';
-import { readRecords, recordResult, unlocked } from './records.mjs?v=2026123007';
-import { roomChat } from '../shared/chat.mjs?v=2026123007';
-import { sound, beep, flick } from '../shared/audio.mjs?v=2026123007';
+import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2026123008';
+import { DT, createBall } from './physics.mjs?v=2026123008';
+import { bindAimStick } from './aim-stick.mjs?v=2026123008';
+import { bindCamera } from './camera.mjs?v=2026123008';
+import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=2026123008';
+import { drawCourse } from './renderer.mjs?v=2026123008';
+import { createMatch, settings, takeShot, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=2026123008';
+import { botShot } from './bots.mjs?v=2026123008';
+import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2026123008';
+import { readRecords, recordResult, unlocked } from './records.mjs?v=2026123008';
+import { roomChat } from '../shared/chat.mjs?v=2026123008';
+import { sound, beep, flick } from '../shared/audio.mjs?v=2026123008';
 
 const $=id=>document.getElementById(id);
 const canvas=$('course'),ctx=canvas.getContext('2d'),cover=$('cover');
@@ -185,15 +185,15 @@ function leave(notify=true){
 }
 $('leaveLobby').onclick=()=>leave();$('exit').onclick=()=>{if(confirm('Leave this game?'))leave();};$('backHome').onclick=()=>leave();
 let aimMode=stored('golf-aim-mode','precision'),direction=null,dragging=false;
-if(!['precision','drag-aim','classic'].includes(aimMode))aimMode='precision';
+if(!['precision','aim-controller','classic'].includes(aimMode))aimMode='precision';
 $('aimMode').value=aimMode;
-const isController=()=>aimMode==='precision';
+const isController=()=>aimMode==='aim-controller';
 const isPrecision=()=>aimMode!=='classic';
 const distanceLabel=m=>m<1?Math.round(m*100)+' cm':m.toFixed(1)+' m';
 function powerPercent(){return +$('powerSlider').value;}
 function setPower(s){const n=s?Math.round(Math.hypot(s.x,s.y)*100):0;$('power').value=n;setText('powerText',n+'%');}
 function updateAimUI(){
-  $('classicPower').hidden=isPrecision();$('precisionPower').hidden=!isPrecision();$('aimStick').hidden=!isController();$('lookCamera').hidden=isController();
+  $('classicPower').hidden=isPrecision();$('precisionPower').hidden=!isPrecision();$('aimStick').hidden=!isController();$('cameraStick').hidden=isController();$('lookCamera').hidden=isController();canvas.setAttribute('aria-label',isController()?'Drag course to rotate camera.':'Drag backwards to aim.');
   const enabled=ready()&&!scoreOpen&&!camera.blocked();
   $('powerSlider').disabled=!enabled;$('powerDown').disabled=!enabled||powerPercent()<=2;$('powerUp').disabled=!enabled||powerPercent()>=100;
   $('putt').disabled=!enabled||!direction||dragging;$('aimStick').disabled=!enabled;
@@ -208,7 +208,7 @@ function commitShot(s){
   if(isHost){if(takeShot(m,seat,s,m.index,p.seq+1,Date.now()))publish();}
   else{pending={...packet,at:Date.now(),sent:Date.now()};pipe.send('host',packet);showMatch(true);}
 }
-const camera=bindCamera(canvas,$('lookCamera'),$('resetCamera'),$('topCamera'),{onLook:()=>{if(!isController()||dragging)cancelPointer();},direct:isController,canLook:()=>!dragging,redraw:()=>{updateAimUI();queue();},course:()=>match()?currentCourse(match()):COURSES[0],isVisible:()=>!!match()&&!$('game').hidden&&!document.hidden});
+const camera=bindCamera(canvas,$('cameraStick'),$('cameraKnob'),$('lookCamera'),$('resetCamera'),$('topCamera'),{onLook:()=>{if(!isController()||dragging)cancelPointer();},direct:isController,canLook:()=>!dragging,redraw:()=>{updateAimUI();queue();},course:()=>match()?currentCourse(match()):COURSES[0],isVisible:()=>!!match()&&!$('game').hidden&&!document.hidden});
 const cancelDrag=bindAim(canvas,{getView:camera.view,canAim:()=>!isController()&&!camera.blocked()&&!scoreOpen,getBall:()=>ready()?me().ball:{status:'blocked',x:0,y:0},aim(s,active,marker){
   dragging=true;direction=null;aim=isPrecision()?precisionShot(s,powerPercent()):s;setPower(aim);
   const a=$('aimAnchor');a.hidden=!marker;if(marker){a.style.left=marker.x+'px';a.style.top=marker.y+'px';a.classList.toggle('in-zone',marker.cancelling);}updateAimUI();queue();
@@ -302,6 +302,7 @@ function resize(){
 function queue(){if(!frame&&!document.hidden&&match())frame=requestAnimationFrame(render);}
 function render(){
   frame=0;const m=match(),p=me();if(!m||!p||document.hidden)return;
+  camera.tick(performance.now());
   const c=currentCourse(m),now=hostNow(),effects=[],trail=[],balls=[];
   const watching=watchId||seat;
   for(const q of m.players){
@@ -325,7 +326,7 @@ function render(){
   balls.sort((a,b)=>Number(a.id===seat)-Number(b.id===seat));
   drawCourse(ctx,c,p.ball,ready()?aim:null,trail,{balls,effects,tick:Math.max(0,Math.floor((now-m.started)/(DT*1000))),time:now,view:camera.view()});
   if(toastUntil && performance.now()>=toastUntil){$('boardToast').hidden=true;toastUntil=0;}
-  if(m.phase==='play'&&(c.movers.length||c.water.length||m.players.some(q=>q.flight)||replay||toastUntil||aim))queue();
+  if(camera.active()||(m.phase==='play'&&(c.movers.length||c.water.length||m.players.some(q=>q.flight)||replay||toastUntil||aim)))queue();
 }
 new ResizeObserver(resize).observe(canvas);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(frame)cancelAnimationFrame(frame);frame=0;}else{hello();showScreen();queue();}});

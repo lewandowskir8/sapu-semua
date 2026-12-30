@@ -1,5 +1,8 @@
 # Golf Lah! — progress / handoff
 
+## Slower camera joystick (30 Dec 2026, build 2026123008)
+- User requested prior joystick camera default; restore Precision drag-to-aim with power confirmation, 0.60 rad/s yaw, 0.38 rad/s pitch, dead zone and quadratic speed response. Keep optional Aim controller swipe-camera mode and classic drag-release. Public homepage remains unchanged. No physics or network changes. 37 Node tests passed; build and syntax checks passed. Physical mobile testing pending.
+
 ## Public beta and controller controls (30 Dec 2026, build 2026123007)
 - User approved homepage publication with beta label. Original illustrated game tile added. Default controller: slow direct board swipe camera, aim stick sets world direction, release locks, power slider and explicit PUTT. Retain prior drag aim + power and classic drag-release in settings; preserve locked aim during camera-only changes. No physics or network protocol changes.
 - 36 Node tests passed; build and module syntax checks passed. Playwright launch blocked before tests by missing Chromium binary; real phone testing remains pending.

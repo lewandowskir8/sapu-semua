@@ -1,21 +1,48 @@
-import { DEFAULT_CAMERA, moveCamera, orbitView } from './projection.mjs?v=2026123007';
+import { DEFAULT_CAMERA, moveCamera, orbitView } from './projection.mjs?v=2026123008';
 
 // Direct camera drag: no velocity/inertia. A long swipe turns gradually.
 export function dragCamera(camera,dx,dy,width){
   const scale=360/Math.max(280,width);
-  return moveCamera(camera,dx*.0038*scale,-dy*.0028*scale);
+  return moveCamera(camera,dx*.0025*scale,-dy*.0018*scale);
 }
-export function bindCamera(canvas,look,reset,top,{onLook,redraw,course,isVisible,direct,canLook=()=>true}){
-  let camera={...DEFAULT_CAMERA},lookMode=false,drag=null;
-  const blocked=()=>lookMode||!!drag;
-  const showMode=()=>{look.hidden=direct();look.setAttribute('aria-pressed',String(lookMode));look.textContent=lookMode?'Done looking':'Look';canvas.classList.toggle('looking',lookMode);canvas.classList.toggle('camera-direct',direct());};
+// 16% centre dead zone and soft response for precise, slow camera corrections.
+export function cameraVelocity(x,y){
+  const n=Math.hypot(x,y);
+  if(n<=.16)return {x:0,y:0};
+  const t=(Math.min(1,n)-.16)/.84, strength=t*t;
+  return {x:x/n*strength*.60,y:-y/n*strength*.38};
+}
+export function bindCamera(canvas,stick,knob,look,reset,top,{onLook,redraw,course,isVisible,direct,canLook=()=>true}){
+  let camera={...DEFAULT_CAMERA},lookMode=false,drag=null,stickId=null,axis={x:0,y:0},last=0;
+  const blocked=()=>lookMode||!!drag||stickId!==null;
+  const showMode=()=>{look.hidden=direct();stick.hidden=direct();look.setAttribute('aria-pressed',String(lookMode));look.textContent=lookMode?'Done looking':'Look';canvas.classList.toggle('looking',lookMode);canvas.classList.toggle('camera-direct',direct());};
   function halt(){
     const id=drag?.id;drag=null;
     if(id!==undefined&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
+    const sid=stickId;stickId=null;axis={x:0,y:0};last=0;
+    knob.style.transform='translate(-50%,-50%)';
+    if(sid!==null&&stick.hasPointerCapture(sid))stick.releasePointerCapture(sid);
   }
+  function setAxis(e){
+    const r=stick.getBoundingClientRect(),radius=r.width*.34;
+    const x=(e.clientX-r.left-r.width/2)/radius,y=(e.clientY-r.top-r.height/2)/radius,n=Math.max(1,Math.hypot(x,y));
+    axis={x:x/n,y:y/n};
+    knob.style.transform=`translate(calc(-50% + ${axis.x*radius}px),calc(-50% + ${axis.y*radius}px))`;
+    redraw();
+  }
+  stick.addEventListener('pointerdown',e=>{
+    if(direct()||stickId!==null||drag||e.button!==0||!isVisible()||!canLook())return;
+    e.preventDefault();onLook();stickId=e.pointerId;last=0;stick.setPointerCapture(stickId);setAxis(e);
+  });
+  stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId){e.preventDefault();setAxis(e);}});
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(type,e=>{if(e.pointerId===stickId){halt();redraw();}});
+  stick.addEventListener('keydown',e=>{
+    const d={ArrowLeft:[-.035,0],ArrowRight:[.035,0],ArrowUp:[0,.025],ArrowDown:[0,-.025]}[e.key];
+    if(!d||direct()||drag||!canLook()||!isVisible())return;e.preventDefault();onLook();camera=moveCamera(camera,...d);redraw();
+  });
   // Runs before legacy aiming. In controller mode the whole board is camera-only.
   canvas.addEventListener('pointerdown',e=>{
-    if(!isVisible()||drag||!canLook()||!(e.button===2||((direct()||lookMode)&&e.button===0)))return;
+    if(!isVisible()||drag||stickId!==null||!canLook()||!(e.button===2||((direct()||lookMode)&&e.button===0)))return;
     e.preventDefault();e.stopImmediatePropagation();onLook();drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);redraw();
   });
   canvas.addEventListener('pointermove',e=>{
@@ -32,7 +59,12 @@ export function bindCamera(canvas,look,reset,top,{onLook,redraw,course,isVisible
   top.onclick=()=>{onLook();halt();camera={yaw:0,pitch:Math.PI/2};lookMode=false;showMode();redraw();};
   window.addEventListener('blur',halt);document.addEventListener('visibilitychange',()=>{if(document.hidden)halt();});
   window.addEventListener('keydown',e=>{if(e.key==='Escape'&&lookMode){halt();lookMode=false;showMode();redraw();}});
-  return {blocked,view:()=>orbitView(course(),camera),halt,
+  return {blocked,view:()=>orbitView(course(),camera),halt,active:()=>stickId!==null,
+    tick(now){
+      if(!isVisible()){halt();return;}if(stickId===null)return;
+      const dt=last?Math.min(.045,(now-last)/1000):1/60;last=now;
+      const v=cameraVelocity(axis.x,axis.y);camera=moveCamera(camera,v.x*dt,v.y*dt);
+    },
     refresh(){halt();lookMode=false;showMode();redraw();},
     reset(){halt();lookMode=false;showMode();camera={...DEFAULT_CAMERA};}
   };

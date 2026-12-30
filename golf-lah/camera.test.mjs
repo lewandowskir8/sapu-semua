@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { COURSES } from './courses.mjs';
 import { DEFAULT_CAMERA, moveCamera, orbitView, viewPoint, worldPoint } from './projection.mjs';
 import { bindAimStick, stickDirection } from './aim-stick.mjs';
-import { bindCamera, dragCamera } from './camera.mjs';
+import { bindCamera, dragCamera, cameraVelocity } from './camera.mjs';
 import { bindAim, powerFromPull, shotFromDrag, pullLimit } from './input.mjs';
 
 test('orbit at every octant and all pitch extremes fits raised course; aim inverse exact',()=>{
@@ -29,10 +29,10 @@ test('gentler low power, full power and forgiving return-to-origin cancel',()=>{
 test('direct camera drag is slow, stops immediately and never submits a shot',()=>{
   const w=globalThis.window,d=globalThis.document;
   function el(){let id=null;const handlers={};return {style:{},classList:{toggle(){}},setAttribute(){},addEventListener(t,f){(handlers[t]??=[]).push(f);},getBoundingClientRect(){return {left:0,top:0,width:480,height:720};},setPointerCapture(x){id=x;},hasPointerCapture(x){return id===x;},releasePointerCapture(){id=null;},fire(t,x=100,y=100,more={}){let stop=false;for(const f of handlers[t]||[]){f({clientX:x,clientY:y,pointerId:1,button:0,isPrimary:true,preventDefault(){},stopImmediatePropagation(){stop=true;},...more});if(stop)break;}}};}
-  const canvas=el(),stick=el(),knob=el(),look=el(),reset=el(),top=el();let n=0,controller=true,locked=null,preview=null;
+  const canvas=el(),stick=el(),knob=el(),look=el(),reset=el(),top=el(),viewStick=el(),viewKnob=el();let n=0,controller=true,locked=null,preview=null;
   globalThis.window=el();globalThis.document=el();
   try{
-    const camera=bindCamera(canvas,look,reset,top,{onLook(){},redraw(){},course:()=>COURSES[0],isVisible:()=>true,direct:()=>controller});
+    const camera=bindCamera(canvas,viewStick,viewKnob,look,reset,top,{onLook(){},redraw(){},course:()=>COURSES[0],isVisible:()=>true,direct:()=>controller});
     bindAim(canvas,{getBall:()=>({status:'ready'}),getView:camera.view,canAim:()=>!controller&&!camera.blocked(),aim(){},cancel(){},shoot(){n++;}});
     bindAimStick(stick,knob,{canvas,getView:camera.view,canAim:()=>controller&&!camera.blocked(),preview(d){preview=d;},lock(d){locked=d;},cancel(){locked=null;}});
     const v=camera.view();
@@ -44,7 +44,10 @@ test('direct camera drag is slow, stops immediately and never submits a shot',()
     assert.ok(locked);assert.equal(n,0);const p=viewPoint(locked,stopped),o=viewPoint({x:0,y:0},stopped);assert.ok(p.x>o.x&&Math.abs(p.y-o.y)<1e-7);
     canvas.fire('pointerdown',100,120);canvas.fire('pointermove',160,120);canvas.fire('pointerup',160,120);assert.ok(locked);assert.equal(n,0);
     stick.fire('pointerdown',240,360);stick.fire('pointermove',300,360);stick.fire('pointerup',240,360);assert.equal(locked,null);
-    controller=false;camera.refresh();canvas.fire('pointerdown',100,120);canvas.fire('pointerup',100,200);assert.equal(n,1);
+    controller=false;camera.refresh();
+    const before=camera.view();viewStick.fire('pointerdown',450,360);camera.tick(100);camera.tick(133);assert.notDeepEqual(camera.view(),before);assert.ok(camera.blocked());
+    viewStick.fire('pointerup',450,360);const after=camera.view();camera.tick(200);assert.deepEqual(camera.view(),after);assert.ok(!camera.blocked());assert.equal(n,0);
+    canvas.fire('pointerdown',100,120);canvas.fire('pointerup',100,200);assert.equal(n,1);
     reset.onclick();assert.deepEqual(camera.view(),v);top.onclick();assert.ok(camera.view().zScale<1e-8);
   }finally{globalThis.window=w;globalThis.document=d;}
 });
@@ -55,4 +58,12 @@ test('controller direction maps correctly under orbit and pitch at all angles',(
   assert.ok(Math.abs(dx/dy+0.6)<1e-9);assert.ok(Math.abs(Math.hypot(d.x,d.y)-1)<1e-9);
  }
  assert.equal(stickDirection(2,4,orbitView(COURSES[0]),320,480),null);
+});
+
+test('camera stick caps maximum sensitivity and softens near centre',()=>{
+ assert.deepEqual(cameraVelocity(.1,.1),{x:0,y:0});
+ assert.equal(cameraVelocity(1,0).x,.60);
+ assert.equal(cameraVelocity(0,1).y,-.38);
+ assert.ok(cameraVelocity(.5,0).x<.12);
+ assert.ok(cameraVelocity(1,1).x<.60);
 });
