@@ -1,5 +1,5 @@
-import { RADIUS, WIDTH, HEIGHT } from './courses.mjs?v=2026123002';
-import { validShot } from './physics.mjs?v=2026123002';
+import { WIDTH, HEIGHT } from './courses.mjs?v=2026123003';
+import { validShot } from './physics.mjs?v=2026123003';
 
 export const MAX_PULL = 82;
 export function coursePoint(canvas, event) {
@@ -25,8 +25,8 @@ export function bindAim(canvas, { getBall, aim, shoot, cancel }) {
   canvas.addEventListener('pointerdown', e => {
     if (active || !e.isPrimary || e.button !== 0) return;
     const b = getBall(), pt = coursePoint(canvas, e);
-    const hitRadius = Math.max(RADIUS + 6, 21 * WIDTH / canvas.getBoundingClientRect().width);
-    if (!['ready', 'water', 'recovered'].includes(b.status) || Math.hypot(pt.x - b.x, pt.y - b.y) > hitRadius) return;
+    // The drag origin is wherever the player touches the board, not the ball.
+    if (!['ready', 'water', 'recovered'].includes(b.status)) return;
     e.preventDefault();
     active = { id: e.pointerId, origin: pt };
     canvas.setPointerCapture(e.pointerId);

@@ -1,5 +1,8 @@
 # Golf Lah! — progress / handoff
 
+## Beta feedback (30 Dec 2026)
+Direction-only arrow replaces full prediction; drag anywhere on the board. Power meter retained, physics unchanged. Tap without a drag cancels; controls outside board are not aiming targets. Updated input regression and browser suite.
+
 ## Beta publication (30 Dec 2026)
 Kir approved a direct-link-only phone-test beta. BETA label and solo-only scope are visible; no homepage tile. Shared cache build 2026123002 includes Golf Lah modules. The browser/device gate is still pending. Live URL: https://lewandowskir8.github.io/sapu-semua/golf-lah/
 

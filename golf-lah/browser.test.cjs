@@ -41,14 +41,14 @@ test('desktop actual mouse drag, aiming cancellation, hole-in-one, navigation an
   const {context,page,errors,b,coords}=await open({viewport:{width:1280,height:800}});
   try {
     await assertFits(page,b);
-    await mouseDrag(page,coords(25,100),coords(25,180)); // off-ball gesture
+    const tap=coords(25,100); await page.mouse.click(tap.x,tap.y); // a tap must not shoot
     assert.equal(await page.locator('#strokes').textContent(),'0');
-    await mouseDrag(page,coords(180,419),coords(180,479),false);
+    await mouseDrag(page,coords(90,300),coords(90,360),false);
     assert.notEqual(await page.locator('#powerText').textContent(),'0%');
     await page.keyboard.press('Escape'); await page.mouse.up();
     assert.equal(await page.locator('#strokes').textContent(),'0');
     // 0.716 power: near the cup only after deceleration.
-    await mouseDrag(page,coords(180,419),coords(180,478));
+    await mouseDrag(page,coords(90,300),coords(90,359));
     assert.equal(await page.locator('#strokes').textContent(),'1');
     await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Hole-in-one'),{},{timeout:5000});
     await page.locator('#next').click(); assert.equal(await page.locator('#holeName').textContent(),'Roti Corner');
@@ -68,7 +68,7 @@ for (const [name,options] of [
   try {
     await assertFits(page,b);
     const cdp=await context.newCDPSession(page);
-    const start=coords(180,419),end=coords(180,478);
+    const start=coords(90,300),end=coords(90,359);
     const fire=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});
     const point=p=>[{x:p.x,y:p.y,id:1}];
     await fire('touchStart',point(start)); await fire('touchMove',point(end));

@@ -6,7 +6,7 @@ export const RADIUS = 7;
 export const COURSES = [
   {
     id: 'paddy-putt', name: 'Paddy Putt', theme: 'Kampung Classic', par: 2,
-    hint: 'Pull back from the ball, then let go. Try a gentle first putt.',
+    hint: 'Drag backwards anywhere on the course, then let go to putt.',
     bounds: { x: 64, y: 38, w: 232, h: 464 },
     tee: { x: 180, y: 419 }, cup: { x: 180, y: 106, r: 11 },
     walls: [], surfaces: [], water: [], movers: [],

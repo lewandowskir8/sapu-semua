@@ -1,4 +1,4 @@
-import { RADIUS, SURFACES } from './courses.mjs?v=2026123002';
+import { RADIUS, SURFACES } from './courses.mjs?v=2026123003';
 
 export const DT = 1 / 120;
 export const MAX_SPEED = 620;

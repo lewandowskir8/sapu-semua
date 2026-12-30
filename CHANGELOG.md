@@ -1,3 +1,7 @@
+## Golf Lah! · Beta aiming (2026123003)
+
+- Aim with a drag originating anywhere on the course. A short directional arrow replaces the predictive trajectory and bounce markers; power and distance now require judgment. Taps alone never putt.
+
 ## Golf Lah! · Beta preview (2026123002)
 
 - Publish an isolated, direct-link-only solo physics preview with a prominent BETA label, three original practice holes and no multiplayer yet. Existing homepage tiles and game protocols are unchanged.

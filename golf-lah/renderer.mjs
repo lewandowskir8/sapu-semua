@@ -1,5 +1,5 @@
-import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123002';
-import { obstacleAt } from './physics.mjs?v=2026123002';
+import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123003';
+import { obstacleAt } from './physics.mjs?v=2026123003';
 
 const C = {
   kampung: { ground: '#c0ca83', grass: '#69a762', stripe: '#77b36a', rail: '#896b46', side: '#654e36' },
@@ -53,7 +53,7 @@ function scenery(ctx, p, c) {
     }
   }
 }
-export function drawCourse(ctx, c, ball, guide = null, trail = []) {
+export function drawCourse(ctx, c, ball, shot = null, trail = []) {
   const p = palette(c), b = c.bounds;
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
   scenery(ctx, p, c);
@@ -98,16 +98,25 @@ export function drawCourse(ctx, c, ball, guide = null, trail = []) {
   ctx.lineTo(c.cup.x + 23, c.cup.y - 32); ctx.lineTo(c.cup.x, c.cup.y - 24); ctx.fill();
 
   trail.forEach((pt, i) => circle(ctx, pt.x, pt.y, RADIUS * (i + 1) / (trail.length + 2), '#f9f9ea50'));
-  if (guide?.points) {
-    // Draw every sample as dots; include the first impact and stop before a second.
-    let bounced = 0;
-    for (const pt of guide.points.slice(1)) {
-      bounced += pt.bounces || 0;
-      if (bounced > 1) break;
-      circle(ctx, pt.x, pt.y, 2.6, bounced ? '#ffdf86' : '#fffbe5');
+  if (shot) {
+    // Direction only. No simulation path, bounce marker or predicted endpoint.
+    const length = Math.hypot(shot.x, shot.y);
+    if (length > 0) {
+      const dx = shot.x / length, dy = shot.y / length;
+      const tipX = ball.x + dx * 48, tipY = ball.y + dy * 48;
+      const startX = ball.x + dx * (RADIUS + 5), startY = ball.y + dy * (RADIUS + 5);
+      ctx.save();
+      ctx.lineCap = 'round';
+      line(ctx, startX, startY, tipX, tipY, '#173a2ab0', 7);
+      line(ctx, startX, startY, tipX, tipY, '#fffde8', 4);
+      ctx.beginPath();
+      ctx.moveTo(tipX + dx * 6, tipY + dy * 6);
+      ctx.lineTo(tipX - dx * 9 - dy * 7, tipY - dy * 9 + dx * 7);
+      ctx.lineTo(tipX - dx * 9 + dy * 7, tipY - dy * 9 - dx * 7);
+      ctx.closePath();
+      ctx.fillStyle = '#fffde8'; ctx.fill();
+      ctx.restore();
     }
-    const hit = guide.events.find(e => e.type === 'bounce');
-    if (hit) circle(ctx, hit.x, hit.y, 4, '#ffcf62');
   }
   if (ball.status !== 'holed') {
     circle(ctx, ball.x + 2, ball.y + 3, RADIUS + 1, '#163e354d');

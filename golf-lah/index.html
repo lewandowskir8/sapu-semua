@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="robots" content="noindex">
   <title>Golf Lah! — Beta</title>
-  <link rel="stylesheet" href="./style.css?v=2026123002">
+  <link rel="stylesheet" href="./style.css?v=2026123003">
 </head>
 <body>
   <main class="shell">
@@ -23,7 +23,7 @@
           <div><span>Par</span><strong id="par">2</strong></div>
           <div><span>Strokes</span><strong id="strokes">0</strong></div></div>
         <p id="hint" class="hint"></p>
-        <p class="status" id="status" role="status">Touch the ball to aim.</p>
+        <p class="status" id="status" role="status">Drag anywhere on the course to aim.</p>
         <div class="power"><label for="power">Power</label><output id="powerText">0%</output><progress id="power" max="100" value="0">0%</progress></div>
         <div class="controls">
           <button id="cancel" type="button" disabled>Cancel aim</button>
@@ -34,10 +34,10 @@
         <p class="prototype-note">Beta preview · 3 practice holes · solo only. Multiplayer coming later.</p>
       </div>
       <div class="board">
-        <canvas id="course" width="360" height="540" aria-label="Mini golf course. Drag backwards from the ball and release to putt."></canvas>
+        <canvas id="course" width="360" height="540" aria-label="Mini golf course. Drag backwards anywhere on the course and release to putt."></canvas>
       </div>
     </section>
   </main>
-  <script type="module" src="./prototype.mjs?v=2026123002"></script>
+  <script type="module" src="./prototype.mjs?v=2026123003"></script>
 </body>
 </html>

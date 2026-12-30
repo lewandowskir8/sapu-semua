@@ -1,13 +1,12 @@
-import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2026123002';
-import { createBall, DT, startShot, step, simulate } from './physics.mjs?v=2026123002';
-import { bindAim } from './input.mjs?v=2026123002';
-import { drawCourse } from './renderer.mjs?v=2026123002';
+import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2026123003';
+import { createBall, DT, startShot, step } from './physics.mjs?v=2026123003';
+import { bindAim } from './input.mjs?v=2026123003';
+import { drawCourse } from './renderer.mjs?v=2026123003';
 
 const $ = id => document.getElementById(id);
 const canvas = $('course'), ctx = canvas.getContext('2d');
 let courseIndex = 0, course = COURSES[0], ball = createBall(course), strokes = 0;
-let guide = null, aiming = false, pendingShot = null, trail = [], frame = 0, last = null, accumulator = 0;
-let dirtyGuide = false;
+let aiming = false, pendingShot = null, trail = [], frame = 0, last = null, accumulator = 0;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function updateStatus(text) { $('status').textContent = text; }
@@ -18,10 +17,6 @@ function setPower(shot) {
 function queue() { if (!frame && !document.hidden) frame = requestAnimationFrame(render); }
 function render(now) {
   frame = 0;
-  if (dirtyGuide) {
-    guide = pendingShot ? simulate(ball, pendingShot, course, { sampleEvery: 5 }) : null;
-    dirtyGuide = false;
-  }
   if (ball.status === 'rolling') {
     accumulator += last === null ? 0 : Math.min(0.1, (now - last) / 1000);
     while (accumulator >= DT && ball.status === 'rolling') {
@@ -37,19 +32,19 @@ function render(now) {
       else updateStatus('Your next putt.');
     }
   }
-  drawCourse(ctx, course, ball, guide, trail);
+  drawCourse(ctx, course, ball, pendingShot, trail);
   last = now;
   if (ball.status === 'rolling') queue(); else { last = null; accumulator = 0; }
   $('cancel').disabled = !aiming;
 }
 function cancelAim() {
-  aiming = false; pendingShot = guide = null; dirtyGuide = false;
+  aiming = false; pendingShot = null;
   setPower(null); $('cancel').disabled = true; queue();
 }
 const cancelPointer = bindAim(canvas, {
   getBall: () => ball,
   aim(shot, active) {
-    pendingShot = shot; dirtyGuide = true; aiming = active;
+    pendingShot = shot; aiming = active;
     $('cancel').disabled = !active; setPower(shot); queue();
   },
   shoot(shot) {
@@ -68,7 +63,7 @@ function loadHole(index) {
   $('themeName').textContent = course.theme; $('holeName').textContent = course.name;
   $('par').textContent = course.par; $('holeCount').textContent = (index + 1) + ' / ' + COURSES.length;
   $('strokes').textContent = '0'; $('hint').textContent = course.hint;
-  $('holes').value = String(index); updateStatus('Touch the ball to aim.'); queue();
+  $('holes').value = String(index); updateStatus('Drag anywhere on the course to aim.'); queue();
 }
 COURSES.forEach((c, i) => { const opt = document.createElement('option'); opt.value = String(i); opt.textContent = c.name; $('holes').append(opt); });
 $('holes').addEventListener('change', e => loadHole(Number(e.target.value)));
