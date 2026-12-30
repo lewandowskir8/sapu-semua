@@ -21,11 +21,11 @@ button,select,input{font:inherit;font-size:14px;min-height:44px;min-width:0;bord
 .camera-buttons{position:absolute;top:7px;left:7px;display:flex;gap:4px;pointer-events:auto}
 .camera-buttons button{min-height:30px;padding:4px 9px;border-color:#ffffff30;color:#fff;background:#183b32e8;font-size:11px;font-weight:800;box-shadow:0 2px 5px #0003}
 .camera-buttons button[aria-pressed=true]{background:#e7b457;color:#182d24;border-color:#e7b457}
-.camera-stick{position:absolute;bottom:9px;right:9px;width:68px;height:68px;border-radius:50%;border:2px solid #ffffff80;background:#183b32ac;color:#fff;pointer-events:auto;touch-action:none;user-select:none;box-shadow:0 2px 7px #0004;display:grid;place-items:center;padding:0}
-.camera-stick .camera-cross{font-size:31px;color:#fff9;line-height:1;pointer-events:none}
-.camera-knob{position:absolute;left:50%;top:50%;width:30px;height:30px;border-radius:50%;transform:translate(-50%,-50%);background:#e6f2d9d9;border:2px solid #233f32;box-shadow:0 2px 5px #0005;pointer-events:none}
+.aim-stick{position:absolute;bottom:9px;right:9px;width:84px;height:84px;border-radius:50%;border:2px solid #ffffff80;background:#183b32ac;color:#fff;pointer-events:auto;touch-action:none;user-select:none;box-shadow:0 2px 7px #0004;display:grid;place-items:center;padding:0}
+.aim-stick .aim-cross{font-size:31px;color:#fff9;line-height:1;pointer-events:none}
+.aim-knob{position:absolute;left:50%;top:50%;width:30px;height:30px;border-radius:50%;transform:translate(-50%,-50%);background:#e6f2d9d9;border:2px solid #233f32;box-shadow:0 2px 5px #0005;pointer-events:none}
 .board canvas.looking{cursor:grab;outline:3px solid #e7b457;outline-offset:-3px}.board canvas.looking:active{cursor:grabbing}
-@media(max-width:630px){.camera-stick{width:66px;height:66px;bottom:7px;right:7px}.camera-buttons button{min-height:32px;padding:4px 8px}}
+@media(max-width:630px){.aim-stick{width:80px;height:80px;bottom:7px;right:7px}.camera-buttons button{min-height:32px;padding:4px 8px}}
 
 .aim-anchor{position:absolute;width:24px;height:24px;transform:translate(-50%,-50%);border:2px dashed #fff;border-radius:50%;background:#183b3255;pointer-events:none;z-index:3;box-shadow:0 0 0 1px #152f28}
 .aim-anchor.in-zone{background:#a43132c7;border-color:#ffded4}
@@ -37,3 +37,7 @@ button,select,input{font:inherit;font-size:14px;min-height:44px;min-width:0;bord
 .precision-row{display:flex;align-items:center;gap:5px}.precision-row input{flex:1;min-width:0;width:100%;min-height:44px;padding:0;accent-color:var(--green);border:0;background:transparent}
 .precision-row button{min-width:40px;min-height:44px;padding:5px 8px}.precision-row #putt{min-width:68px;font-size:13px}
 @media(max-width:630px) and (orientation:portrait){.board{width:min(100%,calc((100svh - 294px)*.6667),420px);min-width:180px}.control-panel{gap:4px}}
+
+.aim-stick-label{position:absolute;bottom:3px;font-size:9px;line-height:11px;font-weight:850;letter-spacing:.1em;pointer-events:none}.aim-stick:disabled{opacity:.48}.aim-knob{width:29px;height:29px}.aim-stick{touch-action:none}
+
+.board canvas.camera-direct{cursor:grab}.board canvas.camera-direct:active{cursor:grabbing}

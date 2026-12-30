@@ -37,7 +37,7 @@ No account required. Host a room, share the invite, and keep the host tab open.
 
 ## Run and deploy
 
-Serve the repository root with a local static HTTP server (for example `python -m http.server 8000`); visit the local URL. GitHub Pages serves the main branch. The root URL opens the hub; `?game=sapu` opens Sapu Semua; `?game=sus` opens Siapa Sus; `?game=betul` opens the Betul Ke? preview; `?game=harga` opens Harga Berapa?; `tai-ti/` opens Tai Ti!
+Serve the repository root with a local static HTTP server (for example `python -m http.server 8000`); visit the local URL. GitHub Pages serves the main branch. The root URL opens the hub; `?game=sapu` opens Sapu Semua; `?game=sus` opens Siapa Sus; `?game=betul` opens the Betul Ke? preview; `?game=harga` opens Harga Berapa?; `tai-ti/` opens Tai Ti!; `golf-lah/` opens Golf Lah! (beta).
 
 The host owns game state. Room networking uses encrypted messages over public MQTT relays via MQTT.js, with Nostr relays as fallback; no dedicated Firebase backend. Room hosting needs network access, a live host and available relays. Local bot play doesn't need a relay.
 

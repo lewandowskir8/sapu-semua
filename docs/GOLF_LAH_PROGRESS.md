@@ -1,5 +1,9 @@
 # Golf Lah! — progress / handoff
 
+## Public beta and controller controls (30 Dec 2026, build 2026123007)
+- User approved homepage publication with beta label. Original illustrated game tile added. Default controller: slow direct board swipe camera, aim stick sets world direction, release locks, power slider and explicit PUTT. Retain prior drag aim + power and classic drag-release in settings; preserve locked aim during camera-only changes. No physics or network protocol changes.
+- 36 Node tests passed; build and module syntax checks passed. Playwright launch blocked before tests by missing Chromium binary; real phone testing remains pending.
+
 ## Camera and precision beta (30 Dec 2026, build 2026123006)
 - Local adjustable orthographic orbit, virtual right stick, right-mouse/Look drag, overhead, reset; projection and inverse input follow yaw/pitch. All 18 holes fit across tested angles. Camera state never affects host physics or room packets.
 - Default Precision controls lock direction on release; explicit PUTT confirms independent power (2–100%, 1% increments), estimated flat-grass roll and straight-line cup distance (40 world units per game metre). No cup-outcome prediction. Classic drag-release persists as a local preference, now with softer low-power curve and 12 CSS pixel return-to-origin cancel circle.

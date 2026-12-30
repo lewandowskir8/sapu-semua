@@ -1,3 +1,9 @@
+## Golf Lah! · Public beta and controller controls (2026123007)
+
+- Publish Golf Lah! on the Lepak Lah homepage with an original illustrated tile and BETA label.
+- Default Controller mode: swipe the board to orbit more slowly, use a separate aim stick to set the world direction, choose power and press PUTT. Camera drag never shoots; locked aim survives camera movement. Previous drag aim + power and drag-release remain selectable.
+- No network, physics or course changes.
+
 ## Golf Lah! · Camera and precision putting beta (2026123006)
 
 - Local orbit camera with a virtual right stick, look-drag mode, overhead and reset controls. Aim direction remains aligned with the rotated course.

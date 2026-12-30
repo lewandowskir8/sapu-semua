@@ -86,7 +86,7 @@ test('precision mode locks direction on release; slider changes power, explicit 
  const context=await browser.newContext({viewport:{width:1280,height:800}}),page=await context.newPage();
  try{
   const errors=await load(page);await page.locator('#solo').click();
-  await page.locator('#aimMode').selectOption('precision');await drag(page);
+  await page.locator('#aimMode').selectOption('drag-aim');await drag(page);
   assert.match(await page.locator('#players').innerText(),/0 putts/);
   assert.equal(await page.locator('#putt').isEnabled(),true);
   await page.locator('#powerSlider').fill('5');
@@ -95,5 +95,29 @@ test('precision mode locks direction on release; slider changes power, explicit 
   await drag(page);await page.locator('#putt').click();
   await page.waitForFunction(()=>document.querySelector('#players').textContent.includes('1 putt'));
   assert.equal(await page.locator('#putt').isEnabled(),false);assert.deepEqual(errors,[]);
+ }finally{await context.close();}
+});
+
+test('controller mode on portrait: swipe look, lock aim from stick, adjust and putt',async()=>{
+ const context=await browser.newContext({...devices['iPhone 13'],defaultBrowserType:'chromium'}),page=await context.newPage();
+ try{
+  const errors=await load(page);await page.locator('#mode').selectOption('practice');await page.locator('#solo').click();
+  await page.locator('#aimMode').selectOption('precision');
+  const cdp=await context.newCDPSession(page);
+  const fire=(type,p)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:p?[{x:p.x,y:p.y,id:1}]:[]});
+  const swipe=async(a,b)=>{await fire('touchStart',a);await fire('touchMove',b);await fire('touchEnd');};
+  const board=await page.locator('#course').boundingBox(),stick=await page.locator('#aimStick').boundingBox();
+  const center={x:board.x+board.width*.45,y:board.y+board.height*.5};
+  await swipe(center,{x:center.x+40,y:center.y+15});
+  assert.match(await page.locator('#players').innerText(),/0 putts/);
+  assert.equal(await page.locator('#putt').isEnabled(),false);
+  const a={x:stick.x+stick.width/2,y:stick.y+stick.height/2};
+  await swipe(a,{x:a.x-20,y:a.y-45});assert.equal(await page.locator('#putt').isEnabled(),true);
+  await swipe(center,{x:center.x-20,y:center.y});
+  assert.equal(await page.locator('#putt').isEnabled(),true);
+  assert.match(await page.locator('#players').innerText(),/0 putts/);
+  await page.locator('#powerSlider').fill('5');await page.locator('#putt').click();
+  await page.waitForFunction(()=>document.querySelector('#players').textContent.includes('1 putt'));
+  assert.deepEqual(errors,[]);
  }finally{await context.close();}
 });
