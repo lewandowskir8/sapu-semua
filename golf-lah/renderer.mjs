@@ -1,9 +1,10 @@
 import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123009';
-import { VIEW, orbitView, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=terrain1';
-import { obstacleAt } from './physics.mjs?v=2026123009';
+import { VIEW, orbitView, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=terrain3';
+import { obstacleAt, validShot } from './physics.mjs?v=2026123009';
 import { heightAt } from './terrain.mjs?v=2026123009';
 import { aimGuide } from './guide.mjs?v=terrain2';
-import { terrainGeometry, downhill, cameraDepth } from './terrain-view.mjs?v=terrain1';
+import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=terrain3';
+import { terrainGeometry, downhill, cameraDepth } from './terrain-view.mjs?v=terrain3';
 
 // Synchronous drawing only: each draw explicitly selects its projection.
 let view=VIEW;
@@ -34,7 +35,7 @@ function corners(r){
   return pts.map(q=>({x:cx+(q.x-cx)*co-(q.y-cy)*si,y:cy+(q.x-cx)*si+(q.y-cy)*co}));
 }
 const xy=p=>[p.x,p.y];
-function wallGeometry(r,c,height=24){
+function wallGeometry(r,c,height=r.height||24){
   const footprint=corners(r),base=footprint.map(q=>lift(q,heightAt(c,q)));
   const top=footprint.map(q=>lift(q,heightAt(c,q)+height));
   return {footprint,base,top};
@@ -42,11 +43,19 @@ function wallGeometry(r,c,height=24){
 function wall3d(ctx,{footprint,base,top},p){
   for(let i=0;i<4;i++)if(exposed(footprint,i)){
     const j=(i+1)%4,face=[base[i],base[j],top[j],top[i]].map(xy);
-    poly(ctx,face,p.side);if(i%2===0)poly(ctx,face,'#00000028');
+    poly(ctx,face,p.side);
+    // World-space sunlight, not a camera-relative colour swap.
+    const a=footprint[i],b=footprint[j],n=Math.hypot(b.x-a.x,b.y-a.y)||1;
+    const light=((b.y-a.y)*-.6+(b.x-a.x)*.8)/n;
+    poly(ctx,face,light>0?'#fff5dd22':'#10241f32');
+    line(ctx,base[i].x,base[i].y,base[j].x,base[j].y,'#152d2860',1.5);
+    line(ctx,top[i].x,top[i].y,base[i].x,base[i].y,'#142c2948',1);
   }
   poly(ctx,top.map(xy),p.rail);
-  line(ctx,top[0].x,top[0].y,top[1].x,top[1].y,'#ffffff7b',1.8);
-  line(ctx,top[0].x,top[0].y,top[3].x,top[3].y,'#ffffff42',1.4);
+  for(let i=0;i<4;i++){
+    const a=top[i],b=top[(i+1)%4];
+    line(ctx,a.x,a.y,b.x,b.y,i<2?'#fff8e6a0':'#253d3466',1.35);
+  }
 }
 // Small per-tile shading adjustments preserve the original palette and read
 // as a solid hill, rather than a green rectangle with an arrow on it.
@@ -70,7 +79,7 @@ function terrain3d(ctx,c,p,options){
     const colors={water:'#399ab1',sand:'#deb87d',mud:'#987358',ice:'#a5dcea',boost:'#cbb855',slope:'#a2b790',bridge:'#b58c59'};
     let col=colors[surface]||(t.stripe?p.stripe:p.grass);
     if(surface==='grass'||surface==='slope')
-      col=tint(col,Math.round(t.mid.z/maxZ*12-(t.gx*.65+t.gy*.45)*34));
+      col=tint(col,Math.round(t.mid.z/maxZ*19-(t.gx*.65+t.gy*.45)*48));
     const pts=project(t.points);surfaceFace(ctx,pts,col);
     if(surface==='water'&&t.w>12&&t.h>10){
       const y=t.mid.y,x=t.mid.x+Math.sin((options.time||0)/900+t.mid.y)*Math.min(4,t.w*.12);
@@ -86,12 +95,12 @@ function terrain3d(ctx,c,p,options){
       // They remain visible in the true overhead view.
       const a=onGround(t,t.mid.x-slope.y*Math.min(t.w,t.h)*.44,t.mid.y+slope.x*Math.min(t.w,t.h)*.44);
       const b=onGround(t,t.mid.x+slope.y*Math.min(t.w,t.h)*.44,t.mid.y-slope.x*Math.min(t.w,t.h)*.44);
-      const q=lift(a,a.z+.5),r=lift(b,b.z+.5);line(ctx,q.x,q.y,r.x,r.y,'#ebf5d36b',1.2);
+      const q=lift(a,a.z+.5),r=lift(b,b.z+.5);line(ctx,q.x,q.y,r.x,r.y,'#eaf4ce99',1.5);
       if(options.slopes!==false&&t.stripe&&t.w>23&&t.h>12){
         const d=8,wing=5,tail={x:t.mid.x-slope.x*d*.4,y:t.mid.y-slope.y*d*.4},tip={x:t.mid.x+slope.x*d,y:t.mid.y+slope.y*d};
         const pts=[{x:tail.x-slope.y*wing,y:tail.y+slope.x*wing},tip,{x:tail.x+slope.y*wing,y:tail.y-slope.x*wing}].map(v=>{const a=onGround(t,v.x,v.y);return lift(a,a.z+1);});
-        line(ctx,pts[0].x,pts[0].y,pts[1].x,pts[1].y,'#183e34aa',3.5);line(ctx,pts[1].x,pts[1].y,pts[2].x,pts[2].y,'#183e34aa',3.5);
-        line(ctx,pts[0].x,pts[0].y,pts[1].x,pts[1].y,'#fff5cb',1.7);line(ctx,pts[1].x,pts[1].y,pts[2].x,pts[2].y,'#fff5cb',1.7);
+        line(ctx,pts[0].x,pts[0].y,pts[1].x,pts[1].y,'#183e34ce',4);line(ctx,pts[1].x,pts[1].y,pts[2].x,pts[2].y,'#183e34ce',4);
+        line(ctx,pts[0].x,pts[0].y,pts[1].x,pts[1].y,'#fff5cb',2);line(ctx,pts[1].x,pts[1].y,pts[2].x,pts[2].y,'#fff5cb',2);
       }
     }
     // Boost force is a surface effect, not a fictional gradient.
@@ -100,7 +109,8 @@ function terrain3d(ctx,c,p,options){
     }
   });
   for(const f of mesh.faces)if(isVisible(f))add(f.mid,()=>{
-    const color=tint(p.side,c.theme==='Genting Adventure'?-6:0);
+    const n=Math.hypot(f.dx,f.dy)||1,light=(f.dy*-.6+f.dx*.8)/n;
+    const color=tint(p.side,Math.round(light*17-8));
     surfaceFace(ctx,project(f.points),color);
     // Rock/soil strata follow the true profile (not the screen's horizontal).
     const [a,b,d,e]=f.points;
@@ -161,7 +171,6 @@ function roof(ctx,x,y,w,h,color='#ad6941') {
 }
 function scenery(ctx, p, c, time) {
   const WIDTH=360,HEIGHT=540;
-  if(c.theme!=='Genting Adventure')rect(ctx, { x: 0, y: 0, w: WIDTH, h: HEIGHT }, p.ground);
   const b={x:c.bounds.x*.75,y:c.bounds.y*.75,w:c.bounds.w*.75,h:c.bounds.h*.75};
   if(c.theme==='KL After Dark'){
     for(let side=0;side<2;side++)for(let y=12;y<HEIGHT;y+=73){
@@ -204,6 +213,28 @@ function scenery(ctx, p, c, time) {
     circle(ctx,x,y,1.5,p===C.kl?'#9aafb8':'#f5e6b255');
   }
 }
+// Background scenery stays behind the course regardless of yaw. These are
+// quiet silhouettes, never interactive or capable of covering the playfield.
+function themeBackdrop(ctx,p,c,time){
+  if(c.theme==='Genting Adventure'){mountainBackdrop(ctx,c,time);return;}
+  rect(ctx,{x:0,y:0,w:WIDTH,h:HEIGHT},p.ground);
+  if(c.theme==='KL After Dark'){
+    for(let i=0;i<12;i++){
+      const x=i*44-12,h=35+(i*39%82),y=142-h;
+      rect(ctx,{x,y,w:39,h},i%2?'#35435b':'#303e54');
+      for(let j=11;j<h-7;j+=14)for(let k=7;k<35;k+=10)
+        rect(ctx,{x:x+k,y:y+j,w:3,h:5},'#77818a');
+    }
+    line(ctx,0,143,WIDTH,143,'#425469',2);
+  }else if(c.theme==='Langkawi Escape'){
+    poly(ctx,[[0,0],[WIDTH,0],[WIDTH,64],[320,76],[215,60],[90,79],[0,58]],'#a7ceca');
+    line(ctx,0,51,WIDTH,56,'#c4e1d6',2);
+  }else if(c.theme==='Kampung Classic'){
+    for(let i=0;i<5;i++)line(ctx,0,15+i*13,WIDTH,36+i*13,'#a4b875',1.3);
+  }else{
+    for(let y=18;y<HEIGHT;y+=46)line(ctx,0,y,WIDTH,y,'#a67d5830',1);
+  }
+}
 function mountainBackdrop(ctx,c,time=0){
   rect(ctx,{x:0,y:0,w:WIDTH,h:HEIGHT},'#b3c9c4');
   for(let j=0;j<4;j++){
@@ -223,7 +254,6 @@ function mountainBackdrop(ctx,c,time=0){
 }
 function drawBall(ctx,ball,color,skin='classic',scale=1){
   const r=RADIUS*Math.max(.16,scale);
-  circle(ctx,ball.x+2,ball.y+4,r+2,'#173a2d65');
   circle(ctx,ball.x,ball.y,r,'#263b35');
   const g=ctx.createRadialGradient(ball.x-r*.4,ball.y-r*.5,1,ball.x,ball.y,r);
   g.addColorStop(0,'#fffef1');g.addColorStop(.28,color);g.addColorStop(1,color);
@@ -253,11 +283,11 @@ export function drawCourse(ctx, c, ball, shot = null, trail = [], options = {}) 
   view=options.view||orbitView(c);
   const p = palette(c), b = c.bounds;
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
-  if(c.theme==='Genting Adventure')mountainBackdrop(ctx,c,options.time||0);else rect(ctx,{x:0,y:0,w:WIDTH,h:HEIGHT},p.ground);
+  themeBackdrop(ctx,p,c,options.time||0);
   ctx.save();ctx.transform(view.a,view.b,view.c,view.d,view.e,view.f);
   ctx.save();ctx.scale(4/3,4/3);scenery(ctx,p,c,options.time||0);ctx.restore();
   if(c.theme!=='Genting Adventure'){
-    const shadow=corners(b).map(q=>xy(offset(lift(q,-22),4,8)));
+    const shadow=corners(b).map(q=>xy(offset(lift(q,-22),7,10)));
     poly(ctx,shadow,'#1d312b25');
   }
   ctx.restore();
@@ -267,14 +297,20 @@ export function drawCourse(ctx, c, ball, shot = null, trail = [], options = {}) 
   const tee=lift(c.tee,heightAt(c,c.tee)),cup=lift(c.cup,heightAt(c,c.cup)),flag=lift(c.cup,heightAt(c,c.cup)+46);
   circle(ctx,tee.x,tee.y,13,'#ffffff25');
   circle(ctx,cup.x,cup.y,c.cup.r+3,'#b2d89a');circle(ctx,cup.x,cup.y,c.cup.r,'#193c30');circle(ctx,cup.x+1,cup.y+1,c.cup.r-3,'#0b241e');
-  line(ctx,cup.x,cup.y,flag.x,flag.y,'#fff9e5',2.5);
-  poly(ctx,[flag,offset(flag,25,8),offset(flag,0,17)].map(xy),'#ee644d');
+  // The flag is a marker, not an obstacle. Fade it around close putts.
+  const nearCup=shot&&Math.hypot(ball.x-c.cup.x,ball.y-c.cup.y)<65;
+  ctx.save();if(nearCup)ctx.globalAlpha=.42;
+  const cupScreen=viewPoint(cup,view),flagScreen=viewPoint(flag,view);
+  const pole=flagScreen.y>cupScreen.y-12?offset(cup,0,-12):flag;
+  line(ctx,cup.x,cup.y,pole.x,pole.y,'#fff9e5',2.5);
+  poly(ctx,[pole,offset(pole,23,7),offset(pole,0,15)].map(xy),'#ee644d');
+  ctx.restore();
   trail.forEach((pt,i)=>{const q=lift(pt,pt.z??heightAt(c,pt));circle(ctx,q.x,q.y,RADIUS*(i+1)/(trail.length+2),'#f9f9ea55');});
   if(shot)drawGuide(ctx,c,ball,shot,options.tick??ball.tick);
   const balls=options.balls||[{...ball,color:'#fffef3'}];
   for(const b of balls)if(b.status!=='holed'){
     const ground=lift(b,heightAt(c,b)),q=lift(b,(b.z??heightAt(c,b))+RADIUS);
-    circle(ctx,ground.x+3,ground.y+5,RADIUS+2,'#102f3b66');
+    const shadow=offset(ground,3,4);circle(ctx,shadow.x,shadow.y,RADIUS+2,'#102f3b66');
     const screen=viewPoint(q,view),det=view.a*view.d-view.b*view.c;
     ctx.save();ctx.transform(view.d/det,-view.b/det,-view.c/det,view.a/det,-(view.d*view.e-view.c*view.f)/det,(view.b*view.e-view.a*view.f)/det);
     drawBall(ctx,{...b,...screen},b.color||'#fffef3',b.skin,(b.scale??1)*Math.hypot(view.a,view.c));ctx.restore();
@@ -284,6 +320,18 @@ export function drawCourse(ctx, c, ball, shot = null, trail = [], options = {}) 
     const q=lift(e,e.z??heightAt(c,e));ctx.beginPath();ctx.arc(q.x,q.y,7+e.progress*20,0,Math.PI*2);ctx.stroke();ctx.restore();
   }
   ctx.restore();
+  if(shot)paintDirectionArrow(ctx,directionMarker(ball,shot,c,view,options.cssWidth??WIDTH));
+}
+
+// A reticle expresses the initial world-plane direction only; the dotted
+// simulation remains the source of power, slope and fixed-wall bank feedback.
+// The arrow stays at least 26 CSS pixels long on small devices and is never
+// suppressed by cup capture, a short simulated path, the flag or other balls.
+export function directionMarker(ball,shot,c,v,cssWidth=WIDTH){
+  if(!validShot(shot))return null;
+  const z=(ball.z??heightAt(c,ball))+RADIUS,origin=viewPoint({...ball,z},v);
+  return screenDirectionMarker(origin,v.a*shot.x+v.c*shot.y,v.b*shot.x+v.d*shot.y,
+    RADIUS*Math.hypot(v.a,v.c),cssWidth);
 }
 
 let lastGuide=null;
@@ -292,7 +340,7 @@ function drawGuide(ctx,c,ball,shot,tick){
   if(lastGuide?.key!==key)lastGuide={key,...aimGuide(ball,shot,c,tick)};
   const pts=lastGuide.points.map(p=>lift(p,(p.z??heightAt(c,p))+RADIUS*.55)),power=Math.hypot(shot.x,shot.y);
   if(pts.length<2)return;
-  let walked=0,next=12;
+  let walked=0,next=5;
   const color=power>.8?'#ffd084':'#fffef3';
   for(let i=1;i<pts.length;i++){
     const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.y-a.y);
@@ -301,12 +349,4 @@ function drawGuide(ctx,c,ball,shot,tick){
     walked+=len;
   }
   if(lastGuide.bounce){const b=lift(lastGuide.bounce,(lastGuide.bounce.z??heightAt(c,lastGuide.bounce))+RADIUS*.55);ctx.beginPath();ctx.arc(b.x,b.y,8,0,Math.PI*2);ctx.strokeStyle='#ffe29c';ctx.lineWidth=2;ctx.stroke();}
-  const bank=lastGuide.bounce?lastGuide.points.indexOf(lastGuide.bounce):pts.length-1;
-  const tip=Math.max(1,bank),end=pts[tip],prev=pts[Math.max(0,tip-2)],d=Math.hypot(end.x-prev.x,end.y-prev.y);
-  // The arrowhead moves with power on the first leg; dots keep the rebound
-  // visible without pretending a moving barrier is a guaranteed collision.
-  if(d>3){const dx=(end.x-prev.x)/d,dy=(end.y-prev.y)/d,x=end.x,y=end.y;
-    poly(ctx,[[x+dx*6,y+dy*6],[x-dx*7-dy*6,y-dy*7+dx*6],[x-dx*7+dy*6,y-dy*7-dx*6]],color);
-  }
 }
-

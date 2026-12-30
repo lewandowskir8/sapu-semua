@@ -54,6 +54,6 @@ export function terrainSummary(c,ball){
 // Near-to-viewer world depth for orthographic rotation. Use the same camera
 // coefficients for all geometry, including the raised top and profile faces.
 export function cameraDepth(p,v){
- const s=Math.hypot(v.a,v.c)||1,sp=Math.hypot(v.b,v.d)/s,cp=v.zScale/s;
- return (v.b*p.x+v.d*p.y)*cp/Math.max(.001,sp)+(p.z||0)*s*sp;
+ const s=Math.hypot(v.a,v.c)||1,sp=Math.hypot(v.b,v.d)/s,exaggeration=v.heightScale||1,cp=v.zScale/(s*exaggeration);
+ return (v.b*p.x+v.d*p.y)*cp/Math.max(.001,sp)+(p.z||0)*exaggeration*s*sp;
 }

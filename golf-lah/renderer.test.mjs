@@ -60,3 +60,28 @@ test('aim marker is painted over moving obstacle, not concealed by its face or s
     assert.ok(guide>ctx.fills.lastIndexOf(shadow));
   }
 });
+
+test('short-putt gold direction arrow remains legible and accurate at every cup, pitch and mobile size',async()=>{
+ const {directionMarker}=await import('./renderer.mjs');
+ const {heightAt}=await import('./terrain.mjs');
+ for(const c of COURSES)for(const width of [280,320,390,520])for(const pitch of [.28,.77,Math.PI/2])for(let i=0;i<12;i++){
+   const view=orbitView(c,{yaw:i*Math.PI/6,pitch});
+   const ball={...createBall(c),x:c.cup.x,y:c.cup.y+15};ball.z=heightAt(c,ball);
+   for(const shot of [{x:0,y:-.02},{x:.1,y:-.1},{x:0,y:.02},{x:.02,y:0}]){
+     const m=directionMarker(ball,shot,c,view,width);
+     const dx=m.tip.x-m.tail.x,dy=m.tip.y-m.tail.y,n=Math.hypot(dx,dy);
+     assert.ok(n*width/WIDTH>=26-1e-8,c.id);
+     const vx=view.a*shot.x+view.c*shot.y,vy=view.b*shot.x+view.d*shot.y;
+     assert.ok(Math.abs(dx*vy-dy*vx)<1e-7&&dx*vx+dy*vy>0,c.id);
+     for(const p of [m.tip,m.tail])assert.ok(p.x>=0&&p.x<=WIDTH&&p.y>=0&&p.y<=HEIGHT,c.id);
+   }
+ }
+ // The near-cup path can have no visible dots at all. The direction marker
+ // still renders after every cup, flag and ball paint.
+ for(const c of COURSES){
+   const ball={...createBall(c),x:c.cup.x,y:c.cup.y+15};ball.z=heightAt(c,ball);
+   const ctx=recorder();
+   drawCourse(ctx,c,ball,{x:0,y:-.02},[],{cssWidth:320});
+   assert.equal(ctx.fills.at(-1),'#ffdf88',c.id);
+ }
+});

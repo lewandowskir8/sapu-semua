@@ -29,3 +29,14 @@ test('perspective mesh preserves terrain gradients and excludes hazard cutouts a
  const cable=COURSES.find(c=>c.id==='genting-down');const vertices=groundMesh(cable).flatMap(p=>p.points);
  assert.ok(Math.max(...vertices.map(v=>v.z))>=70&&Math.min(...vertices.map(v=>v.z))===0);
 });
+
+
+test('golfer view renders independent direction marker beside every cup at low power',async()=>{
+ const {drawGolfer}=await import('./pov.mjs');
+ for(const c of COURSES)for(const width of [320,520]){
+   const fills=[],ctx=new Proxy({},{get(target,key){if(key in target)return target[key];if(key==='fill')return ()=>fills.push(target.fillStyle);return ()=>{};}});
+   const b={...createBall(c),x:c.cup.x,y:c.cup.y+15};b.z=heightAt(c,b);
+   drawGolfer(ctx,c,b,-Math.PI/2,.23,[b],{x:0,y:-.02},b,{cssWidth:width,putter:true});
+   assert.equal(fills.at(-1),'#ffdf88',c.id);
+ }
+});

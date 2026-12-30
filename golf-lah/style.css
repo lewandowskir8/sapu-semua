@@ -63,3 +63,17 @@ button,select,input{font:inherit;font-size:14px;min-height:44px;min-width:0;bord
 .camera-buttons button{min-height:34px}
 .terrain-info{font-size:11px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 @media(max-width:630px){.camera-buttons{max-width:calc(100% - 10px);gap:3px}.camera-buttons button{font-size:10px;padding:4px 6px;min-height:34px}}
+
+/* Camera controls are outside the playable canvas. No hidden cup, ball or
+   narrow path under a button/joystick. Keep them reachable beside the board. */
+.camera-controls{position:static;display:flex;align-items:center;gap:8px;pointer-events:auto;z-index:auto;min-width:0}
+.camera-buttons{position:static;flex:1;max-width:none;display:flex;flex-wrap:wrap;gap:4px}
+.camera-buttons button{min-height:40px;min-width:40px;flex:1 0 auto;padding:5px 8px}
+.camera-controls .aim-stick{position:relative;inset:auto;flex:0 0 64px;width:64px;height:64px;background:#244c40}
+@media(max-width:630px){
+ .camera-buttons button{min-height:36px;padding:4px 6px;min-width:36px}
+ .camera-controls{gap:5px}
+ .camera-controls .aim-stick{flex-basis:60px;width:60px;height:60px}
+ .aim-mode-row{flex-wrap:wrap}
+ .control-panel{min-width:0}
+}

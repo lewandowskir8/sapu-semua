@@ -1,3 +1,8 @@
+## Golf Lah! · 18-hole visual and putting audit (unreleased feature branch)
+- Default to the improved isometric camera with consistently exaggerated visual elevation, stronger lit/shaded wall faces, clearer ramp contours, a refined side inspection angle and thematic scenery behind the playable geometry.
+- Keep a high-contrast, power-independent gold direction arrow above the ball/cup/flag; retain the simulated dotted path for power and fixed-wall bank prediction. The perspective view also gets an independent heading marker.
+- Move the camera toolbar and joystick outside the playable canvas, keeping precision power and pointer capture behavior intact. No course, actual physics, scoring or room protocol changes.
+
 ## Golf Lah! · Barrier visibility and aiming (unreleased feature branch)
 - Paint terrain, obstacle shadows and solid rails/barriers in separate passes, keeping fixed and moving obstacles legible during camera rotation.
 - Aim preview ignores moving barriers only; static banks, actual collisions, hole layouts and room protocol are unchanged.

@@ -1,7 +1,8 @@
 import { WIDTH, HEIGHT, RADIUS } from './courses.mjs?v=2026123009';
 import { heightAt } from './terrain.mjs?v=2026123009';
-import { obstacleAt } from './physics.mjs?v=2026123009';
+import { obstacleAt, validShot } from './physics.mjs?v=2026123009';
 import { aimGuide } from './guide.mjs?v=terrain2';
+import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=terrain3';
 
 // A lightweight perspective camera, independent of the authoritative simulation.
 // Canvas polygons are clipped to the near plane and painted far to near.
@@ -148,5 +149,12 @@ export function drawGolfer(ctx,c,anchor,heading,pitch,balls,shot,ball,options={}
       ctx.strokeStyle='#c7d2d2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(WIDTH*.8-2,HEIGHT+15);ctx.lineTo(x+10,y);ctx.stroke();
       ctx.fillStyle='#273a3c';ctx.fillRect(x-24,y-5,52,13);ctx.fillStyle='#adbac1';ctx.fillRect(x-21,y-5,46,4);
     }
+  }
+  // Independent heading indicator for close putts, even when no path dots
+  // survive cup clipping. It does not extend the predicted roll distance.
+  if(validShot(shot)){
+    const z=(ball.z??heightAt(c,ball))+RADIUS,n=Math.hypot(shot.x,shot.y);
+    const a=projectPoint({...ball,z},camera),b=projectPoint({x:ball.x+shot.x/n*30,y:ball.y+shot.y/n*30,z},camera);
+    if(a&&b)paintDirectionArrow(ctx,screenDirectionMarker(a,b.x-a.x,b.y-a.y,RADIUS*a.scale,options.cssWidth));
   }
 }

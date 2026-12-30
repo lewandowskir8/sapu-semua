@@ -1,11 +1,11 @@
 import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2026123009';
 import { DT, createBall } from './physics.mjs?v=2026123009';
-import { bindAimStick } from './aim-stick.mjs?v=terrain1';
-import { bindCamera } from './camera.mjs?v=terrain1';
-import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=terrain1';
-import { drawGolfer } from './pov.mjs?v=terrain2';
-import { terrainSummary } from './terrain-view.mjs?v=terrain1';
-import { drawCourse } from './renderer.mjs?v=terrain2';
+import { bindAimStick } from './aim-stick.mjs?v=terrain3';
+import { bindCamera } from './camera.mjs?v=terrain3';
+import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=terrain3';
+import { drawGolfer } from './pov.mjs?v=terrain3';
+import { terrainSummary } from './terrain-view.mjs?v=terrain3';
+import { drawCourse } from './renderer.mjs?v=terrain3';
 import { createMatch, settings, takeShot, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=2026123009';
 import { botShot } from './bots.mjs?v=2026123009';
 import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2026123009';
@@ -275,7 +275,7 @@ function showMatch(force=false){
   if(force||lastUi!==k){
     lastUi=k;setText('themeName',c.theme);setText('holeName',c.name);setText('holeCount','Hole '+(m.index+1)+' / '+m.holes.length);setText('par','Par '+c.par);setText('hint',c.hint);
     $('players').replaceChildren(...m.players.filter(q=>q.active).map(playerChip));
-    const status=isOnline&&!isHost&&Date.now()-lastHost>10000?'Host reconnecting…':pending?'Sending putt…':m.phase!=='play'?'Round complete':p.done?(p.finish!==null?'Holed! Watch your friends.':'Stroke limit reached.'):p.flight?'Rolling…':!ready()?('Waiting for '+(m.players[m.turn]?.name||'turn')):p.outcome==='water'?'Water penalty. Try again.':p.outcome==='recovered'?'Out of bounds. Try again.':p.outcome==='close'?'Almost! Your next putt.':pov?'Turn to aim · set power · PUTT.':isController()?'Swipe to look · aim stick · set power · putt.':isPrecision()?'Drag backwards to aim, then set power and putt.':'Drag anywhere to aim · longer pull, more power.';
+    const status=isOnline&&!isHost&&Date.now()-lastHost>10000?'Host reconnecting…':pending?'Sending putt…':m.phase!=='play'?'Round complete':p.done?(p.finish!==null?'Holed! Watch your friends.':'Stroke limit reached.'):p.flight?'Rolling…':!ready()?('Waiting for '+(m.players[m.turn]?.name||'turn')):p.outcome==='water'?'Water penalty. Try again.':p.outcome==='recovered'?'Out of bounds. Try again.':p.outcome==='close'?'Almost! Your next putt.':pov?'Turn to aim · set power · PUTT.':isController()?'Swipe to look · gold arrow = aim · dots = roll preview.':isPrecision()?'Gold arrow = aim · dots = roll preview.':'Drag anywhere to aim · longer pull, more power.';
     setText('status',status);
     $('replay').disabled=!(p.done&&lastFlights.has(watchId||seat));
     if(m.phase==='summary'||m.phase==='finished'||scoreOpen)showSummary();
@@ -348,8 +348,8 @@ function render(){
   if(pov){
     const anchor=(p.flight||pending)&&povAnchor?povAnchor:p.ball;
     const swing=povSwing?Math.min(1,(performance.now()-povSwing)/280):-1;
-    drawGolfer(ctx,c,anchor,povHeading,povPitch,balls,ready()?aim:null,p.ball,{tick,putter:ready()||((p.flight||pending)&&swing>=0&&swing<1),swing:reduced.matches?-1:swing});
-  }else drawCourse(ctx,c,p.ball,ready()?aim:null,trail,{balls,effects,tick,time:reduced.matches?0:now,view:camera.view(),slopes});
+    drawGolfer(ctx,c,anchor,povHeading,povPitch,balls,ready()?aim:null,p.ball,{tick,putter:ready()||((p.flight||pending)&&swing>=0&&swing<1),swing:reduced.matches?-1:swing,cssWidth:canvas.clientWidth||WIDTH});
+  }else drawCourse(ctx,c,p.ball,ready()?aim:null,trail,{balls,effects,tick,time:reduced.matches?0:now,view:camera.view(),slopes,cssWidth:canvas.clientWidth||WIDTH});
   if(toastUntil && performance.now()>=toastUntil){$('boardToast').hidden=true;toastUntil=0;}
   if(camera.active()||(m.phase==='play'&&(m.players.some(q=>q.flight)||replay||toastUntil)))queue();
   else if(m.phase==='play'&&(c.movers.length||(!reduced.matches&&(c.water.length||c.id==='genting-down'))))

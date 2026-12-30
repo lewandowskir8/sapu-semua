@@ -106,14 +106,17 @@ test('controller mode on portrait: swipe look, lock aim from stick, adjust and p
   const cdp=await context.newCDPSession(page);
   const fire=(type,p)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:p?[{x:p.x,y:p.y,id:1}]:[]});
   const swipe=async(a,b)=>{await fire('touchStart',a);await fire('touchMove',b);await fire('touchEnd');};
-  const board=await page.locator('#course').boundingBox(),stick=await page.locator('#aimStick').boundingBox();
+  const board=await page.locator('#course').boundingBox();
   const center={x:board.x+board.width*.45,y:board.y+board.height*.5};
   await swipe(center,{x:center.x+40,y:center.y+15});
   assert.match(await page.locator('#players').innerText(),/0 putts/);
   assert.equal(await page.locator('#putt').isEnabled(),false);
-  const a={x:stick.x+stick.width/2,y:stick.y+stick.height/2};
+  await page.locator('#aimStick').scrollIntoViewIfNeeded();
+  const stick=await page.locator('#aimStick').boundingBox(),a={x:stick.x+stick.width/2,y:stick.y+stick.height/2};
   await swipe(a,{x:a.x-20,y:a.y-45});assert.equal(await page.locator('#putt').isEnabled(),true);
-  await swipe(center,{x:center.x-20,y:center.y});
+  await page.locator('#course').scrollIntoViewIfNeeded();
+  const nextBoard=await page.locator('#course').boundingBox(),nextCenter={x:nextBoard.x+nextBoard.width*.45,y:nextBoard.y+nextBoard.height*.5};
+  await swipe(nextCenter,{x:nextCenter.x-20,y:nextCenter.y});
   assert.equal(await page.locator('#putt').isEnabled(),true);
   assert.match(await page.locator('#players').innerText(),/0 putts/);
   await page.locator('#powerSlider').fill('5');await page.locator('#putt').click();
@@ -156,4 +159,18 @@ test('terrain views preserve locked aim and expose slope controls',async()=>{
   await page.locator('#terrainToggle').click();assert.equal(await page.locator('#terrainInfo').isVisible(),false);
   await page.locator('#putt').click();assert.match(await page.locator('#players').innerText(),/1 putt/);
  }finally{await page.close();}
+});
+
+test('camera toolbar and joystick do not cover the course at desktop or phone sizes',async()=>{
+ for(const viewport of [{width:1280,height:800},{width:390,height:844},{width:320,height:568},{width:844,height:390}]){
+  const page=await browser.newPage({viewport});try{
+   await page.goto(base);await page.locator('#solo').click();await page.locator('#course').waitFor({state:'visible'});
+   assert.equal(await page.locator('#povCamera').getAttribute('aria-pressed'),'false');
+   const board=await page.locator('#course').boundingBox(),tools=await page.locator('.camera-controls').boundingBox();
+   assert.ok(board.x+board.width<=tools.x+1||tools.x+tools.width<=board.x+1||board.y+board.height<=tools.y+1||tools.y+tools.height<=board.y+1);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await page.locator('#powerSlider').scrollIntoViewIfNeeded();await page.locator('#powerSlider').fill('2');
+   assert.equal(await page.locator('#precisionText').innerText(),'2%');
+  }finally{await page.close();}
+ }
 });

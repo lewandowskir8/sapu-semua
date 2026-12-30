@@ -1,4 +1,4 @@
-import { worldPoint } from './projection.mjs?v=terrain1';
+import { worldPoint } from './projection.mjs?v=terrain3';
 import { WIDTH, HEIGHT } from './courses.mjs?v=2026123009';
 
 // Stick points where the ball will travel, independent of shot power.

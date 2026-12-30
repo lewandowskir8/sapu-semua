@@ -1,5 +1,5 @@
 import { WIDTH, HEIGHT, SURFACES } from './courses.mjs?v=2026123009';
-import { worldPoint } from './projection.mjs?v=terrain1';
+import { worldPoint } from './projection.mjs?v=terrain3';
 import { validShot, MAX_SPEED, STOP_SPEED } from './physics.mjs?v=2026123009';
 
 export const MAX_PULL = 144;
