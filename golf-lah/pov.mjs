@@ -131,14 +131,20 @@ export function drawGolfer(ctx,c,anchor,heading,pitch,balls,shot,ball,options={}
     if(cachedGuide?.key!==key)cachedGuide={key,guide:aimGuide(ball,shot,c,tick)};const guide=cachedGuide.guide;
     for(let i=0;i<guide.points.length;i+=3){const pt=guide.points[i];marker({...pt,z:(pt.z||0)+1.5},q=>circle(ctx,q.x,q.y,Math.max(1.2,Math.min(5,2*q.scale)),'#fff8d7'),-.5);}
   }
+  const foreground=[];
   for(const b of balls)if(b.status!=='holed'){
-    marker({x:b.x,y:b.y,z:(b.z??heightAt(c,b))+RADIUS},q=>{
+    const p={x:b.x,y:b.y,z:(b.z??heightAt(c,b))+RADIUS};
+    const draw=q=>{
       const r=Math.max(1.5,Math.min(40,RADIUS*q.scale*(b.scale??1)));
       ctx.fillStyle='#18372b77';ctx.beginPath();ctx.ellipse(q.x,q.y+r*.85,r*1.05,r*.3,0,0,Math.PI*2);ctx.fill();
       circle(ctx,q.x,q.y,r,'#25352d');circle(ctx,q.x,q.y,r*.86,b.color||'#f7f8ef');circle(ctx,q.x-r*.28,q.y-r*.32,r*.22,'#fffef4');
-    },-.75);
+    };
+    // The addressed ball must not be clipped by a ground tile's average depth.
+    if(options.putter&&Math.hypot(b.x-anchor.x,b.y-anchor.y)<.01){const q=projectPoint(p,camera);if(q)foreground.push(()=>draw(q));}
+    else marker(p,draw,-.75);
   }
   queue.sort((a,b)=>b.d-a.d);for(const p of queue)p.draw();
+  for(const draw of foreground)draw();
   // Visible original putter, animated through the ball only upon accepted shot.
   if(options.putter){
     const pos=projectPoint({x:anchor.x,y:anchor.y,z:(anchor.z||0)+RADIUS},camera);
