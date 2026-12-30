@@ -6,7 +6,7 @@ import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v
 import { drawGolfer } from './pov.mjs?v=ball-occlusion1';
 import { terrainSummary } from './terrain-view.mjs?v=terrain3';
 import { drawCourse } from './renderer.mjs?v=terrain3';
-import { createMatch, settings, takeShot, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=2026123009';
+import { createMatch, settings, takeShot, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=random-quick1';
 import { botShot } from './bots.mjs?v=2026123009';
 import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2026123009';
 import { readRecords, recordResult, unlocked } from './records.mjs?v=2026123009';
