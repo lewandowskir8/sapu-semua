@@ -1,6 +1,6 @@
-import { COURSES } from './courses.mjs?v=2026123003';
-import { createBall, simulate, validShot, DT } from './physics.mjs?v=2026123003';
-import { simulateChaos } from './chaos.mjs?v=2026123003';
+import { COURSES } from './courses.mjs?v=2026123004';
+import { createBall, simulate, validShot, DT } from './physics.mjs?v=2026123004';
+import { simulateChaos } from './chaos.mjs?v=2026123004';
 
 export const COLORS=['#ffca54','#ff8279','#74c9ff','#bd9dff','#f9faf1','#ffac65','#59e3a6','#e78ad9'];
 export const MODES={quick:3,classic:9,full:18,race:3,office:3,chaos:3,daily:3,practice:1,sudden:3};
@@ -102,7 +102,7 @@ export function takeShot(m,id,shot,hole,seq,now=Date.now()){
 }
 function settle(m,p,now){
   const f=p.flight;p.ball=f.result;p.flight=null;
-  if(p.ball.status==='water'){if(!f.impacted)p.strokes=Math.min(m.config.cap,p.strokes+1);p.outcome=f.impacted?'knocked-water':'water';}
+  if(p.ball.status==='water'||p.ball.status==='recovered'){if(!f.impacted)p.strokes=Math.min(m.config.cap,p.strokes+1);p.outcome=p.ball.status==='water'?(f.impacted?'knocked-water':'water'):'recovered';}
   else p.outcome=f.near?'close':p.ball.status;
   if(p.ball.status==='holed'){p.strokes=Math.max(1,p.strokes);if(p.strokes===1&&!f.impacted)p.aces++;endPlayer(p,f.to,'holed');}
   else if(p.strokes>=m.config.cap)endPlayer(p,f.to,'DNF');
@@ -121,9 +121,10 @@ function scoreHole(m,now){
 }
 export function standings(m){
   const total=p=>p.scores.reduce((s,n)=>s+(n??0),0);
-  const sorted=m.players.map(p=>({id:p.id,name:p.name,color:p.color,total:total(p),points:p.points,scores:[...p.scores],left:p.left,aces:p.aces,active:p.active})).sort((a,b)=>
-    (m.config.mode==='sudden'?Number(b.active)-Number(a.active):0)||(m.config.mode==='race'?b.points-a.points:a.total-b.total)||a.name.localeCompare(b.name));
-  return sorted.map((p,i)=>({...p,rank:i&&p.active===sorted[i-1].active&&(m.config.mode==='race'?p.points===sorted[i-1].points:p.total===sorted[i-1].total)?sorted.slice(0,i).findIndex(q=>q.active===p.active&&(m.config.mode==='race'?q.points===p.points:q.total===p.total))+1:i+1}));
+  const compare=(a,b)=>(m.config.mode==='sudden'?Number(b.active)-Number(a.active):0)||(m.config.mode==='race'?b.points-a.points:0)||a.total-b.total;
+  const sorted=m.players.map(p=>({id:p.id,name:p.name,color:p.color,total:total(p),points:p.points,scores:[...p.scores],left:p.left,aces:p.aces,active:p.active})).sort((a,b)=>compare(a,b)||a.name.localeCompare(b.name));
+  let rank=0;
+  return sorted.map((p,i)=>{if(i===0||compare(p,sorted[i-1])!==0)rank=i+1;return {...p,rank};});
 }
 function extraHole(m){
   if(m.config.mode!=='sudden'||m.extra>=3)return false;

@@ -1,6 +1,6 @@
-import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123003';
-import { VIEW } from './projection.mjs?v=2026123003';
-import { obstacleAt } from './physics.mjs?v=2026123003';
+import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123004';
+import { VIEW } from './projection.mjs?v=2026123004';
+import { obstacleAt } from './physics.mjs?v=2026123004';
 
 const C = {
   kampung: { ground: '#c0ca83', grass: '#69a762', stripe: '#77b36a', rail: '#896b46', side: '#654e36' },

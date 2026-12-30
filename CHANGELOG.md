@@ -1,3 +1,10 @@
+## Golf Lah! · Expanded beta (2026123004)
+
+- Expand to 18 original Malaysian-themed holes, with shallow 2.5D projection, surface effects, moving and rotating hazards, and direction-only drag-anywhere aiming.
+- Add Quick, Classic, Full, Speed Golf, Chaos, Office, Sudden Death, Daily Challenge and hole practice; automatic next hole after a three-second scorecard.
+- Add private four-letter rooms, 2–8 seats including bots, shared chat/sound, reconnectable seats, host-validated strokes, timers and standings; add three bot difficulties, local records, cosmetic unlocks, reactions, spectating and replay.
+- Direct-link-only beta remains hidden from the homepage. Browser/device and public-relay integration testing are pending; no host migration.
+
 ## Golf Lah! · Beta aiming (2026123003)
 
 - Aim with a drag originating anywhere on the course. A short directional arrow replaces the predictive trajectory and bounce markers; power and distance now require judgment. Taps alone never putt.

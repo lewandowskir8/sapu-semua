@@ -1,13 +1,13 @@
-import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2026123003';
-import { DT, createBall } from './physics.mjs?v=2026123003';
-import { bindAim } from './input.mjs?v=2026123003';
-import { drawCourse } from './renderer.mjs?v=2026123003';
-import { createMatch, settings, takeShot, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=2026123003';
-import { botShot } from './bots.mjs?v=2026123003';
-import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2026123003';
-import { readRecords, recordResult, unlocked } from './records.mjs?v=2026123003';
-import { roomChat } from '../shared/chat.mjs?v=2026123003';
-import { sound, beep, flick } from '../shared/audio.mjs?v=2026123003';
+import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2026123004';
+import { DT, createBall } from './physics.mjs?v=2026123004';
+import { bindAim } from './input.mjs?v=2026123004';
+import { drawCourse } from './renderer.mjs?v=2026123004';
+import { createMatch, settings, takeShot, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=2026123004';
+import { botShot } from './bots.mjs?v=2026123004';
+import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2026123004';
+import { readRecords, recordResult, unlocked } from './records.mjs?v=2026123004';
+import { roomChat } from '../shared/chat.mjs?v=2026123004';
+import { sound, beep, flick } from '../shared/audio.mjs?v=2026123004';
 
 const $=id=>document.getElementById(id);
 const canvas=$('course'),ctx=canvas.getContext('2d'),cover=$('cover');

@@ -1,6 +1,6 @@
-import { WIDTH, HEIGHT } from './courses.mjs?v=2026123003';
-import { worldPoint } from './projection.mjs?v=2026123003';
-import { validShot } from './physics.mjs?v=2026123003';
+import { WIDTH, HEIGHT } from './courses.mjs?v=2026123004';
+import { worldPoint } from './projection.mjs?v=2026123004';
+import { validShot } from './physics.mjs?v=2026123004';
 
 export const MAX_PULL = 82;
 export function coursePoint(canvas, event) {

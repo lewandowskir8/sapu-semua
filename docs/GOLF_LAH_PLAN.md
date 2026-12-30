@@ -1,7 +1,7 @@
 # Golf Lah! — development plan
 
 Branch: `feature/golf-lah`, based on main `e9090f7e797b9149739428691a2143e766fc6d77`.
-Kir approved direct-link publication of the Phase 1 beta on 30 Dec 2026. Keep the homepage tile hidden and do not publish later unfinished phases or the full game without approval.
+Kir approved direct-link publication of the Phase 1 beta on 30 Dec 2026. Kir subsequently requested the expanded beta and all gameplay recommendations. Keep the homepage tile hidden; release remains direct-link-only and beta until device and live-relay tests pass.
 
 ## Research (public descriptions, 30 Dec 2026)
 - [Plato Mini Golf](https://platoapp.com/ms/permainan/mini-golf): drag and release, few players, short rounds, hazards and round points. Adopt simple putting and minimal interface, not their layouts or race scoring for Classic.
@@ -35,3 +35,7 @@ Shared relay uses encrypted MQTT and Nostr fallback; existing `roomCode`, `hostR
 7. Check build, regression, performance and approved release.
 
 Keep commits phase-scoped. Update GOLF_LAH_PROGRESS.md after each phase. Resume from this plan and progress, not the previous chat.
+
+
+## Expanded beta checkpoint (2026123004)
+Implementation covers phases 2–6 in one cohesive feature update; core automated gates and course rendering passed. See GOLF_LAH_PROGRESS.md for results. Release gate remains partial: browser/actual mobile and public relay tests must be run before homepage visibility. Polish deliberately uses light Canvas 2.5D rather than full 3D. Actual airborne ramps, portals, fans, moving platforms and one-way gates are not implemented; add only if they improve gameplay after feedback. Next: test two real phones, tune course balance and add more distinctive course shapes after playtest.

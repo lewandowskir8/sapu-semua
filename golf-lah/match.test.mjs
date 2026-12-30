@@ -37,6 +37,7 @@ test('race awards sooner finish more points and common daily course selection',(
  const m=createMatch(seats,{mode:'race'},1000);
  takeShot(m,'h',STRAIGHT,0,1,1100);takeShot(m,'g',STRAIGHT,0,1,2100);
  updateMatch(m,6000);assert.deepEqual(m.players.map(p=>p.points),[2,1]);assert.equal(standings(m)[0].id,'h');
+ m.players[0].points=1;m.players[0].scores=[2];m.players[1].scores=[1];assert.equal(standings(m)[0].id,'g');assert.equal(standings(m)[1].rank,2);
  assert.equal(dailyKey(Date.parse('2026-12-30T16:05:00Z')),'2026-12-31');
  assert.deepEqual(courseOrder('daily',Date.parse('2026-12-30T16:05:00Z')),courseOrder('daily',Date.parse('2026-12-31T05:00:00Z')));
 });

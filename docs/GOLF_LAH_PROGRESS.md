@@ -1,5 +1,14 @@
 # Golf Lah! — progress / handoff
 
+## Expanded beta (30 Dec 2026; build 2026123004)
+Implementation commit: 15a4a6e1d8d2d402607f3ee6ee55ed26d7990417. Direct-link scope retained, no homepage tile. 
+- 18 handcrafted holes across six themes, original procedural scenery, raised walls, wood bridges, slopes, boost, ice, sand, mud, water, moving barriers and rotating obstacles. Shallow 2.5D projection with inverse pointer transform; direction-only aiming and power retained.
+- Host state machine: Quick 3, Classic 9, Full 18, Speed Golf, office, chaos, sudden death, daily, practice. Independent simultaneous shots normally, turn-based office and chaos; authoritative fixed-step shot traces, three-second scorecard and automatic progression, stroke limits, timer choices, final standings and ties.
+- Private 2–8 seats with bots, four-letter code, share link, chat, retry/rejoin, local records, cosmetic unlocks, shot feedback, spectate/replay. No global leaderboard or host migration. Office suppresses gameplay cues; shared volume settings available.
+- 25 automated Node tests passed (0 failed): physics incl. 2,700 seeded stress shots and route search across 18 holes, input inverse projection and cancellation, host scoring/timers/duplicate shots, collision mode, records deduplication, local room transport and 54 bot-hole rounds. Hard 37 strokes/18 holed; Normal 41/18; Easy 62/15, remaining 3 capped. All 18 physically rendered using native Canvas; not an actual browser. Node syntax checks passed. Browser suite attempted, blocked before navigation: /usr/lib/chromium/chromium missing; no device/browser cases passed. Real public relay, Safari, Android and two-device game still need testing.
+- Known limits: no 3D airborne physics, portals/fans/moving platforms/one-way gates; rectangular base layouts, individual obstacles vary. Guest reconnect uses saved seat; original host availability required. Current release remains beta. No unrelated runtime logic changes; shared cache keys bumped.
+- Next: actual phone and multi-device beta feedback, tune harder holes and visual variety, verify relay/reconnect, then consider homepage promotion only with approval.
+
 ## Beta feedback (30 Dec 2026)
 Direction-only arrow replaces full prediction; drag anywhere on the board. Power meter retained, physics unchanged. Tap without a drag cancels; controls outside board are not aiming targets. Updated input regression and browser suite.
 
