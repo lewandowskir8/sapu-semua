@@ -1,15 +1,15 @@
 import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2026123009';
-import { DT, createBall, clearVisualLie } from './physics.mjs?v=livecontact2';
+import { DT, createBall, clearVisualLie } from './physics.mjs?v=shortputt1';
 import { bindAimStick } from './aim-stick.mjs?v=terrain3';
 import { bindCamera } from './camera.mjs?v=terrain3';
-import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=livecontact2';
-import { drawGolfer } from './pov.mjs?v=livecontact2';
+import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=shortputt1';
+import { drawGolfer } from './pov.mjs?v=shortputt1';
 import { terrainSummary } from './terrain-view.mjs?v=idlecontact1';
-import { drawCourse } from './renderer.mjs?v=livecontact2';
-import { createMatch, settings, takeShot, takeTimedShot, predictShot, predictIdle, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=livecontact2';
-import { botShot } from './bots.mjs?v=livecontact2';
+import { drawCourse } from './renderer.mjs?v=shortputt1';
+import { createMatch, settings, takeShot, takeTimedShot, predictShot, predictIdle, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=shortputt1';
+import { botShot } from './bots.mjs?v=shortputt1';
 import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=latency1';
-import { readRecords, recordResult, unlocked } from './records.mjs?v=livecontact2';
+import { readRecords, recordResult, unlocked } from './records.mjs?v=shortputt1';
 import { roomChat } from '../shared/chat.mjs?v=2026123009';
 import { sound, beep, flick } from '../shared/audio.mjs?v=2026123009';
 

@@ -1,5 +1,5 @@
 import { RADIUS } from './courses.mjs?v=2026123009';
-import { DT, MAX_SPEED, MAX_TICKS, STOP_SPEED, startShot, step, stepIdle, safeSettle, moverMayReach } from './physics.mjs?v=livecontact2';
+import { DT, MAX_SPEED, MAX_TICKS, STOP_SPEED, startShot, step, stepIdle, safeSettle, moverMayReach } from './physics.mjs?v=shortputt1';
 
 // Shared, deterministic turn-based collision simulation. The host owns all balls.
 export function simulateChaos(players,id,shot,course,tick){

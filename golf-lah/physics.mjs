@@ -7,7 +7,8 @@ export const DT = 1 / 120;
 export const MAX_SPEED = 620;
 export const MAX_TICKS = 120 * 12;
 export const STOP_SPEED = 5;
-export const CUP_SPEED = 110;
+export const CUP_SPEED = 150;
+const REST_IMPACT_SPEED = 45;
 const RESTITUTION = 0.72;
 const EPS = 0.001;
 const MAX_MOVED_PER_SUBSTEP = RADIUS / 3;
@@ -34,9 +35,19 @@ export function validShot(shot) {
     Math.hypot(shot.x, shot.y) >= 0.015 && Math.hypot(shot.x, shot.y) <= 1;
 }
 
+// Keep very delicate taps and full shots unchanged. Give the short-putt
+// range more useful travel without changing the shot packet or max speed.
+export function launchSpeed(power) {
+  const p = clamp(power, 0, 1);
+  const scaled = p <= .02 || p >= .4 ? p :
+    p <= .1 ? .02 + (p-.02)*1.75 : .16 + (p-.1)*.8;
+  return scaled * MAX_SPEED;
+}
+
 export function startShot(ball, shot) {
   if (!['ready', 'water', 'recovered'].includes(ball.status) || !validShot(shot)) return null;
-  return { ...ball, vx: shot.x * MAX_SPEED, vy: shot.y * MAX_SPEED,
+  const power = Math.hypot(shot.x, shot.y), scale = launchSpeed(power) / power;
+  return { ...ball, vx: shot.x * scale, vy: shot.y * scale,
     shotTicks: 0, status: 'rolling', checkpoint: { x: ball.x, y: ball.y, z:ball.z||0 }, vz:0 };
 }
 
@@ -82,14 +93,18 @@ function contact(b, r, margin = -EPS) {
   return { nx, ny, depth: RADIUS + Math.max(0, dist) };
 }
 
-function resolve(b, hit, events, vx = 0, vy = 0) {
+function resolve(b, hit, events, vx = 0, vy = 0, moving = false) {
   b.x += hit.nx * (Math.max(0, hit.depth));
   b.y += hit.ny * (Math.max(0, hit.depth));
   const vn = (b.vx - vx) * hit.nx + (b.vy - vy) * hit.ny;
   if (vn < 0) {
-    b.vx -= (1 + RESTITUTION) * vn * hit.nx;
-    b.vy -= (1 + RESTITUTION) * vn * hit.ny;
-    events.push({ type: 'bounce', x: b.x, y: b.y,z:b.z });
+    // Low-speed static impacts are supporting contacts, not endless tiny
+    // uphill bounces. Keep tangential motion and all live-gate impulses.
+    const bounce = moving || -vn > REST_IMPACT_SPEED;
+    const impulse = (1 + (bounce ? RESTITUTION : 0)) * vn;
+    b.vx -= impulse * hit.nx;
+    b.vy -= impulse * hit.ny;
+    if (bounce) events.push({ type: 'bounce', x: b.x, y: b.y,z:b.z });
   }
 }
 
@@ -107,9 +122,15 @@ function applySurface(b, c, dt, ground) {
   // Constant rolling resistance gives a predictable finite stopping distance.
   const zone = c.surfaces.find(r => inside(b, r));
   const gradient=1+ground.gx*ground.gx+ground.gy*ground.gy;
-  b.vx-=GRAVITY*ground.gx/gradient*dt; b.vy-=GRAVITY*ground.gy/gradient*dt;
+  let ax=-GRAVITY*ground.gx/gradient+(zone?.ax||0),ay=-GRAVITY*ground.gy/gradient+(zone?.ay||0);
+  // At a resting rail/wall, cancel only inward acceleration. This avoids
+  // grinding against the wall and wasting tangential putt momentum.
+  if(ax||ay)for(const n of supportNormals(b,c)){
+    const vn=b.vx*n.nx+b.vy*n.ny,an=ax*n.nx+ay*n.ny;
+    if(Math.abs(vn)<=STOP_SPEED&&an<0){ax-=an*n.nx;ay-=an*n.ny;}
+  }
+  b.vx+=ax*dt;b.vy+=ay*dt;
   const drag = Math.hypot(ground.gx,ground.gy)>.001 ? 135 : SURFACES[zone?.type || 'grass'].drag;
-  if (zone?.ax || zone?.ay) { b.vx += (zone.ax || 0) * dt; b.vy += (zone.ay || 0) * dt; }
   const v = speed(b);
   const next = Math.max(0, Math.min(MAX_SPEED, v - drag * dt));
   const scale = v ? next / v : 0;
@@ -178,11 +199,7 @@ function escapePinch(b,c,old,moving){
   return false;
 }
 
-function canRest(b,c,floor,moving){
-  const gradient=1+floor.gx**2+floor.gy**2;
-  let ax=-GRAVITY*floor.gx/gradient,ay=-GRAVITY*floor.gy/gradient;
-  const zone=c.surfaces.find(r=>inside(b,r));
-  ax+=zone?.ax||0;ay+=zone?.ay||0;
+function supportNormals(b,c,moving=[]){
   const r=c.bounds,margin=.025,normals=[];
   if(b.x<=r.x+RADIUS+margin)normals.push({nx:1,ny:0});
   if(b.x>=r.x+r.w-RADIUS-margin)normals.push({nx:-1,ny:0});
@@ -192,6 +209,13 @@ function canRest(b,c,floor,moving){
     const hit=!overWall(b,c,wall)&&contact(b,wall,margin);
     if(hit)normals.push(hit);
   }
+  return normals;
+}
+function canRest(b,c,floor,moving){
+  const gradient=1+floor.gx**2+floor.gy**2;
+  const zone=c.surfaces.find(r=>inside(b,r));
+  let ax=-GRAVITY*floor.gx/gradient+(zone?.ax||0),ay=-GRAVITY*floor.gy/gradient+(zone?.ay||0);
+  const normals=supportNormals(b,c,moving);
   // A resting wall supplies the normal force; only unopposed downhill force rolls.
   for(let i=0;i<4;i++)for(const n of normals){
     const inward=ax*n.nx+ay*n.ny;
@@ -293,7 +317,7 @@ export function step(ball, c) {
       }
       for (const m of moving) {
         const hit = !overWall(b,c,m.rect)&&contact(b,m.rect,EPS);
-        if (hit) resolve(b,hit,events,m.vx,m.vy);
+        if (hit) resolve(b,hit,events,m.vx,m.vy,true);
       }
     }
     const velocity = speed(b);

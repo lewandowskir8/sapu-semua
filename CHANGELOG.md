@@ -1,3 +1,8 @@
+## Golf Lah! short putts and slope-wall settling (feature beta)
+- Recalibrate launch speed between 2% and 40% so short putts travel a useful distance; keep full-power behavior and very delicate taps unchanged. Update the displayed flat-roll estimate and allow clean low-speed cup entry without requiring almost-perfect power.
+- Absorb gentle static-wall impacts and cancel inward slope acceleration against supporting walls. Preserve tangential motion, hard bounces, moving-barrier impulses, hazards and authoritative shot/turn accounting.
+- 75 automated tests passed, including 1,296 near-cup timed-shot cases across all modes and 18 courses. Local rendered QA: a 10% and 20% clean putt on every course, both reported slope-wall lies, and all seven moving barriers; two-client short-putt checks at 50/100/200/300 ms one-way delay passed at stable latency (a sudden jump to 300 ms initially rejected one request, then succeeded after clock samples stabilized). No changes to main or other games.
+
 ## Golf Lah! live barrier contact (unreleased feature branch)
 - Predict idle contact on the identical course tick in solo, host and guest rendering, including after a flight ends; avoid reconciliation through live obstacle geometry.
 - Preserve precise samples around mover contact and use tick-anchored trajectories; keep timed shot validation, scoring and turn rules unchanged. Accept approaching mover contact at the numerical touching tolerance.
