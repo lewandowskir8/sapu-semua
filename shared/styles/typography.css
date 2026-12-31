@@ -1,0 +1,12 @@
+/* Official homepage wordmark. The original uses Google Fonts, not an image. */
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=Fredoka:wght@700&family=Lilita+One&display=swap');
+:root{--ll-display:'Lilita One',Arial,sans-serif;--ll-body:Archivo,Arial,system-ui,sans-serif}
+.ll-wordmark{
+ font-family:var(--ll-display);font-weight:400;font-style:normal;line-height:1.1;
+ letter-spacing:-.025em;text-align:center;color:#fff7db;
+ -webkit-text-stroke:1.5px #231932;text-shadow:0 4px #241735;
+ transform:rotate(-3deg);text-transform:uppercase
+}
+#lepak h1.ll-wordmark{font-size:clamp(45px,10vw,84px);margin:32px auto 10px}
+.ll-game-title.ll-wordmark{font-size:clamp(36px,8.5vw,64px);margin:0;overflow-wrap:normal}
+.ll-brand.ll-wordmark{font-size:clamp(16px,4.5vw,23px);-webkit-text-stroke:0.7px #231932;text-shadow:0 2px #241735}

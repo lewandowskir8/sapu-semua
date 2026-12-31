@@ -1,0 +1,29 @@
+/* Reusable lobby primitives; game-specific layout remains in each game's stylesheet. */
+.ll-header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;width:100%;margin:0 0 10px}
+.ll-header .ll-brand{display:inline-flex;align-items:center;justify-content:center;min-height:44px;flex:none;text-decoration:none;padding:4px 5px;white-space:nowrap}
+.ll-header .ll-header-tools{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.ll-header .ll-header-tools>button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:44px;padding:6px 10px;border:2px solid #251936;border-radius:12px;background:#251936;color:#fff9e9;box-shadow:none;font:800 13px/1.1 var(--ll-body);white-space:nowrap}
+.ll-header .ll-header-tools>button:active{transform:translateY(1px)}
+.ll-header .ll-header-tools>button [aria-hidden]{font-size:17px}
+.ll-muted .ll-header [data-audio-state]{text-decoration:line-through}
+.ll-title-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.ll-beta{display:inline-block;flex:none;background:#ffda49;color:#251936;font:900 11px/1 var(--ll-body);letter-spacing:.06em;text-transform:uppercase;border:2px solid #251936;border-radius:7px;padding:5px 7px;box-shadow:0 2px #251936;transform:rotate(5deg)}
+.ll-profile{display:grid;justify-items:center;gap:10px;width:100%;max-width:540px;margin:0 auto}
+.ll-profile .ll-avatars{display:grid;grid-template-columns:repeat(7,minmax(0,46px));justify-content:center;gap:clamp(4px,1.3vw,10px);width:100%}
+.ll-profile .ll-avatars button{display:grid;place-items:center;position:relative;aspect-ratio:1;min-width:0;width:100%;height:auto;min-height:0;padding:0;border:2px solid #fff9e9;border-radius:50%;background:#fff9e9;color:#251936;box-shadow:0 3px #251936;overflow:hidden;cursor:pointer}
+.ll-profile .ll-avatars img,.ll-profile .ll-avatars svg{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.ll-profile .ll-avatars button[aria-pressed=true]{border-color:var(--ll-action,#ffda49);box-shadow:0 0 0 2px #251936,0 4px #251936;transform:translateY(-3px)}
+.ll-profile .ll-avatars .ll-own{border-style:dashed;font:700 24px/1 var(--ll-body)}
+.ll-profile .ll-name{width:min(100%,330px);min-height:46px;text-align:center;border-radius:12px;font:700 16px/1.2 var(--ll-body)}
+.ll-profile .ll-avatars button:focus-visible,.ll-header :is(a,button):focus-visible,.ll-settings summary:focus-visible{outline:3px solid #ffda49;outline-offset:3px}
+.ll-design .ll-panel{background:var(--ll-panel);color:var(--ll-text);border:2px solid var(--ll-edge);border-radius:var(--ll-radius);box-shadow:var(--ll-elevation);padding:14px;display:grid;gap:10px;align-content:start;min-width:0}
+.ll-panel h2,.ll-panel h3{font:400 23px/1.15 var(--ll-display);margin:0}
+.ll-design .ll-settings{border-top:1px solid color-mix(in srgb,var(--ll-secondary),transparent 65%);padding-top:8px}
+.ll-settings summary{cursor:pointer;font:800 14px/1.4 var(--ll-body);padding:6px 0;min-height:38px}
+.ll-settings[open] summary{margin-bottom:6px}
+.ll-design .ll-panel .ll-room-entry button{background:var(--ll-accent)!important;color:var(--ll-accent-ink)!important;border-color:var(--ll-edge);box-shadow:0 3px var(--ll-edge)}
+.ll-design .ll-panel .ll-room-join button{background:var(--ll-action)!important;color:#251936!important}
+.ll-design .ll-panel .ll-room-entry input{border-color:var(--ll-edge);background:var(--ll-field)!important;color:var(--ll-text)!important}
+@media(max-width:350px){.ll-header .ll-header-tools>button{padding-inline:6px;gap:3px;font-size:12px}.ll-header .ll-brand{font-size:15px}.ll-profile .ll-avatars{gap:4px}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.ll-profile .ll-avatars button{transition:transform .15s}.ll-profile .ll-avatars button:hover{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.ll-profile .ll-avatars button{transition:none}}
