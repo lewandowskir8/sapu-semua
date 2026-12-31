@@ -1,6 +1,6 @@
 import { RADIUS, SURFACES } from './courses.mjs?v=2026123009';
 
-import { groundAt, heightAt } from './terrain.mjs?v=2026123009';
+import { groundAt, heightAt } from './terrain.mjs?v=wallcontact1';
 
 export const GRAVITY = 760;
 export const DT = 1 / 120;
@@ -61,17 +61,17 @@ function withinBounds(b, r) {
 
 // Circle vs rectangle. Closest-point normal handles rounded corners; inside fallback
 // pushes to the nearest face, preserving a valid normal even for exact overlap.
-function contact(b, r) {
+function contact(b, r, margin = -EPS) {
   if (r.angle !== undefined) {
     const cx=r.x+r.w/2, cy=r.y+r.h/2, cs=Math.cos(r.angle), sn=Math.sin(r.angle);
     const dx=b.x-cx,dy=b.y-cy;
-    const hit=contact({x:cx+dx*cs+dy*sn,y:cy-dx*sn+dy*cs},{x:r.x,y:r.y,w:r.w,h:r.h});
+    const hit=contact({x:cx+dx*cs+dy*sn,y:cy-dx*sn+dy*cs},{x:r.x,y:r.y,w:r.w,h:r.h},margin);
     return hit ? {nx:hit.nx*cs-hit.ny*sn,ny:hit.nx*sn+hit.ny*cs,depth:hit.depth}:null;
   }
   const dx = b.x - clamp(b.x, r.x, r.x + r.w);
   const dy = b.y - clamp(b.y, r.y, r.y + r.h);
   const d = Math.hypot(dx, dy);
-  if (d >= RADIUS - EPS) return null;
+  if (d > RADIUS + margin) return null;
   if (d > EPS) return { nx: dx / d, ny: dy / d, depth: RADIUS - d };
   const faces = [
     [b.x - r.x, -1, 0], [r.x + r.w - b.x, 1, 0],
@@ -82,8 +82,8 @@ function contact(b, r) {
 }
 
 function resolve(b, hit, events, vx = 0, vy = 0) {
-  b.x += hit.nx * (hit.depth + EPS);
-  b.y += hit.ny * (hit.depth + EPS);
+  b.x += hit.nx * (Math.max(0, hit.depth));
+  b.y += hit.ny * (Math.max(0, hit.depth));
   const vn = (b.vx - vx) * hit.nx + (b.vy - vy) * hit.ny;
   if (vn < 0) {
     b.vx -= (1 + RESTITUTION) * vn * hit.nx;
@@ -115,7 +115,55 @@ function applySurface(b, c, dt, ground) {
   b.vx *= scale; b.vy *= scale;
 }
 
-function overWall(b,c,r){return b.z>heightAt(c,b)+(r.height||24)+1;}
+function overWall(b,c,r){
+  // Sample the contacted wall, not the ball's side of a terrace edge.
+  const cx=r.x+r.w/2,cy=r.y+r.h/2,cs=Math.cos(r.angle||0),sn=Math.sin(r.angle||0);
+  const dx=b.x-cx,dy=b.y-cy;
+  const x=clamp(dx*cs+dy*sn,-r.w/2+EPS,r.w/2-EPS);
+  const y=clamp(-dx*sn+dy*cs,-r.h/2+EPS,r.h/2-EPS);
+  return b.z>heightAt(c,{x:cx+x*cs-y*sn,y:cy+x*sn+y*cs})+(r.height||24)+1;
+}
+function blocked(b,c,moving){
+  return !withinBounds(b,c.bounds)||c.walls.some(r=>!overWall(b,c,r)&&contact(b,r))||
+    moving.some(r=>!overWall(b,c,r)&&contact(b,r));
+}
+function dryLie(b,c,moving){
+  return !blocked(b,c,moving)&&!c.water.some(r=>inside(b,r))&&!(c.voids||[]).some(r=>inside(b,r));
+}
+function settle(b,c,lie){
+  Object.assign(b,lie);
+  b.z=heightAt(c,b);
+  stop(b,'ready');
+}
+export function safeSettle(b,c,moving=c.movers.map(m=>obstacleAt(m,b.tick))){
+  const onFloor=p=>({...p,z:heightAt(c,p)});
+  if(dryLie(onFloor(b),c,moving)){settle(b,c,{x:b.x,y:b.y});return;}
+  // A numerical pinch is not a hazard. Fall back to a legal lie without a stroke.
+  const p=b.checkpoint;
+  if(p&&dryLie(onFloor(p),c,moving)){settle(b,c,p);return;}
+  settle(b,c,c.tee);
+}
+function canRest(b,c,floor,moving){
+  const gradient=1+floor.gx**2+floor.gy**2;
+  let ax=-GRAVITY*floor.gx/gradient,ay=-GRAVITY*floor.gy/gradient;
+  const zone=c.surfaces.find(r=>inside(b,r));
+  ax+=zone?.ax||0;ay+=zone?.ay||0;
+  const r=c.bounds,margin=.025,normals=[];
+  if(b.x<=r.x+RADIUS+margin)normals.push({nx:1,ny:0});
+  if(b.x>=r.x+r.w-RADIUS-margin)normals.push({nx:-1,ny:0});
+  if(b.y<=r.y+RADIUS+margin)normals.push({nx:0,ny:1});
+  if(b.y>=r.y+r.h-RADIUS-margin)normals.push({nx:0,ny:-1});
+  for(const wall of [...c.walls,...moving]){
+    const hit=!overWall(b,c,wall)&&contact(b,wall,margin);
+    if(hit)normals.push(hit);
+  }
+  // A resting wall supplies the normal force; only unopposed downhill force rolls.
+  for(let i=0;i<4;i++)for(const n of normals){
+    const inward=ax*n.nx+ay*n.ny;
+    if(inward<0){ax-=inward*n.nx;ay-=inward*n.ny;}
+  }
+  return Math.hypot(ax,ay)<=(Math.hypot(floor.gx,floor.gy)>.001?135:SURFACES[zone?.type||'grass'].drag);
+}
 function advanceHeight(b,c,old,dt,ground,wasGrounded,events){
   const next=groundAt(c,b.x,b.y);
   // A step too high to roll onto acts as a solid vertical face.
@@ -148,18 +196,23 @@ export function step(ball, c) {
   const b = ball, events = [];
   if (b.status !== 'rolling') return events;
   if(b.z===undefined)b.z=heightAt(c,b);if(b.vz===undefined)b.vz=0;
-  if (!validState(b, c) || b.shotTicks >= MAX_TICKS) {
+  if (!validState(b, c)) {
     recover(b, c, 'recovered'); return [{ type: 'recovered' }];
+  }
+  if(b.shotTicks>=MAX_TICKS){
+    safeSettle(b,c,c.movers.map(m=>obstacleAt(m,b.tick)));
+    return [];
   }
   const moverSpeed = Math.max(0, ...c.movers.map(m => m.spin ? Math.PI * Math.hypot(m.w,m.h)/(m.period*DT) : 2 * Math.abs(m.travel) / (m.period * DT)));
   const parts = Math.max(1, Math.ceil((MAX_SPEED + moverSpeed) * DT / MAX_MOVED_PER_SUBSTEP));
   const dt = DT / parts;
   for (let i = 0; i < parts; i++) {
     const t = b.tick + (i + 1) / parts;
-    const ground=groundAt(c,b.x,b.y),wasGrounded=b.z<=ground.z+.04,old={x:b.x,y:b.y};
+    const ground=groundAt(c,b.x,b.y),wasGrounded=b.z<=ground.z+.04,old={x:b.x,y:b.y,z:b.z};
     if(wasGrounded)applySurface(b,c,dt,ground);
     b.x += b.vx * dt; b.y += b.vy * dt;
     advanceHeight(b,c,old,dt,ground,wasGrounded,events);
+    const advanced={x:b.x,y:b.y,z:b.z};
     const moving = c.movers.map(m => {
       const now = obstacleAt(m, t), before = obstacleAt(m, t - 1 / parts);
       if(m.spin) {
@@ -168,7 +221,7 @@ export function step(ball, c) {
       }
       return { rect: now, vx: (now.x - before.x) / dt, vy: (now.y - before.y) / dt };
     });
-    for (let pass = 0; pass < 5; pass++) {
+    for (let pass = 0; pass < 12; pass++) {
       boundaryContacts(b, c.bounds, events);
       for (const r of c.walls) {
         const hit = !overWall(b,c,r)&&contact(b, r); if (hit) resolve(b, hit, events);
@@ -179,10 +232,23 @@ export function step(ball, c) {
     }
     const velocity = speed(b);
     if (velocity > MAX_SPEED) { b.vx *= MAX_SPEED / velocity; b.vy *= MAX_SPEED / velocity; }
-    if (!validState(b, c) || c.walls.some(r => !overWall(b,c,r)&&contact(b, r)) || moving.some(m => !overWall(b,c,m.rect)&&contact(b, m.rect))) {
-      recover(b, c, 'recovered'); events.push({ type: 'recovered' }); break;
+    const movingRects=moving.map(m=>m.rect);
+    if(blocked(b,c,movingRects)){
+      // A wall/perimeter pinch can make iterative projection disagree. Restore
+      // the previous legal substep rather than charge an out-of-bounds stroke.
+      if(dryLie(old,c,movingRects))settle(b,c,old);
+      else safeSettle(b,c,movingRects);
+      break;
     }
-    const floor=groundAt(c,b.x,b.y),grounded=b.z<=floor.z+.06;
+    if(!validState(b,c)){recover(b,c,'recovered');events.push({type:'recovered'});break;}
+    const floor=groundAt(c,b.x,b.y);
+    // Collision projection changed x/y after height integration. A grounded
+    // ball must follow its corrected lie, not the height of the penetrated wall.
+    if(wasGrounded&&advanced.z<=heightAt(c,advanced)+.06&&
+       Math.hypot(b.x-advanced.x,b.y-advanced.y)>EPS){
+      b.z=floor.z;b.vz=0;
+    }
+    const grounded=b.z<=floor.z+.06;
     if(grounded)b.z=floor.z;
     if(grounded&&(c.voids||[]).some(r=>inside(b,r))){events.push({type:'recovered',x:b.x,y:b.y,z:b.z});recover(b,c,'recovered');break;}
     if (grounded&&c.water.some(r => inside(b, r))) {
@@ -193,14 +259,14 @@ export function step(ball, c) {
       b.x = c.cup.x; b.y = c.cup.y;b.z=heightAt(c,c.cup); stop(b, 'holed');
       events.push({ type: 'holed' }); break;
     }
-    if (grounded&&speed(b) <= STOP_SPEED&&GRAVITY*Math.hypot(floor.gx,floor.gy)/(1+floor.gx**2+floor.gy**2)<=(Math.hypot(floor.gx,floor.gy)>.001?135:SURFACES[c.surfaces.find(r=>inside(b,r))?.type||'grass'].drag)) { stop(b, 'ready'); break; }
+    if (grounded&&speed(b)<=STOP_SPEED&&canRest(b,c,floor,movingRects)) { stop(b, 'ready'); break; }
   }
   b.tick++; b.shotTicks++;
   // The renderer uses the same integral obstacle tick. If a stopped ball would
-  // overlap a moving object at the end of the tick, restore its previous lie.
-  if (b.status !== 'rolling' && b.status !== 'holed' &&
+  // overlap a moving object at the end of the tick, settle on a legal lie, without a hazard penalty.
+  if (b.status === 'ready' &&
       c.movers.some(m => contact(b, obstacleAt(m, b.tick)))) {
-    recover(b, c, 'recovered'); events.push({ type: 'recovered' });
+    safeSettle(b,c,c.movers.map(m=>obstacleAt(m,b.tick)));
   }
   return events;
 }

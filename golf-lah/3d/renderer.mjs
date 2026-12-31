@@ -1,8 +1,9 @@
 import * as T from './vendor/three.module.min.js';
 import {RADIUS} from '../courses.mjs?v=2026123009';
-import {heightAt} from '../terrain.mjs?v=2026123009';
-import {obstacleAt} from '../physics.mjs?v=2026123009';
-import {terrainCells,cameraPose} from './model.mjs?v=1';
+import {heightAt,groundAt,wallSections} from '../terrain.mjs?v=wallcontact1';
+import {obstacleAt} from '../physics.mjs?v=wallcontact1';
+import {terrainGeometry} from '../terrain-view.mjs?v=wallcontact1';
+import {terrainCells,cameraPose} from './model.mjs?v=wallcontact1';
 const material=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.9,...extra});
 export function createRenderer(canvas){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(1.75,devicePixelRatio||1));renderer.outputColorSpace=T.SRGBColorSpace;
@@ -26,10 +27,20 @@ export function createRenderer(canvas){
    }
   }
   grass.setAttribute('position',new T.Float32BufferAttribute(positions,3));grass.setAttribute('color',new T.Float32BufferAttribute(colors,3));grass.computeVertexNormals();mesh(grass,new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide}));
-  // Low segmented rails follow actual elevation, never span an entire ramp as one box.
-  for(const [x,y,dx,dy,len] of [[b.x,b.y,1,0,b.w],[b.x,b.y+b.h,1,0,b.w],[b.x,b.y,0,1,b.h],[b.x+b.w,b.y,0,1,b.h]])for(let s=0;s<len;s+=18){const n=Math.min(18,len-s),cx=x+dx*(s+n/2),cy=y+dy*(s+n/2);if(c.voids.some(v=>cx>=v.x&&cx<=v.x+v.w&&cy>=v.y&&cy<=v.y+v.h))continue;box(dx?n:8,12,dy?n:8,rail,cx,heightAt(c,{x:cx,y:cy})+6,cy);}
-  for(const r of c.walls){const x=r.x+r.w/2,y=r.y+r.h/2;box(r.w,20,r.h,wallMat,x,heightAt(c,{x,y})+10,y);}
-  for(const r of c.movers){const obj=box(r.w,17,r.h,material(0xd68d43),0,0,0);movers.push([r,obj]);}
+  // Shared height-field geometry for static walls and outer rail contact faces.
+  const solid=(base,top,mat)=>{
+    const vertices=[],push=p=>vertices.push(p.x,p.z,p.y);
+    for(let i=1;i<top.length-1;i++)for(const p of [top[0],top[i+1],top[i]])push(p);
+    for(let i=0;i<base.length;i++){const j=(i+1)%base.length;for(const p of [base[i],base[j],top[j],base[i],top[j],top[i]])push(p);}
+    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.computeVertexNormals();mesh(geo,mat);
+  };
+  rail.side=wallMat.side=T.DoubleSide;
+  for(const {a,b,dx,dy} of terrainGeometry(c).rails){
+    const n=Math.hypot(dx,dy),offset=p=>({...p,x:p.x+dy/n*5,y:p.y-dx/n*5}),base=[a,b,offset(b),offset(a)];
+    solid(base,base.map(p=>({...p,z:p.z+14})),rail);
+  }
+  for(const r of c.walls)for(const {base,top} of wallSections(c,r))solid(base,top,wallMat);
+  for(const r of c.movers){const h=r.height||24,obj=box(r.w,h,r.h,material(0xd68d43),0,0,0);movers.push([r,obj]);}
   // The black cup is a shallow inset-looking disk; the physics capture radius is unchanged.
   const cup=c.cup,cz=heightAt(c,cup);mesh(new T.CylinderGeometry(cup.r,cup.r,.5,32),material(0x193429),cup.x,cz+.42,cup.y);mesh(new T.TorusGeometry(cup.r,.9,6,32),material(0xf7f3da),cup.x,cz+.65,cup.y).rotation.x=-Math.PI/2;
   mesh(new T.CylinderGeometry(.85,.85,57,8),material(0xfaf5dc),cup.x,cz+29,cup.y);flag=box(25,15,1.5,material(0xe94c41),cup.x+12,cz+49,cup.y);
@@ -48,8 +59,8 @@ export function createRenderer(canvas){
  }
  function draw({position,heading,zoom,wide,guide,tick,swing,rolling,dt,reduced}){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;const size=renderer.getSize(new T.Vector2());if(size.x!==w||size.y!==h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();snap=true;}
-  const z=position.z??heightAt(course,position);ball.visible=position.status!=='holed';ball.position.set(position.x,z+RADIUS,position.y);shadow.visible=ball.visible;shadow.position.set(position.x,heightAt(course,position)+.6,position.y);
-  for(const [r,m] of movers){const o=obstacleAt(r,tick);m.position.set(o.x+o.w/2,heightAt(course,{x:o.x+o.w/2,y:o.y+o.h/2})+8.5,o.y+o.h/2);m.rotation.y=-(o.angle||0);}
+  const floor=groundAt(course,position.x,position.y),z=Math.max(floor.z,position.z??floor.z);ball.visible=position.status!=='holed';ball.position.set(position.x,z+RADIUS,position.y);shadow.visible=ball.visible;shadow.position.set(position.x,floor.z+.08,position.y);shadow.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(-floor.gx,1,-floor.gy).normalize());
+  for(const [r,m] of movers){const o=obstacleAt(r,tick);m.position.set(o.x+o.w/2,heightAt(course,{x:o.x+o.w/2,y:o.y+o.h/2})+(o.height||24)/2,o.y+o.h/2);m.rotation.y=-(o.angle||0);}
   for(let i=0;i<dots.length;i++){const p=guide[i];dots[i].visible=!!p;if(p)dots[i].position.set(p.x,p.z,p.y);}
   const offset=19+(swing>=0?Math.sin(swing*Math.PI)*13:0);club.visible=!wide&&(!rolling||swing>=0)&&ball.visible;club.position.set(position.x-Math.cos(heading)*offset,z+1,position.y-Math.sin(heading)*offset);club.rotation.y=-heading-Math.PI/2;
   const pose=cameraPose(course,position,heading,zoom,wide,w/h),eye=new T.Vector3(...pose.eye),target=new T.Vector3(...pose.target);const alpha=snap||reduced?1:1-Math.exp(-dt*10);camera.position.lerp(eye,alpha);if(snap||!camera.userData.target)camera.userData.target=target;else camera.userData.target.lerp(target,alpha);camera.lookAt(camera.userData.target);snap=false;renderer.render(scene,camera);

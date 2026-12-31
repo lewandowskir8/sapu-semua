@@ -1,9 +1,9 @@
 import {COURSES} from '../courses.mjs?v=2026123009';
-import {createMatch,currentCourse,canShoot,takeShot,updateMatch,sampleFlight} from '../match.mjs?v=2026123009';
-import {flatRoll,UNITS_PER_METRE} from '../input.mjs?v=2026123009';
-import {DT} from '../physics.mjs?v=2026123009';
-import {HOLES,clamp,guide,shotFor} from './model.mjs?v=1';
-import {createRenderer} from './renderer.mjs?v=1';
+import {createMatch,currentCourse,canShoot,takeShot,updateMatch,sampleFlight} from '../match.mjs?v=wallcontact1';
+import {flatRoll,UNITS_PER_METRE} from '../input.mjs?v=wallcontact1';
+import {DT} from '../physics.mjs?v=wallcontact1';
+import {HOLES,clamp,guide,shotFor} from './model.mjs?v=wallcontact1';
+import {createRenderer} from './renderer.mjs?v=wallcontact1';
 const $=id=>document.getElementById(id),canvas=$('view'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let renderer;
 try{renderer=createRenderer(canvas);}catch{ $('notice').textContent='3D needs WebGL 2. Return to Golf Lah to play the regular version.';for(const b of document.querySelectorAll('button,input,select'))b.disabled=true;throw Error('WebGL unavailable');}

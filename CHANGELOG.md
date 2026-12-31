@@ -1,3 +1,8 @@
+## Golf Lah! · Wall contact and grounded rendering (unreleased feature branch)
+- Resting against a barrier or perimeter rail no longer incurs an out-of-bounds penalty; contact normals support a stopped ball against a slope, and numerical pinches settle without charging an extra stroke. Real water and cutout penalties are unchanged.
+- Resample elevation after collision correction; align barrier geometry to terrain seams, place perimeter rails outside the collision boundary, and center terrain-following contact shadows in Iso and POV. Add all-hole wall-contact and maximum-power regression coverage.
+- Feature-only cache keys; no public deployment or stable shell build change.
+
 ## Golf Lah! · 18-hole visual and putting audit (unreleased feature branch)
 - Default to the improved isometric camera with consistently exaggerated visual elevation, stronger lit/shaded wall faces, clearer ramp contours, a refined side inspection angle and thematic scenery behind the playable geometry.
 - Keep a high-contrast, power-independent gold direction arrow above the ball/cup/flag; retain the simulated dotted path for power and fixed-wall bank prediction. The perspective view also gets an independent heading marker.

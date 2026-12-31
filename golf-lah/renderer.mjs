@@ -1,16 +1,16 @@
 import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123009';
 import { VIEW, orbitView, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=terrain3';
-import { obstacleAt, validShot } from './physics.mjs?v=2026123009';
-import { heightAt } from './terrain.mjs?v=2026123009';
-import { aimGuide } from './guide.mjs?v=terrain2';
+import { obstacleAt, validShot } from './physics.mjs?v=wallcontact1';
+import { heightAt, wallSections } from './terrain.mjs?v=wallcontact1';
+import { aimGuide } from './guide.mjs?v=wallcontact1';
 import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=terrain3';
-import { terrainGeometry, downhill, cameraDepth } from './terrain-view.mjs?v=terrain3';
+import { terrainGeometry, downhill, cameraDepth } from './terrain-view.mjs?v=wallcontact1';
 
 // Synchronous drawing only: each draw explicitly selects its projection.
 let view=VIEW;
 const lift=(p,z=p.z||0)=>projectLift(p,z,view);
 const offset=(p,x,y)=>{const q=viewPoint(p,view);return worldPoint({x:q.x+x,y:q.y+y},view);};
-function exposed(pts,i){const a=pts[i],b=pts[(i+1)%4];return (b.y-a.y)*view.b-(b.x-a.x)*view.d>1e-6;}
+function exposed(pts,i){const a=pts[i],b=pts[(i+1)%pts.length];return (b.y-a.y)*view.b-(b.x-a.x)*view.d>1e-6;}
 const C = {
   kampung: { ground: '#c0ca83', grass: '#69a762', stripe: '#77b36a', rail: '#896b46', side: '#654e36' },
   mamak: { ground: '#e1bd91', grass: '#619d73', stripe: '#70a77d', rail: '#b75340', side: '#783e36' },
@@ -35,26 +35,22 @@ function corners(r){
   return pts.map(q=>({x:cx+(q.x-cx)*co-(q.y-cy)*si,y:cy+(q.x-cx)*si+(q.y-cy)*co}));
 }
 const xy=p=>[p.x,p.y];
-function wallGeometry(r,c,height=r.height||24){
-  const footprint=corners(r),base=footprint.map(q=>lift(q,heightAt(c,q)));
-  const top=footprint.map(q=>lift(q,heightAt(c,q)+height));
-  return {footprint,base,top};
+function wallGeometry(r,c){
+  return wallSections(c,r).map(({base,top})=>({footprint:base,base:base.map(q=>lift(q,q.z)),top:top.map(q=>lift(q,q.z))}));
 }
 function wall3d(ctx,{footprint,base,top},p){
-  for(let i=0;i<4;i++)if(exposed(footprint,i)){
-    const j=(i+1)%4,face=[base[i],base[j],top[j],top[i]].map(xy);
+  const n=footprint.length;
+  for(let i=0;i<n;i++)if(exposed(footprint,i)){
+    const j=(i+1)%n,face=[base[i],base[j],top[j],top[i]].map(xy);
     poly(ctx,face,p.side);
-    // World-space sunlight, not a camera-relative colour swap.
-    const a=footprint[i],b=footprint[j],n=Math.hypot(b.x-a.x,b.y-a.y)||1;
-    const light=((b.y-a.y)*-.6+(b.x-a.x)*.8)/n;
+    const a=footprint[i],b=footprint[j],len=Math.hypot(b.x-a.x,b.y-a.y)||1;
+    const light=((b.y-a.y)*-.6+(b.x-a.x)*.8)/len;
     poly(ctx,face,light>0?'#fff5dd22':'#10241f32');
     line(ctx,base[i].x,base[i].y,base[j].x,base[j].y,'#152d2860',1.5);
-    line(ctx,top[i].x,top[i].y,base[i].x,base[i].y,'#142c2948',1);
   }
   poly(ctx,top.map(xy),p.rail);
-  for(let i=0;i<4;i++){
-    const a=top[i],b=top[(i+1)%4];
-    line(ctx,a.x,a.y,b.x,b.y,i<2?'#fff8e6a0':'#253d3466',1.35);
+  for(let i=0;i<n;i++){
+    const a=top[i],b=top[(i+1)%n];line(ctx,a.x,a.y,b.x,b.y,i<2?'#fff8e6a0':'#253d3466',1.35);
   }
 }
 // Small per-tile shading adjustments preserve the original palette and read
@@ -122,12 +118,12 @@ function terrain3d(ctx,c,p,options){
   // Border strips share the same endpoints as the surface, including ramps.
   // Void cutouts have a bare cliff, not a pretend collision rail.
   for(const r of mesh.rails){
-    const {a,b,dx,dy}=r,n=Math.hypot(dx,dy),ix=-dy/n*5,iy=dx/n*5,h=14;
+    const {a,b,dx,dy}=r,n=Math.hypot(dx,dy),ix=dy/n*5,iy=-dx/n*5,h=14;
     const c0={x:a.x+ix,y:a.y+iy,z:a.z},c1={x:b.x+ix,y:b.y+iy,z:b.z};
     const high=q=>({...q,z:q.z+h}),points=[high(a),high(b),high(c1),high(c0)],mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:(a.z+b.z)/2+h/2};
     add(mid,()=>{
-      if(isVisible(r))surfaceFace(ctx,project([a,b,high(b),high(a)]),p.side);
-      else surfaceFace(ctx,project([c0,c1,high(c1),high(c0)]),tint(p.side,8));
+      if(isVisible(r))surfaceFace(ctx,project([c0,c1,high(c1),high(c0)]),p.side);
+      else surfaceFace(ctx,project([a,b,high(b),high(a)]),tint(p.side,8));
       surfaceFace(ctx,project(points),p.rail);
       const [u,v]=points.map(q=>lift(q,q.z));line(ctx,u.x,u.y,v.x,v.y,'#ffffff55',1.2);
     },solids);
@@ -137,9 +133,18 @@ function terrain3d(ctx,c,p,options){
   // the terrain, and draw all ground shadows before any barrier faces.
   const obstacle=(r,colors,spin=false)=>{
     const q={x:r.x+r.w/2,y:r.y+r.h/2},g=wallGeometry(r,c);
-    shadows.push(()=>poly(ctx,g.base.map(v=>xy(offset(v,4,5))),'#162c3850'));
+    // Shadow lies on the terrain, not at the wall's elevated screen-space base.
+    const shadow=wallSections(c,{...r,x:r.x+3,y:r.y+4});
+    shadows.push(()=>{
+      ctx.beginPath();
+      for(const {base} of shadow){
+        const pts=base.map(v=>lift(v,v.z+.08));ctx.moveTo(pts[0].x,pts[0].y);
+        for(const q of pts.slice(1))ctx.lineTo(q.x,q.y);ctx.closePath();
+      }
+      ctx.fillStyle='#162c3850';ctx.fill();
+    });
     add({...q,z:heightAt(c,q)+12},()=>{
-      wall3d(ctx,g,colors);
+      for(const section of g)wall3d(ctx,section,colors);
       if(spin){const v=lift(q,heightAt(c,q)+27);circle(ctx,v.x,v.y,10,'#8b5f38');circle(ctx,v.x,v.y,5,'#f9dc90');}
     },solids);
   };
@@ -309,9 +314,17 @@ export function drawCourse(ctx, c, ball, shot = null, trail = [], options = {}) 
   if(shot)drawGuide(ctx,c,ball,shot,options.tick??ball.tick);
   const balls=options.balls||[{...ball,color:'#fffef3'}];
   for(const b of balls)if(b.status!=='holed'){
-    const ground=lift(b,heightAt(c,b)),q=lift(b,(b.z??heightAt(c,b))+RADIUS);
-    const shadow=offset(ground,3,4);circle(ctx,shadow.x,shadow.y,RADIUS+2,'#102f3b66');
-    const screen=viewPoint(q,view),det=view.a*view.d-view.b*view.c;
+    const floor=heightAt(c,b),altitude=Math.max(0,(b.z??floor)-floor),size=b.scale??1;
+    const ground=viewPoint({...b,z:floor},view),s=Math.hypot(view.a,view.c);
+    // Render the sphere with the same screen radius as collision geometry.
+    // Its grounded lower silhouette must never hover above the contact point.
+    const screen={x:ground.x,y:ground.y-Math.min(RADIUS*size*s,RADIUS*view.zScale)-altitude*view.zScale};
+    const shadow=Array.from({length:24},(_,i)=>{
+      const a=i*Math.PI/12,p={x:b.x+Math.cos(a)*RADIUS*.85*size,y:b.y+Math.sin(a)*RADIUS*.85*size};
+      return xy(lift(p,heightAt(c,p)+.08));
+    });
+    poly(ctx,shadow,altitude>1?'#102f3b45':'#102f3b88');
+    const det=view.a*view.d-view.b*view.c;
     ctx.save();ctx.transform(view.d/det,-view.b/det,-view.c/det,view.a/det,-(view.d*view.e-view.c*view.f)/det,(view.b*view.e-view.a*view.f)/det);
     drawBall(ctx,{...b,...screen},b.color||'#fffef3',b.skin,(b.scale??1)*Math.hypot(view.a,view.c));ctx.restore();
   }
@@ -329,7 +342,8 @@ export function drawCourse(ctx, c, ball, shot = null, trail = [], options = {}) 
 // suppressed by cup capture, a short simulated path, the flag or other balls.
 export function directionMarker(ball,shot,c,v,cssWidth=WIDTH){
   if(!validShot(shot))return null;
-  const z=(ball.z??heightAt(c,ball))+RADIUS,origin=viewPoint({...ball,z},v);
+  const floor=heightAt(c,ball),origin=viewPoint({...ball,z:Math.max(floor,ball.z??floor)},v);
+  origin.y-=Math.min(RADIUS*Math.hypot(v.a,v.c),RADIUS*v.zScale);
   return screenDirectionMarker(origin,v.a*shot.x+v.c*shot.y,v.b*shot.x+v.d*shot.y,
     RADIUS*Math.hypot(v.a,v.c),cssWidth);
 }

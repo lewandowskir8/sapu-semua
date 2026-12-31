@@ -71,8 +71,8 @@ test('water restores the previous lie with a single terminal event', () => {
   assert.deepEqual(step(r.state,c),[]);
   assert.ok(startShot(r.state,{x:0,y:-0.4}));
 });
-test('out-of-bounds, NaN, and timeout recover to safe lie', () => {
-  for (const invalid of [{ x: -50 }, { vx: NaN }, { shotTicks: MAX_TICKS }]) {
+test('genuine out-of-bounds and invalid state recover to safe lie', () => {
+  for (const invalid of [{ x: -50 }, { vx: NaN }]) {
     const b = { ...startShot(createBall(base),{x:0,y:-0.7}), ...invalid };
     assert.equal(step(b,base)[0].type,'recovered');
     assert.equal(b.status,'recovered'); assert.equal(b.x,base.tee.x); assert.equal(b.y,base.tee.y);
@@ -115,4 +115,9 @@ test('seeded stress: 150 shots per course terminate, remain finite and preserve 
     assert.ok(b.x>=c.bounds.x+RADIUS-0.01 && b.x<=c.bounds.x+c.bounds.w-RADIUS+0.01);
     assert.ok(b.y>=c.bounds.y+RADIUS-0.01 && b.y<=c.bounds.y+c.bounds.h-RADIUS+0.01);
   }
+});
+
+test('timeout on a valid lie settles in place without a penalty',()=>{
+ const c={...base,tee:{x:180,y:400}}, b={...startShot(createBall(c),{x:0,y:-.7}),x:200,y:250,shotTicks:MAX_TICKS};
+ assert.deepEqual(step(b,c),[]);assert.equal(b.status,'ready');assert.equal(b.x,200);assert.equal(b.y,250);
 });

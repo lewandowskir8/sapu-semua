@@ -1,5 +1,5 @@
 import { RADIUS } from './courses.mjs?v=2026123009';
-import { DT, MAX_SPEED, MAX_TICKS, STOP_SPEED, startShot, step } from './physics.mjs?v=2026123009';
+import { DT, MAX_SPEED, MAX_TICKS, STOP_SPEED, startShot, step, safeSettle } from './physics.mjs?v=wallcontact1';
 
 // Shared, deterministic turn-based collision simulation. The host owns all balls.
 export function simulateChaos(players,id,shot,course,tick){
@@ -39,13 +39,13 @@ export function simulateChaos(players,id,shot,course,tick){
       for(const s of [a,b]){
         const speed=Math.hypot(s.b.vx,s.b.vy);
         if(speed>MAX_SPEED){s.b.vx*=MAX_SPEED/speed;s.b.vy*=MAX_SPEED/speed;}
-        if(speed>STOP_SPEED||Math.abs(s.b.vz||0)>STOP_SPEED)s.b.status='rolling';else{s.b.vx=s.b.vy=0;s.b.status='ready';}
+        if(speed>STOP_SPEED||Math.abs(s.b.vz||0)>STOP_SPEED)s.b.status='rolling';else{s.b.status='rolling';s.b.vx=s.b.vy=0;}
         s.events.push({type:'bounce',x:s.b.x,y:s.b.y,tick:t});
       }
     }
     for(const s of states)if(t%7===0&&s.changed&&s.b.status!=='water')record(s,t);
   }
-  for(const s of states)if(s.b.status==='rolling'){const saved=s.b.checkpoint;s.b={...s.b,...saved,vx:0,vy:0,vz:0,status:'recovered'};}
+  for(const s of states)if(s.b.status==='rolling')safeSettle(s.b,course);
   for(const s of states)if(s.changed){if(s.b.status!=='water')record(s,t);s.b.tick=tick+t;}
   return {ticks:t,states:states.filter(s=>s.changed)};
 }
