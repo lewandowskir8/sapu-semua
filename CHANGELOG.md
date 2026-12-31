@@ -1,3 +1,8 @@
+## Golf Lah! multiplayer shot timing (unreleased feature branch)
+- Synchronize the guest to the host with two-way clock samples. Start a local predicted roll instantly, then reconcile against the host's deterministic result and smooth late remote paths.
+- Validate each release against the host clock, current lie, turn, hole, shot sequence and power. A maximum 750 ms late-arrival window, tightened using host-observed round trip time, covers jitter and an initial retry; stale requests are rejected and retransmissions are idempotent. Host idle contacts and timeout decisions reserve the same window for remote players, with local idle prediction for presentation.
+- Isolate the updated online protocol in Golf room v3, without changing public games, old saved seat keys or other games' network protocols.
+
 ## Golf Lah! moving barriers (unreleased feature branch)
 - Sliding and rotating gates also collide with stationary balls using the host's course clock. Resolve close contacts locally, transfer momentum, and publish a short path so all players see the same push.
 - A passive push does not charge a stroke or consume a turn. Pause and resume the remaining decision timer; cup capture and hazard recovery still apply.

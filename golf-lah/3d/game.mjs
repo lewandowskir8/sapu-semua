@@ -1,5 +1,5 @@
 import {COURSES} from '../courses.mjs?v=2026123009';
-import {createMatch,currentCourse,canShoot,takeShot,updateMatch,sampleFlight} from '../match.mjs?v=idlecontact1';
+import {createMatch,currentCourse,canShoot,takeShot,updateMatch,sampleFlight} from '../match.mjs?v=latency1';
 import {flatRoll,UNITS_PER_METRE} from '../input.mjs?v=idlecontact1';
 import {DT} from '../physics.mjs?v=idlecontact1';
 import {HOLES,clamp,guide,shotFor} from './model.mjs?v=idlecontact1';
