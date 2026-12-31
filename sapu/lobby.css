@@ -1,0 +1,22 @@
+/* Sapu lobby only. Playing table, cards and animations remain in style.css. */
+#home.ll-design{--ll-accent:#7144c6;--ll-action:#ffda49;background:radial-gradient(ellipse at top,#a783ed66,transparent 58%),linear-gradient(155deg,#7140b9,#321b63)}
+.night #home.ll-design{background:radial-gradient(ellipse at top,#534185,transparent 65%),linear-gradient(#251d45,#141228)}
+#home #menu{padding:12px 16px 26px;max-width:780px}
+#home .hero{display:grid;justify-items:center;gap:8px;margin:8px 0 18px}
+#home .hero .ll-game-title{margin:0;color:#fff7db;font:400 clamp(35px,8.5vw,64px)/1.1 var(--ll-display);letter-spacing:-.025em}
+#home .hero p{font:700 14px/1.35 var(--ll-body);margin:0;color:#fff9e9}
+#home #how{min-height:38px;margin:0;padding:4px 16px;font-size:13px;box-shadow:0 2px #251936;border-radius:10px}
+#home #menu .ll-profile{margin:0 auto 18px;padding:12px;border-radius:16px;background:#2519363b}
+#home #menu .ll-name{height:46px;background:var(--ll-field);color:var(--ll-text);border:2px solid var(--ll-edge)}
+#home #menu .ll-avatars #own{border:2px dashed #fff9e9;color:#251936;background:#fff9e9}
+#home #menu .ll-avatars #own[aria-pressed=true]{border:2px solid #ffda49}
+#home #menu .go{gap:12px}
+#home #menu .go>.ll-panel{padding:14px;gap:10px;border-radius:var(--ll-radius);box-shadow:var(--ll-elevation);border-color:var(--ll-edge);background:var(--ll-panel);color:var(--ll-text);align-content:start}
+#home #menu .go h3{font:400 23px/1.1 var(--ll-display)}
+#home #menu .go h3:before{content:none}
+#home #menu .go .ll-room-entry button,#home #menu .go #solo button{min-height:46px;font:800 15px/1.2 var(--ll-body);border-radius:12px;box-shadow:0 3px var(--ll-edge)}
+#home #menu .go .ll-room-entry #host{background:var(--ll-accent)!important}
+#home #menu .go .ll-room-entry #join{background:var(--ll-action)!important;color:#251936!important}
+#home #menu .go .ll-room-entry #code{height:46px;border-radius:12px}
+#home .ver{margin-top:12px}
+@media(max-width:640px){#home #menu{padding:8px 12px 20px}#home .hero{margin-bottom:13px}#home #menu .ll-profile{padding:10px;margin-bottom:14px}#home .go{grid-template-columns:1fr}}

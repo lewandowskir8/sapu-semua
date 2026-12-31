@@ -1,3 +1,4 @@
+import {bindHeader} from './components/header.mjs?v=design1'
 import * as roomsUI from './rooms-ui.mjs?v=2027010101'
 import * as timers from './timers.mjs?v=2027010101'
 import {sound} from './audio.mjs?v=2027010101'
@@ -40,12 +41,13 @@ if(cardsMode){
   const response=await fetch('sapu/shell.html?v='+BUILD);
   if(!response.ok)throw new Error('Sapu shell unavailable');
   document.body.insertAdjacentHTML('beforeend',await response.text());
-  $('llBack').onclick=()=>location.assign(location.pathname);
-  $('theme').onclick=toggleTheme;paintTheme();sound.button($('theme').parentElement);
+  $('llBack').onclick=event=>{event.preventDefault();location.assign(location.pathname)};
+  bindHeader(document.querySelector('#home .ll-header'),sound);
   await new Promise((resolve,reject)=>{
    const style=document.createElement('link');style.rel='stylesheet';style.href='sapu/style.css?v='+BUILD;
    style.onload=resolve;style.onerror=reject;document.head.append(style);
   });
+  await new Promise((resolve,reject)=>{const style=document.createElement('link');style.rel='stylesheet';style.href='sapu/lobby.css?v=design1';style.onload=resolve;style.onerror=reject;document.head.append(style)});
   $('lepak').hidden=true;await import('../sapu/game.mjs?v=2027010101');
  })().catch(error=>{
   console.error(error);if($('home'))$('home').hidden=true;$('lepak').hidden=false;

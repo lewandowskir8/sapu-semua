@@ -18,6 +18,10 @@ Lepak Lah is a static HTML/CSS/JS platform with separate engines. Read this map 
 | Golf Lah 3D practice | `golf-lah/3d/` | `golf-lah/3d/*.test.*` |
 | Siapa Punya Kerja (solo, hidden) | `kes/game.mjs`, `kes/engine.mjs`, `kes/case.mjs`, `kes/style.css` | `tests/kes*.test.*` |
 
+## Design system
+
+See [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) for the shared wordmark, header, profile, theme and lobby components, branch boundaries and Phase 3 handover.
+
 ## Multiplayer UI contract
 
 - Entry: Host a room + 4-letter room code (legacy invites accepted), Join room, accessible status.

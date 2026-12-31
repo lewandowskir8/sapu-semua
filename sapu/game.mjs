@@ -1,3 +1,4 @@
+import {mountProfile} from '../shared/components/profile.mjs?v=design1'
 import {roomHeader,ROOM_TEXT} from '../shared/rooms-ui.mjs?v=2027010101'
 import {motionEnabled,setMotion,flightFrames,fitFlight} from '../shared/card-motion.mjs?v=2027010101'
 import {timerChoices,createClock,warnClock} from '../shared/timers.mjs?v=2027010101'
@@ -668,13 +669,9 @@ function lobbyView(L,host){
 const fail=m=>{show('home');NET.code='';CHAT.reset();$('netmsg').textContent=m;$('upd').hidden=m!=OLDME;$('host').disabled=$('join').disabled=false};
 $('upd').onclick=()=>{const c=roomCode($('code').value,'sapu');location.replace(location.pathname+'?game=sapu&v='+Date.now()+(c?'#'+c:''))}; // a new address skips any saved copy of the page
 $('verHome').textContent='Version '+VER;
-const ready=()=>{me.name=$('nick').value.trim().slice(0,14)||AVN[me.ava];store.set('me',me)};
-const avs=()=>{$('avs').innerHTML=AVN.map((n,i)=>i<4?'':`<button data-av="${i}" aria-label="${n}" aria-pressed="${!me.pic&&i==me.ava}">${ava(i)}</button>`).join('')+`<button id="own" aria-label="Use my own picture" aria-pressed="${!!me.pic}">${me.pic?`<img src="${me.pic}" alt="" style="background:${AVC[me.ava]}">`:'<span>+</span>'}</button>`;
- $('avs').querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{me.ava=+b.dataset.av;delete me.pic;avs()});$('own').onclick=()=>$('ownfile').click()};
-$('ownfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const b=await createImageBitmap(f),q=document.createElement('canvas'),x=q.getContext('2d'),m=Math.min(b.width,b.height);q.width=q.height=112;
-  const put=()=>x.drawImage(b,(b.width-m)/2,b.height>b.width?0:(b.height-m)/2,m,m,0,0,112,112);put();let u=q.toDataURL('image/webp',.8);if(!okPic(u)){x.fillStyle=AVC[me.ava];x.fillRect(0,0,112,112);put();u=q.toDataURL('image/jpeg',.8)}
-  me.pic=okPic(u);avs()}catch{$('netmsg').textContent='Could not read that picture. Try a JPG or PNG.'}};
-$('ruleHome').innerHTML=setBox();avs();$('nick').value=me.name;
+const profileEditor=mountProfile({avatars:$('avs'),name:$('nick'),file:$('ownfile'),profile:me,save:()=>store.set('me',me),error:msg=>{$('netmsg').textContent=msg}});
+const ready=()=>profileEditor.commitName(AVN[me.ava]);
+$('ruleHome').innerHTML=setBox();
 $('solo').innerHTML=[1,2,3,4].map(n=>`<button class="teal" data-n="${n}" aria-label="Play against ${n} bot${n>1?'s':''}" style="flex:1;padding:6px">${n}</button>`).join('');
 $('solo').querySelectorAll('button').forEach(b=>b.onclick=()=>{ready();NET.begin();for(let i=0;i<+b.dataset.n;i++)addBot();NET.start()});
 $('how').onclick=()=>{lessonIndex=0;lessonFull=false;$('veil').hidden=false;learnStep(0)};
