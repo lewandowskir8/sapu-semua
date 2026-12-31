@@ -1,15 +1,17 @@
+import {roomEntry,roomHeader,waitingRoom,sendInvite,installRoomUI,ROOM_TEXT} from '../shared/rooms-ui.mjs?v=2027010101';
 import {acceptsAction,snapshotStatus,nextRoundNoFinishTwos} from './session-guards.mjs?v=2';
-import {motionEnabled,setMotion} from '../shared/card-motion.mjs?v=2026122909';
+import {motionEnabled,setMotion} from '../shared/card-motion.mjs?v=2027010101';
 import {animateTable,cancelTableMotion,botDelay,dealArrivals,dealLength} from './card-motion.mjs?v=4';
-import {timerChoices,DEFAULT_SECONDS,createClock,secondsLeft,warnClock} from '../shared/timers.mjs?v=2026122909';
+import {timerChoices,DEFAULT_SECONDS,createClock,secondsLeft,warnClock} from '../shared/timers.mjs?v=2027010101';
 import {ensureTurnClock,expireTurn} from './turn-clock.mjs?v=4';
-import {sound} from '../shared/audio.mjs?v=2026122909';
-import {roomChat} from '../shared/chat.mjs?v=2026122909';
+import {sound} from '../shared/audio.mjs?v=2027010101';
+import {roomChat} from '../shared/chat.mjs?v=2027010101';
 import {seatLayout,avatarIndex,avatarHTML,handColumns,fanPosition,avatarMotion} from './tabletop.mjs?v=3';
-import {AVN} from '../shared/illustrations.mjs?v=2026122909';
-import {me,store} from '../shared/platform.mjs?v=2026122909';
+import {AVN} from '../shared/illustrations.mjs?v=2027010101';
+import {me,store} from '../shared/platform.mjs?v=2027010101';
 import {ranks,suits,label,classify,beats,deal,ready,act,botMove,view,displayPlay,sortHand,groupHand,forbiddenFinish,strandsTwos} from './engine.mjs?v=7';
-import {relay,wait,roomCode,hostRoom} from '../shared/network.mjs?v=2026122909';
+import {relay,wait,roomCode,hostRoom} from '../shared/network.mjs?v=2027010101';
+installRoomUI(roomCode);
 const app=document.querySelector('#app'), params=new URLSearchParams(location.search);
 const local=params.get('local')==='1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -54,7 +56,6 @@ function layoutHand(){
   card.style.setProperty('--tilt',tilt+'deg');card.style.setProperty('--lift',lift+'px');
  });
 }
-const invite=()=>{const url=new URL(location.href);url.search='';url.searchParams.set('room',code);if(local)url.searchParams.set('local','1');return url.href};
 function saveOrder(){save(orderKey,{round:snapshot?.round,order,sortMode,manualOrder,previousArrangement})}
 function reconcile(list,hand){const result=Array.isArray(list)?list.filter(c=>hand.includes(c)):[];for(const c of hand)if(!result.includes(c))result.push(c);return result}
 function syncOrder(){
@@ -93,9 +94,9 @@ function show(){
  const pulse=!!turnKey&&turnKey!==lastRenderedTurn;lastRenderedTurn=turnKey;
  app.classList.toggle('at-table',atTable);app.classList.toggle('skip-motion',!motionEnabled());
  app.classList.toggle('playing',snapshot?.phase==='play');
- const head='<header><a class="brand" href="https://lewandowskir8.github.io/sapu-semua/">LEPAK LAH!</a><button class="theme secondary" data-action="theme" aria-label="Toggle light or dark theme">◐</button></header>';
+ const head='<header><a class="brand" href="../">LEPAK LAH!</a><button class="theme secondary" data-action="theme" aria-label="Toggle light or dark theme">◐</button></header>';
  if(!snapshot){
-  app.innerHTML=head+'<div class="hero"><div class="hero-cards" aria-hidden="true"><span>3<br>♦</span><span>A<br>♠</span><span>2<br>♥</span></div><h1>TAI TI!</h1><p>Susun cards. Outplay your geng.</p></div><div class="nickname"><label for="name">Your nickname</label><input id="name" maxlength="24" value="'+esc(name)+'" autocomplete="nickname" placeholder="Your name">'+avatarPicker()+'</div><div class="menu-grid"><section class="panel menu"><h2>Play against bots</h2><p>No internet needed. Just you and the table.</p><label>Number of opponents<select id="solo-seats"><option value="3" '+(soloSeats===3?'selected':'')+'>2 bots · 3 seats</option><option value="4" '+(soloSeats===4?'selected':'')+'>3 bots · 4 seats</option></select></label><label>House rules<select id="solo-rules"><option value="0" '+(!soloTriples?'selected':'')+'>Singles, pairs & five-card sets</option><option value="1" '+(soloTriples?'selected':'')+'>Allow triples too</option></select></label><label>No finishing with 2<select id="solo-finish-twos">'+finishOptions(soloNoFinishTwos)+'</select></label><label>Move timer<select id="solo-timer">'+timerOptions(soloSeconds)+'</select></label><button class="purple" data-action="solo" '+(connecting?'disabled':'')+'>Play solo</button></section><section class="panel menu"><h2>Play with friends</h2><p>2 to 4 humans. A bot fills the third seat if needed.</p><button data-action="create" '+(connecting?'disabled':'')+'>Create room</button><label for="code">Room code</label><input id="code" value="'+esc(code)+'" placeholder="ABCD" autocapitalize="characters"><button data-action="join" class="yellow" '+(connecting?'disabled':'')+'>Join room</button>'+(connecting?'<button data-action="leave" class="secondary">Cancel</button>':'')+'</section></div><p class="error" role="status">'+esc(error||(connecting?'Connecting…':''))+'</p>'+rules();sound.button(app.querySelector('header'));return;
+  app.innerHTML=head+'<div class="hero"><div class="hero-cards" aria-hidden="true"><span>3<br>♦</span><span>A<br>♠</span><span>2<br>♥</span></div><h1>TAI TI!</h1><p>Susun cards. Outplay your geng.</p></div><div class="nickname"><label for="name">Your nickname</label><input id="name" maxlength="24" value="'+esc(name)+'" autocomplete="nickname" placeholder="Your name">'+avatarPicker()+'</div><div class="menu-grid"><section class="panel menu"><h2>Play against bots</h2><p>No internet needed. Just you and the table.</p><label>Number of opponents<select id="solo-seats"><option value="3" '+(soloSeats===3?'selected':'')+'>2 bots · 3 seats</option><option value="4" '+(soloSeats===4?'selected':'')+'>3 bots · 4 seats</option></select></label><label>House rules<select id="solo-rules"><option value="0" '+(!soloTriples?'selected':'')+'>Singles, pairs & five-card sets</option><option value="1" '+(soloTriples?'selected':'')+'>Allow triples too</option></select></label><label>No finishing with 2<select id="solo-finish-twos">'+finishOptions(soloNoFinishTwos)+'</select></label><label>Move timer<select id="solo-timer">'+timerOptions(soloSeconds)+'</select></label><button class="purple" data-action="solo" '+(connecting?'disabled':'')+'>Play solo</button></section><section class="panel menu"><h2>Play with friends</h2><p>2 to 4 humans. A bot fills the third seat if needed.</p>'+(connecting?waitingRoom('tai',code,'',host):roomEntry('tai','code','<button data-action="create">Host a room</button>','<button data-action="join">Join room</button>',code))+(connecting?'<button data-action="leave" class="secondary">Cancel</button>':'')+'</section></div><p class="error" role="status">'+esc(error||(connecting?'Connecting…':''))+'</p>'+rules();sound.button(app.querySelector('header'));return;
  }
  const s=snapshot, lobby=s.phase==='lobby',solo=!!s.solo,mine=s.players.find(p=>p.id===id), turn=s.turn===id, chosen=order.filter(c=>selected.has(c)),combo=classify(chosen,s.triples);
  const positions=s.finishOrder||[],blocked=s.blocked||[];
@@ -120,7 +121,7 @@ function show(){
  const opponents=seating.filter(x=>x.position!=='self').map(x=>seat(x.player,x.position)).join('');
 
  const title=lobby?'Room lobby':s.phase==='arrange'?'Susun your cards':s.phase==='end'?(s.winner===id?'You win!':names(s.winner)+' wins!'):finished?(blocked.includes(id)?'Stuck with 2s · Watching':'You finished '+rankText(myPlace)+' · Watching'):turn?'Turn kau!':names(s.turn)+'’s turn';
- const bar='<div class="gamebar row">'+(solo?'<h1>Tai Ti!</h1>':'<span class="chat-slot"></span>')+'<strong class="roomtag">'+(solo?'Solo · '+(s.players.length-1)+' bots':'Room '+esc(code))+'</strong>'+(solo?'':'<button class="secondary invite-button" data-action="copy" aria-label="Copy invite">'+(atTable?'Invite':'Copy invite')+'</button>')+'<button class="secondary" data-action="leave">Leave</button>'+(atTable?'<button class="secondary table-theme" data-action="theme" aria-label="Toggle light or dark theme">◐</button>':'')+'</div>';
+ const bar=lobby?'':'<div class="gamebar row">'+(solo?'<h1>Tai Ti!</h1>':'<span class="chat-slot"></span>')+'<strong class="roomtag">'+(solo?'Solo · '+(s.players.length-1)+' bots':'Room '+esc(code))+'</strong>'+(solo||lobby?'':'<button class="secondary invite-button" data-action="copy" aria-label="Copy invite">'+(atTable?'Invite':'Copy invite')+'</button>')+'<button class="secondary" data-action="leave">Leave</button>'+(atTable?'<button class="secondary table-theme" data-action="theme" aria-label="Toggle light or dark theme">◐</button>':'')+'</div>';
  const finishStatus='No finishing with 2: '+(s.noFinishTwos?'On':'Off')+(!s.noFinishTwos&&s.nextNoFinishTwos?' (On next round)':'');
  const status='<p class="error" role="status">'+esc(error||(!host&&!online?'Host connection lost. Reconnecting…':''))+'</p>';
  const history=(!lobby&&s.history.length?'<details class="play-log" '+(s.phase==='end'?'open':'')+'><summary>'+(s.phase==='end'?'Round history':'Recent plays')+'</summary><div class="history">'+s.history.map(h=>'<span>'+esc(names(h.id))+': '+(h.cards.length?displayPlay(h.cards,s.triples).cards.map(label).join(' '):'Pass')+'</span>').join('')+'</div></details>':'');
@@ -143,11 +144,11 @@ function show(){
    animateTable(app,previous,s,id);
  }else{
   cancelTableMotion();
-  app.innerHTML=head+bar+'<div class="players">'+players+'</div><section class="panel game-panel '+(s.phase==='end'?'victory':'')+'"><h2>'+esc(title)+'</h2>'+status+
-  (lobby?'<label>Three-card sets</label><p>'+(s.triples?'Triples allowed':'Singles, pairs & five-card sets only')+'</p>'+(host?'<label>No finishing with 2<select id="room-finish-twos">'+finishOptions(s.noFinishTwos)+'</select></label><label>Move timer<select id="room-timer">'+timerOptions(s.moveSeconds??DEFAULT_SECONDS)+'</select></label><div class="row"><button class="secondary" data-action="toggle">Change rule</button><button data-action="start" '+(s.players.filter(p=>!p.bot).length<2?'disabled':'')+'>Start game</button></div>':'<p>No finishing with 2: '+(s.noFinishTwos?'On':'Off')+'</p><p>Move timer: '+(s.moveSeconds?s.moveSeconds+'s':'Unlimited')+'</p><p>Waiting for host to start.</p>'):'')+
-  (s.phase==='end'?'<p id="finish-rule-status">'+esc(finishStatus)+'</p><div class="results">'+positions.map((player,i)=>'<div class="result-row"><strong>'+rankText(i+1)+'</strong><span>'+esc(names(player))+(player===id?' (You)':'')+'</span><small>'+s.players.find(p=>p.id===player)?.count+' card'+(s.players.find(p=>p.id===player)?.count===1?'':'s')+' left'+(blocked.includes(player)?' · Stuck with 2s':'')+'</small></div>').join('')+'</div><p>'+esc(mine?.id===s.winner?'Nice one!':'Next round boleh comeback.')+'</p>'+(host?'<button data-action="again">Play again</button>':'<p>Waiting for host to start another round.</p>'):'')+'</section>'+history+rules();
+  app.innerHTML=head+bar+(lobby&&!solo?roomHeader('tai',code,s.players.length,host):'')+'<div class="players '+(lobby?'ll-room-roster':'')+'">'+players+'</div><section class="panel game-panel '+(s.phase==='end'?'victory':'')+'"><h2>'+esc(title)+'</h2>'+status+
+  (lobby?'<label>Three-card sets</label><p>'+(s.triples?'Triples allowed':'Singles, pairs & five-card sets only')+'</p>'+(host?'<label>No finishing with 2<select id="room-finish-twos">'+finishOptions(s.noFinishTwos)+'</select></label><label>Move timer<select id="room-timer">'+timerOptions(s.moveSeconds??DEFAULT_SECONDS)+'</select></label><div class="row"><button class="secondary" data-action="toggle">Change rule</button><button data-action="start" '+(s.players.filter(p=>!p.bot).length<2?'disabled':'')+'>Start game</button></div>':'<p>No finishing with 2: '+(s.noFinishTwos?'On':'Off')+'</p><p>Move timer: '+(s.moveSeconds?s.moveSeconds+'s':'Unlimited')+'</p>'):'')+
+  (s.phase==='end'?'<p id="finish-rule-status">'+esc(finishStatus)+'</p><div class="results">'+positions.map((player,i)=>'<div class="result-row"><strong>'+rankText(i+1)+'</strong><span>'+esc(names(player))+(player===id?' (You)':'')+'</span><small>'+s.players.find(p=>p.id===player)?.count+' card'+(s.players.find(p=>p.id===player)?.count===1?'':'s')+' left'+(blocked.includes(player)?' · Stuck with 2s':'')+'</small></div>').join('')+'</div><p>'+esc(mine?.id===s.winner?'Nice one!':'Next round boleh comeback.')+'</p>'+(host?'<button data-action="again">Play again</button>':'<p>Waiting for host to start another round.</p>'):'')+(lobby&&!solo?'<button class="secondary" data-action="leave">Leave room</button>':'')+'</section>'+history+rules();
  }
- if(!solo)chat?.mount(app.querySelector('.chat-slot'));
+ if(!solo)chat?.mount(app.querySelector('.ll-room-chat')||app.querySelector('.chat-slot'));
  sound.button(app.querySelector('.gamebar'));drawClock();
 }
 function rules(){return '<details class="rules"><summary>How to play / house rules</summary><p>Empty your hand first! 3 to 4 seats. Three seats get 17 cards each, with the 3♦ holder getting the extra; four seats get 13. The first play must include 3♦. Rank: 3 lowest, 2 highest. Suits: ♦ &lt; ♣ &lt; ♥ &lt; ♠.</p><p>Play a single, pair, optional triple or five-card combo. Match the number of cards on the table and beat it, or pass. Five-card order: straight &lt; flush &lt; full house &lt; four of a kind + kicker &lt; straight flush. Flushes compare highest cards first. Straights: 3 to 7 through 10–A, then 2 to 6, then A–5; no other wraps.</p><p>Passing doesn’t lock you out. When everyone else passes, the last active leader starts a new trick; if finished, the next active seat leads. Keep playing for all finishing places. The final player is automatically last. With No finishing with 2 on, you can finish with a valid five-card combo containing 2s, but not just 2s. If only 2s remain in your hand, you’re out and placed at the bottom. If everyone else is out, the last eligible player wins.</p><p>Susun your hand before Ready, no timer. On timeout, pass if possible; otherwise play the lowest legal single.</p></details>'}
@@ -226,7 +227,7 @@ async function connect(asHost,resume=false){
  if(!name){error='Enter your name first.';show();return}
  if(!resume){me.name=name;store.set('me',me)}
  code=asHost&&!resume?'':roomCode(code,'tai');
- if(!code&&(!asHost||resume)){error='Enter a 4-letter room code.';show();return}
+ if(!code&&(!asHost||resume)){error=ROOM_TEXT.invalid;show();return}
  const attempt=++epoch;host=asHost;id=resume?session.id:uid();connecting=true;show();
  try{
   const open=local?localRelay:relay;
@@ -244,7 +245,7 @@ async function connect(asHost,resume=false){
   if(attempt!==epoch){t.close();return}
   chat=roomChat({game:'tai',code,host,self:id,players:()=>room.players,link:t,resume});
   if(host){room=resume?session.room:{players:[{id,name,ava:me.ava,bot:false}],triples:false,noFinishTwos:true,moveSeconds:DEFAULT_SECONDS,round:uid(),version:0};state=resume?session.state:null;online=true;publish()}
-  else {t.send('host',{type:'hello',name,ava:me.ava,chatSince:chat.cursor()});joinTimer=setTimeout(()=>{if(!snapshot){stop(false);error='No answer from host. Check the room code.';show()}},20000)}
+  else {t.send('host',{type:'hello',name,ava:me.ava,chatSince:chat.cursor()});joinTimer=setTimeout(()=>{if(!snapshot){stop(false);error=ROOM_TEXT.timeout;show()}},20000)}
  }catch(e){if(attempt!==epoch)return;stop(false);error=e.message;show()}
 }
 function stop(clear=true){
@@ -283,7 +284,7 @@ app.addEventListener('click',async e=>{
  switch(b.dataset.action){
  case 'motion':setMotion(!motionEnabled());cancelTableMotion();show();break;
  case 'theme':{const dark=document.documentElement.classList.toggle('night');try{localStorage.setItem('ssTheme',dark?'dark':'light')}catch{}break;}case 'solo':soloStart();break;case 'create':connect(true);break;case 'join':connect(false);break;
- case 'copy':try{await navigator.clipboard.writeText(invite());error='Invite copied!'}catch{error=invite()}show();break;
+ case 'copy':error=await sendInvite('tai',code,'copy');show();break;
  case 'leave':if(snapshot&&!confirm('Leave this room?'))return;if(!host)await transport?.send('host',{type:'leave'});stop();break;
  case 'toggle':if(host&&!state){room.triples=!room.triples;room.version++;publish()}break;
  case 'start':case 'again':start();break;

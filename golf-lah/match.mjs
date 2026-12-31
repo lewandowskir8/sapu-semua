@@ -1,4 +1,4 @@
-import { COURSES } from './courses.mjs?v=2026123009';
+import { COURSES } from './courses.mjs?v=2027010101';
 import { createBall, simulate, validShot, DT, stepIdle, step, moverMayReach, MAX_TICKS, safeSettle } from './physics.mjs?v=shortputt1';
 import { releaseTime, MAX_SHOT_AGE } from './latency.mjs?v=latency1';
 import { simulateChaos } from './chaos.mjs?v=shortputt1';

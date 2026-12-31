@@ -16,18 +16,24 @@ No account required. Host a room, share the invite, and keep the host tab open.
 
 | Path | Purpose |
 |---|---|
-| `index.html` | Static hub, Sapu markup and release marker |
+| `index.html` | Static hub and release marker |
+| `docs/CODE_MAP.md` | Fast task-to-file lookup and feature branch workflow |
+| `shared/rooms-ui.mjs`, `shared/rooms-ui.css` | Common room entry, wait screen, invite and lobby controls |
+| `shared/chat.mjs`, `shared/chat.css` | Common chat UI and host-controlled channel |
+| `sapu/shell.html` | Sapu screen markup, loaded only on the Sapu route |
 | `shared/` | Hub router, profile/storage, assets and shared relay; base and hub styles |
 | `sapu/engine.mjs` | Rules, scoring, bots, replay and state projection |
 | `sapu/game.mjs` | Sapu screens, host state, lobby, chat and tutorials |
 | `sapu/artwork.mjs`, `sapu/style.css` | Card artwork and table design |
 | `scripts/build.mjs` | Update shell and module cache keys for releases |
 | `tests/sapu-*.test.*` | Seeded engine and local browser integration tests |
-| `sus-v7-analytics.js` | Active Siapa Sus engine and UI |
+| `sus/game.js` | Active Siapa Sus engine and UI |
+| `sus-v7-analytics.js` | Frozen legacy entry, retained for cached clients |
 | `sus-v7.js` | Prior compatible entry point, retained for cached clients |
 | `betul/` | Isolated quiz engine, UI, CSS and source-backed question bank |
 | `harga/` | Price guessing engine, UI, catalogue, images and checks |
 | `tai-ti/` | Isolated Tai Ti rules, bot play, rooms, responsive table and tests |
+| `golf-lah/` | Golf Lah 2.5D game; 3D prototype lives in `golf-lah/3d/` |
 | `kes/` | Siapa Punya Kerja? · solo Manglish mystery, case data, art, validator, offline cache |
 | `tests/betul-*.test.cjs` | Quiz engine and browser integration tests |
 | `img/` | Local WebP artwork and avatars |
@@ -43,7 +49,7 @@ The host owns game state. Room networking uses encrypted messages over public MQ
 
 Optional Google Analytics counts consenting visits and host-started/completed matches. It uses sanitized page URLs and game events, without sending names, chat or secret cards in custom payloads. Dashboard is separate from the game. Keep Enhanced measurement off to avoid unintended collection/duplicates.
 
-Sapu rules and UI are loaded only when entering Sapu Semua; the homepage retains the hidden Sapu markup for stable routes and CSS. No bundler or additional runtime service is needed. Use `node scripts/build.mjs NEW_BUILD` to bump a release, and `node scripts/build.mjs --check` to verify cache keys. The Sapu protocol version (VER) and Harga compatible room build are independent of the shell build.
+Sapu markup, styles, rules and UI load only when entering Sapu Semua. Existing room URLs and game protocols are preserved. All six multiplayer games share room-panel and chat presentation; the detective game and Golf 3D practice remain solo. No bundler or additional runtime service is needed. Use `node scripts/build.mjs NEW_BUILD` to bump a release, and `node scripts/build.mjs --check` to verify cache keys. The Sapu protocol version (VER) and Harga compatible room build are independent of the shell build.
 
 ### Sapu Semua checks
 Run `node tests/sapu-engine.test.mjs` for seeded bot matches, card conservation and hidden-hand validation. Run `node tests/sapu-browser.test.cjs` with Playwright and Chromium (set CHROMIUM if needed) for hub lazy loading, theme, saved solo matches and two-tab room recovery. The browser transport is a local stand-in, not a public relay.

@@ -26,3 +26,10 @@ html:has(.ll-chat[open]){overflow:hidden;overscroll-behavior:none}
  .gamebar:has(.ll-chat-button){gap:4px}
  .gamebar .ll-chat-button{padding-inline:6px}
 }
+/* Same chat trigger in lobby and game headers. Preserve compact camera/card toolbars. */
+button.ll-chat-button{background:#ffda55!important;color:#251d41!important;border:2px solid #251d41!important;border-radius:12px;min-height:38px;min-width:52px;padding:6px 10px;font:800 14px/1.2 Archivo,Arial,sans-serif;box-shadow:0 2px #251d41;white-space:nowrap}
+.ll-chat .lc-pending p{border:1px dashed #5d9587;opacity:.85}
+.ll-chat .lc-pending small{display:inline-block;font-size:11px;margin-right:6px}
+.ll-chat .lc-pending button{min-height:30px;font-size:12px;padding:3px 7px}
+html.in:has(dialog.ll-chat[open]) #turn{display:none}
+#sapuChatMount:empty{display:none}

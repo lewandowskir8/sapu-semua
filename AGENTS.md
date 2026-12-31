@@ -1,17 +1,18 @@
 # Lepak Lah — development instructions
 
 ## Start here
-- Read this file, then only relevant sections of GAME_RULES.md and README.md.
+- Read this file and docs/CODE_MAP.md first. Open only the row for the requested game or feature; read the relevant GAME_RULES.md section only when rules change.
 - Confirm the current main branch and file revisions before editing. Do not rely on old chat versions.
+- Create a focused feature branch from the correct verified base for every task. Keep main deployable; never merge or publish unless asked. Do not rebase or overwrite the separate Golf Lah beta branch.
 - Work on the requested change only; preserve existing artwork, rules, multiplayer and analytics unless asked.
 - Prefer small patches and existing helpers. Avoid sweeping rewrites, duplicate utilities, unused abstractions or large generated assets. Keep tool output focused on relevant matches and diffs.
 - Batch related changes; use deterministic regression tests appropriate to the change. Do not repeat full audits for wording or cosmetic edits.
 
 ## Where to look
-- `index.html`: static hub and Sapu screen markup, early theme and release marker. Do not put game logic back here.
-- `shared/hub.mjs`: routes, theme controls and game loading; `shared/platform.mjs`: profile, local storage and DOM helpers; `shared/network.mjs`: MQTT/Nostr transport. Shared CSS and illustration helpers live in `shared/`.
+- `index.html`: static hub, early theme and release marker only. Sapu markup lives in `sapu/shell.html`; load it only on the Sapu route.
+- `shared/hub.mjs`: routes, theme controls and lazy game loading; `shared/rooms-ui.mjs` / `shared/rooms-ui.css`: room entry, invite links, waiting and lobby UI; `shared/chat.mjs` / `shared/chat.css`: chat panel and host-controlled channel; `shared/platform.mjs`: profile/storage; `shared/network.mjs`: MQTT/Nostr transport. Keep each game’s protocol and rules independent.
 - `sapu/engine.mjs`: rules, bot moves, scoring, replay and private state; `sapu/game.mjs`: screens, host state, lobby, chat and tutorial; `sapu/artwork.mjs` and `sapu/style.css`: presentation. Import rules directly in tests.
-- `sus-v7-analytics.js`: active Siapa Sus implementation. Older `sus-v7.js` remains for compatibility; do not edit it by accident.
+- `sus/game.js`: active Siapa Sus implementation. Root `sus*.js` files are frozen compatibility snapshots. Never edit/search those for new changes.
 - `img/`: existing WebP card artwork and profile avatars. Keep original internal card IDs stable (including `kellie` for Gua Tempurung).
 - `GAME_RULES.md`: agreed current rules and important edge cases.
 

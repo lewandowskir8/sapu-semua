@@ -1,4 +1,4 @@
-import {sound} from './audio.mjs?v=2026123009'
+import {sound} from './audio.mjs?v=2027010101'
 // Only the host orders messages and looks up names. Never serialize player objects.
 export const QUICK=['Aiyo!','GG weh','Sabar lah','Nasib je tu','😂','😭','😡','👏','GG','Awal lah!'];
 export const cleanChat=x=>typeof x==='string'?x.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]+/g,' ').trim().slice(0,140):'';
@@ -111,7 +111,7 @@ export function roomChat(options){
  },hide(){mode='hidden';panel.reset();panel.button.remove()},destroy(){panel.destroy()}};
 }
 
-function chatPanel(){
+export function chatPanel({onClose=()=>{},avatarURL}={}){
  const button=document.createElement('button'),box=document.createElement('dialog');
  button.type='button';button.className='ll-chat-button';button.setAttribute('aria-haspopup','dialog');
  box.className='ll-chat';box.setAttribute('aria-label','Room chat');
@@ -119,7 +119,7 @@ function chatPanel(){
  document.body.append(box);
  const [close,log,status,form]=[box.querySelector('button'),box.querySelector('.lc-log'),box.querySelector('small'),box.querySelector('form')];
  const quick=form.firstChild,input=form.querySelector('input'),vv=window.visualViewport;
- let unread=0,last='',initial=true;
+ let unread=0,last='',lastPending='',initial=true;
  const label=()=>{button.textContent='Chat'+(unread?' '+(unread>9?'9+':unread):'');button.setAttribute('aria-expanded',String(box.open))};
  const fit=()=>{
   if(!box.open||!vv)return;
@@ -131,7 +131,7 @@ function chatPanel(){
  const bottom=()=>{log.scrollTop=log.scrollHeight};
  button.onclick=()=>{unread=0;box.showModal();fit();bottom();label()};
  close.onclick=()=>box.close();
- box.onclose=()=>{input.blur();label()};
+ box.onclose=()=>{input.blur();label();onClose()};
  vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);
  const allow=limiter();
  function submit(text){
@@ -146,33 +146,42 @@ function chatPanel(){
  }
  form.onmousedown=e=>{if(document.activeElement===input&&e.target.closest('button'))e.preventDefault()};
  form.onsubmit=e=>{e.preventDefault();if(submit(input.value))input.value=''};
- const panel={button,mount(parent,readOnly,max){
+ const panel={button, get open(){return box.open},close(){if(box.open)box.close()},mount(parent,readOnly,max){
   if(parent&&button.parentNode!==parent)parent.append(button);
   input.maxLength=max;form.hidden=!!readOnly;label();
- },paint(rows,error){
+ },paint(rows,error,pending=[]){
   if(error)status.textContent=error;
   const stamp=rows.at(-1)?.i||'';
-  if(stamp===last&&!initial)return;
+  const pendingStamp=pending.map(m=>m.i+':'+!!m.bad).join(',');
+  if(stamp===last&&pendingStamp===lastPending&&!initial)return;
   const start=rows.findIndex(m=>m.i===last)+1;
   if(!initial&&rows.slice(start).some(m=>!m.mine)){
    sound.cue('chat');
    if(!box.open)unread+=rows.slice(start).filter(m=>!m.mine).length;
   }
-  initial=false;last=stamp;label();
+  initial=false;last=stamp;lastPending=pendingStamp;label();
   const follow=log.scrollHeight-log.clientHeight-log.scrollTop<60||rows.at(-1)?.mine;
   log.replaceChildren();
-  if(!rows.length)log.textContent='No messages yet.';
+  if(!rows.length&&!pending.length)log.textContent='No messages yet.';
   for(const m of rows){
    const row=document.createElement('div'),img=document.createElement('img'),body=document.createElement('p');
    row.className=m.mine?'lc-mine':'';
    const a=Number.isInteger(m.ava)&&m.ava>=4&&m.ava<=9?m.ava:4;
-   img.src=new URL('../img/ava-'+a+'.webp',import.meta.url);img.alt='';
+   img.src=avatarURL?.(m)||new URL('../img/ava-'+a+'.webp',import.meta.url);img.alt='';
    const name=document.createElement('b'),time=document.createElement('time');
    name.textContent=cleanChat(m.name).slice(0,24);time.textContent=chatTime(m.at);
    body.append(name,time,document.createElement('br'),cleanChat(m.x));
    row.append(img,body);log.append(row);
   }
-  if(follow)bottom();
+  for(const m of pending){
+   const row=document.createElement('div'),body=document.createElement('p'),status=document.createElement('small');
+   row.className='lc-mine lc-pending';body.textContent=cleanChat(m.x);
+   status.textContent=m.bad?'Not sent':'Sending…';
+   body.append(document.createElement('br'),status);
+   if(m.bad&&m.retry){const retry=document.createElement('button');retry.type='button';retry.textContent='Try again';retry.onclick=m.retry;body.append(retry)}
+   row.append(body);log.append(row);
+  }
+  if(follow||pending.length)bottom();
  },reset(){
   box.close();input.value='';status.textContent='';initial=true;last='';unread=0;label();
  },destroy(){

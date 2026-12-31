@@ -1,4 +1,4 @@
-import { RADIUS } from './courses.mjs?v=2026123009';
+import { RADIUS } from './courses.mjs?v=2027010101';
 import { DT, MAX_SPEED, MAX_TICKS, STOP_SPEED, startShot, step, stepIdle, safeSettle, moverMayReach } from './physics.mjs?v=shortputt1';
 
 // Shared, deterministic turn-based collision simulation. The host owns all balls.

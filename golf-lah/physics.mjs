@@ -1,4 +1,4 @@
-import { RADIUS, SURFACES } from './courses.mjs?v=2026123009';
+import { RADIUS, SURFACES } from './courses.mjs?v=2027010101';
 
 import { groundAt, heightAt } from './terrain.mjs?v=idlecontact1';
 

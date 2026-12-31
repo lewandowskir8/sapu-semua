@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, SURFACES } from './courses.mjs?v=2026123009';
+import { WIDTH, HEIGHT, SURFACES } from './courses.mjs?v=2027010101';
 import { worldPoint } from './projection.mjs?v=terrain3';
 import { validShot, launchSpeed, STOP_SPEED } from './physics.mjs?v=shortputt1';
 
