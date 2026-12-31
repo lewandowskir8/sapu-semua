@@ -1,3 +1,7 @@
+## Unreleased: Lepak Lah design system (Phases 1 and 2)
+- Centralize the existing homepage title typography and shared header, profile, theme and lobby styles; declutter Sapu Semua without changing rules or networking.
+- Add focused component tests, browser test harness and design-system handover. Browser checks require a working Chromium executable. No release.
+
 ## Platform room standardization (review branch)
 
 - Shared private room entry, 4-letter code, copy/share invites, lobby player count and wait states across Sapu Semua, Siapa Sus, Betul Ke, Harga Berapa, Tai Ti and Golf Lah. Existing room formats remain supported.
