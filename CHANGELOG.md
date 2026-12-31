@@ -1,3 +1,7 @@
+## Unreleased: design system Phase 3, Golf Lah beta
+- Reuse the shared room header, copy/share invitations, joining state, player badges and chat placement. Optional numeric avatars are accepted with legacy fallback; custom photos remain local.
+- All 75 Golf gameplay tests pass. No changes to physics, match rules, timing or the public branch. Browser tests remain pending because the Chromium executable is missing.
+
 ## Unreleased: Golf Lah design system (Phases 1 and 2)
 - Redesign Golf clubhouse using shared title, header, avatars, room entry, theme/sound and collapsible settings; retain records, cosmetics and game modes.
 - Existing 75 Golf gameplay tests pass. Browser checks require a working Chromium executable. Physics, latency, scoring, room protocol and main remain unchanged.

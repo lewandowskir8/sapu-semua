@@ -27,3 +27,17 @@
 @media(max-width:350px){.ll-header .ll-header-tools>button{padding-inline:6px;gap:3px;font-size:12px}.ll-header .ll-brand{font-size:15px}.ll-profile .ll-avatars{gap:4px}}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.ll-profile .ll-avatars button{transition:transform .15s}.ll-profile .ll-avatars button:hover{transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.ll-profile .ll-avatars button{transition:none}}
+
+/* Shared state indicators and result rows are presentation only. */
+.ll-seat-status{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;flex:none;font:800 11px/1.2 var(--ll-body,Archivo,Arial,sans-serif);padding:5px 7px;border:1px solid currentColor;border-radius:8px;color:#5b426e;background:#f1e9fb}
+.ll-seat-status[data-state=ready]{color:#145c3c;background:#d9f4d7}
+.ll-seat-status[data-state=away]{color:#9a342c;background:#ffe1d7}
+.ll-seat-status[data-state=host]{color:#684b00;background:#ffe596}
+.ll-seat-status[data-state=bot]{color:#27516f;background:#dceef8}
+.ll-seat-status[data-state=joined]{color:#4d4264;background:#eee8f8}
+.ll-timer{font-family:var(--ll-body,Archivo,Arial,sans-serif);font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ll-results{display:grid;gap:8px}
+.ll-result-row{min-width:0;border-radius:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ll-status:empty,.ll-header-chat:empty{display:none}
+.ll-header .ll-header-chat{display:flex;min-width:0}
+.ll-header .ll-header-chat .ll-chat-button{min-height:44px;padding-inline:8px}

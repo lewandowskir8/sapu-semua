@@ -27,3 +27,8 @@
 @media(min-width:641px){.golf-shell #setup .golf-play{align-content:start}}
 @media(max-width:640px){.golf-shell #setup{grid-template-columns:1fr;gap:10px}.golf-shell #setup .hero{min-height:94px;padding:12px}.golf-shell #setup .hero canvas{width:64px;right:7px;top:-7px}.golf-shell #setup .hero .ll-title-row{gap:5px}.golf-shell #setup .hero .ll-game-title{font-size:clamp(32px,8.5vw,44px)}.golf-shell #setup .ll-profile{padding:10px}.golf-shell #setup .ll-panel{padding:12px}}
 @media(max-width:360px){.golf-shell #setup .hero canvas{width:49px;right:4px}.golf-shell #setup .hero>div{max-width:calc(100% - 42px)}.golf-shell #setup .hero .ll-title-row{gap:4px}.golf-shell #setup .hero .ll-game-title{font-size:30px}.golf-shell #setup .hero .ll-beta{font-size:9px;padding:4px}}
+.golf-shell .golf-lobby-avatar{width:38px;height:38px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center}
+.golf-shell .golf-lobby-avatar img,.golf-shell .golf-lobby-avatar svg{display:block;width:100%;height:100%;object-fit:cover}
+.golf-shell .ll-room-roster .ll-room-person{justify-content:flex-start}
+.golf-shell .ll-room-roster .ll-room-person strong{flex:1}
+.golf-shell .lobby #golfRoomHeader .ll-room{width:100%}

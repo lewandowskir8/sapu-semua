@@ -1,7 +1,8 @@
+import {seatBadge,roomHeader} from '../shared/rooms-ui.mjs';
 // Deterministic component behavior, no browser or live room required.
 import assert from 'node:assert/strict';
-import {mountProfile,validPicture} from '../shared/components/profile.mjs';
-import {isDark,paintTheme,toggleTheme,bindHeader} from '../shared/components/header.mjs';
+import {mountProfile,validPicture,profileMarkup,avatarMarkup} from '../shared/components/profile.mjs';
+import {isDark,paintTheme,toggleTheme,bindHeader,headerMarkup} from '../shared/components/header.mjs';
 class Element{
  constructor(){this.children=[];this.attributes={};this.dataset={};this.style={};this.value='';this.maxLength=14}
  setAttribute(k,v){this.attributes[k]=v}
@@ -33,3 +34,18 @@ assert.equal(profile.token,'existing');name.value='';assert.equal(editor.commitN
 assert.equal(validPicture('javascript:alert(1)'),null);
 assert.equal(validPicture('data:image/png;base64,AAAA'),'data:image/png;base64,AAAA');
 console.log('PASS shared theme, sound binding, avatar selection, existing profile identity, name persistence, safe picture validation');
+
+const compact=new Element(),compactName=new Element(),existing={name:'Member',ava:7,pic:'data:image/png;base64,AAAA',token:'same'};
+mountProfile({avatars:compact,name:compactName,profile:existing,initialName:'Legacy'});
+assert.equal(compact.children.length,6);
+assert.equal(compact.children[3].attributes['aria-pressed'],'true');
+assert.equal(compactName.value,'Legacy');
+assert.match(profileMarkup('nick',18),/maxlength="18"/);
+assert.doesNotMatch(profileMarkup('nick',18),/type="file"/);
+assert.match(profileMarkup('nick',18,{allowCustom:true}),/type="file"/);
+assert.match(avatarMarkup(7),/img\/ava-7.webp/);
+assert.match(headerMarkup('../'),/ll-brand ll-wordmark/);
+assert.match(seatBadge('ready'),/data-state="ready"/);
+assert.match(seatBadge('bot','<bot>'),/&#60;bot&#62;/);
+assert.match(roomHeader('golf','ABCD',1,true),/Waiting for players/);
+console.log('PASS compact profiles, legacy name precedence, shared wordmarks, ready state, safe avatar markup and Golf room header');

@@ -1,5 +1,6 @@
-import {bindHeader} from '../shared/components/header.mjs?v=design1';
-import {mountProfile} from '../shared/components/profile.mjs?v=design1';
+import {bindHeader} from '../shared/components/header.mjs?v=design2';
+import {mountProfile,avatarMarkup,validPicture} from '../shared/components/profile.mjs?v=design2';
+import {roomHeader,installRoomUI,ROOM_TEXT,seatBadge} from '../shared/rooms-ui.mjs?v=design2';
 import {me as playerProfile,store as profileStore} from '../shared/platform.mjs?v=2026123009';
 import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2026123009';
 import { DT, createBall, clearVisualLie } from './physics.mjs?v=shortputt1';
@@ -21,6 +22,7 @@ import { createClock, localTime, retryState, smoothPosition, shotAgeBudget } fro
 const clockSync=createClock(),clockRequests=new Map(),visuals=new Map(),idleViews=new Map(),peerTiming=new Map();
 let lastClockPing=0,ownIdleBlocked=false;
 const resetTiming=()=>{clockSync.reset();clockRequests.clear();peerTiming.clear();visuals.clear();idleViews.clear();lastClockPing=0;ownIdleBlocked=false;};
+installRoomUI(parseCode);
 const $=id=>document.getElementById(id);
 const canvas=$('course'),ctx=canvas.getContext('2d'),cover=$('cover');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -70,9 +72,10 @@ function showScreen(){
   const m=match();$('setup').hidden=!!room;$('lobby').hidden=!room||!!m;$('game').hidden=!m;
   $('summary').hidden=!m||(!scoreOpen&&m.phase==='play');
   $('resume').hidden=!savedSeat()||opening;
-  if(m){resize();showMatch(true);}else if(room)showLobby();else{showRecords();setupFields();}
+  if(m){chat?.mount($('chatMount'));resize();showMatch(true);}else if(room)showLobby();else{showRecords();setupFields();}
 }
-function member(name,id,bot=null){return {id,name,bot,seen:Date.now()};}
+const avatarChoice=value=>Number.isInteger(value)&&value>=4&&value<=9?value:4;
+function member(name,id,bot=null,avatar=playerProfile.ava){return {id,name,bot,ava:bot?Math.max(0,Number(id.split('-').at(-1))||0)%4:avatarChoice(avatar),seen:Date.now()};}
 function botSeats(count,difficulty){
   const names=['Ah Huat','Kak Long','Muthu','Pak Din','Mei','Afiq','Siti'];
   return Array.from({length:count},(_,i)=>member(names[i],'bot-'+i,difficulty));
@@ -110,12 +113,24 @@ function startMatch(){
 }
 $('start').onclick=startMatch;$('playAgain').onclick=()=>{if(isHost)startMatch();};
 function showLobby(){
-  setText('roomCode',room.code);setText('lobbyStatus',lobbyStatus||(isHost?'Share the room code with friends.':'Waiting for host to start.'));
-  const rows=room.members.filter(p=>!p.left).map(p=>{const d=document.createElement('div');d.className='lobby-seat';const n=document.createElement('strong');n.textContent=p.name+(p.id===seat?' (You)':'');const t=document.createElement('span');t.className='sub';t.textContent=p.bot?'Bot · '+p.bot:p.id==='host'?'Host':'Player';d.append(n,t);return d;});
+  const header=$('golfRoomHeader'),count=room.members.filter(p=>!p.left).length,pending=!isHost&&room.version<0;
+  const stamp=[room.code,count,isHost,pending].join(':');
+  if(header.dataset.stamp!==stamp){header.dataset.stamp=stamp;header.innerHTML=roomHeader('golf',room.code,count,isHost,{pending});header.querySelector('.ll-room-code').id='roomCode';}
+  if(!pending)chat?.mount(header.querySelector('.ll-room-chat'));else chat?.hide();
+  setText('lobbyStatus',lobbyStatus===ROOM_TEXT.joining||lobbyStatus==='Joining…'||lobbyStatus==='Waiting for host to start.'?'':lobbyStatus);
+  setText('leaveLobby',pending?'Cancel':'Leave room');
+  const rows=room.members.filter(p=>!p.left).map(p=>{
+   const d=document.createElement('div');d.className='lobby-seat ll-room-person';
+   const image=document.createElement('span');image.className='golf-lobby-avatar';const ownPicture=p.id===seat&&validPicture(playerProfile.pic);
+   if(ownPicture){const photo=document.createElement('img');photo.src=ownPicture;photo.alt='';image.append(photo)}else image.innerHTML=avatarMarkup(p.bot?Math.max(0,Number(p.id.split('-').at(-1))||0)%4:avatarChoice(p.id===seat?playerProfile.ava:p.ava));
+   const n=document.createElement('strong');n.textContent=p.name+(p.id===seat?' (You)':'');
+   const status=document.createElement('span');status.innerHTML=seatBadge(p.bot?'bot':p.id==='host'?'host':'joined',p.bot?'Bot · '+p.bot:undefined);
+   d.append(image,n,status.firstElementChild);return d;
+  });
   $('lobbyPlayers').replaceChildren(...rows);$('start').hidden=!isHost;$('start').disabled=rows.length<2;
 }
 function initChat(resume){
-  chat?.destroy();chat=roomChat({game:'golf',code:room.code,host:isHost,self:seat,resume:!!resume,players:()=>room?.members.filter(p=>!p.left)||[],link:pipe,enabled:()=>!!room});chat.mount($('chatMount'));
+  chat?.destroy();chat=roomChat({game:'golf',code:room.code,host:isHost,self:seat,resume:!!resume,players:()=>room?.members.filter(p=>!p.left)||[],link:pipe,enabled:()=>!!room});
 }
 function onHostPacket(from,msg){
   const received=Date.now();
@@ -124,7 +139,7 @@ function onHostPacket(from,msg){
   if(msg.type==='hello'){
     if(!p){
       if(room.match||room.members.filter(q=>!q.left).length>=8||room.members.length>=8){pipe.send(from,{type:'error',text:'Room full or already playing.'});return;}
-      p=member(String(msg.name||'Golfer').slice(0,18),from);room.members.push(p);chat?.receive(from,msg);publish();return;
+      p=member(String(msg.name||'Golfer').slice(0,18),from,null,avatarChoice(msg.ava));room.members.push(p);chat?.receive(from,msg);publish();return;
     }
     if(p.left){pipe.send(from,{type:'error',text:'This seat has left the room.'});return;}
     p.seen=Date.now();chat?.receive(from,msg);
@@ -198,7 +213,7 @@ function setOpening(v,text=''){opening=v;setupFields();setText('setupStatus',tex
 async function connect(asHost,code='',resume=null){
   if(opening)return;
   const generation=++joinGeneration;
-  profileEditor.commitName('Golfer');setStored('golf-name',playerName());setOpening(true,'Connecting to room…');
+  profileEditor.commitName('Golfer');setStored('golf-name',playerName());setOpening(true,ROOM_TEXT.connecting);
   isHost=asHost;isOnline=true;seat=asHost?'host':resume?.seat||makeId();resetTiming();
   const cfg=config();
   if(asHost)room=resume?.room||makeRoom(cfg,[member(playerName(),'host'),...botSeats(+$('bots').value,$('difficulty').value)],code);
@@ -208,14 +223,12 @@ async function connect(asHost,code='',resume=null){
     if(generation!==joinGeneration){t.close();return;}
     pipe=t;
     if(asHost){room.code=t.code;initChat(resume);for(const p of room.members)p.seen=Date.now();saveRoom();setOpening(false);showScreen();publish();}
-    else{room=makeRoom(cfg,[],code);room.version=-1;initChat(resume);lastHost=Date.now();joinDeadline=Date.now()+20000;hello();setOpening(false);showScreen();lobbyStatus='Joining…';showLobby();}
+    else{room=makeRoom(cfg,[],code);room.version=-1;initChat(resume);lastHost=Date.now();joinDeadline=Date.now()+20000;hello();setOpening(false);showScreen();lobbyStatus=ROOM_TEXT.joining;showLobby();}
   }catch(e){if(generation!==joinGeneration)return;room=null;pipe=null;isOnline=false;setOpening(false,String(e.message||'Relay unavailable.'));showScreen();}
 }
 $('host').onclick=()=>connect(true);
-$('join').onclick=()=>{const c=parseCode($('joinCode').value);if(!c){setText('setupStatus','Enter a four-letter room code.');return;}connect(false,c);};
-$('joinCode').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('join').click();}};
+$('join').onclick=()=>{const c=parseCode($('joinCode').value);if(!c){setText('setupStatus',ROOM_TEXT.invalid);return;}connect(false,c);};
 $('joinCode').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);};
-$('invite').onclick=async()=>{if(!room)return;const u=new URL(location.href);u.search='';u.searchParams.set('room',room.code);if(localRelay)u.searchParams.set('localRelay','1');try{await navigator.clipboard.writeText(u.href);lobbyStatus='Invite copied!';}catch{lobbyStatus='Room code: '+room.code;}showLobby();};
 $('resume').onclick=()=>{const s=savedSeat();if(!s||Date.now()-s.updated>6*3600000){clearSeat();showScreen();return;}if(s.name)$('name').value=s.name;connect(s.host,s.code,s);};
 function pingClock(){
   if(!pipe||!room||isHost||!room.members.some(p=>p.id===seat))return;
@@ -223,7 +236,7 @@ function pingClock(){
   for(const [key,t] of clockRequests)if(t0-t>2500)clockRequests.delete(key);
   clockRequests.set(id,t0);pipe.send('host',{type:'clock',id});
 }
-function hello(){if(pipe&&room&&!isHost)pipe.send('host',{type:'hello',name:playerName(),version:room.version,chatSince:chat?.cursor()??-1});}
+function hello(){if(pipe&&room&&!isHost)pipe.send('host',{type:'hello',name:playerName(),ava:avatarChoice(playerProfile.ava),version:room.version,chatSince:chat?.cursor()??-1});}
 function leave(notify=true){
   if(notify&&isOnline&&!isHost)pipe?.send('host',{type:'leave'});
   chat?.destroy();chat=null;
@@ -353,7 +366,7 @@ function showSummary(){
   const leaders=rows.filter(q=>q.rank===1);
   setText('summaryTitle',finished?(m.players.length===1?'Nice round!':leaders.length>1?'It’s a tie!':leaders[0].name+' wins!'):summary?(p.finish===null?'Next hole awaits':p.strokes===1?'Hole-in-one!':p.strokes<currentCourse(m).par?'Under par!':'Hole complete'):'Scorecard');
   setText('summaryNote',m.config.mode==='race'?'Highest points wins.':'Lowest total strokes wins.');
-  $('standingRows').replaceChildren(...rows.map(r=>{const d=document.createElement('div');d.className='score-row';const rank=document.createElement('strong');rank.textContent='#'+r.rank;const name=document.createElement('span');name.textContent=r.name+(r.id===seat?' · You':'')+(r.left?' · Left':'');const score=document.createElement('strong');score.textContent=m.config.mode==='race'?r.points+' pts':r.total+' strokes';const detail=document.createElement('span');detail.className='sub';detail.textContent=r.scores.length?'Holes: '+r.scores.map(n=>n??'N/A').join(' · '):'No finished holes yet';d.append(rank,name,score,detail);return d;}));
+  $('standingRows').replaceChildren(...rows.map(r=>{const d=document.createElement('div');d.className='score-row ll-result-row';const rank=document.createElement('strong');rank.textContent='#'+r.rank;const name=document.createElement('span');name.textContent=r.name+(r.id===seat?' · You':'')+(r.left?' · Left':'');const score=document.createElement('strong');score.textContent=m.config.mode==='race'?r.points+' pts':r.total+' strokes';const detail=document.createElement('span');detail.className='sub';detail.textContent=r.scores.length?'Holes: '+r.scores.map(n=>n??'N/A').join(' · '):'No finished holes yet';d.append(rank,name,score,detail);return d;}));
   $('closeScores').hidden=summary||finished;$('playAgain').hidden=!finished||!isHost;$('backHome').hidden=!finished;
   if(finished)setText('continueText',isHost?'Ready for another round?': 'Waiting for host or return to clubhouse.');
   else if(!summary)setText('continueText','Game still running.');
