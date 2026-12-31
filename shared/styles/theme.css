@@ -1,0 +1,7 @@
+/* Shared UI tokens, scoped so game engines and play surfaces keep their rules/styles. */
+.ll-design{
+ --ll-edge:#251936;--ll-panel:#fff9e9;--ll-text:#251936;--ll-secondary:#645473;
+ --ll-field:#fff;--ll-accent:#7144c6;--ll-accent-ink:#fff;--ll-action:#ffda49;
+ --ll-radius:18px;--ll-gap:12px;--ll-elevation:0 4px var(--ll-edge)
+}
+.night .ll-design{--ll-panel:#242441;--ll-text:#fff6e1;--ll-secondary:#decdff;--ll-field:#14162d}
