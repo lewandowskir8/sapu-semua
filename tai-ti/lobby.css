@@ -1,0 +1,15 @@
+/* Lobby only. Preserve table geometry, drag physics, cards and seat calculations. */
+#app.tai-shell{--ll-accent:#7144c6;--ll-action:#ffda49}
+#app:not(.at-table) .ll-header .ll-header-tools>button{min-height:44px;font-size:13px}
+#app .ll-tai-hero{padding:0;margin:10px auto 16px}
+#app .ll-tai-hero .ll-game-title{display:block;background:transparent;border:0;padding:0;border-radius:0;box-shadow:none;font:400 clamp(35px,8.5vw,64px)/1.1 var(--ll-display);letter-spacing:-.025em;transform:rotate(-3deg);-webkit-text-stroke:1.5px #231932;text-shadow:0 4px #241735;color:#fff7db}
+#app .ll-tai-hero p{margin:9px 0 0;font:700 14px/1.35 var(--ll-body)}
+#app .ll-profile-panel{max-width:540px;margin:0 auto 16px;padding:12px}
+#app .ll-profile .ll-avatars{grid-template-columns:repeat(6,minmax(0,46px))}
+#app .ll-profile .ll-name{background:var(--ll-field);color:var(--ll-text);border:2px solid var(--ll-edge)}
+#app .menu-grid{gap:12px}
+#app .menu-grid .ll-panel{border-radius:var(--ll-radius);box-shadow:var(--ll-elevation);background:var(--ll-panel);color:var(--ll-text);gap:10px}
+#app .menu-grid .ll-panel h2{font:400 23px/1.15 var(--ll-display)}
+#app .menu-grid .ll-panel .ll-settings label{display:block;margin-bottom:8px}
+#app .menu-grid .ll-panel button{font:800 15px/1.2 var(--ll-body);min-height:46px;border-radius:12px}
+#app .menu-grid .ll-panel .ll-room-entry input{margin:0}

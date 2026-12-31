@@ -1,5 +1,5 @@
 /* Betul Ke? Phase 1: isolated from the Sapu / Siapa Sus engines. */
-(async ({roomsUI,sound,timers,roomChat,relay,wait,roomCode,hostRoom,esc,ava,profile,build})=>{
+(async ({roomsUI,sound,timers,roomChat,relay,wait,roomCode,hostRoom,esc,ava,profile,profileMarkup,bindLobbyProfile,build})=>{
 const $=id=>document.getElementById(id),desk=$('desk'),notice=s=>$('notice').textContent=s;
 const E=window.BetulEngine,me=profile.me;
 let bank=window.BetulQuestions;
@@ -20,13 +20,14 @@ const person=p=>'<span class="person"><span class="face">'+ava(p.ava)+'</span><b
 const opts=(list,selected,format=x=>x)=>list.map(x=>'<option value="'+esc(x)+'" '+(x===selected?'selected':'')+'>'+esc(format(x))+'</option>').join('');
 function entry(){
  chat?.destroy();chat=null;
- displayClock.reset();viewKey='';desk.innerHTML='<div class="bq-brand">?!</div><h1>Betul Ke?</h1><p class="tag">Pandai ke pandai hentam? Cuba jawab.</p>'+panel(
- '<div id="avatars">'+[4,5,6,7,8,9].map(i=>'<button data-bq="av-'+i+'" aria-label="Avatar '+i+'" aria-pressed="'+(me.ava===i)+'">'+ava(i)+'</button>').join('')+'</div>'+
- '<label for="bqName">Nickname</label><input id="bqName" maxlength="14" placeholder="Your nickname" value="'+esc(me.name||'')+'">'+
- button('quick','Quick Play · Solo','wide red')+roomsUI.roomEntry('betul','bqCode',button('create','Host a room'),button('join','Join room'),room||invite)+
- button('practice','Solo Practice','wide')+
- '<details><summary>How to Play</summary><p>Pick an answer before time runs out. Correct answers score points; fast answers and streaks can earn bonuses. Highest score wins!</p><p>For multiplayer, create a room, share its code and keep the host tab open. Quick Play is an instant offline game.</p></details>'+
- '<p class="bq-muted">Classic · '+bank.length+' questions · 2 to 12 players</p>');
+ displayClock.reset();viewKey='';
+ desk.innerHTML='<h1 class="ll-game-title ll-wordmark">BETUL KE?</h1><p class="tag ll-entry-tag">Pandai ke pandai hentam? Cuba jawab.</p><div class="ll-lobby">'+
+ '<section class="ll-panel">'+profileMarkup('bqName',14)+'</section><div class="ll-lobby-grid">'+
+ '<section class="ll-panel"><h2>Play solo</h2>'+button('quick','Quick Play · Solo','wide red')+button('practice','Solo Practice','wide')+'</section>'+
+ '<section class="ll-panel"><h2>Play with friends</h2>'+roomsUI.roomEntry('betul','bqCode',button('create','Host a room'),button('join','Join room'),room||invite)+'</section></div>'+
+ '<section class="ll-panel"><details class="ll-settings"><summary>How to play</summary><p>Pick an answer before time runs out. Correct answers score points; fast answers and streaks can earn bonuses. Highest score wins!</p><p>For multiplayer, create a room, share its code and keep the host tab open. Quick Play is an instant offline game.</p></details><p class="bq-muted">Classic · '+bank.length+' questions · 2 to 12 players</p></section></div>';
+ bindLobbyProfile(desk,{profile:me,save:profile.save,error:notice});
+
 }
 function getName(){
  const name=E.clean($('bqName')?.value);if(!name){notice('Nickname dulu, boss.');return false}
@@ -44,16 +45,16 @@ function updateDraft(){
  if($('bqPool'))$('bqPool').classList.toggle('bq-error',n<draft.count);
 }
 function ranking(players){return [...players].sort((a,b)=>b.score-a.score||b.correct-a.correct||a.name.localeCompare(b.name))}
-function board(players,final=false){let rank=0,previous=null;return '<div class="bq-board">'+ranking(players).map((p,i)=>{
+function board(players,final=false){let rank=0,previous=null;return '<div class="bq-board ll-results">'+ranking(players).map((p,i)=>{
  if(previous!==p.score)rank=i+1;previous=p.score;
- return '<div class="bq-row"><span class="bq-rank">'+rank+'</span>'+person(p)+'<strong>'+p.score.toLocaleString()+'</strong></div>'+(final?'<small class="bq-stat">'+Math.round(100*p.correct/Math.max(1,v.settings.count))+'% correct · streak '+p.bestStreak+' · '+(p.answered?(p.time/p.answered/1000).toFixed(1)+'s avg':'No answers')+'</small>':'')
+ return '<div class="bq-row ll-result-row"><span class="bq-rank">'+rank+'</span>'+person(p)+'<strong>'+p.score.toLocaleString()+'</strong></div>'+(final?'<small class="bq-stat">'+Math.round(100*p.correct/Math.max(1,v.settings.count))+'% correct · streak '+p.bestStreak+' · '+(p.answered?(p.time/p.answered/1000).toFixed(1)+'s avg':'No answers')+'</small>':'')
  }).join('')+'</div>'}
 function lobby(){
  const canStart=solo||v.players.length>=2&&v.players.every(p=>p.id===v.host||p.ready);
  if(host&&viewKey==='lobby'&&$('bqCount'))updateDraft();
- const controls=host?config():'';
+ const controls=host?'<details class="ll-settings" id="bqSettings" '+($('bqSettings')&&!$('bqSettings').open?'':'open')+'><summary>Game settings</summary>'+config()+'</details>':'';
  const roomBox=solo?'':roomsUI.roomHeader('betul',room,v.players.length,host,{ready:canStart});
- desk.innerHTML='<h1>Betul Ke?</h1>'+panel(roomBox+'<h2>'+(solo?'Solo Practice':'Room lobby')+'</h2><div class="bq-board ll-room-roster">'+v.players.map((p,i)=>'<div class="bq-row">'+person(p)+'<small>'+(!p.connected?'Away · ':'')+(p.id===v.host?'Host':p.ready?'Ready':'Not ready')+'</small>'+(host&&p.id!==seat?button('kick-'+i,'Remove','bq-small'):'')+'</div>').join('')+'</div>'+controls+(host?button('start',solo?'Start Practice':'Start Game','wide red',!canStart):button('ready',v.players.find(p=>p.id===seat)?.ready?'Not Ready':'Ready!','wide yellow'))+(!canStart&&host?'<p class="bq-muted">At least 2 players; everyone else must be ready.</p>':'')+button('exit','Leave room','wide'));
+ desk.innerHTML='<h1 class="ll-game-title ll-wordmark">BETUL KE?</h1>'+panel(roomBox+'<h2>'+(solo?'Solo Practice':'Room lobby')+'</h2><div class="bq-board ll-room-roster">'+v.players.map((p,i)=>'<div class="bq-row">'+person(p)+roomsUI.seatBadge(!p.connected?'away':p.id===v.host?'host':p.ready?'ready':'waiting')+(host&&p.id!==seat?button('kick-'+i,'Remove','bq-small'):'')+'</div>').join('')+'</div>'+controls+(host?button('start',solo?'Start Practice':'Start Game','wide red',!canStart):button('ready',v.players.find(p=>p.id===seat)?.ready?'Not Ready':'Ready!','wide yellow'))+(!canStart&&host?'<p class="bq-muted">At least 2 players; everyone else must be ready.</p>':'')+button('exit','Leave room','wide'));
  viewKey='lobby';
 }
 const now=()=>Date.now()+clockOffset;
@@ -75,7 +76,7 @@ function question(){
   return '<button class="bq-answer bq-color-'+i+mark+'" data-answer="'+esc(o.id)+'" '+(reveal||v.mine!==null||pending?'disabled':'')+'><span>'+'ABCD'[i]+'</span>'+esc(o.text)+'</button>';
  }).join('');
  const extra=reveal?'<div class="bq-explain"><h3>'+(row?.correct?'Pandai pun!':row?.option===null?'Time’s up, boss!':'Kantoi!')+' · +'+(row?.earned||0)+'</h3><p>'+esc(q.explanation)+'</p>'+source(q)+'</div><h3>Round results</h3><div class="bq-board">'+ranking(v.players).map(p=>{const r=v.rows.find(a=>a.id===p.id);return '<div class="bq-row">'+person(p)+'<small>'+esc(q.options.find(o=>o.id===r.option)?.text||'Timeout')+'</small><strong>+'+r.earned+'</strong></div>'}).join('')+'</div><h3>Leaderboard</h3>'+board(v.players)+(host?button('next','Next Question','wide yellow'):''):'<p class="bq-wait" aria-live="polite">'+(v.mine!==null?'Answer locked. Tunggu geng!':pending?'Locking answer…':'Choose one answer.')+'</p>';
- desk.innerHTML=panel('<div class="bq-meta"><b>QUESTION '+(v.round+1)+' / '+v.settings.count+'</b><b id="bqClock"></b></div><div class="bq-track"><div id="bqProgress"></div></div><div class="bq-meta"><span>'+esc(q.category)+'</span><span>'+p.score.toLocaleString()+' pts · '+p.streak+' streak</span></div><h2 class="bq-question">'+esc(q.text)+'</h2><div class="bq-answers">'+answers+'</div><p class="bq-muted">'+v.answered+' / '+v.players.length+' answered</p>'+extra);
+ desk.innerHTML=panel('<div class="bq-meta"><b>QUESTION '+(v.round+1)+' / '+v.settings.count+'</b><b id="bqClock" class="ll-timer"></b></div><div class="bq-track"><div id="bqProgress"></div></div><div class="bq-meta"><span>'+esc(q.category)+'</span><span>'+p.score.toLocaleString()+' pts · '+p.streak+' streak</span></div><h2 class="bq-question">'+esc(q.text)+'</h2><div class="bq-answers">'+answers+'</div><p class="bq-muted">'+v.answered+' / '+v.players.length+' answered</p>'+extra);
  viewKey=v.phase+':'+v.match+':'+v.round;clock();
 }
 function source(q){return /^https:\/\//.test(q.source)?'<a class="bq-source" target="_blank" rel="noopener noreferrer" href="'+esc(q.source)+'">Source ↗</a>':''}
@@ -87,7 +88,7 @@ function best(){
 }
 function end(){
  const result=E.endResult(v,room),first=viewKey!==P.GAME_OVER+v.match,celebrate=first&&result.celebrate;
- desk.innerHTML='<div class="bq-win bq-result-'+result.kind+' '+(celebrate?'bq-pop':'')+'">'+(celebrate?'<div class="bq-confetti" aria-hidden="true">'+Array.from({length:24},(_,i)=>'<i style="--x:'+(i*43%100)+'%;--delay:'+(i%8*.09)+'s;--h:'+(i*71%360)+'"></i>').join('')+'</div>':'')+'<h1 style="white-space:pre-line">'+esc(result.headline)+'</h1><p class="tag">'+esc(result.subtitle)+'</p></div>'+panel('<h2>Final leaderboard</h2>'+board(v.players,true)+best()+(v.review?.length?'<details><summary>Review '+v.review.length+' missed question'+(v.review.length===1?'':'s')+'</summary>'+v.review.map(h=>'<div class="bq-review"><b>'+esc(h.q.text)+'</b><p>Correct: '+esc(h.q.options.find(o=>o.id===h.q.correctId).text)+'</p><p>'+esc(h.q.explanation)+'</p>'+source(h.q)+'</div>').join('')+'</details>':'')+(host?button('replay','Play Again','wide red')+button('settings','Change Settings','wide yellow'):'<p>Waiting for host to play again.</p>')+button('share','Share Results','wide')+button('exit','Back to Lepak Lah','wide'));
+ desk.innerHTML='<div class="bq-win bq-result-'+result.kind+' '+(celebrate?'bq-pop':'')+'">'+(celebrate?'<div class="bq-confetti" aria-hidden="true">'+Array.from({length:24},(_,i)=>'<i style="--x:'+(i*43%100)+'%;--delay:'+(i%8*.09)+'s;--h:'+(i*71%360)+'"></i>').join('')+'</div>':'')+'<h1 style="white-space:pre-line">'+esc(result.headline)+'</h1><p class="tag">'+esc(result.subtitle)+'</p></div>'+panel('<h2>Final leaderboard</h2>'+board(v.players,true)+best()+(v.review?.length?'<details><summary>Review '+v.review.length+' missed question'+(v.review.length===1?'':'s')+'</summary>'+v.review.map(h=>'<div class="bq-review"><b>'+esc(h.q.text)+'</b><p>Correct: '+esc(h.q.options.find(o=>o.id===h.q.correctId).text)+'</p><p>'+esc(h.q.explanation)+'</p>'+source(h.q)+'</div>').join('')+'</details>':'')+(host?button('replay','Play Again','wide red')+button('settings','Change Settings','wide yellow'):'<p>Waiting for host to play again.</p>')+button('share','Share Results','wide')+button('exit','Leave game','wide'));
  viewKey=P.GAME_OVER+v.match;
 }
 function render(data){
@@ -98,7 +99,7 @@ function render(data){
   if(v.phase===P.GAME_OVER){const kind=E.endResult(v,room).kind;sound.cue(kind==='winner'?'win':kind==='solo'||kind==='draw'?'complete':'lose')}
  }
  if(v.phase===P.LOBBY)lobby();else if(v.phase===P.GAME_OVER)end();else question();
- if(!solo)chat?.mount(desk.querySelector('.ll-room-chat')||document.querySelector('#lepak nav'));}
+ if(!solo)chat?.mount(desk.querySelector('.ll-room-chat')||document.querySelector('#lepak nav .ll-header-chat'));}
 function save(){if(room)put(key(room),host?{host:true,seat,g,at:Date.now()}:{host:false,seat,at:Date.now()})}
 function online(){return Object.fromEntries(g.players.map(p=>[p.id,p.id===seat||Date.now()-(presence[p.id]||0)<16000]))}
 function sendView(to){
@@ -198,7 +199,6 @@ desk.addEventListener('change',e=>{if(e.target.closest('#bqCount,#bqSeconds,#bqD
 desk.addEventListener('click',e=>{
  const answer=e.target.closest('[data-answer]');if(answer)return submit(answer.dataset.answer);
  const a=e.target.closest('[data-bq]')?.dataset.bq;if(!a)return;notice('');
- if(a.startsWith('av-')){me.ava=+a.slice(3);delete me.pic;desk.querySelectorAll('#avatars button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bq===a)));return}
  if(a==='quick'||a==='practice')return local(a==='quick');
  if(a==='create'||a==='join')return connect(a==='create');
  if(a==='cancel'&&!v){link?.close();link=null;joinStarted=0;connecting=false;try{sessionStorage.removeItem(key(room))}catch{}entry();return}

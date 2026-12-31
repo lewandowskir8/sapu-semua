@@ -1,5 +1,5 @@
 // Siapa Sus? Host owns the case. Each player receives only their own clue card.
-(({roomsUI,sound,timers,roomChat,limiter,relay,wait,roomCode,hostRoom,esc,shuffle,ava,profile,logo})=>{
+(({roomsUI,sound,timers,roomChat,limiter,relay,wait,roomCode,hostRoom,esc,shuffle,ava,profile,profileMarkup,bindLobbyProfile})=>{
 const packs={
 'Malaysian food & drinks':'Rendang/Kurma,Satay/Lokching,Laksa/Laksam,Cendol/ABC,Murtabak/Thosai,Karipap/Samosa,Durian/Cempedak,Bandung/Sirap,Kopi/Teh,Bubur/Sup,Rojak/Pasembur,Ketupat/Lemang,Kuih/Biskut,Sambal/Budu,Belacan/Cencaluk,Putu/Lopes,Serunding/Sambal,Tempe/Tauhu,Papadom/Keropok,Paratha/Chapati',
 'Malaysian places':'Penang/Langkawi,Genting/Cameron,Melaka/Ipoh,Kuching/Miri,Perlis/Kedah,Redang/Tioman,Sabah/Sarawak,Putrajaya/Cyberjaya,Kuantan/Temerloh,Perak/Selangor,Seremban/Segamat,Bintulu/Sibu,Taiping/Kampar,Semporna/Sandakan,Klang/Rawang,Kluang/Pontian,Segamat/Muar,Sitiawan/Lumut,Kajang/Bangi,Besut/Setiu',
@@ -215,14 +215,15 @@ const invite=roomCode(location.hash.slice(1),'sus');
 const randomId=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(n=>n.toString(16).padStart(2,'0')).join('');
 function entry(){
  chat?.destroy();chat=null;
- desk.innerHTML=`<div style="height:115px;margin:14px auto -22px">${logo}</div><h1>Siapa Sus?</h1><p class="tag">3 to 20 players. Trust nobody.</p>`+panel(`
- <div id="avatars">${[4,5,6,7,8,9].map(i=>`<button data-sus="av${i}" aria-label="Avatar ${i}" aria-pressed="${me.ava===i}">${ava(i)}</button>`).join('')}</div>
- <input id="susName" aria-label="Nickname" maxlength="14" placeholder="Your nickname" value="${esc(me.name)}">
- ${roomsUI.roomEntry('sus','susCode',btn('host','Host a room'),btn('join','Join room'),code||invite)}
- ${rules}`);
+ desk.innerHTML=`<h1 class="ll-game-title ll-wordmark">SIAPA SUS?</h1><p class="tag ll-entry-tag">3 to 20 players. Trust nobody.</p><div class="ll-lobby">
+ <section class="ll-panel">${profileMarkup('susName',14)}</section>
+ <section class="ll-panel"><h2>Play with friends</h2>${roomsUI.roomEntry('sus','susCode',btn('host','Host a room'),btn('join','Join room'),code||invite)}</section>
+ <section class="ll-panel">${rules}</section></div>`;
+ bindLobbyProfile(desk,{profile:me,save:profile.save,error:notice});
+
 }
 function settings(){
- return `<div id="settings">${panel(`<h2>Case settings</h2><div class="grid">
+ return `<div id="settings">${panel(`<details class="ll-settings" open><summary>Game settings</summary><h2>Case settings</h2><div class="grid">
  <label>Clues<select id="mode"><option value="speak">In person</option><option value="type">Online</option></select></label>
  <label>Impostor card<select id="role"><option value="blank">No word</option><option value="pair">Confusion</option></select></label>
  <label>Impostors<select id="number"></select></label>
@@ -231,7 +232,7 @@ function settings(){
  ${btn('all','All built-in packs')} ${btn('none','Clear')}
  <div class="grid">${[...categories,'Custom'].map((c,i)=>`<label class="check"><input type="checkbox" name="pack" value="${i}" ${i<categories.length?'checked':''}>${esc(c)}</label>`).join('')}</div>
  <textarea id="custom" aria-label="Custom pairs" placeholder="One pair per line, e.g.&#10;Rendang/Satay" maxlength="2500"></textarea></details>
- ${btn('deal','Deal secret cards','wide red')}<p id="hint"></p>`)} </div>`;
+ </details>${btn('deal','Deal secret cards','wide red')}<p id="hint"></p>`)} </div>`;
 }
 function start(){
  const cats=[...desk.querySelectorAll('[name=pack]:checked')].map(x=>categories[+x.value]||'Custom');
@@ -250,7 +251,7 @@ function lobby(){
  }
  const header=$('susRoomHeader'),stamp=code+':'+v.players.length+':'+host;
  if(header.dataset.stamp!==stamp){header.dataset.stamp=stamp;header.innerHTML=roomsUI.roomHeader('sus',code,v.players.length,host)}
- $('guests').innerHTML=``+v.players.map((p,i)=>'<div class="llrow">'+person(i,v)+(i===0?'Host':host?btn('kick'+i,'Remove'):'')+'</div>').join('');
+ $('guests').innerHTML=``+v.players.map((p,i)=>'<div class="llrow">'+person(i,v)+roomsUI.seatBadge(i===0?'host':'joined')+(i!==0&&host?btn('kick'+i,'Remove'):'')+'</div>').join('');
  $('susScores').innerHTML=scoreboard(v);
  if(host){
   const n=$('number'),max=maxSpies(v.players.length),old=+n.value||1;
@@ -271,7 +272,7 @@ function render(next){
   if(v.phase==='cards')sound.cue('deal');
   if(v.phase==='clues'&&v.order[v.pos]===v.me||v.phase==='defence'&&v.tied[v.pos]===v.me)sound.cue('turn');
  }
- const nav=document.querySelector('#lepak nav');
+ const nav=document.querySelector('#lepak nav .ll-header-chat');
  if(v.phase==='lobby'){desk.classList.toggle('sus-playing',false);lobby();chat.mount(desk.querySelector('.ll-room-chat'));return}
  if(v.phase==='end')chat.mount(nav);
  else if(v.online&&['discuss','vote','runoff'].includes(v.phase)){
@@ -317,7 +318,7 @@ function render(next){
   <p>${v.total}/${order.length} votes</p>`;
  }else{
   const typing=v.online;
-  body=`<div class="llrow sus-turn"><h2>${p==='defence'?'Defence':mine?'Your turn':esc(players[turn].name)+"’s turn"}</h2><span id="susClock" class="clock"></span></div>
+  body=`<div class="llrow sus-turn"><h2>${p==='defence'?'Defence':mine?'Your turn':esc(players[turn].name)+"’s turn"}</h2><span id="susClock" class="clock ll-timer"></span></div>
   ${p!=='defence'?'<p class="sus-progress">Clue '+(v.cluePass||1)+'/'+v.passes+'</p>':''}
   ${p==='defence'?(!mine?person(turn,v):''):''}
   ${mine?'<p>'+ (typing?'Enter one word.':'Say one word out loud.')+'</p>':''}
@@ -457,7 +458,6 @@ function reset(){
 desk.onclick=async e=>{
  const a=e.target.closest('[data-sus]')?.dataset.sus;if(!a)return;
  notice('');
- if(a.startsWith('av')){me.ava=+a.slice(2);delete me.pic;desk.querySelectorAll('#avatars button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sus===a));return}
  if(a==='exit')return location.assign(location.pathname);
  if(a==='join'||a==='host')return connect(a==='host');
  if(a==='cancel'){cancelJoin();return}

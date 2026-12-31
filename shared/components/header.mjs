@@ -20,6 +20,7 @@ export function toggleTheme(){
  try{localStorage.setItem('ssTheme',dark?'dark':'light')}catch{}
  return paintTheme(dark)
 }
+let listening=false;
 export function bindHeader(header,sound){
  if(!header)return;
  const theme=header.querySelector('[data-ll-theme]'),audio=header.querySelector('[data-ll-sound]');
@@ -29,5 +30,11 @@ export function bindHeader(header,sound){
   audio.setAttribute('aria-label',sound.preferences.muted?'Sound settings · muted':'Sound settings · on')
  }
  paintTheme();
- window.addEventListener('storage',event=>{if(event.key==='ssTheme')paintTheme()})
+ if(!listening){window.addEventListener('storage',event=>{if(event.key==='ssTheme')paintTheme()});listening=true}
+}
+
+// Dynamic lobby shells use the same accessible controls as static game headers.
+export function headerMarkup(home='../'){
+ const href=String(home).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+ return '<header class="ll-header"><a class="ll-brand ll-wordmark" href="'+href+'" aria-label="Back to Lepak Lah!">LEPAK LAH!</a><div class="ll-header-tools"><button class="ll-audio-button" data-ll-sound data-audio-state type="button"><span aria-hidden="true">♫</span> Sound</button><button data-ll-theme type="button">Dark</button></div></header>';
 }

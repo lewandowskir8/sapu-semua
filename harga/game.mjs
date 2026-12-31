@@ -1,5 +1,5 @@
 import {parse,day,grade,rank,life,bot,select,accept,view} from './core.mjs?v=2026122606'
-const {roomsUI,sound,timers,roomChat,relay,wait,roomCode,hostRoom,build,roomBuild=build,esc:e,ava,me}=window.hargaHub
+const {roomsUI,sound,timers,roomChat,relay,wait,roomCode,hostRoom,build,roomBuild=build,esc:e,ava,me,profileMarkup,bindLobbyProfile,saveProfile}=window.hargaHub
 // The shell refactor does not change Harga’s wire format or saved-state schema.
 const catalogueResponse=await fetch('harga/products.json?v='+build)
 if(!catalogueResponse.ok)throw new Error('Price catalogue unavailable')
@@ -15,7 +15,7 @@ const rm=n=>n==null?'N/A':'RM'+(n/100).toLocaleString('en-MY',{minimumFractionDi
 const button=(a,t,c='')=>'<button data-action="'+a+'" class="'+c+'">'+t+'</button>'
 const invite=roomCode(new URLSearchParams(location.search).get('room'),'harga')
 const modes=['Quick Play','Multiplayer','Survival','Bot Match','Daily Challenge']
-let id=read('id')||uid(),name=read('name')||me.name||'Guest '+Math.floor(Math.random()*999)
+let id=read('id')||uid(),name=me.name||read('name')||'Guest '+Math.floor(Math.random()*999)
 save('id',id)
 let chat
 let checking=false,s,link,host=false,code='',raw='',pending=null,last=0,offset=0,lastKey='',warning='',settings=read('settings',{}),online={},session=0,joinDeadline=0,opening=null
@@ -48,33 +48,45 @@ const themes={
  school:['School bag',['School']],
  cinema:['Movie passes',['Cinema']]
 }
+function bindProfile(){
+ bindLobbyProfile(root,{profile:me,save:saveProfile,initialName:name,error:message=>{if($('warn'))$('warn').textContent=message}})
+ const field=$('name');field.addEventListener('input',()=>{name=field.value})
+}
+function commitProfile(){
+ const field=$('name');if(field)name=field.value.trim().slice(0,18)||name.trim().slice(0,18)||'Guest'
+ if(name){me.name=name;saveProfile();save('name',name)}
+}
 function menu(){
  let saved=read('resume'),daily=read('daily')
- root.innerHTML='<section><div class="heroHB"><h2>Harga Berapa?</h2></div><h3>Selalu beli, tapi tahu harga ke?</h3>'+
+ root.innerHTML='<h1 class="ll-game-title ll-wordmark">HARGA BERAPA?</h1><p class="tag ll-entry-tag">Selalu beli, tapi tahu harga ke?</p><div class="ll-lobby"><section class="ll-panel">'+profileMarkup('hbname',18)+'</section>'+
  (saved?.build===roomBuild?button('resume','Resume '+(saved.code||modes[saved.s.mode]),'lime'):'')+
- button('quick','Quick Play · 10 items','yellow')+
- '<div class="pair">'+button('multi','Multiplayer')+button('bots','Bot Match')+button('life','Survival<br><small>3 lives · Within 20%</small>')+button('daily','Daily Challenge')+'</div>'+
- '<details><summary>Quick themes · solo</summary><div class="pair">'+Object.entries(themes).map(([k,[label]])=>button(k,label,'plain')).join('')+'</div></details>'+
- button('custom','Custom solo','plain')+'<details><summary>How to play</summary>Guess the listed RM price. Exact = 1,000 points. The closer you are, the more you score. The closest players get 100 bonus points each in group games. In Survival, stay within 20% or lose a life. Exact restores one.</details><small>Local records · Best '+read('best0',0)+' pts · Survival streak '+read('streak',0)+'<br>Daily · '+day()+' MY · '+(daily?.date===day()?'Attempt used':'5 items')+'</small></section>'
+ '<div class="ll-lobby-grid"><section class="ll-panel"><h2>Play solo</h2>'+button('quick','Quick Play · 10 items','yellow')+
+ '<div class="pair">'+button('bots','Bot Match')+button('life','Survival<br><small>3 lives · Within 20%</small>')+button('daily','Daily Challenge')+'</div>'+
+ '<details class="ll-settings"><summary>Quick themes · solo</summary><div class="pair">'+Object.entries(themes).map(([k,[label]])=>button(k,label,'plain')).join('')+'</div></details>'+button('custom','Custom solo','plain')+'</section>'+
+ '<section class="ll-panel"><h2>Play with friends</h2>'+roomsUI.roomEntry('harga','hbcode',button('host','Host a room'),button('join','Join room'),invite)+'</section></div>'+
+ '<section class="ll-panel"><details class="ll-settings"><summary>How to play</summary>Guess the listed RM price. Exact = 1,000 points. The closer you are, the more you score. The closest players get 100 bonus points each in group games. In Survival, stay within 20% or lose a life. Exact restores one.</details><small>Local records · Best '+read('best0',0)+' pts · Survival streak '+read('streak',0)+'<br>Daily · '+day()+' MY · '+(daily?.date===day()?'Attempt used':'5 items')+'</small></section><small id="hbwarn" class="ll-status" role="status"></small></div>'
+ bindProfile()
 }
 function multi(message='',prefill=invite||''){
- root.innerHTML='<section><h2>Play with friends</h2><label>Your name<input id="hbname" maxlength="18" value="'+e(name)+'"></label>'+
- roomsUI.roomEntry('harga','hbcode',button('host','Host a room'),button('join','Join room'),prefill)+'<small id="hbwarn">'+e(message)+'</small>'+button('back','Back','plain')+'</section>'
+ root.innerHTML='<h1 class="ll-game-title ll-wordmark">HARGA BERAPA?</h1><div class="ll-lobby"><section class="ll-panel">'+profileMarkup('hbname',18)+'</section><section class="ll-panel"><h2>Play with friends</h2>'+
+ roomsUI.roomEntry('harga','hbcode',button('host','Host a room'),button('join','Join room'),prefill)+'<small id="hbwarn" class="ll-status" role="status">'+e(message)+'</small>'+button('back','Back','plain')+'</section></div>'
+ bindProfile()
 }
+
 function init(mode){
- host=true
+ commitProfile();host=true
  s={mode,phase:'lobby',players:[{...player(id,name),ava:me.ava}],match:uid(),num:0,rev:0,opts:{count:10,time:mode===1?30:20,bots:2,skill:1,...settings}}
 }
 const field=(label,k,values,labels=values)=>'<label>'+label+'<select id="hb'+k+'">'+values.map((v,i)=>'<option value="'+v+'" '+(v===(s.opts[k]??'')?'selected':'')+'>'+labels[i]+'</option>').join('')+'</select></label>'
 function lobby(){
  let o=s.opts
  root.innerHTML='<section><h2>'+(code?'Room lobby':modes[s.mode])+'</h2>'+(code?roomsUI.roomHeader('harga',code,s.players.length,host)+'<div id="hbpeople" class="ll-room-roster"></div>':'')+
- (host?'<div class="pair">'+field('count','count',[5,10,15,20,30])+field('Seconds','time',timers.timerChoices([10,20]),timers.timerChoices([10,20]).map(n=>n||'Unlimited'))+
+ (host?'<details class="ll-settings" open><summary>Game settings</summary><div class="pair">'+field('count','count',[5,10,15,20,30])+field('Seconds','time',timers.timerChoices([10,20]),timers.timerChoices([10,20]).map(n=>n||'Unlimited'))+
  field('Difficulty','level',['','Easy','Medium','Hard'],['Mixed','Easy','Medium','Hard'])+
  field('Price','range',['',0,1,2,3,4],['All prices','Under RM10','RM10 to 49.99','RM50 to 199.99','RM200 to 999.99','RM1,000+'])+
  (s.mode===3?field('Bots','bots',[1,2,3,4,5,6,7])+field('Bot skill','skill',[0,1,2],['Easy','Normal','Hard']):'')+
  '</div><details><summary>Categories</summary><div class="pair"><label><input type="checkbox" id="hball" '+(!o.categories?'checked':'')+'>All</label>'+
- categories.map(c=>'<label><input type="checkbox" name="hbcat" value="'+c+'" '+(!o.categories||o.categories.includes(c)?'checked':'')+'>'+c+'</label>').join('')+'</div></details>'+
+ categories.map(c=>'<label><input type="checkbox" name="hbcat" value="'+c+'" '+(!o.categories||o.categories.includes(c)?'checked':'')+'>'+c+'</label>').join('')+'</div></details></details>'+
  button('start','Start game','lime'):'')+'<small id="hbwarn"></small>'+button('exit','Leave room','plain')+'</section>'
  if(host)root.querySelectorAll('[name=hbcat]').forEach(x=>x.onchange=()=>{$('all').checked=!root.querySelector('[name=hbcat]:not(:checked)')})
  if(host)$('all').onchange=()=>root.querySelectorAll('[name=hbcat]').forEach(x=>x.checked=$('all').checked)
@@ -85,7 +97,7 @@ function people(){
   const panel=root.querySelector('.ll-room');
   if(panel){panel.querySelector('.ll-room-count').textContent=s.players.length+' / 12 players';panel.querySelector('.ll-room-status').textContent=roomsUI.lobbyStatus('harga',s.players.length,host)}
   if(panel)chat?.mount(panel.querySelector('.ll-room-chat'))
-  $('people').innerHTML=s.players.map((p,i)=>'<div class="ll-room-person"><span class="face">'+ava(p.ava)+'</span><b>'+e(p.name)+'</b><small>'+(i===0?'Host':p.id===id?'You':'Player')+'</small></div>').join('');
+  $('people').innerHTML=s.players.map((p,i)=>'<div class="ll-room-person"><span class="face">'+ava(p.ava)+'</span><b>'+e(p.name)+'</b>'+roomsUI.seatBadge(i===0?'host':'joined',i===0?'Host':p.id===id?'You':'Joined')+'</div>').join('');
  }
 }
 function configure(){
@@ -114,7 +126,7 @@ function start(){
  if(!save('daily',{date:d}))return alert('Enable browser storage to play daily.')
  }
  if(mode===3)s.players=[mine(),...['Aina','Muthu','Mei','Din','Devi','Lim','Zara'].slice(0,o.bots).map((n,i)=>player('bot'+i,n))]
- Object.assign(s,{match:uid(),deck,num:0,players:s.players.map(p=>player(p.id,p.name)),lives:3,run:0,peak:0,date:d,stats:{}})
+ Object.assign(s,{match:uid(),deck,num:0,players:s.players.map(p=>({...player(p.id,p.name),ava:p.ava})),lives:3,run:0,peak:0,date:d,stats:{}})
  next()
 }
 function next(){
@@ -187,7 +199,7 @@ function message(from,m){
  offset=m.clock-last;warning=''
  if(m.state&&(!s||m.state.rev>=s.rev))displayClock.sample(code+':'+m.state.match+':'+m.state.num,m.state.until,m.clock,last)
  if(m.state&&(!s||m.state.rev>s.rev)){
- joinDeadline=0;s=m.state;persist();draw();chat.mount(root.querySelector('.ll-room-chat')||document.querySelector('#lepak nav'))
+ joinDeadline=0;s=m.state;persist();draw();chat.mount(root.querySelector('.ll-room-chat')||document.querySelector('#lepak nav .ll-header-chat'))
  }
  }
 }
@@ -230,7 +242,7 @@ async function connect(create=false){
   opening=null
   link=pipe
   chat=roomChat({game:'harga',code,host,self:id,players:()=>s.players,link,resume:!create})
-  if(s)chat.mount(root.querySelector('.ll-room-chat')||document.querySelector('#lepak nav'))
+  if(s)chat.mount(root.querySelector('.ll-room-chat')||document.querySelector('#lepak nav .ll-header-chat'))
   if($('warn'))$('warn').textContent=''
   if(!host){
    if(!s)joinDeadline=Date.now()+20000
@@ -290,7 +302,7 @@ function reaction(r){
  else list=r.guess>products.get(s.current).sen?['Bro, airport price ah?','Wah, atas price!','You buying the whole shop ah?','VIP customer price is it?']:['Bro, what year are you living in?','Where you buy so cheap ah?','Wholesale price is it?','Wah, even RM2 shop jealous!']
  return list[(s.num-1)%list.length]
 }
-const portrait=p=>'<span class="face">'+ava(s.players.findIndex(x=>x.id===p.id)%4)+'</span>'
+const portrait=p=>{const index=s.players.findIndex(x=>x.id===p.id),a=s.players[index]?.ava;return '<span class="face">'+ava(Number.isInteger(a)&&a>=4&&a<=9?a:Math.max(0,index)%4)+'</span>'}
 const avatar=p=>portrait(p)+e(p.name)
 // Content-addressed packs contain concatenated WebPs. Pages may return
 // either the requested byte range or the entire file.
@@ -348,11 +360,11 @@ function draw(){
  }
  }
  if(s.phase==='lobby')return lobby()
- if(code)chat?.mount(document.querySelector('#lepak nav'))
+ if(code)chat?.mount(document.querySelector('#lepak nav .ll-header-chat'))
  if(s.phase==='end')return end()
  let p=products.get(s.current),own=mine(),playing=s.phase==='play',locked=own.guess??pending?.value
  if(own.guess!=null)pending=null
- let body='<div class="line"><b>'+(s.mode===2?'♥ '+s.lives+' · Streak '+s.run:'Item '+s.num+' / '+s.opts.count)+'</b><b>'+own.total+' pts</b><b class="badge" id="hbclock"></b></div>'+
+ let body='<div class="line"><b>'+(s.mode===2?'♥ '+s.lives+' · Streak '+s.run:'Item '+s.num+' / '+s.opts.count)+'</b><b>'+own.total+' pts</b><b class="badge ll-timer" id="hbclock"></b></div>'+
  '<article><small>'+e(p.category)+(p.illustration?' · Illustration':'')+'</small>'+(p.image?'<img loading="lazy" decoding="async" alt="">':'')+
  '<h2>'+e(displayName(p.name))+'</h2><small>'+e(p.retailer)+' · '+e(p.region)+' · '+e(p.type)+'</small></article>'
  if(playing){
@@ -399,14 +411,14 @@ function end(){
  return p.exact?'Otak Cashier':p.error/s.num<=5?'Menteri Kewangan':winners.includes(p)&&sorted.length>1?'Raja Harga':p.error/s.num<=10?'Almost Ngam':p.error/s.num<=20?'Kaki Shopping':!p.total?'Main Hentam':(t?.over?.delta||0)>Math.abs(t?.under?.delta||0)?'Harga Kayangan':'Kaki Bargain'
  }
  root.innerHTML='<section>'+finale(sorted,winners)+
- sorted.map(p=>'<div class="rowHB"><div class="line"><b>#'+(1+sorted.filter(x=>rank(x,p)<0).length)+' · '+avatar(p)+'</b>'+p.total+' pts</div><small>'+award(p)+' · '+p.exact+' exact · '+p.closest+' closest · '+(p.error/s.num).toFixed(2)+'% avg error</small></div>').join('')+
+ sorted.map(p=>'<div class="rowHB ll-result-row"><div class="line"><b>#'+(1+sorted.filter(x=>rank(x,p)<0).length)+' · '+avatar(p)+'</b>'+p.total+' pts</div><small>'+award(p)+' · '+p.exact+' exact · '+p.closest+' closest · '+(p.error/s.num).toFixed(2)+'% avg error</small></div>').join('')+
  '<b>Local best · '+best+' pts'+(s.mode===2?' · Best streak '+read('streak',0):'')+'</b>'+
  Object.entries({best:'Best guess',worst:'Worst guess',over:'Biggest overestimate',under:'Biggest underestimate'}).map(([k,label])=>{
  let x=stats[k]
  return '<small>'+label+' · '+(x?e(displayName(products.get(x.pid).name))+' '+(x.delta<0?'−':'+')+rm(Math.abs(x.delta)):'N/A')+'</small>'
  }).join('')+button('share','Share result','yellow')+
  (host&&s.mode!==4?button('again','Play again')+([0,1,3].includes(s.mode)?button('settings','Change settings','plain'):''):'')+
- '<small id="hbwarn"></small>'+button('exit','Game menu','plain')+'<a href="?">Back to Lepak Lah!</a></section>'
+ '<small id="hbwarn"></small>'+button('exit','Game menu','plain')+'</section>'
 }
 root.onclick=async event=>{
  let b=event.target.closest('button')
@@ -446,7 +458,7 @@ root.onclick=async event=>{
  if(!$('name'))return
  name=$('name').value.trim().slice(0,18)
  if(!name)return $('warn').textContent='Enter your name.'
- save('name',name)
+ save('name',name);me.name=name;saveProfile()
  host=a==='host'
  code=host?'':roomCode($('code').value,'harga')
  if(!host&&!code)return $('warn').textContent=roomsUI.ROOM_TEXT.invalid

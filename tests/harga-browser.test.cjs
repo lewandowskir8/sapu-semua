@@ -39,7 +39,6 @@ const server=http.createServer((req,res)=>{
   const host=await context.newPage(),guest=await context.newPage(),errors=[];
   for(const page of [host,guest])page.on('pageerror',error=>errors.push(error.message));
   await host.goto(url+'?game=harga');
-  await host.locator('[data-action=multi]').click();
   await host.locator('#hbname').fill('Kir');
   await host.locator('[data-action=host]').click();
   const code=await host.locator('.ll-room-code').innerText();

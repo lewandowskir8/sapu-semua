@@ -8,19 +8,19 @@ Lepak Lah is a static HTML/CSS/JS platform with separate engines. Read this map 
 | Room lobby, invitation, join UI, wait state | `shared/rooms-ui.mjs`, `shared/rooms-ui.css`; then the specific game controller below | `tests/rooms-ui.test.mjs` |
 | Network problems, room code validation and generation | `shared/network.mjs`; game controller owns handshake and membership | `tests/relay.test.cjs`, game join tests |
 | Chat UI or host message order | `shared/chat.mjs`, `shared/chat.css`; Sapu legacy packet adapter in `sapu/game.mjs` | `tests/chat.test.mjs`, `tests/chat-browser.cjs` |
-| Profile, storage, audio, timers | `shared/platform.mjs`, `shared/audio.mjs`, `shared/timers.mjs` | `tests/audio.test.mjs`, `tests/timers.test.mjs` |
+| Profile, storage, audio, timers | `shared/components/profile.mjs`, `shared/platform.mjs`, `shared/audio.mjs`, `shared/timers.mjs` | `tests/audio.test.mjs`, `tests/timers.test.mjs` |
 | Sapu Semua | `sapu/shell.html` (markup), `sapu/game.mjs` (UI/rooms), `sapu/engine.mjs` (rules), `sapu/style.css` | `tests/sapu-*.test.*` |
 | Siapa Sus | `sus/game.js` (active UI/room/rules), common hub styles | `tests/betul-browser.test.cjs`, `tests/timers.test.mjs` |
 | Betul Ke | `betul/game.js`, `betul/engine.js`, `betul/style.css` | `tests/betul-*.test.cjs` |
 | Harga Berapa | `harga/game.mjs`, `harga/core.mjs`, `harga/style.css` | `harga/test.mjs`, `tests/harga-*.test.*` |
-| Tai Ti | `tai-ti/game.mjs`, `tai-ti/engine.mjs`, `tai-ti/style.css` | `tests/tai-ti-*.test.*` |
+| Tai Ti | `tai-ti/game.mjs`, `tai-ti/engine.mjs`, `tai-ti/style.css`, `tai-ti/lobby.css` | `tests/tai-ti-*.test.*` |
 | Golf Lah | `golf-lah/prototype.mjs` (UI), `rooms.mjs` (relay adapter), `match.mjs` (rounds), `physics.mjs` (ball), `renderer.mjs` (terrain), `courses.mjs` (holes) | `golf-lah/*.test.*` |
 | Golf Lah 3D practice | `golf-lah/3d/` | `golf-lah/3d/*.test.*` |
 | Siapa Punya Kerja (solo, hidden) | `kes/game.mjs`, `kes/engine.mjs`, `kes/case.mjs`, `kes/style.css` | `tests/kes*.test.*` |
 
 ## Design system
 
-See [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) for the shared wordmark, header, profile, theme and lobby components, branch boundaries and Phase 3 handover.
+See [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) for shared wordmark, header, profile, theme, lobby and status components, branch boundaries and pending release verification. Other active games use those components; their rules and packet formats stay game-specific.
 
 ## Multiplayer UI contract
 

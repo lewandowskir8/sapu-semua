@@ -44,9 +44,9 @@ const server=http.createServer((req,res)=>{
   const title=host.locator('.ll-game-title'),avatar=host.locator('.ll-avatars [data-av="7"]');
   await avatar.click();assert.equal(await avatar.getAttribute('aria-pressed'),'true');
   const nick=host.locator(isGolf?'#name':'#nick');await nick.fill('Kir');await nick.press('Tab');
-  await host.locator('[data-ll-theme]').click();
+  await host.locator('[data-ll-theme]:visible').click();
   const mode=await host.evaluate(()=>document.documentElement.classList.contains('night'));
-  await host.locator('[data-ll-sound]').click();
+  await host.locator('[data-ll-sound]:visible').click();
   const audio=host.locator('dialog.ll-audio');
   await audio.locator('input[type=checkbox]').check();await audio.locator('input[type=range]').fill('35');await audio.getByText('Close',{exact:true}).click();
   await host.reload();await host.locator('.ll-profile').waitFor({state:'visible'});
@@ -58,7 +58,7 @@ const server=http.createServer((req,res)=>{
    for(const dark of [false,true]){
     await host.evaluate(d=>document.documentElement.classList.toggle('night',d),dark);
     assert(await host.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Horizontal overflow '+width);
-    for(const selector of ['.ll-header','.ll-game-title','.ll-profile','#host','#join']){
+    for(const selector of ['.ll-header:visible','.ll-game-title','.ll-profile','#host','#join']){
      const box=await host.locator(selector).boundingBox();assert(box&&box.x>=-2&&box.x+box.width<=width+2,selector+' clips at '+width);
     }
     if(process.env.SCREENSHOT_DIR&&width===375)await host.screenshot({path:process.env.SCREENSHOT_DIR+'/'+game+(dark?'-dark':'-light')+'.png',fullPage:true});
@@ -68,7 +68,7 @@ const server=http.createServer((req,res)=>{
   await host.locator('.ll-settings').first().locator('summary').click();
   assert(await host.locator('.ll-settings').first().evaluate(e=>e.open));
   await host.locator('.ll-settings').first().locator('summary').click();
-  await host.locator('.ll-brand').click();assert.equal(new URL(host.url()).pathname,'/');assert.equal(new URL(host.url()).search,'');
+  await host.locator('.ll-brand:visible').click();assert.equal(new URL(host.url()).pathname,'/');assert.equal(new URL(host.url()).search,'');
   await host.goto(url+route);await host.locator('.ll-profile').waitFor({state:'visible'});
   const solo=isGolf?'#solo':'#solo [data-n="1"]';await host.locator(solo).click();await host.locator('#game').waitFor({state:'visible'});
   await host.goto(url+route);await host.locator('.ll-profile').waitFor({state:'visible'});

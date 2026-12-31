@@ -109,3 +109,10 @@ export function installRoomUI(parseCode,doc=document,environment=globalThis){
   if(feedback){feedback.textContent=result;if(/^https?:/.test(result)){const field=doc.createElement('input');field.type='text';field.readOnly=true;field.value=result;field.setAttribute('aria-label','Invite link');feedback.replaceChildren(field);field.select()}}
  });
 }
+
+// Present only actual game state; no synthetic readiness or matchmaking rule.
+export function seatBadge(state,label){
+ const text={host:'Host',ready:'Ready',waiting:'Not ready',joined:'Joined',away:'Away',bot:'Bot'};
+ const safe=Object.hasOwn(text,state)?state:'joined';
+ return '<span class="ll-seat-status" data-state="'+safe+'">'+esc(label||text[safe])+'</span>';
+}

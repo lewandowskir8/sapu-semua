@@ -187,3 +187,28 @@ html.night{color-scheme:dark;--paper:#242441;--field:#14162d;--label:#fff6e1;--r
 @media(max-width:580px){.tai-ti-mark{width:112px;max-width:none;transform:scale(.70);transform-origin:center}.tai-ti-mark span{left:-5px}.tai-ti-mark span:nth-child(2){left:24px}.tai-ti-mark span:nth-child(3){left:53px}}
 
 #lepak .cover.golf-cover{background:#3e9d73}
+
+/* Phase 3, shared game lobby skin. In-play scenes stay owned by the games. */
+#lepak nav.ll-header{flex-wrap:nowrap;gap:7px}
+#lepak nav.ll-header .ll-header-tools>button{min-height:44px;min-width:44px;padding:6px 10px;font:800 13px/1.1 var(--ll-body);border-radius:12px;background:#251936;color:#fff9e9;box-shadow:none}
+#lepak nav.ll-header .ll-header-chat .ll-chat-button{min-height:44px;padding-inline:7px;font:800 13px var(--ll-body)}
+#lepak[data-ll-game=betul]{--ll-accent:#b93050;background:radial-gradient(ellipse at top,#ee9635,transparent 70%),linear-gradient(#af354e,#632851)}
+#lepak[data-ll-game=sus]{--ll-accent:#7144c6;background:radial-gradient(ellipse at top,#a27be0,transparent 65%),linear-gradient(#6635a5,#281a53)}
+#lepak[data-ll-game=harga]{--ll-accent:#087c70;background:radial-gradient(ellipse at top,#40cbb0,transparent 70%),linear-gradient(#087f75,#174e50)}
+.night #lepak[data-ll-game]{background:radial-gradient(ellipse at top,#453468,transparent 75%),linear-gradient(#27213f,#14182c)}
+#lepak .ll-entry-tag{margin:4px 0 14px}
+#lepak .ll-lobby{display:grid;gap:12px;max-width:620px;margin:12px auto}
+#lepak .ll-lobby .ll-profile{padding:10px;border-radius:14px;margin:0 auto;background:var(--ll-panel)}
+#lepak .ll-lobby .ll-avatars{grid-template-columns:repeat(6,minmax(0,46px))}
+#lepak .ll-lobby .ll-avatars button{min-height:0;aspect-ratio:1;padding:0;border:2px solid #fff9e9;border-radius:50%;background:#fff9e9;color:#251936;box-shadow:0 3px #251936}
+#lepak .ll-lobby .ll-avatars button[aria-pressed=true]{border-color:#ffda49;box-shadow:0 0 0 2px #251936,0 4px #251936}
+#lepak .ll-lobby .ll-name{width:min(100%,330px);margin:0;min-height:46px;text-align:center;padding:9px 12px;font:700 16px var(--ll-body)}
+#lepak .ll-lobby .ll-panel{padding:14px;gap:10px;background:var(--ll-panel);color:var(--ll-text);border:2px solid var(--ll-edge);border-radius:var(--ll-radius);box-shadow:var(--ll-elevation);margin:0;width:100%}
+#lepak .ll-lobby .ll-panel h2{font:400 23px/1.15 var(--ll-display);margin:0}
+#lepak .ll-lobby .ll-panel button{font:800 15px/1.2 var(--ll-body);min-height:46px;border-radius:12px;margin:0}
+#lepak .ll-lobby .ll-panel .ll-room-entry input{margin:0;padding:8px 12px}
+#lepak .ll-lobby .ll-panel .ll-room-entry button{margin:0}
+#lepak .ll-lobby .ll-lobby-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#lepak .ll-lobby .ll-settings{margin:0}
+@media(max-width:640px){#lepak .ll-lobby .ll-lobby-grid{grid-template-columns:1fr}}
+@media(max-width:375px){#lepak nav.ll-header{gap:4px}#lepak nav.ll-header .ll-header-tools{gap:4px}#lepak nav.ll-header .ll-header-tools>button{padding-inline:6px;font-size:12px}#lepak nav.ll-header .ll-header-chat .ll-chat-button{min-width:32px;min-height:40px;padding:6px;font-size:12px}#lepak nav.ll-header .ll-brand{font-size:15px;padding:2px}}

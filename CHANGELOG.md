@@ -1,3 +1,7 @@
+## Unreleased: design system Phase 3
+- Standardized lobby branding, navigation, profiles, play choices, settings and real player state across Tai Ti, Betul Ke, Siapa Sus and Harga Berapa; aligned Sapu lobby and result presentation.
+- Reused existing room codes, invitations, chat and timers. Kept engines and wire formats compatible; no publication. Browser regression verification is pending because Chromium is unavailable.
+
 ## Unreleased: Lepak Lah design system (Phases 1 and 2)
 - Centralize the existing homepage title typography and shared header, profile, theme and lobby styles; declutter Sapu Semua without changing rules or networking.
 - Add focused component tests, browser test harness and design-system handover. Browser checks require a working Chromium executable. No release.
