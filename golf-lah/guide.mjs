@@ -1,4 +1,4 @@
-import { simulate, validShot } from './physics.mjs?v=wallcontact1';
+import { simulate, validShot } from './physics.mjs?v=idlecontact1';
 
 // Short power-sensitive, physically simulated preview. Never shows the complete
 // long-range result, or the exact stopping/holed point. At most one bank.

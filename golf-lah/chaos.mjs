@@ -1,5 +1,5 @@
 import { RADIUS } from './courses.mjs?v=2026123009';
-import { DT, MAX_SPEED, MAX_TICKS, STOP_SPEED, startShot, step, safeSettle } from './physics.mjs?v=wallcontact1';
+import { DT, MAX_SPEED, MAX_TICKS, STOP_SPEED, startShot, step, stepIdle, safeSettle } from './physics.mjs?v=idlecontact1';
 
 // Shared, deterministic turn-based collision simulation. The host owns all balls.
 export function simulateChaos(players,id,shot,course,tick){
@@ -15,9 +15,12 @@ export function simulateChaos(players,id,shot,course,tick){
   while(t<MAX_TICKS&&states.some(s=>s.b.status==='rolling')){
     t++;
     for(const s of states){
-      if(s.b.status==='rolling'){
+      if(active(s)){
+        const x=s.b.x,y=s.b.y,status=s.b.status;
         s.b.tick=tick+t-1;
-        for(const e of step(s.b,course)){s.events.push({...e,tick:t});if(e.type==='water')s.points.push([e.x,e.y,t,e.z||0]);}
+        const hits=status==='rolling'?step(s.b,course):stepIdle(s.b,course);
+        if(hits.length||s.b.status!==status||Math.hypot(s.b.x-x,s.b.y-y)>.001)s.changed=true;
+        for(const e of hits){s.events.push({...e,tick:t});if(e.type==='water')s.points.push([e.x,e.y,t,e.z||0]);}
       }
     }
     // Iterative collision resolution; fixed iteration count and seat order.

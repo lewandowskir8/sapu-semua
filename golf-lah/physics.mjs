@@ -1,6 +1,6 @@
 import { RADIUS, SURFACES } from './courses.mjs?v=2026123009';
 
-import { groundAt, heightAt } from './terrain.mjs?v=wallcontact1';
+import { groundAt, heightAt } from './terrain.mjs?v=idlecontact1';
 
 export const GRAVITY = 760;
 export const DT = 1 / 120;
@@ -11,6 +11,7 @@ export const CUP_SPEED = 110;
 const RESTITUTION = 0.72;
 const EPS = 0.001;
 const MAX_MOVED_PER_SUBSTEP = RADIUS / 3;
+const moverSpeed = m => m.spin ? Math.PI * Math.hypot(m.w,m.h)/(m.period*DT) : 2*Math.abs(m.travel)/(m.period*DT);
 const speed = b => Math.hypot(b.vx, b.vy);
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 const inside = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
@@ -143,6 +144,35 @@ export function safeSettle(b,c,moving=c.movers.map(m=>obstacleAt(m,b.tick))){
   if(p&&dryLie(onFloor(p),c,moving)){settle(b,c,p);return;}
   settle(b,c,c.tee);
 }
+// A closing gate can squeeze a ball against another wall. Look for the nearest
+// reachable opening around its current lie before considering a checkpoint.
+function escapePinch(b,c,old,moving){
+  const staticClear=p=>withinBounds(p,c.bounds)&&!c.walls.some(r=>!overWall(p,c,r)&&contact(p,r));
+  const clearPath=p=>{
+    const count=Math.max(1,Math.ceil(Math.hypot(p.x-old.x,p.y-old.y)/(RADIUS/2)));
+    for(let i=1;i<=count;i++){
+      const q={x:old.x+(p.x-old.x)*i/count,y:old.y+(p.y-old.y)*i/count};
+      q.z=heightAt(c,q);
+      if(!staticClear(q))return false;
+    }
+    return true;
+  };
+  // Search locally, not across a wall or to the tee. This fallback is only
+  // for contradictory contact normals, not ordinary rolling collisions.
+  for(let d=0;d<=RADIUS*4;d+=.5){
+    for(let i=0;i<(d?32:1);i++){
+      const a=i*Math.PI/16,p={x:old.x+Math.cos(a)*d,y:old.y+Math.sin(a)*d};
+      p.z=heightAt(c,p);
+      if(!blocked(p,c,moving)&&clearPath(p)){
+        Object.assign(b,p);
+        b.vx=b.vy=b.vz=0;
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 function canRest(b,c,floor,moving){
   const gradient=1+floor.gx**2+floor.gy**2;
   let ax=-GRAVITY*floor.gx/gradient,ay=-GRAVITY*floor.gy/gradient;
@@ -192,6 +222,36 @@ function validState(b, c) {
 // Mutates only the ball state supplied by the caller. A fixed tick, with bounded
 // relative movement per substep, prevents a fast ball from skipping a thin wall.
 // Rectangular hazards use centre-entry; walls use the entire ball radius.
+// Advance a stationary lie on the same clock as the moving barriers. Broad
+// phase includes the maximum sweep during this tick so thin/rotating gates
+// cannot pass through a sleeping ball between samples.
+export function stepIdle(b,c){
+  if(!['ready','water','recovered'].includes(b.status))return [];
+  const tick=b.tick,previous=b.status,old={x:b.x,y:b.y,z:b.z};
+  if(!c.movers.some(m=>contact(b,obstacleAt(m,tick+1),moverSpeed(m)*DT+EPS))){
+    b.tick++;return [];
+  }
+  const checkpoint=b.checkpoint;
+  b.checkpoint={...old,z:heightAt(c,old)};
+  b.shotTicks=0;b.status='rolling';
+  const events=step(b,c);
+  if(b.status==='ready'&&Math.hypot(b.x-old.x,b.y-old.y)<EPS&&!events.length){
+    b.status=previous;b.checkpoint=checkpoint;
+  }
+  return events;
+}
+
+// Fast-forward idle time when the entire sweep is outside the ball's lie.
+export function moverMayReach(b,c){
+  return c.movers.some(m=>{
+    if(m.spin)return Math.hypot(b.x-m.x-m.w/2,b.y-m.y-m.h/2)<=Math.hypot(m.w,m.h)/2+RADIUS;
+    const offset=Math.min(0,m.travel),travel=Math.abs(m.travel);
+    const r={...m,x:m.x+(m.axis==='x'?offset:0),y:m.y+(m.axis==='y'?offset:0),
+      w:m.w+(m.axis==='x'?travel:0),h:m.h+(m.axis==='y'?travel:0)};
+    return !!contact(b,r,EPS);
+  });
+}
+
 export function step(ball, c) {
   const b = ball, events = [];
   if (b.status !== 'rolling') return events;
@@ -203,8 +263,8 @@ export function step(ball, c) {
     safeSettle(b,c,c.movers.map(m=>obstacleAt(m,b.tick)));
     return [];
   }
-  const moverSpeed = Math.max(0, ...c.movers.map(m => m.spin ? Math.PI * Math.hypot(m.w,m.h)/(m.period*DT) : 2 * Math.abs(m.travel) / (m.period * DT)));
-  const parts = Math.max(1, Math.ceil((MAX_SPEED + moverSpeed) * DT / MAX_MOVED_PER_SUBSTEP));
+  const maxMoverSpeed = Math.max(0, ...c.movers.map(moverSpeed));
+  const parts = Math.max(1, Math.ceil((MAX_SPEED + maxMoverSpeed) * DT / MAX_MOVED_PER_SUBSTEP));
   const dt = DT / parts;
   for (let i = 0; i < parts; i++) {
     const t = b.tick + (i + 1) / parts;
@@ -236,9 +296,11 @@ export function step(ball, c) {
     if(blocked(b,c,movingRects)){
       // A wall/perimeter pinch can make iterative projection disagree. Restore
       // the previous legal substep rather than charge an out-of-bounds stroke.
-      if(dryLie(old,c,movingRects))settle(b,c,old);
-      else safeSettle(b,c,movingRects);
-      break;
+      if(!escapePinch(b,c,old,movingRects)){
+        if(dryLie(old,c,movingRects))settle(b,c,old);
+        else safeSettle(b,c,movingRects);
+        break;
+      }
     }
     if(!validState(b,c)){recover(b,c,'recovered');events.push({type:'recovered'});break;}
     const floor=groundAt(c,b.x,b.y);
@@ -259,14 +321,18 @@ export function step(ball, c) {
       b.x = c.cup.x; b.y = c.cup.y;b.z=heightAt(c,c.cup); stop(b, 'holed');
       events.push({ type: 'holed' }); break;
     }
-    if (grounded&&speed(b)<=STOP_SPEED&&canRest(b,c,floor,movingRects)) { stop(b, 'ready'); break; }
+    if (grounded&&speed(b)<=STOP_SPEED&&canRest(b,c,floor,movingRects)) {
+      if(i===parts-1||!c.movers.length){stop(b,'ready');break;}
+      b.vx=b.vy=b.vz=0;
+    }
   }
   b.tick++; b.shotTicks++;
   // The renderer uses the same integral obstacle tick. If a stopped ball would
   // overlap a moving object at the end of the tick, settle on a legal lie, without a hazard penalty.
   if (b.status === 'ready' &&
       c.movers.some(m => contact(b, obstacleAt(m, b.tick)))) {
-    safeSettle(b,c,c.movers.map(m=>obstacleAt(m,b.tick)));
+    const moving=c.movers.map(m=>obstacleAt(m,b.tick)),old={x:b.x,y:b.y};
+    if(!escapePinch(b,c,old,moving))safeSettle(b,c,moving);
   }
   return events;
 }

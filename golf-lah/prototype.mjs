@@ -1,15 +1,15 @@
 import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2026123009';
-import { DT, createBall } from './physics.mjs?v=wallcontact1';
+import { DT, createBall } from './physics.mjs?v=idlecontact1';
 import { bindAimStick } from './aim-stick.mjs?v=terrain3';
 import { bindCamera } from './camera.mjs?v=terrain3';
-import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=wallcontact1';
-import { drawGolfer } from './pov.mjs?v=wallcontact1';
-import { terrainSummary } from './terrain-view.mjs?v=wallcontact1';
-import { drawCourse } from './renderer.mjs?v=wallcontact1';
-import { createMatch, settings, takeShot, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=wallcontact1';
-import { botShot } from './bots.mjs?v=wallcontact1';
+import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=idlecontact1';
+import { drawGolfer } from './pov.mjs?v=idlecontact1';
+import { terrainSummary } from './terrain-view.mjs?v=idlecontact1';
+import { drawCourse } from './renderer.mjs?v=idlecontact1';
+import { createMatch, settings, takeShot, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=idlecontact1';
+import { botShot } from './bots.mjs?v=idlecontact1';
 import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2026123009';
-import { readRecords, recordResult, unlocked } from './records.mjs?v=wallcontact1';
+import { readRecords, recordResult, unlocked } from './records.mjs?v=idlecontact1';
 import { roomChat } from '../shared/chat.mjs?v=2026123009';
 import { sound, beep, flick } from '../shared/audio.mjs?v=2026123009';
 
@@ -56,7 +56,7 @@ $('holes').onchange=()=>{const c=COURSES[+$('holes').value];drawCourse(cover.get
 function showRecords(){
   const stats=$('recordStats');stats.replaceChildren(...[['Matches',records.rounds],['Aces',records.aces],['Wins',records.wins],['Best holes',Object.keys(records.best).length]].map(([a,b])=>{const s=document.createElement('span');s.textContent=a+' '+b;return s;}));
   const today=new Date(Date.now()+8*3600000).toISOString().slice(0,10);if(records.daily[today]!==undefined){const el=document.createElement('span');el.textContent='Today '+records.daily[today]+' strokes';stats.append(el);}
-  $('personalBests').replaceChildren(...COURSES.map(c=>{const d=document.createElement('div');d.textContent=c.name+' · '+(records.best[c.id]??'—');return d;}));
+  $('personalBests').replaceChildren(...COURSES.map(c=>{const d=document.createElement('div');d.textContent=c.name+' · '+(records.best[c.id]??'Not played');return d;}));
   const keys=unlocked(records);if(!keys[skin])skin='classic';$('skin').value=skin;
   for(const o of $('skin').options)o.disabled=!keys[o.value];
 }
@@ -133,7 +133,8 @@ function onHostPacket(from,msg){
   }
   if(!room.match||msg.match!==room.match.id)return;
   if(msg.type==='shot'){
-    if(takeShot(room.match,from,msg.shot,msg.hole,msg.seq,Date.now()))publish();
+    const revision=room.match.revision;
+    if(takeShot(room.match,from,msg.shot,msg.hole,msg.seq,Date.now())||room.match.revision!==revision)publish();
     else snapshot(from);
   }else if(msg.type==='reaction'&&addReaction(room.match,from,msg.index,Date.now()))publish();
 }
@@ -150,7 +151,7 @@ function onGuestPacket(from,msg){
   for(const p of old?.players||[])if(p.flight)lastFlights.set(p.id,p.flight);
   room=msg.room;
   const mine=me();
-  if(pending&&(!mine||pending.match!==match().id||pending.hole!==match().index||mine.seq>=pending.seq))pending=null;
+  if(pending&&(!mine||pending.match!==match().id||pending.hole!==match().index||mine.seq>=pending.seq||mine.flight?.ambient))pending=null;
   if(old?.id!==match()?.id||old?.index!==match()?.index){replay=null;scoreOpen=false;lastFlights.clear();heard.clear();}
   if(oldMine?.flight&&!mine?.flight&&old?.index===match()?.index)finishCue(mine);
   saveRoom();showScreen();
@@ -211,7 +212,7 @@ function commitShot(s){
   const m=match(),p=me();if(!ready()||!p||scoreOpen||camera.blocked())return;
   if(pov){povAnchor={...p.ball};povSwing=performance.now();}
   clearAim();replay=null;sfx('putt');const packet={type:'shot',match:m.id,hole:m.index,seq:p.seq+1,shot:s};
-  if(isHost){if(takeShot(m,seat,s,m.index,p.seq+1,Date.now()))publish();}
+  if(isHost){const revision=m.revision;if(takeShot(m,seat,s,m.index,p.seq+1,Date.now())||m.revision!==revision)publish();}
   else{pending={...packet,at:Date.now(),sent:Date.now()};pipe.send('host',packet);showMatch(true);}
 }
 const camera=bindCamera(canvas,$('cameraStick'),$('cameraKnob'),$('lookCamera'),$('resetCamera'),$('topCamera'),{onLook:()=>{if(!pov&&dragging)cancelPointer();},direct:isController,alwaysLook:()=>pov,onRotate:(dx,dy)=>{if(!pov)return false;povHeading+=dx;povPitch=Math.max(.10,Math.min(.48,povPitch+dy));if(ready()&&!scoreOpen){direction={x:Math.cos(povHeading),y:Math.sin(povHeading)};aim=precisionShot(direction,powerPercent());}updateAimUI();queue();return true;},onPreset:()=>{if(pov){pov=false;povAnchor=null;showMatch(true);}},side:$('sideCamera'),reduced:()=>reduced.matches,canLook:()=>!dragging,redraw:()=>{updateAimUI();queue();},course:()=>match()?currentCourse(match()):COURSES[0],isVisible:()=>!!match()&&!$('game').hidden&&!document.hidden});
@@ -264,6 +265,7 @@ function finishCue(p){
   else if(p.outcome==='water'){sfx('water');notice('Masuk longkang! +1');}
   else if(p.outcome==='knocked-water'){sfx('water');notice('Knocked into the water!');}
   else if(p.outcome==='recovered'){sfx('water');notice('Out of bounds! +1');}
+  else if(p.outcome==='knocked-out')notice('Barrier pushed you out. No penalty.');
   else if(p.outcome==='close')notice('Aduh! So close.');
 }
 function showMatch(force=false){
@@ -275,7 +277,7 @@ function showMatch(force=false){
   if(force||lastUi!==k){
     lastUi=k;setText('themeName',c.theme);setText('holeName',c.name);setText('holeCount','Hole '+(m.index+1)+' / '+m.holes.length);setText('par','Par '+c.par);setText('hint',c.hint);
     $('players').replaceChildren(...m.players.filter(q=>q.active).map(playerChip));
-    const status=isOnline&&!isHost&&Date.now()-lastHost>10000?'Host reconnecting…':pending?'Sending putt…':m.phase!=='play'?'Round complete':p.done?(p.finish!==null?'Holed! Watch your friends.':'Stroke limit reached.'):p.flight?'Rolling…':!ready()?('Waiting for '+(m.players[m.turn]?.name||'turn')):p.outcome==='water'?'Water penalty. Try again.':p.outcome==='recovered'?'Out of bounds. Try again.':p.outcome==='close'?'Almost! Your next putt.':pov?'Turn to aim · set power · PUTT.':isController()?'Swipe to look · gold arrow = aim · dots = roll preview.':isPrecision()?'Gold arrow = aim · dots = roll preview.':'Drag anywhere to aim · longer pull, more power.';
+    const status=isOnline&&!isHost&&Date.now()-lastHost>10000?'Host reconnecting…':pending?'Sending putt…':m.phase!=='play'?'Round complete':p.done?(p.finish!==null?'Holed! Watch your geng.':'Out of strokes.'):p.flight?.ambient?'Barrier pushed your ball!':p.flight?'Rolling…':!ready()?('Waiting for '+(m.players[m.turn]?.name||'turn')):p.outcome==='water'?'Water penalty. Try again.':p.outcome==='recovered'?'Out of bounds. Try again.':p.outcome==='close'?'Almost! Your next putt.':pov?'Aim, set power, then PUTT.':isController()?'Swipe to look. Arrow shows aim, dots show roll.':isPrecision()?'Arrow shows aim, dots show roll.':'Drag to aim. Pull further for more power.';
     setText('status',status);
     $('replay').disabled=!(p.done&&lastFlights.has(watchId||seat));
     if(m.phase==='summary'||m.phase==='finished'||scoreOpen)showSummary();
@@ -298,10 +300,10 @@ function showSummary(){
   const leaders=rows.filter(q=>q.rank===1);
   setText('summaryTitle',finished?(m.players.length===1?'Nice round!':leaders.length>1?'It’s a tie!':leaders[0].name+' wins!'):summary?(p.finish===null?'Next hole awaits':p.strokes===1?'Hole-in-one!':p.strokes<currentCourse(m).par?'Under par!':'Hole complete'):'Scorecard');
   setText('summaryNote',m.config.mode==='race'?'Highest points wins.':'Lowest total strokes wins.');
-  $('standingRows').replaceChildren(...rows.map(r=>{const d=document.createElement('div');d.className='score-row';const rank=document.createElement('strong');rank.textContent='#'+r.rank;const name=document.createElement('span');name.textContent=r.name+(r.id===seat?' · You':'')+(r.left?' · Left':'');const score=document.createElement('strong');score.textContent=m.config.mode==='race'?r.points+' pts':r.total+' strokes';const detail=document.createElement('span');detail.className='sub';detail.textContent=r.scores.length?'Holes: '+r.scores.map(n=>n??'–').join(' · '):'No finished holes yet';d.append(rank,name,score,detail);return d;}));
+  $('standingRows').replaceChildren(...rows.map(r=>{const d=document.createElement('div');d.className='score-row';const rank=document.createElement('strong');rank.textContent='#'+r.rank;const name=document.createElement('span');name.textContent=r.name+(r.id===seat?' · You':'')+(r.left?' · Left':'');const score=document.createElement('strong');score.textContent=m.config.mode==='race'?r.points+' pts':r.total+' strokes';const detail=document.createElement('span');detail.className='sub';detail.textContent=r.scores.length?'Holes: '+r.scores.map(n=>n??'N/A').join(' · '):'No finished holes yet';d.append(rank,name,score,detail);return d;}));
   $('closeScores').hidden=summary||finished;$('playAgain').hidden=!finished||!isHost;$('backHome').hidden=!finished;
   if(finished)setText('continueText',isHost?'Ready for another round?': 'Waiting for host or return to clubhouse.');
-  else if(!summary)setText('continueText','The game continues while you view scores.');
+  else if(!summary)setText('continueText','Game still running.');
 }
 $('scorecard').onclick=()=>{cancelPointer();scoreOpen=true;showSummary();};$('closeScores').onclick=()=>{scoreOpen=false;$('summary').hidden=true;};
 $('replay').onclick=()=>{const f=lastFlights.get(watchId||seat);if(f&&me()?.done){replay={f,at:hostNow(),id:watchId||seat};queue();}};
@@ -382,7 +384,7 @@ setInterval(()=>{
       if(!botAt.has(q.id)){botAt.set(q.id,now+650+(q.seq%3)*220);continue;}
       if(now>=botAt.get(q.id)){
         const shot=botShot(q,currentCourse(m),now-m.started,q.bot);
-        changed=takeShot(m,q.id,shot,m.index,q.seq+1,now)||changed;botAt.delete(q.id);break;
+        const revision=m.revision;changed=takeShot(m,q.id,shot,m.index,q.seq+1,now)||m.revision!==revision||changed;botAt.delete(q.id);break;
       }
     }
     if(changed)publish();

@@ -1,9 +1,9 @@
 import * as T from './vendor/three.module.min.js';
 import {RADIUS} from '../courses.mjs?v=2026123009';
-import {heightAt,groundAt,wallSections} from '../terrain.mjs?v=wallcontact1';
-import {obstacleAt} from '../physics.mjs?v=wallcontact1';
-import {terrainGeometry} from '../terrain-view.mjs?v=wallcontact1';
-import {terrainCells,cameraPose} from './model.mjs?v=wallcontact1';
+import {heightAt,groundAt,wallSections} from '../terrain.mjs?v=idlecontact1';
+import {obstacleAt} from '../physics.mjs?v=idlecontact1';
+import {terrainGeometry} from '../terrain-view.mjs?v=idlecontact1';
+import {terrainCells,cameraPose} from './model.mjs?v=idlecontact1';
 const material=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.9,...extra});
 export function createRenderer(canvas){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(1.75,devicePixelRatio||1));renderer.outputColorSpace=T.SRGBColorSpace;

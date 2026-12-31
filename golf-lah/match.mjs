@@ -1,6 +1,6 @@
 import { COURSES } from './courses.mjs?v=2026123009';
-import { createBall, simulate, validShot, DT } from './physics.mjs?v=wallcontact1';
-import { simulateChaos } from './chaos.mjs?v=wallcontact1';
+import { createBall, simulate, validShot, DT, stepIdle, step, moverMayReach, MAX_TICKS, safeSettle } from './physics.mjs?v=idlecontact1';
+import { simulateChaos } from './chaos.mjs?v=idlecontact1';
 
 export const COLORS=['#ffca54','#ff8279','#74c9ff','#bd9dff','#f9faf1','#ffac65','#59e3a6','#e78ad9'];
 export const MODES={quick:3,classic:9,full:18,race:3,office:3,chaos:3,daily:3,practice:1,sudden:3};
@@ -42,12 +42,12 @@ export const turnBased=m=>m.config.mode==='office'||m.config.mode==='chaos';
 export function canShoot(m,id,now=Date.now()){
   const p=m.players.find(p=>p.id===id);
   return !!p&&m.phase==='play'&&p.active&&!p.left&&!p.done&&!p.flight&&
-    (!turnBased(m)||(m.players[m.turn]?.id===id&&!m.players.some(q=>q.flight)))&&
+    (!turnBased(m)||(m.players[m.turn]?.id===id&&!m.players.some(q=>q.flight&&(!q.flight.ambient||m.config.mode==='chaos'))))&&
     (p.deadline===null||now<p.deadline);
 }
 function deadline(m,now){return m.config.timer?now+m.config.timer*1000:null;}
 function openHole(m,now){
-  m.phase='play';m.started=now;m.nextAt=null;m.turn=0;
+  m.phase='play';m.started=now;m.nextAt=null;m.turn=0;m.ambientBlockedUntil=0;
   for(const p of m.players){
     p.ball=createBall(currentCourse(m));
     if(m.config.mode==='chaos'){
@@ -68,15 +68,75 @@ function nextTurn(m,now){
   if(!turnBased(m))return;
   for(let i=1;i<=m.players.length;i++){
     const j=(m.turn+i)%m.players.length,p=m.players[j];
-    if(!p.done&&!p.left&&p.active){m.turn=j;p.deadline=deadline(m,now);return;}
+    if(!p.done&&!p.left&&p.active){m.turn=j;p.deadline=deadline(m,m.config.mode==='chaos'?Math.max(now,m.ambientBlockedUntil||now):now);return;}
   }
 }
 function endPlayer(p,now,outcome){
   p.done=true;p.finish=outcome==='holed'?now:null;p.deadline=null;p.outcome=outcome;
 }
+// Simulate the first contact between an idle ball and a live obstacle on
+// the host clock. Send the same path format as a putt so every client sees
+// the push, including spectators, without per-frame network messages.
+function advanceIdle(m,p,now){
+  if(p.done||p.left||p.flight||!p.active)return false;
+  const c=currentCourse(m),target=Math.max(0,Math.floor((now-m.started)/(DT*1000)));
+  const b=p.ball;
+  if(b.tick>=target)return false;
+  if(!moverMayReach(b,c)){b.tick=target;return false;}
+  // A resumed host may have been asleep. Catch up at most two full sweeps;
+  // older stationary time cannot be replayed indefinitely on a phone.
+  const window=Math.max(1,...c.movers.map(q=>q.period))*2;
+  b.tick=Math.max(b.tick,target-window);
+  while(b.tick<target){
+    const before={...b},first=stepIdle(b,c);
+    if(!first.length&&b.status===before.status&&Math.hypot(b.x-before.x,b.y-before.y)<.001)continue;
+    const tick=before.tick,from=m.started+tick*DT*1000;
+    const points=[[before.x,before.y,0,before.z||0]],events=[];
+    // Include the rest of a short push and continue through an actual roll.
+    // Use whole clock ticks even if a slow gate nudges the ball repeatedly.
+    const end=Math.max(target+18,tick+21);
+    const record=hits=>{
+      const t=b.tick-tick;
+      for(const e of hits)events.push({...e,tick:t});
+      const hazard=hits.find(e=>e.type==='water'||e.type==='recovered');
+      if(hits.length||t%3===0||t===1)points.push([hazard?.x??b.x,hazard?.y??b.y,t,hazard?.z??b.z??0]);
+    };
+    record(first);
+    while(!['holed','water','recovered'].includes(b.status)&&
+          b.tick-tick<MAX_TICKS&&(b.status==='rolling'||b.tick<end)){
+      const hits=b.status==='rolling'?step(b,c):stepIdle(b,c);
+      record(hits);
+    }
+    if(b.status==='rolling')safeSettle(b,c);
+    const result={...b},duration=(b.tick-tick)*DT*1000;
+    const last=points.at(-1);
+    if(last[2]!==b.tick-tick)points.push([b.x,b.y,b.tick-tick,b.z||0]);
+    // Restore the original lie until the host settles the flight. Unlike a
+    // putt, a push does not count a stroke, consume the turn, or reset a timer.
+    p.ball=before;
+    const remaining=p.deadline===null?null:Math.max(0,p.deadline-from);
+    p.deadline=null;
+    p.flight={from,to:from+duration,points,result,events:events.slice(0,12),ambient:true,impacted:true,remaining};
+    if(m.config.mode==='chaos'){
+      const active=m.players[m.turn];
+      if(active!==p&&active?.deadline!==null&&active?.deadline!==undefined){
+        const already=Math.max(now,m.ambientBlockedUntil||now);
+        active.deadline+=Math.max(0,p.flight.to-already);
+      }
+      m.ambientBlockedUntil=Math.max(m.ambientBlockedUntil||0,p.flight.to);
+    }
+    return true;
+  }
+  return false;
+}
+
 export function takeShot(m,id,shot,hole,seq,now=Date.now()){
   if(!validShot(shot)||hole!==m.index||!Number.isInteger(seq)||!canShoot(m,id,now))return false;
   const p=m.players.find(p=>p.id===id);if(seq!==p.seq+1)return false;
+  // Reject a putt if a barrier reached the ball since the last host update.
+  let pushed=false;
+  for(const q of (m.config.mode==='chaos'?m.players:[p]))pushed=advanceIdle(m,q,now)||pushed;
+  if(pushed){m.revision++;if(!canShoot(m,id,now))return false;}
   const c=currentCourse(m);
   // All players use the host's course clock for moving obstacle phase. Independent
   // balls cannot interfere in normal modes. Transmit a bounded path, not frame updates.
@@ -102,12 +162,22 @@ export function takeShot(m,id,shot,hole,seq,now=Date.now()){
 }
 function settle(m,p,now){
   const f=p.flight;p.ball=f.result;p.flight=null;
+  if(f.ambient){
+    p.outcome=p.ball.status==='water'?'knocked-water':p.ball.status==='recovered'?'knocked-out':p.ball.status;
+    if(p.ball.status==='holed'){
+      if(p.strokes===1)p.aces++;
+      endPlayer(p,f.to,'holed');
+      if(turnBased(m)&&m.players[m.turn]===p)nextTurn(m,now);
+    }else if(f.remaining!==null)p.deadline=(m.config.mode==='chaos'?Math.max(now,m.ambientBlockedUntil||now):now)+f.remaining;
+    else if(turnBased(m)&&m.players[m.turn]===p&&p.deadline!==null)p.deadline=deadline(m,now);
+    return;
+  }
   if(p.ball.status==='water'||p.ball.status==='recovered'){if(!f.impacted)p.strokes=Math.min(m.config.cap,p.strokes+1);p.outcome=p.ball.status==='water'?(f.impacted?'knocked-water':'water'):'recovered';}
   else p.outcome=f.near?'close':p.ball.status;
   if(p.ball.status==='holed'){p.strokes=Math.max(1,p.strokes);if(p.strokes===1&&!f.impacted)p.aces++;endPlayer(p,f.to,'holed');}
   else if(p.strokes>=m.config.cap)endPlayer(p,f.to,'DNF');
   else p.deadline=turnBased(m)?null:deadline(m,now);
-  if(!m.players.some(q=>q.flight))nextTurn(m,now);
+  if(!m.players.some(q=>q.flight&&!q.flight.ambient))nextTurn(m,now);
 }
 function scoreHole(m,now){
   const finishers=m.players.filter(p=>p.finish!==null);
@@ -136,9 +206,14 @@ function extraHole(m){
 export function updateMatch(m,now=Date.now()){
   const old=m.revision;
   if(m.phase==='play'){
+    for(const p of m.players)if(p.flight&&now>=p.flight.to){settle(m,p,now);m.revision++;}
+    // Chaos advances idle balls inside its shared shot simulation instead,
+    // avoiding two independent simulations of the same ball.
+    if(m.config.mode!=='chaos'||!m.players.some(p=>p.flight&&!p.flight.ambient)){
+      for(const p of m.players)if(advanceIdle(m,p,now))m.revision++;
+    }
     for(const p of m.players){
-      if(p.flight&&now>=p.flight.to){settle(m,p,now);m.revision++;}
-      else if(!p.done&&!p.flight&&p.deadline!==null&&now>=p.deadline){
+      if(!p.done&&!p.flight&&p.deadline!==null&&now>=p.deadline){
         p.strokes++;p.outcome='timeout';p.deadline=null;
         if(p.strokes>=m.config.cap)endPlayer(p,now,'DNF');
         else if(!turnBased(m))p.deadline=deadline(m,now);

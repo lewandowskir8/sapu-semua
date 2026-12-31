@@ -1,3 +1,9 @@
+## Golf Lah! moving barriers (unreleased feature branch)
+- Sliding and rotating gates also collide with stationary balls using the host's course clock. Resolve close contacts locally, transfer momentum, and publish a short path so all players see the same push.
+- A passive push does not charge a stroke or consume a turn. Pause and resume the remaining decision timer; cup capture and hazard recovery still apply.
+- Check all 18 courses, with dedicated moving-gate, wall-pinch, cup and host state regression tests.
+- Remove long dashes from player-facing copy and simplify wording across the hub and games. No merge into the public branch.
+
 ## Golf Lah! · Wall contact and grounded rendering (unreleased feature branch)
 - Resting against a barrier or perimeter rail no longer incurs an out-of-bounds penalty; contact normals support a stopped ball against a slope, and numerical pinches settle without charging an extra stroke. Real water and cutout penalties are unchanged.
 - Resample elevation after collision correction; align barrier geometry to terrain seams, place perimeter rails outside the collision boundary, and center terrain-following contact shadows in Iso and POV. Add all-hole wall-contact and maximum-power regression coverage.

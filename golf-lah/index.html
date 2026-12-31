@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark"><meta name="robots" content="noindex">
-  <title>Golf Lah! — Beta</title><link rel="stylesheet" href="../shared/chat.css?v=2026123009"><link rel="stylesheet" href="./style.css?v=terrain3">
+  <title>Golf Lah! (Beta)</title><link rel="stylesheet" href="../shared/chat.css?v=2026123009"><link rel="stylesheet" href="./style.css?v=terrain3">
 </head>
 <body>
 <main class="shell">
@@ -45,7 +45,7 @@
       <div class="aim-mode-row"><label for="aimMode">Controls</label><select id="aimMode"><option value="precision">Precision</option><option value="aim-controller">Aim controller</option><option value="classic">Drag &amp; release</option></select><span id="cupDistance"></span></div><div id="terrainInfo" class="terrain-info" hidden></div>
       <div id="classicPower" class="power"><label for="power">Power</label><output id="powerText">0%</output><progress id="power" max="100" value="0"></progress></div>
       <div id="precisionPower" class="precision-power">
-        <div class="power-label"><label for="powerSlider">Power <output id="precisionText">30%</output></label><span id="rollEstimate">Flat roll —</span></div>
+        <div class="power-label"><label for="powerSlider">Power <output id="precisionText">30%</output></label><span id="rollEstimate">Flat roll: N/A</span></div>
         <div class="precision-row"><button id="powerDown" type="button" aria-label="Decrease power by one percent">−</button><input id="powerSlider" type="range" min="2" max="100" step="1" value="30" aria-label="Putt power"><button id="powerUp" type="button" aria-label="Increase power by one percent">+</button><button id="putt" class="primary" type="button" disabled>PUTT</button></div>
       </div>
       <div class="game-actions"><button id="cancel" type="button" disabled>Cancel aim</button><button id="replay" type="button" disabled>Replay</button><button id="scorecard" type="button">Scores</button><button id="exit" type="button">Leave</button></div>
@@ -55,7 +55,7 @@
   </section>
   <section id="summary" class="summary" hidden><div class="summary-sheet"><p id="summaryKicker" class="eyebrow"></p><h2 id="summaryTitle"></h2><p id="summaryNote" class="sub"></p><div id="standingRows"></div><p id="continueText" class="sub"></p><button id="playAgain" type="button" class="primary" hidden>Play again</button><button id="closeScores" type="button" hidden>Back to course</button><button id="backHome" type="button" hidden>Clubhouse</button></div></section>
 </main>
-<script type="module" src="./prototype.mjs?v=wallcontact1"></script>
+<script type="module" src="./prototype.mjs?v=idlecontact1"></script>
 </body>
 </html>
 

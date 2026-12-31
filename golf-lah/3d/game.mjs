@@ -1,9 +1,9 @@
 import {COURSES} from '../courses.mjs?v=2026123009';
-import {createMatch,currentCourse,canShoot,takeShot,updateMatch,sampleFlight} from '../match.mjs?v=wallcontact1';
-import {flatRoll,UNITS_PER_METRE} from '../input.mjs?v=wallcontact1';
-import {DT} from '../physics.mjs?v=wallcontact1';
-import {HOLES,clamp,guide,shotFor} from './model.mjs?v=wallcontact1';
-import {createRenderer} from './renderer.mjs?v=wallcontact1';
+import {createMatch,currentCourse,canShoot,takeShot,updateMatch,sampleFlight} from '../match.mjs?v=idlecontact1';
+import {flatRoll,UNITS_PER_METRE} from '../input.mjs?v=idlecontact1';
+import {DT} from '../physics.mjs?v=idlecontact1';
+import {HOLES,clamp,guide,shotFor} from './model.mjs?v=idlecontact1';
+import {createRenderer} from './renderer.mjs?v=idlecontact1';
 const $=id=>document.getElementById(id),canvas=$('view'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let renderer;
 try{renderer=createRenderer(canvas);}catch{ $('notice').textContent='3D needs WebGL 2. Return to Golf Lah to play the regular version.';for(const b of document.querySelectorAll('button,input,select'))b.disabled=true;throw Error('WebGL unavailable');}
@@ -17,12 +17,12 @@ function sync(){
  $('score').textContent='Par '+course.par+' · '+p.strokes+' putt'+(p.strokes===1?'':'s');$('distance').textContent='Cup '+label(Math.hypot(course.cup.x-p.ball.x,course.cup.y-p.ball.y)/UNITS_PER_METRE);$('estimate').textContent='Flat roll ≈ '+label(flatRoll(power/100));$('percent').textContent=power+'%';$('power').value=power;
  for(const id of ['power','fine','minus','plus','left','right','cancel','putt'])$(id).disabled=!enabled;
  $('minus').disabled||=power<=2;$('plus').disabled||=power>=+$("power").max;
- $('wide').textContent=wide?'Golfer view':'Overview';$('wide').setAttribute('aria-pressed',String(wide));$('hint').textContent=p.done?'Nice one lah! Pick another hole or restart.':p.flight?'Rolling…':course.hint;$('next').hidden=!p.done;
+ $('wide').textContent=wide?'Golfer view':'Overview';$('wide').setAttribute('aria-pressed',String(wide));$('hint').textContent=p.done?'Nice one lah! Pick another hole or restart.':p.flight?.ambient?'Barrier pushed your ball!':p.flight?'Rolling…':course.hint;$('next').hidden=!p.done;
 }
 function queue(){if(!raf&&!document.hidden)raf=requestAnimationFrame(draw);}
 function announce(text){$('notice').textContent=text;noticeUntil=performance.now()+1900;}
 function draw(t){
- raf=0;const now=Date.now(),dt=Math.min(.05,(t-(last||t))/1000);last=t;const p=player();if(updateMatch(match,now)){if(!p.flight&&!settled){settled=true;initialHeading=heading;previewKey='';if(p.outcome==='water'||p.outcome==='recovered')announce('Aduh! +1 penalty');if(p.done)announce(p.strokes===1?'HOLE-IN-ONE!':'Holed!');}sync();}
+ raf=0;const now=Date.now(),dt=Math.min(.05,(t-(last||t))/1000);last=t;const p=player();if(updateMatch(match,now)){if(p.flight?.ambient)settled=false;if(!p.flight&&!settled){settled=true;initialHeading=heading;previewKey='';if(p.outcome==='water'||p.outcome==='recovered')announce('Aduh! +1 penalty');if(p.outcome==='knocked-water'||p.outcome==='knocked-out')announce('Barrier pushed you out. No penalty.');if(p.done)announce(p.strokes===1?'HOLE-IN-ONE!':'Holed!');}sync();}
  const f=p.flight,pos=f?sampleFlight(f,now):p.ball,tick=Math.max(0,Math.floor((now-match.started)/(DT*1000)));
  const key=ready()?[p.ball.x,p.ball.y,heading,power,course.movers.length?Math.floor(tick/12):0].join(':'):'';
  if(key!==previewKey){previewKey=key;preview=key?guide(course,p.ball,heading,power,tick):[];}

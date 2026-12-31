@@ -1,8 +1,8 @@
 import { WIDTH, HEIGHT, RADIUS } from './courses.mjs?v=2026123009';
-import { heightAt, wallSections } from './terrain.mjs?v=wallcontact1';
-import { obstacleAt, validShot } from './physics.mjs?v=wallcontact1';
-import { terrainGeometry } from './terrain-view.mjs?v=wallcontact1';
-import { aimGuide } from './guide.mjs?v=wallcontact1';
+import { heightAt, wallSections } from './terrain.mjs?v=idlecontact1';
+import { obstacleAt, validShot } from './physics.mjs?v=idlecontact1';
+import { terrainGeometry } from './terrain-view.mjs?v=idlecontact1';
+import { aimGuide } from './guide.mjs?v=idlecontact1';
 import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=terrain3';
 
 // A lightweight perspective camera, independent of the authoritative simulation.

@@ -22,7 +22,7 @@ export function home(s){
   <div class="top"><a href="../">${icon('back')} Lepak Lah!</a><span class="mono">SOLO &nbsp; / &nbsp; CASE 001</span></div>
   <div class="mast"><h1>Siapa Punya <em>Kerja?</em></h1><p>Everyone has an alibi. But who’s lying?</p></div>
   <div class="jacket"><div class="scene">${pic('cover','Spilled teh tarik as the crowd cheers.')}<span class="tag">PJ &nbsp; • &nbsp; 2:17 AM</span></div>
-  <section class="sheet"><div class="row"><b class="mono">FIRST CASE &nbsp; / &nbsp; 3–5 MIN</b><b class="stamp">${s.result?'CLOSED':s.started?'OPEN':'CONFIDENTIAL'}</b></div>
+  <section class="sheet"><div class="row"><b class="mono">FIRST CASE &nbsp; / &nbsp; 3 TO 5 MIN</b><b class="stamp">${s.result?'CLOSED':s.started?'OPEN':'CONFIDENTIAL'}</b></div>
   <h2>${file.title}</h2><p>${file.brief}</p>
   <div class="lineup">${people.map(p=>pic(p.art,p.name)).join('')}<span>3 suspects. 6 clues.<br>Can you crack the case?</span></div>
   ${s.started?'':`<div class="switch">${modes.map((m,i)=>btn('mode:'+i,m,s.mode===i?'on':'')).join('')}</div><p class="small">${tips[s.mode]}</p>`}
