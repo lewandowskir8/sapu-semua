@@ -128,6 +128,11 @@ function blocked(b,c,moving){
   return !withinBounds(b,c.bounds)||c.walls.some(r=>!overWall(b,c,r)&&contact(b,r))||
     moving.some(r=>!overWall(b,c,r)&&contact(b,r));
 }
+// Presentation may interpolate, but must not draw a ball through live geometry.
+export function clearVisualLie(b,c,tick){
+  const p={...b,z:b.z??heightAt(c,b)};
+  return !blocked(p,c,c.movers.map(m=>obstacleAt(m,tick)));
+}
 function dryLie(b,c,moving){
   return !blocked(b,c,moving)&&!c.water.some(r=>inside(b,r))&&!(c.voids||[]).some(r=>inside(b,r));
 }
@@ -287,7 +292,8 @@ export function step(ball, c) {
         const hit = !overWall(b,c,r)&&contact(b, r); if (hit) resolve(b, hit, events);
       }
       for (const m of moving) {
-        const hit = !overWall(b,c,m.rect)&&contact(b, m.rect); if (hit) resolve(b, hit, events, m.vx, m.vy);
+        const hit = !overWall(b,c,m.rect)&&contact(b,m.rect,EPS);
+        if (hit) resolve(b,hit,events,m.vx,m.vy);
       }
     }
     const velocity = speed(b);
@@ -342,9 +348,10 @@ export function simulate(ball, shot, course, { sampleEvery = 5, limit = MAX_TICK
   if (!state) return null;
   const points = [{ x: state.x, y: state.y,z:state.z, tick: 0 }], events = [];
   while (state.status === 'rolling' && state.shotTicks < limit) {
+    const nearMoverBefore=moverMayReach(state,course);
     const hits = step(state, course);
     for (const hit of hits) events.push({ ...hit, tick: state.shotTicks });
-    if (hits.some(h => h.type === 'bounce' || h.type === 'water') || state.shotTicks % sampleEvery === 0 || state.status !== 'rolling') {
+    if (nearMoverBefore||moverMayReach(state,course)||hits.some(h => h.type === 'bounce' || h.type === 'water') || state.shotTicks % sampleEvery === 0 || state.status !== 'rolling') {
       const water = hits.find(h => h.type === 'water');
       points.push({ x: water?.x ?? state.x, y: water?.y ?? state.y,z:water?.z??state.z, tick: state.shotTicks, bounces: hits.filter(h => h.type === 'bounce').length });
     }

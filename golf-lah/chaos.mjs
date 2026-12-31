@@ -1,5 +1,5 @@
 import { RADIUS } from './courses.mjs?v=2026123009';
-import { DT, MAX_SPEED, MAX_TICKS, STOP_SPEED, startShot, step, stepIdle, safeSettle } from './physics.mjs?v=idlecontact1';
+import { DT, MAX_SPEED, MAX_TICKS, STOP_SPEED, startShot, step, stepIdle, safeSettle, moverMayReach } from './physics.mjs?v=livecontact2';
 
 // Shared, deterministic turn-based collision simulation. The host owns all balls.
 export function simulateChaos(players,id,shot,course,tick){
@@ -10,7 +10,8 @@ export function simulateChaos(players,id,shot,course,tick){
   const shooter=states.find(s=>s.id===id);if(!shooter)return null;
   shooter.b=startShot(shooter.b,shot);if(!shooter.b)return null;
   const active=s=>s.b.status==='ready'||s.b.status==='rolling';
-  const record=(s,t)=>s.points.push([Math.round(s.b.x*10)/10,Math.round(s.b.y*10)/10,t,Math.round((s.b.z||0)*10)/10]);
+  const precise=v=>Math.round(v*1000)/1000;
+  const record=(s,t)=>s.points.push(course.movers.length?[precise(s.b.x),precise(s.b.y),t,precise(s.b.z||0)]:[Math.round(s.b.x*10)/10,Math.round(s.b.y*10)/10,t,Math.round((s.b.z||0)*10)/10]);
   let t=0;
   while(t<MAX_TICKS&&states.some(s=>s.b.status==='rolling')){
     t++;
@@ -46,7 +47,7 @@ export function simulateChaos(players,id,shot,course,tick){
         s.events.push({type:'bounce',x:s.b.x,y:s.b.y,tick:t});
       }
     }
-    for(const s of states)if(t%7===0&&s.changed&&s.b.status!=='water')record(s,t);
+    for(const s of states)if((t%7===0||moverMayReach(s.b,course))&&s.changed&&s.b.status!=='water')record(s,t);
   }
   for(const s of states)if(s.b.status==='rolling')safeSettle(s.b,course);
   for(const s of states)if(s.changed){if(s.b.status!=='water')record(s,t);s.b.tick=tick+t;}

@@ -1,15 +1,15 @@
 import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2026123009';
-import { DT, createBall } from './physics.mjs?v=idlecontact1';
+import { DT, createBall, clearVisualLie } from './physics.mjs?v=livecontact2';
 import { bindAimStick } from './aim-stick.mjs?v=terrain3';
 import { bindCamera } from './camera.mjs?v=terrain3';
-import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=idlecontact1';
-import { drawGolfer } from './pov.mjs?v=idlecontact1';
+import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=livecontact2';
+import { drawGolfer } from './pov.mjs?v=livecontact2';
 import { terrainSummary } from './terrain-view.mjs?v=idlecontact1';
-import { drawCourse } from './renderer.mjs?v=idlecontact1';
-import { createMatch, settings, takeShot, takeTimedShot, predictShot, predictIdle, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=latency1';
-import { botShot } from './bots.mjs?v=idlecontact1';
+import { drawCourse } from './renderer.mjs?v=livecontact2';
+import { createMatch, settings, takeShot, takeTimedShot, predictShot, predictIdle, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=livecontact2';
+import { botShot } from './bots.mjs?v=livecontact2';
 import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=latency1';
-import { readRecords, recordResult, unlocked } from './records.mjs?v=latency1';
+import { readRecords, recordResult, unlocked } from './records.mjs?v=livecontact2';
 import { roomChat } from '../shared/chat.mjs?v=2026123009';
 import { sound, beep, flick } from '../shared/audio.mjs?v=2026123009';
 
@@ -379,19 +379,26 @@ function render(){
   camera.tick(performance.now());
   const c=currentCourse(m),now=hostNow(),effects=[],trail=[],balls=[];
   const watching=watchId||seat;
+  const tick=Math.max(0,Math.floor((now-m.started)/(DT*1000)+1e-7));
   for(const q of m.players){
     if(!q.active||q.left)continue;
     const predicted=q.id===seat&&pending?.prediction;
     let f=q.flight||predicted,clock=now;
     if(replay?.id===q.id){f=replay.f;clock=f.from+(now-replay.at);if(clock>=f.to+300){replay=null;f=q.flight;clock=now;}}
-    let pos=f?sampleFlight(f,clock):q.ball,scale=1,status=f?'rolling':q.ball.status;
-    if(!f&&isOnline&&m.phase==='play'&&!q.done&&c.movers.length){
-      const key=[q.seq,q.ball.x,q.ball.y,q.ball.z,q.ball.status,q.ball.tick].join(':');
+    const liveTick=c.movers.length&&!replay?tick:null;
+    const afterFlight=f&&!replay&&clock>=f.to;
+    const lie=afterFlight?f.result:q.ball;
+    let pos=f?sampleFlight(f,clock,liveTick):lie,scale=1,status=f?'rolling':lie.status;
+    // The authoritative loop can run late (and guests have a release grace
+    // window). Predict idle motion at the exact same tick as the rendered gate,
+    // in solo, on the host, and on every guest, including between flights.
+    if((!f||afterFlight)&&m.phase==='play'&&!q.done&&c.movers.length){
+      const key=[q.seq,lie.x,lie.y,lie.z,lie.status,lie.tick].join(':');
       const old=idleViews.get(q.id);
-      const b=predictIdle(q.ball,c,Math.max(0,Math.floor((now-m.started)/(DT*1000))),old?.key===key?old.ball:null);
+      const b=predictIdle(lie,c,tick,old?.key===key?old.ball:null);
       idleViews.set(q.id,{key,ball:b});pos=b;status=b.status;
       if(q.id===seat){
-        const block=b.status!==q.ball.status||Math.hypot(b.x-q.ball.x,b.y-q.ball.y)>.1;
+        const block=b.status!==lie.status||Math.hypot(b.x-lie.x,b.y-lie.y)>.1;
         if(block!==ownIdleBlocked){ownIdleBlocked=block;updateAimUI();}
       }
     }else{
@@ -411,15 +418,16 @@ function render(){
     const key=f?['flight',f.from,f.points.length,f.result.x,f.result.y,f.result.status].join(':'):'lie:'+q.seq+':'+q.ball.x+':'+q.ball.y;
     if(isOnline&&!replay){
       const old=visuals.get(q.id);
-      const hazard=!f&&['water','recovered','holed'].includes(q.ball.status);
-      const visual=smoothPosition(old,pos,key,performance.now(),hazard||reduced.matches);
+      const hazard=(!f||afterFlight)&&['water','recovered','holed'].includes(lie.status);
+      let visual=smoothPosition(old,pos,key,performance.now(),hazard||reduced.matches);
+      // Reconciliation must never drag a ball backwards through a moving gate.
+      if(c.movers.length&&!clearVisualLie(visual.pos,c,tick))visual=smoothPosition(null,pos,key,performance.now(),true);
       visuals.set(q.id,visual);pos=visual.pos;
     }
     balls.push({...pos,status,scale,color:q.color,skin:q.id===seat?skin:'classic',id:q.id});
   }
   // Draw our ball on top when several players are still at the same tee.
   balls.sort((a,b)=>Number(a.id===seat)-Number(b.id===seat));
-  const tick=Math.max(0,Math.floor((now-m.started)/(DT*1000)));
   if(pov){
     const anchor=(p.flight||pending)&&povAnchor?povAnchor:p.ball;
     const swing=povSwing?Math.min(1,(performance.now()-povSwing)/280):-1;

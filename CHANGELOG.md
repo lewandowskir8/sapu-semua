@@ -1,3 +1,8 @@
+## Golf Lah! live barrier contact (unreleased feature branch)
+- Predict idle contact on the identical course tick in solo, host and guest rendering, including after a flight ends; avoid reconciliation through live obstacle geometry.
+- Preserve precise samples around mover contact and use tick-anchored trajectories; keep timed shot validation, scoring and turn rules unchanged. Accept approaching mover contact at the numerical touching tolerance.
+- Added fast/repeated impact and delayed-snapshot coverage for seven movers, nine modes and four delays, plus a two-client browser regression. Browser execution remains blocked by an unavailable Chromium binary and unreachable local preview; public Pages still points to main. Not a verified gameplay release.
+
 ## Golf Lah! multiplayer shot timing (unreleased feature branch)
 - Synchronize the guest to the host with two-way clock samples. Start a local predicted roll instantly, then reconcile against the host's deterministic result and smooth late remote paths.
 - Validate each release against the host clock, current lie, turn, hole, shot sequence and power. A maximum 750 ms late-arrival window, tightened using host-observed round trip time, covers jitter and an initial retry; stale requests are rejected and retransmissions are idempotent. Host idle contacts and timeout decisions reserve the same window for remote players, with local idle prediction for presentation.

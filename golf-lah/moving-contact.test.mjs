@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {COURSES,RADIUS} from './courses.mjs';
-import {createBall,step,stepIdle,DT,obstacleAt,MAX_SPEED} from './physics.mjs';
+import {createBall,step,stepIdle,DT,obstacleAt,MAX_SPEED,clearVisualLie} from './physics.mjs';
 import {heightAt} from './terrain.mjs';
-import {createMatch,updateMatch,takeShot,canShoot,sampleFlight} from './match.mjs';
+import {createMatch,updateMatch,takeShot,canShoot,sampleFlight,predictIdle,MODES} from './match.mjs';
 
 const at=(c,x,y)=>({...createBall(c),x,y,z:heightAt(c,{x,y}),checkpoint:{x,y,z:heightAt(c,{x,y})}});
 const tick=(b,c)=>b.status==='rolling'?step(b,c):stepIdle(b,c);
@@ -93,4 +93,55 @@ test('Office keeps the current player free to putt; Chaos waits without burning 
    if(mode==='chaos')assert.ok(m.players[0].deadline>16000);
    else assert.equal(m.players[0].deadline,16000);
  }
+});
+
+test('fast sweep and repeated impacts retain momentum and legal contact',()=>{
+ for(const spin of [false,true]){
+  const mover=spin?{x:45,y:74,w:70,h:12,spin:true,period:24}:{x:25,y:68,w:20,h:24,axis:'x',travel:105,period:24};
+  const c={...flat,id:'fast-'+spin,movers:[mover]};
+  const p=spin?{x:105,y:94}:{x:55,y:80},b=at(c,p.x,p.y);
+  let contacts=0,maxSpeed=0;
+  for(let i=0;i<240;i++){
+   const hits=tick(b,c);
+   contacts+=hits.filter(e=>e.type==='bounce').length;
+   maxSpeed=Math.max(maxSpeed,Math.hypot(b.vx,b.vy));
+   assert.ok(!hits.some(e=>e.type==='recovered'));
+   legal(b,c);
+  }
+  assert.ok(contacts>1,'expected repeated impacts');
+  assert.ok(maxSpeed>50,'expected momentum transfer');
+ }
+});
+
+
+test('live course-clock ambient paths and late snapshots stay clear of every moving barrier in every mode',()=>{
+ let cases=0;
+ for(const [index,c] of COURSES.entries())for(const mover of c.movers){
+  const p=approach(mover);
+  for(const mode of Object.keys(MODES))for(const delay of [50,100,200,300]){
+   const m=createMatch([{id:'host',name:'Host'},{id:'guest',name:'Guest'}],{mode,timer:0},1000,'contact');
+   m.holes=[index];m.players[0].ball=at(c,c.tee.x,c.tee.y);
+   const q=m.players[1];q.ball=at(c,p.x,p.y);q.strokes=2;q.seq=2;
+   const original=structuredClone(q.ball),initial=structuredClone(m);
+   let view=initial,queue=[],prediction=null,key=null,moved=false;
+   for(let t=1;t<=mover.period+100;t++){
+    const now=1000+t*DT*1000;
+    if(t%18===0&&updateMatch(m,now,{network:true}))queue.push({at:now+delay,state:structuredClone(m)});
+    while(queue.length&&queue[0].at<=now)view=queue.shift().state;
+    const player=view.players[1],f=player.flight,after=f&&now>=f.to,lie=after?f.result:player.ball;
+    let pos;
+    if(f&&!after)pos=sampleFlight(f,now,t);
+    else{
+     const nextKey=[lie.x,lie.y,lie.tick,lie.status].join(':');
+     prediction=predictIdle(lie,c,t,key===nextKey?prediction:null);key=nextKey;pos=prediction;
+    }
+    moved ||= Math.hypot(pos.x-original.x,pos.y-original.y)>2;
+    assert.ok(clearVisualLie(pos,c,t)||pos.status==='holed',c.id+' '+mode+' '+delay+' tick '+t);
+    assert.equal(q.strokes,2);assert.equal(q.seq,2);
+   }
+   assert.ok(moved,c.id+' must push on delayed client');
+   cases++;
+  }
+ }
+ assert.equal(cases,7*Object.keys(MODES).length*4);
 });

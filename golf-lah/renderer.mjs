@@ -1,8 +1,8 @@
 import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123009';
 import { VIEW, orbitView, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=terrain3';
-import { obstacleAt, validShot } from './physics.mjs?v=idlecontact1';
+import { obstacleAt, validShot } from './physics.mjs?v=livecontact2';
 import { heightAt, wallSections } from './terrain.mjs?v=idlecontact1';
-import { aimGuide } from './guide.mjs?v=idlecontact1';
+import { aimGuide } from './guide.mjs?v=livecontact2';
 import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=terrain3';
 import { terrainGeometry, downhill, cameraDepth } from './terrain-view.mjs?v=idlecontact1';
 
