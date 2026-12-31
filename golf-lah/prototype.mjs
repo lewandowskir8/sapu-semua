@@ -1,17 +1,17 @@
-import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2026123101';
-import { DT, createBall } from './physics.mjs?v=2026123101';
+import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2026123102';
+import { DT, createBall } from './physics.mjs?v=2026123102';
 import { bindAimStick } from './aim-stick.mjs?v=terrain3';
 import { bindCamera } from './camera.mjs?v=terrain3';
 import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=terrain3';
-import { drawGolfer } from './pov.mjs?v=2026123101';
+import { drawGolfer } from './pov.mjs?v=2026123102';
 import { terrainSummary } from './terrain-view.mjs?v=terrain3';
-import { drawCourse } from './renderer.mjs?v=2026123101';
+import { drawCourse } from './renderer.mjs?v=2026123102';
 import { createMatch, settings, takeShot, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=random-all2';
-import { botShot } from './bots.mjs?v=2026123101';
-import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2026123101';
-import { readRecords, recordResult, unlocked } from './records.mjs?v=2026123101';
-import { roomChat } from '../shared/chat.mjs?v=2026123101';
-import { sound, beep, flick } from '../shared/audio.mjs?v=2026123101';
+import { botShot } from './bots.mjs?v=2026123102';
+import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2026123102';
+import { readRecords, recordResult, unlocked } from './records.mjs?v=2026123102';
+import { roomChat } from '../shared/chat.mjs?v=2026123102';
+import { sound, beep, flick } from '../shared/audio.mjs?v=2026123102';
 
 const $=id=>document.getElementById(id);
 const canvas=$('course'),ctx=canvas.getContext('2d'),cover=$('cover');
@@ -56,7 +56,7 @@ $('holes').onchange=()=>{const c=COURSES[+$('holes').value];drawCourse(cover.get
 function showRecords(){
   const stats=$('recordStats');stats.replaceChildren(...[['Matches',records.rounds],['Aces',records.aces],['Wins',records.wins],['Best holes',Object.keys(records.best).length]].map(([a,b])=>{const s=document.createElement('span');s.textContent=a+' '+b;return s;}));
   const today=new Date(Date.now()+8*3600000).toISOString().slice(0,10);if(records.daily[today]!==undefined){const el=document.createElement('span');el.textContent='Today '+records.daily[today]+' strokes';stats.append(el);}
-  $('personalBests').replaceChildren(...COURSES.map(c=>{const d=document.createElement('div');d.textContent=c.name+' · '+(records.best[c.id]??'—');return d;}));
+  $('personalBests').replaceChildren(...COURSES.map(c=>{const d=document.createElement('div');d.textContent=c.name+' · '+(records.best[c.id]??'Not played');return d;}));
   const keys=unlocked(records);if(!keys[skin])skin='classic';$('skin').value=skin;
   for(const o of $('skin').options)o.disabled=!keys[o.value];
 }
@@ -276,7 +276,7 @@ function showMatch(force=false){
   if(force||lastUi!==k){
     lastUi=k;setText('themeName',c.theme);setText('holeName',c.name);setText('holeCount','Hole '+(m.index+1)+' / '+m.holes.length);setText('par','Par '+c.par);setText('hint',c.hint);
     $('players').replaceChildren(...m.players.filter(q=>q.active).map(playerChip));
-    const status=isOnline&&!isHost&&Date.now()-lastHost>10000?'Host reconnecting…':pending?'Sending putt…':m.phase!=='play'?'Round complete':p.done?(p.finish!==null?'Holed! Watch your friends.':'Stroke limit reached.'):p.flight?'Rolling…':!ready()?('Waiting for '+(m.players[m.turn]?.name||'turn')):p.outcome==='water'?'Water penalty. Try again.':p.outcome==='recovered'?'Out of bounds. Try again.':p.outcome==='close'?'Almost! Your next putt.':pov?'Turn to aim · set power · PUTT.':isController()?'Swipe to look · gold arrow = aim · dots = roll preview.':isPrecision()?'Gold arrow = aim · dots = roll preview.':'Drag anywhere to aim · longer pull, more power.';
+    const status=isOnline&&!isHost&&Date.now()-lastHost>10000?'Host reconnecting…':pending?'Sending putt…':m.phase!=='play'?'Round complete':p.done?(p.finish!==null?'Holed! Watch your geng.':'Out of strokes.'):p.flight?'Rolling…':!ready()?('Waiting for '+(m.players[m.turn]?.name||'turn')):p.outcome==='water'?'Water penalty. Try again.':p.outcome==='recovered'?'Out of bounds. Try again.':p.outcome==='close'?'Almost! Your next putt.':pov?'Aim, set power, then PUTT.':isController()?'Swipe to look. Arrow shows aim, dots show roll.':isPrecision()?'Arrow shows aim, dots show roll.':'Drag to aim. Pull further for more power.';
     setText('status',status);
     $('replay').disabled=!(p.done&&lastFlights.has(watchId||seat));
     if(m.phase==='summary'||m.phase==='finished'||scoreOpen)showSummary();
@@ -299,10 +299,10 @@ function showSummary(){
   const leaders=rows.filter(q=>q.rank===1);
   setText('summaryTitle',finished?(m.players.length===1?'Nice round!':leaders.length>1?'It’s a tie!':leaders[0].name+' wins!'):summary?(p.finish===null?'Next hole awaits':p.strokes===1?'Hole-in-one!':p.strokes<currentCourse(m).par?'Under par!':'Hole complete'):'Scorecard');
   setText('summaryNote',m.config.mode==='race'?'Highest points wins.':'Lowest total strokes wins.');
-  $('standingRows').replaceChildren(...rows.map(r=>{const d=document.createElement('div');d.className='score-row';const rank=document.createElement('strong');rank.textContent='#'+r.rank;const name=document.createElement('span');name.textContent=r.name+(r.id===seat?' · You':'')+(r.left?' · Left':'');const score=document.createElement('strong');score.textContent=m.config.mode==='race'?r.points+' pts':r.total+' strokes';const detail=document.createElement('span');detail.className='sub';detail.textContent=r.scores.length?'Holes: '+r.scores.map(n=>n??'–').join(' · '):'No finished holes yet';d.append(rank,name,score,detail);return d;}));
+  $('standingRows').replaceChildren(...rows.map(r=>{const d=document.createElement('div');d.className='score-row';const rank=document.createElement('strong');rank.textContent='#'+r.rank;const name=document.createElement('span');name.textContent=r.name+(r.id===seat?' · You':'')+(r.left?' · Left':'');const score=document.createElement('strong');score.textContent=m.config.mode==='race'?r.points+' pts':r.total+' strokes';const detail=document.createElement('span');detail.className='sub';detail.textContent=r.scores.length?'Holes: '+r.scores.map(n=>n??'N/A').join(' · '):'No finished holes yet';d.append(rank,name,score,detail);return d;}));
   $('closeScores').hidden=summary||finished;$('playAgain').hidden=!finished||!isHost;$('backHome').hidden=!finished;
   if(finished)setText('continueText',isHost?'Ready for another round?': 'Waiting for host or return to clubhouse.');
-  else if(!summary)setText('continueText','The game continues while you view scores.');
+  else if(!summary)setText('continueText','Game still running.');
 }
 $('scorecard').onclick=()=>{cancelPointer();scoreOpen=true;showSummary();};$('closeScores').onclick=()=>{scoreOpen=false;$('summary').hidden=true;};
 $('replay').onclick=()=>{const f=lastFlights.get(watchId||seat);if(f&&me()?.done){replay={f,at:hostNow(),id:watchId||seat};queue();}};

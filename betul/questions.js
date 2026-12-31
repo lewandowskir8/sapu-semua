@@ -741,7 +741,7 @@ for(const [category,entries] of Object.entries(packs)){
  entries.forEach(([level,ref,q,c,a,b,d,e],i)=>add('p2-'+prefix+'-'+String(i+1).padStart(2,'0'),category,levels[level[0]],level.includes('+'),ref==='calc'?'Calculation / deduction: '+e:packSources[ref],q,c,[a,b,d],e));
 }
 const extra=[
-["Malaysia","E+","Which state would you enter by driving from Jeli to Gerik?","Perak","Kedah","Pahang","Terengganu","Gerik is on the Perak side of the East–West Highway.","https://en.wikipedia.org/wiki/Gerik"],
+["Malaysia","E+","Which state would you enter by driving from Jeli to Gerik?","Perak","Kedah","Pahang","Terengganu","Gerik is on the Perak side of the East-West Highway.","https://en.wikipedia.org/wiki/Gerik"],
 ["Malaysia","M+","Which state surrounds Putrajaya on land?","Selangor","Negeri Sembilan","Perak","Melaka","Putrajaya is a federal territory surrounded by Selangor.","https://en.wikipedia.org/wiki/Putrajaya"],
 ["Malaysia","E+","Which river meets Sungai Klang near Masjid Jamek in KL?","Gombak","Pahang","Muda","Perak","The mosque stands at the meeting of the Klang and Gombak rivers.","https://en.wikipedia.org/wiki/Jamek_Mosque"],
 ["Malaysia","H+","Which of these towns is on the island of Borneo?","Bintulu","Baling","Bentong","Banting","Bintulu is in Sarawak. The others are in Peninsular Malaysia.","https://en.wikipedia.org/wiki/Bintulu"],
@@ -762,8 +762,8 @@ const extra=[
 ["Food & Drinks","E+","Which noodle dish usually comes with a thick fish gravy and round rice noodles in Penang?","Asam laksa","Mee rebus","Curry mee","Hokkien mee","Penang asam laksa uses a sour fish-based broth.","https://en.wikipedia.org/wiki/Laksa"],
 ["Food & Drinks","M+","What gives traditional keropok lekor its chewy texture alongside the fish?","Starch","Gelatine","Cheese","Egg whites","Fish is mixed with starchy flour before cooking.","https://en.wikipedia.org/wiki/Keropok_lekor"],
 ["Sports","E","A football team gets two red cards on the pitch. How many of its original 11 remain if nobody else leaves?","9","8","10","7","11 minus 2 leaves 9.","Calculation / deduction: 11 minus 2 leaves 9."],
-["Sports","M","At 29–29 in a standard 21-point badminton game, what wins it?","The next point","A two-point lead","A new game","A coin toss","At 29 all, the side scoring point 30 wins.","https://en.wikipedia.org/wiki/Badminton"],
-["Sports","E","A basketball team trails 78–76 and makes a three-pointer. Who leads now?","The shooters by 1","The shooters by 2","The opponents by 1","It is tied","76 plus 3 is 79, one ahead of 78.","Calculation / deduction: 76 plus 3 is 79, one ahead of 78."],
+["Sports","M","At 29 all in a standard 21-point badminton game, what wins it?","The next point","A two-point lead","A new game","A coin toss","At 29 all, the side scoring point 30 wins.","https://en.wikipedia.org/wiki/Badminton"],
+["Sports","E","A basketball team trails 76 to 78 and makes a three-pointer. Who leads now?","The shooters by 1","The shooters by 2","The opponents by 1","It is tied","76 plus 3 is 79, one ahead of 78.","Calculation / deduction: 76 plus 3 is 79, one ahead of 78."],
 ["Sports","H","In football, which restart can lead directly to an offside offence when a teammate receives the ball?","Free kick","Throw-in","Goal kick","Corner kick","Throw-ins, goal kicks and corners are the three direct-receipt exceptions.","https://en.wikipedia.org/wiki/Offside_(association_football)"],
 ["Movies & TV","E+","Which superhero gets his powers after drinking contaminated coffee in a Malaysian comedy film?","Cicak-Man","Keluang Man","Badang","Boboiboy","Hairi accidentally drinks coffee contaminated by a gecko.","https://en.wikipedia.org/wiki/Cicak_Man"],
 ["Movies & TV","M+","Which Malaysian series follows Fakhri at Kolej Ungku Dramat?","Projek: High Council","Projek: Anchor SPM","Keluarga Iskandar","Kampung People","The series follows Fakhri at Kolej Ungku Dramat.","https://en.wikipedia.org/wiki/Projek:_High_Council"],

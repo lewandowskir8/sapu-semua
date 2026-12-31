@@ -215,7 +215,7 @@ const invite=roomCode(location.hash.slice(1),'sus');
 const randomId=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(n=>n.toString(16).padStart(2,'0')).join('');
 function entry(){
  chat?.destroy();chat=null;
- desk.innerHTML=`<div style="height:115px;margin:14px auto -22px">${logo}</div><h1>Siapa Sus?</h1><p class="tag">3–20 players. Trust nobody.</p>`+panel(`
+ desk.innerHTML=`<div style="height:115px;margin:14px auto -22px">${logo}</div><h1>Siapa Sus?</h1><p class="tag">3 to 20 players. Trust nobody.</p>`+panel(`
  <div id="avatars">${[4,5,6,7,8,9].map(i=>`<button data-sus="av${i}" aria-label="Avatar ${i}" aria-pressed="${me.ava===i}">${ava(i)}</button>`).join('')}</div>
  <input id="susName" aria-label="Nickname" maxlength="14" placeholder="Your nickname" value="${esc(me.name)}">
  ${btn('host','Host a room','wide red')}

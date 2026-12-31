@@ -1,7 +1,7 @@
-import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123101';
+import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123102';
 import { VIEW, orbitView, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=terrain3';
-import { obstacleAt, validShot } from './physics.mjs?v=2026123101';
-import { heightAt } from './terrain.mjs?v=2026123101';
+import { obstacleAt, validShot } from './physics.mjs?v=2026123102';
+import { heightAt } from './terrain.mjs?v=2026123102';
 import { aimGuide } from './guide.mjs?v=terrain2';
 import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=terrain3';
 import { terrainGeometry, downhill, cameraDepth } from './terrain-view.mjs?v=terrain3';

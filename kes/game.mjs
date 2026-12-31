@@ -3,7 +3,7 @@ import {interviews,questions,denial,confession,secondClaim,secondReply} from './
 import {cycle,equals,verdict,wording} from './engine.mjs'
 import {validate} from './validator.mjs'
 import {fresh,restore,save} from './save.mjs'
-import {btn,top,home,nav,pic,portraits,paper,cards,icon} from './ui.mjs'
+import {btn,top,home,nav,pic,portraits,paper,cards,icon} from './ui.mjs?v=copy1'
 import {board} from './board.mjs'
 
 let s=restore(),docs,solution,compare=[],lastQuestion=0
@@ -184,7 +184,7 @@ function challenge(i,j){
   }else popup('<h3>That doesn’t prove it</h3><p>'+denial+'</p>'+btn('person:'+i,'Ask again','wide')+btn('list','Check the clues','wide teal'))
 }
 function share(){
-  const msg=['🔎 SIAPA PUNYA KERJA?','Case 001 — '+file.title,s.result==='won'?'Case solved!':'Answer revealed',
+  const msg=['🔎 SIAPA PUNYA KERJA?','Case 001: '+file.title,s.result==='won'?'Case solved!':'Answer revealed',
     'Attempts · '+s.attempts+' / Hints · '+s.hints+' / '+duration(),'Your turn. Boleh solve tak?',location.origin+location.pathname].join('\n')
   popup('<h2>Share result</h2><p class="reference">'+msg+'</p><a class="red wide" rel="noopener noreferrer" target="_blank" href="https://wa.me/?text='+encodeURIComponent(msg)+'">WhatsApp</a>'+btn('copy','Copy text','wide'))
 }

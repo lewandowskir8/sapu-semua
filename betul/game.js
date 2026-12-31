@@ -1,4 +1,4 @@
-/* Betul Ke? Phase 1 — isolated from the Sapu / Siapa Sus engines. */
+/* Betul Ke? Phase 1: isolated from the Sapu / Siapa Sus engines. */
 (async ({sound,timers,roomChat,relay,wait,roomCode,hostRoom,esc,ava,profile,build})=>{
 const $=id=>document.getElementById(id),desk=$('desk'),notice=s=>$('notice').textContent=s;
 const E=window.BetulEngine,me=profile.me;
@@ -27,7 +27,7 @@ function entry(){
  '<div class="bq-join"><input id="bqCode" aria-label="Room code" placeholder="4-letter code" value="'+esc(room||invite)+'" style="text-transform:uppercase">'+button('join','Join Room')+'</div>'+
  button('practice','Solo Practice','wide')+
  '<details><summary>How to Play</summary><p>Pick an answer before time runs out. Correct answers score points; fast answers and streaks can earn bonuses. Highest score wins!</p><p>For multiplayer, create a room, share its code and keep the host tab open. Quick Play is an instant offline game.</p></details>'+
- '<p class="bq-muted">Classic · '+bank.length+' questions · 2–12 players</p>');
+ '<p class="bq-muted">Classic · '+bank.length+' questions · 2 to 12 players</p>');
 }
 function getName(){
  const name=E.clean($('bqName')?.value);if(!name){notice('Nickname dulu, boss.');return false}

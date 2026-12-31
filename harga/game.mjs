@@ -4,13 +4,14 @@ const {sound,timers,roomChat,relay,wait,roomCode,hostRoom,build,roomBuild=build,
 const catalogueResponse=await fetch('harga/products.json?v='+build)
 if(!catalogueResponse.ok)throw new Error('Price catalogue unavailable')
 const {products:pool}=await catalogueResponse.json()
+const displayName=s=>s.replace(/\s*[\u2013\u2014]\s*/g,' - ').replace(/\bUSB - C\b/g,'USB-C')
 const products=new Map(pool.map(p=>[p.id,p])),categories=[...new Set(pool.filter(p=>!p.retired).map(p=>p.category))]
 const root=document.querySelector('#desk')
 root.className='hb'
 const $=id=>root.querySelector('#hb'+id),uid=()=>crypto.randomUUID().replaceAll('-','')
 const read=(key,d=null)=>{try{return JSON.parse(localStorage.getItem('harga.'+key))??d}catch{return d}}
 const save=(key,v)=>{try{localStorage.setItem('harga.'+key,JSON.stringify(v));return true}catch{return false}}
-const rm=n=>n==null?'—':'RM'+(n/100).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2})
+const rm=n=>n==null?'N/A':'RM'+(n/100).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2})
 const button=(a,t,c='')=>'<button data-action="'+a+'" class="'+c+'">'+t+'</button>'
 const invite=roomCode(new URLSearchParams(location.search).get('room'),'harga')
 const modes=['Quick Play','Multiplayer','Survival','Bot Match','Daily Challenge']
@@ -70,7 +71,7 @@ function lobby(){
  root.innerHTML='<section><h2>'+modes[s.mode]+'</h2>'+(code?button('invite','Invite · '+code,'yellow')+'<div id="hbpeople"></div>':'')+
  (host?'<div class="pair">'+field('count','count',[5,10,15,20,30])+field('Seconds','time',timers.timerChoices([10,20]),timers.timerChoices([10,20]).map(n=>n||'Unlimited'))+
  field('Difficulty','level',['','Easy','Medium','Hard'],['Mixed','Easy','Medium','Hard'])+
- field('Price','range',['',0,1,2,3,4],['All prices','Under RM10','RM10–49.99','RM50–199.99','RM200–999.99','RM1,000+'])+
+ field('Price','range',['',0,1,2,3,4],['All prices','Under RM10','RM10 to 49.99','RM50 to 199.99','RM200 to 999.99','RM1,000+'])+
  (s.mode===3?field('Bots','bots',[1,2,3,4,5,6,7])+field('Bot skill','skill',[0,1,2],['Easy','Normal','Hard']):'')+
  '</div><details><summary>Categories</summary><div class="pair"><label><input type="checkbox" id="hball" '+(!o.categories?'checked':'')+'>All</label>'+
  categories.map(c=>'<label><input type="checkbox" name="hbcat" value="'+c+'" '+(!o.categories||o.categories.includes(c)?'checked':'')+'>'+c+'</label>').join('')+'</div></details>'+
@@ -347,7 +348,7 @@ function draw(){
  if(own.guess!=null)pending=null
  let body='<div class="line"><b>'+(s.mode===2?'♥ '+s.lives+' · Streak '+s.run:'Item '+s.num+' / '+s.opts.count)+'</b><b>'+own.total+' pts</b><b class="badge" id="hbclock"></b></div>'+
  '<article><small>'+e(p.category)+(p.illustration?' · Illustration':'')+'</small>'+(p.image?'<img loading="lazy" decoding="async" alt="">':'')+
- '<h2>'+e(p.name)+'</h2><small>'+e(p.retailer)+' · '+e(p.region)+' · '+e(p.type)+'</small></article>'
+ '<h2>'+e(displayName(p.name))+'</h2><small>'+e(p.retailer)+' · '+e(p.region)+' · '+e(p.type)+'</small></article>'
  if(playing){
  body+=locked!=null?'<h2>'+rm(locked)+'</h2>'+(pending?'Sending…':'Locked in')+' · '+s.players.filter(x=>host?x.guess!=null:x.answered).length+'/'+s.players.length+' answered'+
  (host&&code&&!s.until?button('finish','Close round for offline players','plain'):''):
@@ -396,7 +397,7 @@ function end(){
  '<b>Local best · '+best+' pts'+(s.mode===2?' · Best streak '+read('streak',0):'')+'</b>'+
  Object.entries({best:'Best guess',worst:'Worst guess',over:'Biggest overestimate',under:'Biggest underestimate'}).map(([k,label])=>{
  let x=stats[k]
- return '<small>'+label+' · '+(x?e(products.get(x.pid).name)+' '+(x.delta<0?'−':'+')+rm(Math.abs(x.delta)):'—')+'</small>'
+ return '<small>'+label+' · '+(x?e(displayName(products.get(x.pid).name))+' '+(x.delta<0?'−':'+')+rm(Math.abs(x.delta)):'N/A')+'</small>'
  }).join('')+button('share','Share result','yellow')+
  (host&&s.mode!==4?button('again','Play again')+([0,1,3].includes(s.mode)?button('settings','Change settings','plain'):''):'')+
  '<small id="hbwarn"></small>'+button('exit','Game menu','plain')+'<a href="?">Back to Lepak Lah!</a></section>'

@@ -1,3 +1,7 @@
+## Player-facing copy cleanup (2026123102)
+- Use plain punctuation in game titles, player ranges, prompts, scorecards and quiz text. Golf Lah! (Beta) replaces the long-dash title.
+- Normalize visible Harga product names without changing catalogue IDs, evidence or price data. No rules, physics, artwork, multiplayer protocols or game state changed.
+
 ## Golf Lah! · Ball depth and golfer camera (2026123101)
 
 - Across all 18 holes, use projected wall and rail face depth to show a dotted ball locator when a fixed or moving barrier hides the ball. The ball no longer appears to sit on top of that barrier.
