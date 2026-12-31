@@ -1,3 +1,6 @@
+import {bindHeader} from '../shared/components/header.mjs?v=design1';
+import {mountProfile} from '../shared/components/profile.mjs?v=design1';
+import {me as playerProfile,store as profileStore} from '../shared/platform.mjs?v=2026123009';
 import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2026123009';
 import { DT, createBall, clearVisualLie } from './physics.mjs?v=shortputt1';
 import { bindAimStick } from './aim-stick.mjs?v=terrain3';
@@ -27,16 +30,14 @@ const setStored=(key,value)=>{try{localStorage.setItem(key,value);}catch{}};
 let chat=null,room=null,pipe=null,seat='local',isHost=false,isOnline=false,opening=false,lastHost=0,pending=null;
 let aim=null,frame=0,ambientTimer=0,lastUi='',lastHole='',lastPhase='',watchId=null,replay=null,lastFlights=new Map(),heard=new Set(),records=readRecords();
 let scoreOpen=false,toastUntil=0,botAt=new Map(),lobbyStatus='',lastHeartbeat=0,joinGeneration=0,joinDeadline=0;
-let skin=stored('golf-skin','classic'),night=stored('ssTheme',matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')==='dark';
+let skin=stored('golf-skin','classic');
 const match=()=>room?.match;
 const me=()=>match()?.players.find(p=>p.id===seat);
 const hostNow=()=>isOnline&&!isHost?clockSync.now(localTime()):Date.now();
 const ready=()=>!!match()&&(!isOnline||isHost||(clockSync.synced&&Date.now()-lastHost<10000))&&!pending&&!ownIdleBlocked&&canShoot(match(),seat,hostNow());
 const setText=(id,v)=>{$(id).textContent=v;};
 function button(label,cls,action){const b=document.createElement('button');b.type='button';b.textContent=label;if(cls)b.className=cls; b.onclick=action;return b;}
-function paintTheme(){document.documentElement.classList.toggle('night',night);setText('theme',night?'Light':'Dark');}
-$('theme').onclick=()=>{night=!night;setStored('ssTheme',night?'dark':'light');paintTheme();};
-$('sound').onclick=()=>sound.open();
+bindHeader(document.querySelector('.ll-header'),sound);
 function sfx(kind){
   if(match()?.config.mode==='office')return;
   if(kind==='putt')flick();else if(kind==='bounce')beep(260);else if(kind==='water')beep(275,175);
@@ -54,8 +55,7 @@ function setupFields(){
   $('join').disabled=opening;
 }
 $('mode').onchange=()=>{if($('mode').value==='office')$('timer').value='0';else if($('timer').value==='0')$('timer').value='30';setupFields();};
-$('name').value=stored('golf-name','');
-try{if(!$('name').value)$('name').value=JSON.parse(localStorage.getItem('jk-me'))?.name||'';}catch{}
+const profileEditor=mountProfile({avatars:$('avs'),name:$('name'),file:$('ownfile'),profile:playerProfile,save:()=>profileStore.set('me',playerProfile),fallback:stored('golf-name',''),error:msg=>setText('setupStatus',msg)});
 for(const [i,c] of COURSES.entries()){const o=document.createElement('option');o.value=i;o.textContent=c.name+' · Par '+c.par;$('holes').append(o);}
 $('holes').onchange=()=>{const c=COURSES[+$('holes').value];drawCourse(cover.getContext('2d'),c,createBall(c));};
 function showRecords(){
@@ -79,7 +79,7 @@ function botSeats(count,difficulty){
 }
 function makeRoom(cfg,players,code=''){return {code,config:cfg,members:players,match:null,version:0};}
 function setupLocal(){
-  setStored('golf-name',playerName());clearSeat();
+  profileEditor.commitName('Golfer');setStored('golf-name',playerName());clearSeat();
   isHost=true;isOnline=false;seat='local';resetTiming();
   const cfg=config(),count=['practice','daily'].includes(cfg.mode)?0:+$('bots').value;
   room=makeRoom(cfg,[member(playerName(),seat),...botSeats(count,$('difficulty').value)]);
@@ -198,7 +198,7 @@ function setOpening(v,text=''){opening=v;setupFields();setText('setupStatus',tex
 async function connect(asHost,code='',resume=null){
   if(opening)return;
   const generation=++joinGeneration;
-  setStored('golf-name',playerName());setOpening(true,'Connecting to room…');
+  profileEditor.commitName('Golfer');setStored('golf-name',playerName());setOpening(true,'Connecting to room…');
   isHost=asHost;isOnline=true;seat=asHost?'host':resume?.seat||makeId();resetTiming();
   const cfg=config();
   if(asHost)room=resume?.room||makeRoom(cfg,[member(playerName(),'host'),...botSeats(+$('bots').value,$('difficulty').value)],code);
@@ -213,6 +213,7 @@ async function connect(asHost,code='',resume=null){
 }
 $('host').onclick=()=>connect(true);
 $('join').onclick=()=>{const c=parseCode($('joinCode').value);if(!c){setText('setupStatus','Enter a four-letter room code.');return;}connect(false,c);};
+$('joinCode').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('join').click();}};
 $('joinCode').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);};
 $('invite').onclick=async()=>{if(!room)return;const u=new URL(location.href);u.search='';u.searchParams.set('room',room.code);if(localRelay)u.searchParams.set('localRelay','1');try{await navigator.clipboard.writeText(u.href);lobbyStatus='Invite copied!';}catch{lobbyStatus='Room code: '+room.code;}showLobby();};
 $('resume').onclick=()=>{const s=savedSeat();if(!s||Date.now()-s.updated>6*3600000){clearSeat();showScreen();return;}if(s.name)$('name').value=s.name;connect(s.host,s.code,s);};
@@ -475,7 +476,7 @@ setInterval(()=>{
   }
   if(m)showMatch();
 },150);
-paintTheme();showRecords();setupFields();drawCourse(cover.getContext('2d'),COURSES[2],createBall(COURSES[2]));
+showRecords();setupFields();drawCourse(cover.getContext('2d'),COURSES[2],createBall(COURSES[2]));
 const invite=parseCode(new URLSearchParams(location.search).get('room'));if(invite)$('joinCode').value=invite;
 showScreen();
 
