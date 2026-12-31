@@ -1,4 +1,4 @@
-import {motionEnabled,flightFrames,dealSchedule} from '../shared/card-motion.mjs?v=2026122909';
+import {motionEnabled,flightFrames,dealSchedule} from '../shared/card-motion.mjs?v=2027010101';
 import {label} from './engine.mjs?v=6';
 import {seatLayout} from './tabletop.mjs?v=3';
 // Keep the longest five-card play under the normal bot decision delay.

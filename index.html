@@ -7,10 +7,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="only light"><meta name="darkreader-lock">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=Fredoka:wght@700&family=Lilita+One&display=swap">
-<link rel="stylesheet" href="shared/base.css?v=2026123009"><script>try{document.documentElement.classList.toggle('night',(localStorage.getItem('ssTheme')|| (matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark')}catch{}</script><link rel="stylesheet" href="betul/style.css?v=2026123009"></head><body>
-<link rel="stylesheet" href="shared/audio.css?v=2026123009"><link rel="stylesheet" href="shared/timers.css?v=2026123009">
-<link rel="stylesheet" href="shared/chat.css?v=2026123009">
-<link rel="stylesheet" href="shared/hub.css?v=2026123009">
+<link rel="stylesheet" href="shared/base.css?v=2027010101"><script>try{document.documentElement.classList.toggle('night',(localStorage.getItem('ssTheme')|| (matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark')}catch{}</script><link rel="stylesheet" href="betul/style.css?v=2027010101"></head><body>
+<link rel="stylesheet" href="shared/audio.css?v=2027010101"><link rel="stylesheet" href="shared/timers.css?v=2027010101">
+<link rel="stylesheet" href="shared/chat.css?v=2027010101"><link rel="stylesheet" href="shared/rooms-ui.css?v=2027010101">
+<link rel="stylesheet" href="shared/hub.css?v=2027010101">
 <link rel="stylesheet" href="shared/actions.css?v=1">
 
 <main id="lepak" hidden><div class="wrap">
@@ -49,20 +49,5 @@
 </g></svg></div><div class="copy"><b>BETA · SOLO OR MULTIPLAYER · 2 TO 8 PLAYERS</b><h2>Golf Lah!</h2>Aim, putt, jangan masuk longkang.<strong>Play mini golf</strong></div></a>
 <div class="box paper under-development" aria-label="Siapa Punya Kerja? Under Development"><div class="cover mystery"></div><div class="copy"><b>UNDER DEVELOPMENT</b><h2>Siapa Punya Kerja?</h2>Something new is brewing. Stay tuned!</div></div>
 </div></div></div></main>
-<main id="home" hidden>
- <div id="menu"><button id="llBack">‹ Lepak Lah!</button><div class="mast">2 TO 5 PLAYERS<button id="theme"></button></div><div class="hero"><img alt="" src="img/klcc.webp"><img alt="" src="img/sapu.webp"><h1>Sapu Semua!<svg aria-hidden="true" viewBox="0 0 200 22" style="width:64%;position:absolute;left:7%;top:87%;overflow:visible"><g stroke="#281a40" stroke-width="3" stroke-linejoin="round"><path fill="#ffc947" d="M6 3Q18 11 38 7L41 17Q22 23 0 17L9 15L4 13L12 12Z"/><path fill="#ff934a" d="M39 9L196 1Q201 4 196 7L39 15Z"/><path fill="#4cd9bf" d="M33 6L43 6L44 17L34 18Z"/></g></svg><small>Beta</small></h1><button id="how" class="b2">How to play</button><p>Collect places. Charge tolls. Sapu semua!</p></div>
-  <div class="who"><div class="avs" id="avs"></div><input type="file" id="ownfile" accept="image/*" hidden><input id="nick" maxlength="14" placeholder="Your nickname" aria-label="Your nickname" autocomplete="off"></div>
-  <div class="go">
-   <div><h3>Play with friends</h3><button id="host">Host a room</button><button id="openJoin" aria-expanded="false" aria-controls="joinRow">Join a room</button><div class="row" id="joinRow" hidden><input id="code" placeholder="4-letter code" aria-label="Room code" autocomplete="off" style="text-transform:uppercase"><button id="join" class="teal">Join</button></div><p class="sm" id="netmsg" role="status"></p><button id="upd" class="teal" hidden>Refresh the game</button></div>
-   <div><h3>Play against bots</h3><label>Choose how many bots to face</label><div class="row" id="solo"></div><details><summary>Game settings</summary><div id="ruleHome"></div></details><button id="resume" class="teal" hidden>Resume last game</button></div>
-  </div><button id="fbHome" class="b2" hidden></button><p class="ver" id="verHome"></p></div>
-</main>
-<section id="lobby" hidden></section>
-<section id="fb" hidden role="dialog" aria-label="Feedback"><div id="fbx"></div></section>
-<section id="chat" hidden aria-label="Chat"><div class="row chh"><h3>Chat</h3><button class="b2" id="chatx">Close</button></div><div id="chatlog" role="log" aria-live="polite"></div><div id="quick"></div><form id="chatform"><input id="chatin" maxlength="140" placeholder="Message" aria-label="Message" autocomplete="off" enterkeyhint="send"><button class="teal">Send</button></form></section>
-<button id="say" hidden></button>
-<link rel="stylesheet" href="sapu/style.css?v=2026123009">
-<section id="game" hidden><div class="slip" aria-hidden="true"><strong>KEDAI MAMAK<br>SAPU SEMUA</strong><span>Teh Tarik<b>RM2.00</b></span><span>Roti Canai<b>RM20.00</b></span><span>TOTAL<b>RM22.00</b></span></div><header id="top"></header><div id="opps"></div><div id="mid"><div id="strip"><div id="piles"></div><div id="news" role="status"></div></div><div id="mine"></div></div><footer id="foot"><div id="bar"></div><div id="hand"></div></footer></section>
-<div id="rw" hidden role="dialog" aria-label="Replay"><div><span id="rwt"></span><button class="b2" aria-label="Previous move" id="rwprev">‹</button><button class="b2" id="rwp">Pause</button><button class="b2" aria-label="Next move" id="rwnext">›</button><button id="rwx">Close</button></div></div><div id="air" aria-hidden="true"></div><div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="toast" hidden></div><div id="turn" hidden role="status"></div><div id="clock" hidden></div><div id="low" hidden aria-hidden="true"><i></i></div>
-<script>const BUILD=2026123009;window.lepakBuild=BUILD;</script>
-<script type="module" src="shared/hub.mjs?v=2026123009"></script></body></html>
+<script>const BUILD=2027010101;window.lepakBuild=BUILD;</script>
+<script type="module" src="shared/hub.mjs?v=2027010101"></script></body></html>

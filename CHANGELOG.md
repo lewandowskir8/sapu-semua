@@ -1,3 +1,10 @@
+## Platform room standardization (review branch)
+
+- Shared private room entry, 4-letter code, copy/share invites, lobby player count and wait states across Sapu Semua, Siapa Sus, Betul Ke, Harga Berapa, Tai Ti and Golf Lah. Existing room formats remain supported.
+- Sapu uses the common responsive chat dialog with its original host-ordered packet protocol. Siapa Sus guest joins now time out and can be cancelled.
+- Lazy-load Sapu markup from its own folder and move active Siapa Sus code into `sus/`; retain old root scripts solely for cached clients. Add a task-to-file map and consistent build keys.
+- Private rooms only; no new public matchmaking or changes to game rules.
+
 ## Golf Lah! short putts and slope-wall settling (feature beta)
 - Recalibrate launch speed between 2% and 40% so short putts travel a useful distance; keep full-power behavior and very delicate taps unchanged. Update the displayed flat-roll estimate and allow clean low-speed cup entry without requiring almost-perfect power.
 - Absorb gentle static-wall impacts and cancel inward slope acceleration against supporting walls. Preserve tangential motion, hard bounces, moving-barrier impulses, hazards and authoritative shot/turn accounting.

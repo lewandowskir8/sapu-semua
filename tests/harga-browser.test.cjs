@@ -42,12 +42,11 @@ const server=http.createServer((req,res)=>{
   await host.locator('[data-action=multi]').click();
   await host.locator('#hbname').fill('Kir');
   await host.locator('[data-action=host]').click();
-  const invite=await host.locator('[data-action=invite]').innerText();
-  const code=invite.split(' · ')[1];
+  const code=await host.locator('.ll-room-code').innerText();
   await guest.goto(url+'?game=harga&room='+code);
   await guest.locator('#hbname').fill('Member');
   await guest.locator('[data-action=join]').click();
-  await host.getByText('Kir · Member',{exact:true}).waitFor();
+  await host.locator('#hbpeople').getByText('Member',{exact:true}).waitFor();
   await require('./chat-browser.cjs')(host,guest);
   await host.locator('#hbcount').selectOption('5');
   await host.locator('#hbtime').selectOption('0');

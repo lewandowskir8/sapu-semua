@@ -1,5 +1,5 @@
 import {parse,day,grade,rank,life,bot,select,accept,view} from './core.mjs?v=2026122606'
-const {sound,timers,roomChat,relay,wait,roomCode,hostRoom,build,roomBuild=build,esc:e,ava,me}=window.hargaHub
+const {roomsUI,sound,timers,roomChat,relay,wait,roomCode,hostRoom,build,roomBuild=build,esc:e,ava,me}=window.hargaHub
 // The shell refactor does not change Harga’s wire format or saved-state schema.
 const catalogueResponse=await fetch('harga/products.json?v='+build)
 if(!catalogueResponse.ok)throw new Error('Price catalogue unavailable')
@@ -59,7 +59,7 @@ function menu(){
 }
 function multi(message='',prefill=invite||''){
  root.innerHTML='<section><h2>Play with friends</h2><label>Your name<input id="hbname" maxlength="18" value="'+e(name)+'"></label>'+
- button('host','Create room','yellow')+'<input aria-label="Room code" placeholder="4-letter code" id="hbcode" value="'+e(prefill)+'">'+button('join','Join room')+'<small id="hbwarn">'+e(message)+'</small>'+button('back','Back','plain')+'</section>'
+ roomsUI.roomEntry('harga','hbcode',button('host','Host a room'),button('join','Join room'),prefill)+'<small id="hbwarn">'+e(message)+'</small>'+button('back','Back','plain')+'</section>'
 }
 function init(mode){
  host=true
@@ -68,20 +68,25 @@ function init(mode){
 const field=(label,k,values,labels=values)=>'<label>'+label+'<select id="hb'+k+'">'+values.map((v,i)=>'<option value="'+v+'" '+(v===(s.opts[k]??'')?'selected':'')+'>'+labels[i]+'</option>').join('')+'</select></label>'
 function lobby(){
  let o=s.opts
- root.innerHTML='<section><h2>'+modes[s.mode]+'</h2>'+(code?button('invite','Invite · '+code,'yellow')+'<div id="hbpeople"></div>':'')+
+ root.innerHTML='<section><h2>'+(code?'Room lobby':modes[s.mode])+'</h2>'+(code?roomsUI.roomHeader('harga',code,s.players.length,host)+'<div id="hbpeople" class="ll-room-roster"></div>':'')+
  (host?'<div class="pair">'+field('count','count',[5,10,15,20,30])+field('Seconds','time',timers.timerChoices([10,20]),timers.timerChoices([10,20]).map(n=>n||'Unlimited'))+
  field('Difficulty','level',['','Easy','Medium','Hard'],['Mixed','Easy','Medium','Hard'])+
  field('Price','range',['',0,1,2,3,4],['All prices','Under RM10','RM10 to 49.99','RM50 to 199.99','RM200 to 999.99','RM1,000+'])+
  (s.mode===3?field('Bots','bots',[1,2,3,4,5,6,7])+field('Bot skill','skill',[0,1,2],['Easy','Normal','Hard']):'')+
  '</div><details><summary>Categories</summary><div class="pair"><label><input type="checkbox" id="hball" '+(!o.categories?'checked':'')+'>All</label>'+
  categories.map(c=>'<label><input type="checkbox" name="hbcat" value="'+c+'" '+(!o.categories||o.categories.includes(c)?'checked':'')+'>'+c+'</label>').join('')+'</div></details>'+
- button('start','Start game','lime'):'Waiting for host…')+'<small id="hbwarn"></small>'+button('exit','Leave','plain')+'</section>'
+ button('start','Start game','lime'):'')+'<small id="hbwarn"></small>'+button('exit','Leave room','plain')+'</section>'
  if(host)root.querySelectorAll('[name=hbcat]').forEach(x=>x.onchange=()=>{$('all').checked=!root.querySelector('[name=hbcat]:not(:checked)')})
  if(host)$('all').onchange=()=>root.querySelectorAll('[name=hbcat]').forEach(x=>x.checked=$('all').checked)
  people()
 }
 function people(){
- if($('people'))$('people').innerHTML=s.players.map(p=>e(p.name)).join(' · ')
+ if($('people')){
+  const panel=root.querySelector('.ll-room');
+  if(panel){panel.querySelector('.ll-room-count').textContent=s.players.length+' / 12 players';panel.querySelector('.ll-room-status').textContent=roomsUI.lobbyStatus('harga',s.players.length,host)}
+  if(panel)chat?.mount(panel.querySelector('.ll-room-chat'))
+  $('people').innerHTML=s.players.map((p,i)=>'<div class="ll-room-person"><span class="face">'+ava(p.ava)+'</span><b>'+e(p.name)+'</b><small>'+(i===0?'Host':p.id===id?'You':'Player')+'</small></div>').join('');
+ }
 }
 function configure(){
  let cats=[...root.querySelectorAll('[name=hbcat]:checked')].map(x=>x.value)
@@ -182,7 +187,7 @@ function message(from,m){
  offset=m.clock-last;warning=''
  if(m.state&&(!s||m.state.rev>=s.rev))displayClock.sample(code+':'+m.state.match+':'+m.state.num,m.state.until,m.clock,last)
  if(m.state&&(!s||m.state.rev>s.rev)){
- joinDeadline=0;s=m.state;chat.mount(document.querySelector('#lepak nav'));persist();draw()
+ joinDeadline=0;s=m.state;persist();draw();chat.mount(root.querySelector('.ll-room-chat')||document.querySelector('#lepak nav'))
  }
  }
 }
@@ -206,7 +211,7 @@ async function connect(create=false){
  warning=''
  if($('warn'))$('warn').textContent=create?'Checking room code…':''
  if(!create)history.replaceState(null,'',address()+'&room='+code)
- if(!host&&!s)root.innerHTML='<section><h2>Joining '+e(code)+'…</h2><small id="hbwarn"></small>'+button('exit','Cancel')+'</section>'
+ if(!host&&!s)root.innerHTML='<section>'+roomsUI.waitingRoom('harga',code,button('cancel','Cancel'))+'<small id="hbwarn"></small></section>'
  let pipe
  try{
   const receive=(from,packet)=>{
@@ -225,7 +230,7 @@ async function connect(create=false){
   opening=null
   link=pipe
   chat=roomChat({game:'harga',code,host,self:id,players:()=>s.players,link,resume:!create})
-  if(s)chat.mount(document.querySelector('#lepak nav'))
+  if(s)chat.mount(root.querySelector('.ll-room-chat')||document.querySelector('#lepak nav'))
   if($('warn'))$('warn').textContent=''
   if(!host){
    if(!s)joinDeadline=Date.now()+20000
@@ -343,6 +348,7 @@ function draw(){
  }
  }
  if(s.phase==='lobby')return lobby()
+ if(code)chat?.mount(document.querySelector('#lepak nav'))
  if(s.phase==='end')return end()
  let p=products.get(s.current),own=mine(),playing=s.phase==='play',locked=own.guess??pending?.value
  if(own.guess!=null)pending=null
@@ -361,7 +367,7 @@ function draw(){
  '<small>★ Closest · <a target="_blank" rel="noopener" href="'+e(p.url)+'">Source · '+p.verified+'</a> · <a target="_blank" rel="noopener" href="https://github.com/lewandowskir8/sapu-semua/issues/new?title='+encodeURIComponent('Price check '+p.id+' '+p.name)+'">Report price</a></small>'+
  (host?button('next',(s.mode===2?!s.lives:s.num===s.opts.count)?'See results':'Next item','yellow'):'Waiting for host…')
  }
- root.innerHTML='<section>'+body+'<small id="hbwarn"></small>'+button('exit','Leave','plain')+'</section>'
+ root.innerHTML='<section>'+body+'<small id="hbwarn"></small>'+button('exit','Leave room','plain')+'</section>'
  let img=root.querySelector('article img');if(img)displayPhoto(img,p)
  keypad('');tickClock()
 }
@@ -408,6 +414,7 @@ root.onclick=async event=>{
  if(b.dataset.digit)return keypad(b.dataset.digit)
  let a=b.dataset.action
  if(a==='back')return menu()
+ if(a==='cancel'){const attempted=code;leave();return multi('',attempted)}
  if(a==='exit'){
  if(s?.phase==='play'&&!confirm('Leave the match?'))return
  if(!host&&link)await link.send('host',{type:'leave',build:roomBuild})
@@ -442,13 +449,13 @@ root.onclick=async event=>{
  save('name',name)
  host=a==='host'
  code=host?'':roomCode($('code').value,'harga')
- if(!host&&!code)return $('warn').textContent='Enter a 4-letter code.'
+ if(!host&&!code)return $('warn').textContent=roomsUI.ROOM_TEXT.invalid
  checking=true
  try{await connect(host)}finally{checking=false}
  return
  }
  if(a==='retry'){b.remove();return connect()}
- if(a==='invite')return share(address()+'&room='+code)
+ 
  if(a==='share')return share(s?results():read('daily').result)
  if(a==='daily'&&read('daily')?.date===day())return dailyResult()
  if(['quick','custom','bots','life','daily'].includes(a)){
@@ -486,7 +493,7 @@ function tickClock(){
 setInterval(()=>{
  tickClock()
  let t=Date.now()
- if(joinDeadline&&t>=joinDeadline)return joinFailed('No answer from the host. Check the code and try again.')
+ if(joinDeadline&&t>=joinDeadline)return joinFailed(roomsUI.ROOM_TEXT.timeout)
  if($('warn')&&code&&(!host||warning))$('warn').textContent=warning||((t-last)>10000?'Reconnecting… Check code and host connection.':'')
  if(host&&code&&s?.phase==='lobby'){
  let active=s.players.filter(p=>p.id===id||t-(online[p.id]||last)<30000)

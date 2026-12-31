@@ -1,4 +1,4 @@
-import { RADIUS } from './courses.mjs?v=2026123009';
+import { RADIUS } from './courses.mjs?v=2027010101';
 import { simulate, DT } from './physics.mjs?v=shortputt1';
 // Navigation field is geometry-only, cached per authored hole. It helps bots
 // choose a route around walls instead of repeatedly aiming at a blocked cup.

@@ -1,4 +1,4 @@
-import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123009';
+import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2027010101';
 import { VIEW, orbitView, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=terrain3';
 import { obstacleAt, validShot } from './physics.mjs?v=shortputt1';
 import { heightAt, wallSections } from './terrain.mjs?v=idlecontact1';

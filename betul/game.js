@@ -1,5 +1,5 @@
 /* Betul Ke? Phase 1: isolated from the Sapu / Siapa Sus engines. */
-(async ({sound,timers,roomChat,relay,wait,roomCode,hostRoom,esc,ava,profile,build})=>{
+(async ({roomsUI,sound,timers,roomChat,relay,wait,roomCode,hostRoom,esc,ava,profile,build})=>{
 const $=id=>document.getElementById(id),desk=$('desk'),notice=s=>$('notice').textContent=s;
 const E=window.BetulEngine,me=profile.me;
 let bank=window.BetulQuestions;
@@ -23,8 +23,7 @@ function entry(){
  displayClock.reset();viewKey='';desk.innerHTML='<div class="bq-brand">?!</div><h1>Betul Ke?</h1><p class="tag">Pandai ke pandai hentam? Cuba jawab.</p>'+panel(
  '<div id="avatars">'+[4,5,6,7,8,9].map(i=>'<button data-bq="av-'+i+'" aria-label="Avatar '+i+'" aria-pressed="'+(me.ava===i)+'">'+ava(i)+'</button>').join('')+'</div>'+
  '<label for="bqName">Nickname</label><input id="bqName" maxlength="14" placeholder="Your nickname" value="'+esc(me.name||'')+'">'+
- button('quick','Quick Play · Solo','wide red')+button('create','Create Room','wide yellow')+
- '<div class="bq-join"><input id="bqCode" aria-label="Room code" placeholder="4-letter code" value="'+esc(room||invite)+'" style="text-transform:uppercase">'+button('join','Join Room')+'</div>'+
+ button('quick','Quick Play · Solo','wide red')+roomsUI.roomEntry('betul','bqCode',button('create','Host a room'),button('join','Join room'),room||invite)+
  button('practice','Solo Practice','wide')+
  '<details><summary>How to Play</summary><p>Pick an answer before time runs out. Correct answers score points; fast answers and streaks can earn bonuses. Highest score wins!</p><p>For multiplayer, create a room, share its code and keep the host tab open. Quick Play is an instant offline game.</p></details>'+
  '<p class="bq-muted">Classic · '+bank.length+' questions · 2 to 12 players</p>');
@@ -52,9 +51,9 @@ function board(players,final=false){let rank=0,previous=null;return '<div class=
 function lobby(){
  const canStart=solo||v.players.length>=2&&v.players.every(p=>p.id===v.host||p.ready);
  if(host&&viewKey==='lobby'&&$('bqCount'))updateDraft();
- const controls=host?config():'<p>Waiting for the host to choose settings.</p>';
- const roomBox=solo?'':'<div class="bq-room"><small>ROOM CODE</small><strong>'+esc(room)+'</strong>'+button('copy','Copy invite','yellow')+'</div>';
- desk.innerHTML='<h1>Betul Ke?</h1>'+panel(roomBox+'<h2>'+(solo?'Solo Practice':'Get your geng ready')+'</h2><div class="bq-board">'+v.players.map((p,i)=>'<div class="bq-row">'+person(p)+'<small>'+(!p.connected?'Away · ':'')+(p.id===v.host?'Host':p.ready?'Ready':'Not ready')+'</small>'+(host&&p.id!==seat?button('kick-'+i,'Remove','bq-small'):'')+'</div>').join('')+'</div>'+controls+(host?button('start',solo?'Start Practice':'Start Game','wide red',!canStart):button('ready',v.players.find(p=>p.id===seat)?.ready?'Not Ready':'Ready!','wide yellow'))+(!canStart&&host?'<p class="bq-muted">At least 2 players; everyone else must be ready.</p>':'')+button('exit','Back','wide'));
+ const controls=host?config():'';
+ const roomBox=solo?'':roomsUI.roomHeader('betul',room,v.players.length,host,{ready:canStart});
+ desk.innerHTML='<h1>Betul Ke?</h1>'+panel(roomBox+'<h2>'+(solo?'Solo Practice':'Room lobby')+'</h2><div class="bq-board ll-room-roster">'+v.players.map((p,i)=>'<div class="bq-row">'+person(p)+'<small>'+(!p.connected?'Away · ':'')+(p.id===v.host?'Host':p.ready?'Ready':'Not ready')+'</small>'+(host&&p.id!==seat?button('kick-'+i,'Remove','bq-small'):'')+'</div>').join('')+'</div>'+controls+(host?button('start',solo?'Start Practice':'Start Game','wide red',!canStart):button('ready',v.players.find(p=>p.id===seat)?.ready?'Not Ready':'Ready!','wide yellow'))+(!canStart&&host?'<p class="bq-muted">At least 2 players; everyone else must be ready.</p>':'')+button('exit','Leave room','wide'));
  viewKey='lobby';
 }
 const now=()=>Date.now()+clockOffset;
@@ -98,8 +97,8 @@ function render(data){
   if(v.phase===P.ANSWER_REVEAL)sound.cue(v.rows.find(r=>r.id===seat)?.correct?'correct':'incorrect');
   if(v.phase===P.GAME_OVER){const kind=E.endResult(v,room).kind;sound.cue(kind==='winner'?'win':kind==='solo'||kind==='draw'?'complete':'lose')}
  }
- if(!solo)chat?.mount(document.querySelector('#lepak nav'));
- if(v.phase===P.LOBBY)lobby();else if(v.phase===P.GAME_OVER)end();else question()}
+ if(v.phase===P.LOBBY)lobby();else if(v.phase===P.GAME_OVER)end();else question();
+ if(!solo)chat?.mount(desk.querySelector('.ll-room-chat')||document.querySelector('#lepak nav'));}
 function save(){if(room)put(key(room),host?{host:true,seat,g,at:Date.now()}:{host:false,seat,at:Date.now()})}
 function online(){return Object.fromEntries(g.players.map(p=>[p.id,p.id===seat||Date.now()-(presence[p.id]||0)<16000]))}
 function sendView(to){
@@ -151,12 +150,12 @@ async function connect(asHost,resume=null){
  if(!resume){
   if(!getName()){connecting=false;return}
   room=host?'':roomCode($('bqCode').value,'betul');
-  if(!host&&!room){connecting=false;return notice('Use a 4-letter room code.')}
+  if(!host&&!room){connecting=false;return notice(roomsUI.ROOM_TEXT.invalid)}
   seat=host?'host':'p'+id();
  }else seat=resume.seat;
  if(host)g=resume?.g||E.create(seat,me.name,me.ava);
  if(host)draft={...g.settings};
- notice('Connecting…');
+ notice(roomsUI.ROOM_TEXT.connecting);
  if(!resume&&build){
   const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),2400);
   try{const url=new URL(location.pathname,location.origin);url.searchParams.set('release',Date.now());const res=await fetch(url,{cache:'no-store',signal:ctl.signal});const page=await res.text();const release=Number(page.match(/const BUILD=(\d+);/)?.[1]);if(release>build){connecting=false;return notice('A newer release is available. Refresh before opening a room.')}}catch{}finally{clearTimeout(timeout)}
@@ -166,7 +165,7 @@ async function connect(asHost,resume=null){
  catch(e){transport?.close();link=null;connecting=false;notice(e.message);return}
  chat=roomChat({game:'betul',code:room,host,self:seat,players:()=>g.players,link,resume});
  history.replaceState(null,'','#'+room);save();
- if(!host){joinStarted=Date.now();desk.innerHTML=panel('<h2>Joining '+esc(room)+'…</h2><p>Looking for the host. Keep both devices online.</p>'+button('exit','Cancel','wide'));lastPing=joinStarted}
+ if(!host){joinStarted=Date.now();desk.innerHTML=panel(roomsUI.waitingRoom('betul',room,button('cancel','Cancel','wide')));lastPing=joinStarted}
  connecting=false;
  if(host)publish();else ping()
 }
@@ -202,8 +201,9 @@ desk.addEventListener('click',e=>{
  if(a.startsWith('av-')){me.ava=+a.slice(3);delete me.pic;desk.querySelectorAll('#avatars button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bq===a)));return}
  if(a==='quick'||a==='practice')return local(a==='quick');
  if(a==='create'||a==='join')return connect(a==='create');
+ if(a==='cancel'&&!v){link?.close();link=null;joinStarted=0;connecting=false;try{sessionStorage.removeItem(key(room))}catch{}entry();return}
  if(a==='exit')return leave();
- if(a==='copy')return share(location.href);
+ 
  if(a==='share'){const p=v.players.find(p=>p.id===seat);return share('Betul Ke? | Lepak Lah! '+p.score.toLocaleString()+' points · '+p.correct+'/'+v.settings.count+' correct. Pandai ke pandai hentam? Cuba jawab. '+location.origin+location.pathname+'?game=betul')}
  if(a==='ready'&&!host){const p=v.players.find(p=>p.id===seat);return link.send('host',{version:1,type:'hello',move:{kind:'ready',ready:!p.ready}})}
  if(!host)return;
@@ -217,7 +217,7 @@ setInterval(()=>{
  if(host&&g&&!connecting&&(solo||link)){if(E.advance(g,Date.now()))publish();else if(link&&g.phase===P.LOBBY){const stamp=JSON.stringify(online());if(stamp!==lastPresence){lastPresence=stamp;publish()}}}
  if(!host&&link&&!connecting&&joinStarted>0&&Date.now()-lastPing>2500){lastPing=Date.now();ping();
   if(v&&Date.now()-seenHost>14000)notice('Host connection lost. Keep this tab open while they reconnect.');
-  else if(!v&&Date.now()-joinStarted>18000){notice('No room found. Check your code or ask the host to stay online.');link.close();link=null;joinStarted=0;try{sessionStorage.removeItem(key(room))}catch{}entry()}
+  else if(!v&&Date.now()-joinStarted>18000){notice(roomsUI.ROOM_TEXT.timeout);link.close();link=null;joinStarted=0;try{sessionStorage.removeItem(key(room))}catch{}entry()}
  }
  clock();
 },200);

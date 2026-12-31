@@ -72,7 +72,7 @@ now=net.due;for(const p of net.G.players)p.off=true;assert(!net.expire(net.moveI
 for(const p of net.G.players)p.off=false;assert(net.expire(net.moveId),'Reconnect does not grant extra time');
 
 // Exercise the actual Sus phase/advance functions with a fake host clock.
-const sus=fs.readFileSync(new URL('../sus-v7-analytics.js',import.meta.url),'utf8');
+const sus=fs.readFileSync(new URL('../sus/game.js',import.meta.url),'utf8');
 const advance=vm.runInNewContext(sus.slice(sus.indexOf('function phase('),sus.indexOf('function finishVote('))+'\nadvance',{
  timers,Date:{now:()=>now},clean:x=>String(x??''),oneWord:x=>/^\w+$/.test(x)
 });

@@ -12,8 +12,8 @@ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local
  try{
  const ctx=await browser.newContext({viewport:{width:375,height:812}});await ctx.addInitScript(()=>{window.__betulTestRelay=true;localStorage.setItem('lepak-analytics','no')});await ctx.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
  const host=await ctx.newPage(),guest=await ctx.newPage(),errors=[];for(const p of [host,guest])p.on('pageerror',e=>errors.push(e.message));
- await host.goto(url);await host.locator('a[href="?game=betul"]').click();await host.locator('#bqName').fill('Kir');await host.locator('[data-bq=create]').click();await host.locator('.bq-room strong').waitFor();
- const code=await host.locator('.bq-room strong').innerText();
+ await host.goto(url);await host.locator('a[href="?game=betul"]').click();await host.locator('#bqName').fill('Kir');await host.locator('[data-bq=create]').click();await host.locator('.ll-room-code').waitFor();
+ const code=await host.locator('.ll-room-code').innerText();
  await guest.setViewportSize({width:1280,height:900});await guest.goto(url+'?game=betul#'+code);await guest.locator('#bqName').fill('Member');await guest.locator('[data-bq=join]').click();await require('./chat-browser.cjs')(host,guest);
   await guest.locator('[data-bq=ready]').click();await host.waitForFunction(()=>!document.querySelector('[data-bq=start]')?.disabled);await host.locator('#bqCount').selectOption('10');await host.locator('[data-bq=start]').click();
  await Promise.all([host.locator('[data-answer]').first().waitFor(),guest.locator('[data-answer]').first().waitFor()]);
