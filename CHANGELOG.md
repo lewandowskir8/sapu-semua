@@ -1,3 +1,7 @@
+## Unreleased: Golf Lah design system (Phases 1 and 2)
+- Redesign Golf clubhouse using shared title, header, avatars, room entry, theme/sound and collapsible settings; retain records, cosmetics and game modes.
+- Existing 75 Golf gameplay tests pass. Browser checks require a working Chromium executable. Physics, latency, scoring, room protocol and main remain unchanged.
+
 ## Golf Lah! short putts and slope-wall settling (feature beta)
 - Recalibrate launch speed between 2% and 40% so short putts travel a useful distance; keep full-power behavior and very delicate taps unchanged. Update the displayed flat-roll estimate and allow clean low-speed cup entry without requiring almost-perfect power.
 - Absorb gentle static-wall impacts and cancel inward slope acceleration against supporting walls. Preserve tangential motion, hard bounces, moving-barrier impulses, hazards and authoritative shot/turn accounting.
