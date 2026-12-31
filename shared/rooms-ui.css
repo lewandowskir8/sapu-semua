@@ -1,0 +1,34 @@
+/* One mobile-first room entry and lobby across Lepak Lah. In-game layouts stay game-specific. */
+.ll-room-entry,.ll-room{display:grid;gap:10px;min-width:0;width:100%;text-align:left;font:700 15px/1.4 Archivo,Arial,system-ui,sans-serif}
+.ll-room-join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;width:100%}
+.ll-room-entry button,.ll-room button{min-width:0;width:100%;min-height:46px;margin:0;padding:9px 12px;border:2px solid #174c39;border-radius:12px;font:800 15px/1.2 Archivo,Arial,sans-serif;background:#167344!important;color:#fff!important;box-shadow:0 2px #174c39;white-space:normal}
+.ll-room-join button{white-space:nowrap}
+.ll-room-entry input{min-width:0;width:100%;height:46px;min-height:46px;padding:8px 12px;margin:0;border:2px solid #9384a7;border-radius:12px;background:#fff!important;color:#251936!important;font:700 16px Archivo,Arial,sans-serif;text-transform:uppercase}
+.ll-room-entry button:disabled,.ll-room button:disabled{opacity:.5;cursor:not-allowed}
+.ll-room{background:#fff9e8;color:#251936;border:2px solid #251936;border-radius:16px;padding:14px;box-shadow:0 3px #251936;overflow-wrap:anywhere}
+.night .ll-room{background:#2c2543;color:#fff9e8;border-color:#17132b;box-shadow:0 3px #17132b}
+.night .ll-room-entry input{background:#29233f!important;color:#fff9e8!important}
+.ll-room-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ll-room-top>div{display:grid;gap:3px}
+.ll-room-top small{font-size:11px;letter-spacing:.1em;font-weight:800;color:inherit}
+.ll-room .ll-room-code{font:900 clamp(27px,8vw,40px)/1.1 Archivo,Arial,sans-serif;letter-spacing:.12em;white-space:nowrap;color:inherit}
+.ll-room-count{font-size:13px;white-space:nowrap;text-align:right}
+.ll-room-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ll-room .ll-room-actions button{background:#275ea5!important;border-color:#1d4379;box-shadow:0 2px #1d4379}
+.ll-room .ll-room-status,.ll-room .ll-room-feedback{font-size:13px;margin:0;color:inherit;line-height:1.4;text-align:left}
+.ll-room-feedback:empty{display:none}
+.ll-room-roster{display:grid;gap:8px;width:100%;margin-block:10px}
+.ll-room-roster>*{min-width:0}
+.ll-room button:focus-visible,.ll-room-entry button:focus-visible,.ll-room-entry input:focus-visible{outline:3px solid #2698e6;outline-offset:2px}
+@media(max-width:360px){.ll-room{padding:10px;gap:8px}.ll-room button,.ll-room-entry button{padding:8px;font-size:14px}.ll-room-count{font-size:12px}}
+.ll-room-person,.ll-room-roster>.seat,.ll-room-roster>.llrow,.ll-room-roster>.bq-row{
+ display:flex;align-items:center;gap:9px;min-height:46px;padding:8px 10px;border:1px solid #d5c8b5;border-radius:12px;background:#fff9e8;color:#251936;overflow-wrap:anywhere
+}
+.ll-room-person b,.ll-room-person strong,.ll-room-roster>.seat b,.ll-room-roster>.llrow .person{flex:1;min-width:0;text-align:left}
+.ll-room-person small,.ll-room-person .sub{margin-left:auto;font-size:12px;color:inherit}
+.night .ll-room-person,.night .ll-room-roster>.seat,.night .ll-room-roster>.llrow,.night .ll-room-roster>.bq-row{background:#302943;color:#fff9e8;border-color:#514764}
+.ll-room-roster>.llrow button,.ll-room-roster>.seat button,.ll-room-roster>.bq-row button{flex:none;min-height:38px;font-size:12px;padding:6px 8px}
+.ll-room-feedback input{width:100%;font-size:16px;min-height:44px;padding:6px 9px}
+.ll-room-chat:empty{display:none}
+.ll-room-actions:has(.ll-room-chat:not(:empty)){grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+.ll-room .ll-room-chat .ll-chat-button{background:#ffda55!important;color:#251d41!important;border-color:#251d41!important;min-height:46px;min-width:52px;padding-inline:9px}

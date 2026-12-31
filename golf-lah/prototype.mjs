@@ -1,18 +1,20 @@
-import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2026123102';
-import { DT, createBall } from './physics.mjs?v=2026123102';
+import {roomHeader,installRoomUI,ROOM_TEXT} from '../shared/rooms-ui.mjs?v=2027010101';
+import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2027010101';
+import { DT, createBall } from './physics.mjs?v=2027010101';
 import { bindAimStick } from './aim-stick.mjs?v=terrain3';
 import { bindCamera } from './camera.mjs?v=terrain3';
 import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=terrain3';
-import { drawGolfer } from './pov.mjs?v=2026123102';
+import { drawGolfer } from './pov.mjs?v=2027010101';
 import { terrainSummary } from './terrain-view.mjs?v=terrain3';
-import { drawCourse } from './renderer.mjs?v=2026123102';
+import { drawCourse } from './renderer.mjs?v=2027010101';
 import { createMatch, settings, takeShot, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=random-all2';
-import { botShot } from './bots.mjs?v=2026123102';
-import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2026123102';
-import { readRecords, recordResult, unlocked } from './records.mjs?v=2026123102';
-import { roomChat } from '../shared/chat.mjs?v=2026123102';
-import { sound, beep, flick } from '../shared/audio.mjs?v=2026123102';
+import { botShot } from './bots.mjs?v=2027010101';
+import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2027010101';
+import { readRecords, recordResult, unlocked } from './records.mjs?v=2027010101';
+import { roomChat } from '../shared/chat.mjs?v=2027010101';
+import { sound, beep, flick } from '../shared/audio.mjs?v=2027010101';
 
+installRoomUI(parseCode);
 const $=id=>document.getElementById(id);
 const canvas=$('course'),ctx=canvas.getContext('2d'),cover=$('cover');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -65,7 +67,7 @@ function showScreen(){
   const m=match();$('setup').hidden=!!room;$('lobby').hidden=!room||!!m;$('game').hidden=!m;
   $('summary').hidden=!m||(!scoreOpen&&m.phase==='play');
   $('resume').hidden=!savedSeat()||opening;
-  if(m){resize();showMatch(true);}else if(room)showLobby();else{showRecords();setupFields();}
+  if(m){chat?.mount($('chatMount'));resize();showMatch(true);}else if(room)showLobby();else{showRecords();setupFields();}
 }
 function member(name,id,bot=null){return {id,name,bot,seen:Date.now()};}
 function botSeats(count,difficulty){
@@ -105,12 +107,16 @@ function startMatch(){
 }
 $('start').onclick=startMatch;$('playAgain').onclick=()=>{if(isHost)startMatch();};
 function showLobby(){
-  setText('roomCode',room.code);setText('lobbyStatus',lobbyStatus||(isHost?'Share the room code with friends.':'Waiting for host to start.'));
-  const rows=room.members.filter(p=>!p.left).map(p=>{const d=document.createElement('div');d.className='lobby-seat';const n=document.createElement('strong');n.textContent=p.name+(p.id===seat?' (You)':'');const t=document.createElement('span');t.className='sub';t.textContent=p.bot?'Bot · '+p.bot:p.id==='host'?'Host':'Player';d.append(n,t);return d;});
+  const header=$('golfRoomHeader'),count=room.members.filter(p=>!p.left).length,pending=!isHost&&room.version<0;
+  const stamp=[room.code,count,isHost,pending].join(':');
+  if(header.dataset.stamp!==stamp){header.dataset.stamp=stamp;header.innerHTML=roomHeader('golf',room.code,count,isHost,{pending});}
+  if(!pending)chat?.mount(header.querySelector('.ll-room-chat'));else chat?.hide();
+  setText('lobbyStatus',lobbyStatus&&lobbyStatus!==ROOM_TEXT.joining?lobbyStatus:'');setText('leaveLobby',pending?'Cancel':'Leave room');
+  const rows=room.members.filter(p=>!p.left).map(p=>{const d=document.createElement('div');d.className='lobby-seat ll-room-person';const n=document.createElement('strong');n.textContent=p.name+(p.id===seat?' (You)':'');const t=document.createElement('span');t.className='sub';t.textContent=p.bot?'Bot · '+p.bot:p.id==='host'?'Host':'Player';d.append(n,t);return d;});
   $('lobbyPlayers').replaceChildren(...rows);$('start').hidden=!isHost;$('start').disabled=rows.length<2;
 }
 function initChat(resume){
-  chat?.destroy();chat=roomChat({game:'golf',code:room.code,host:isHost,self:seat,resume:!!resume,players:()=>room?.members.filter(p=>!p.left)||[],link:pipe,enabled:()=>!!room});chat.mount($('chatMount'));
+  chat?.destroy();chat=roomChat({game:'golf',code:room.code,host:isHost,self:seat,resume:!!resume,players:()=>room?.members.filter(p=>!p.left)||[],link:pipe,enabled:()=>!!room});
 }
 function onHostPacket(from,msg){
   if(!room||!pipe||!msg||typeof from!=='string'||from.length>100||from==='host'||from.startsWith('bot-'))return;
@@ -144,7 +150,7 @@ function onGuestPacket(from,msg){
   if(msg.type==='alive'){lastHost=Date.now();offset=Number.isFinite(msg.at)?msg.at-Date.now():offset;return;}
   if(msg.type!=='snapshot'||!msg.room||msg.room.code!==room?.code||!Array.isArray(msg.room.members)||!msg.room.members.some(p=>p.id===seat))return;
   if(msg.room.version<(room?.version??-1))return;
-  lastHost=Date.now();joinDeadline=0;lobbyStatus='Waiting for host to start.';offset=Number.isFinite(msg.at)?msg.at-Date.now():0;
+  lastHost=Date.now();joinDeadline=0;lobbyStatus='';offset=Number.isFinite(msg.at)?msg.at-Date.now():0;
   const old=room.match,oldMine=old?.players.find(p=>p.id===seat);
   // Preserve last trajectory for optional spectator replay, even after settlement.
   for(const p of old?.players||[])if(p.flight)lastFlights.set(p.id,p.flight);
@@ -159,7 +165,7 @@ function setOpening(v,text=''){opening=v;setupFields();setText('setupStatus',tex
 async function connect(asHost,code='',resume=null){
   if(opening)return;
   const generation=++joinGeneration;
-  setStored('golf-name',playerName());setOpening(true,'Connecting to room…');
+  setStored('golf-name',playerName());setOpening(true,ROOM_TEXT.connecting);
   isHost=asHost;isOnline=true;seat=asHost?'host':resume?.seat||makeId();offset=0;
   const cfg=config();
   if(asHost)room=resume?.room||makeRoom(cfg,[member(playerName(),'host'),...botSeats(+$('bots').value,$('difficulty').value)],code);
@@ -169,13 +175,12 @@ async function connect(asHost,code='',resume=null){
     if(generation!==joinGeneration){t.close();return;}
     pipe=t;
     if(asHost){room.code=t.code;initChat(resume);for(const p of room.members)p.seen=Date.now();saveRoom();setOpening(false);showScreen();publish();}
-    else{room=makeRoom(cfg,[],code);room.version=-1;initChat(resume);lastHost=Date.now();joinDeadline=Date.now()+20000;hello();setOpening(false);showScreen();lobbyStatus='Joining…';showLobby();}
+    else{room=makeRoom(cfg,[],code);room.version=-1;initChat(resume);lastHost=Date.now();joinDeadline=Date.now()+20000;hello();setOpening(false);showScreen();lobbyStatus=ROOM_TEXT.joining;showLobby();}
   }catch(e){if(generation!==joinGeneration)return;room=null;pipe=null;isOnline=false;setOpening(false,String(e.message||'Relay unavailable.'));showScreen();}
 }
 $('host').onclick=()=>connect(true);
-$('join').onclick=()=>{const c=parseCode($('joinCode').value);if(!c){setText('setupStatus','Enter a four-letter room code.');return;}connect(false,c);};
+$('join').onclick=()=>{const c=parseCode($('joinCode').value);if(!c){setText('setupStatus',ROOM_TEXT.invalid);return;}connect(false,c);};
 $('joinCode').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);};
-$('invite').onclick=async()=>{if(!room)return;const u=new URL(location.href);u.search='';u.searchParams.set('room',room.code);if(localRelay)u.searchParams.set('localRelay','1');try{await navigator.clipboard.writeText(u.href);lobbyStatus='Invite copied!';}catch{lobbyStatus='Room code: '+room.code;}showLobby();};
 $('resume').onclick=()=>{const s=savedSeat();if(!s||Date.now()-s.updated>6*3600000){clearSeat();showScreen();return;}if(s.name)$('name').value=s.name;connect(s.host,s.code,s);};
 function hello(){if(pipe&&room&&!isHost)pipe.send('host',{type:'hello',name:playerName(),version:room.version,chatSince:chat?.cursor()??-1});}
 function leave(notify=true){
@@ -364,7 +369,7 @@ setInterval(()=>{
   const now=Date.now(),m=match();
   if(isOnline&&!isHost){
     if(now-lastHeartbeat>3000){lastHeartbeat=now;hello();}
-    if(joinDeadline&&now>joinDeadline){leave(false);setText('setupStatus','No answer from host. Check the code.');return;}
+    if(joinDeadline&&now>joinDeadline){leave(false);setText('setupStatus',ROOM_TEXT.timeout);return;}
     if(pending&&now-pending.at>7000){pending=null;notice('No confirmation. Try again.');}
     else if(pending&&now-pending.sent>1500){pending.sent=now;pipe?.send('host',pending);}
   }

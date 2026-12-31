@@ -32,7 +32,7 @@ async function assertTableLayout(page,positions){
   const errors=[];for(const p of [host,guest])p.on('pageerror',e=>errors.push(e.message));
   const url='http://127.0.0.1:8765/tai-ti/?local=1';
   await host.goto(url);await host.locator('#name').fill('Kir');await host.getByText('Create room',{exact:true}).click();
-  await host.getByText('Room lobby').waitFor();const code=(await host.locator('.roomtag').textContent()).split(' ')[1];
+  await host.getByText('Room lobby').waitFor();const code=await host.locator('.ll-room-code').textContent();
   assert(await host.getByText('Start game',{exact:true}).isDisabled());
   await guest.goto(url);await guest.locator('#name').fill('Friend');await guest.locator('#code').fill(code);await guest.getByText('Join room',{exact:true}).click();
   await guest.getByText('Room lobby').waitFor();await require('./chat-browser.cjs')(host,guest);

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import vm from 'node:vm'
 import * as timers from '../shared/timers.mjs'
+import * as roomsUI from '../shared/rooms-ui.mjs'
 import * as core from '../harga/core.mjs'
 
 const source=fs.readFileSync(new URL('../harga/game.mjs',import.meta.url),'utf8')
@@ -28,7 +29,7 @@ const context={
  localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},
  fetch:async()=>({ok:true,json:async()=>({products:[]})}),
  document:{querySelector:()=>root},
- window:{hargaHub:{timers,sound:{cue(){},countdown:()=>()=>{}},roomChat:()=>({destroy(){},receive(){},cursor(){return 0},mount(){}}),relay,roomCode:()=>"",wait:p=>p,build:1,esc:String,ava:()=>'',me:{name:'Kir'}},addEventListener(){},scrollTo(){}},
+ window:{hargaHub:{roomsUI,timers,sound:{cue(){},countdown:()=>()=>{}},roomChat:()=>({destroy(){},receive(){},cursor(){return 0},mount(){}}),relay,roomCode:()=>"",wait:p=>p,build:1,esc:String,ava:()=>'',me:{name:'Kir'}},addEventListener(){},scrollTo(){}},
  setInterval:fn=>intervals.push(fn)
 }
 await vm.runInNewContext('(async()=>{'+source.replace(/^import .*\n/,'')+'\nglobalThis.game={connect,leave,setCode(value){code=value}}})()',context)

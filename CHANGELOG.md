@@ -1,3 +1,10 @@
+## Platform room standardization (review branch)
+
+- Shared private room entry, 4-letter code, copy/share invites, lobby player count and wait states across Sapu Semua, Siapa Sus, Betul Ke, Harga Berapa, Tai Ti and Golf Lah. Existing room formats remain supported.
+- Sapu uses the common responsive chat dialog with its original host-ordered packet protocol. Siapa Sus guest joins now time out and can be cancelled.
+- Lazy-load Sapu markup from its own folder and move active Siapa Sus code into `sus/`; retain old root scripts solely for cached clients. Add a task-to-file map and consistent build keys.
+- Private rooms only; no new public matchmaking or changes to game rules.
+
 ## Player-facing copy cleanup (2026123102)
 - Use plain punctuation in game titles, player ranges, prompts, scorecards and quiz text. Golf Lah! (Beta) replaces the long-dash title.
 - Normalize visible Harga product names without changing catalogue IDs, evidence or price data. No rules, physics, artwork, multiplayer protocols or game state changed.

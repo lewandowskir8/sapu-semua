@@ -1,12 +1,13 @@
-import {motionEnabled,setMotion,flightFrames,fitFlight} from '../shared/card-motion.mjs?v=2026123102'
-import {timerChoices,createClock,warnClock} from '../shared/timers.mjs?v=2026123102'
-import {sound,beep,flick,riffle,coins} from '../shared/audio.mjs?v=2026123102'
-import {QUICK,cleanChat,chatTime,limiter} from '../shared/chat.mjs?v=2026123102'
-import {ACT, DUO, EVENT, LAST, LIMIT, PLACE, P_, REG, TOLL, act, activeCount, anchored, assets, bot, canRepair, cardName, cur, feeOf, full, gain, insertPlace, laid, legal, mainSet, newGame, okRule, playableWildRegs, previewBoard, pullReg, room, ruleTxt, score, stake, stars, sum, timeUp, tollCount, tollRegs, undo, viewFor, whereReg, wildLast} from './engine.mjs?v=2026123102'
-import {ART, CASH, PHOTO, artURL, paint, pic} from './artwork.mjs?v=2026123102'
-import {AVC, AVN, DEFS, ava} from '../shared/illustrations.mjs?v=2026123102'
-import {$, esc, store, INAPP, me, BUILD} from '../shared/platform.mjs?v=2026123102'
-import {relay, rid, wait, roomCode, hostRoom} from '../shared/network.mjs?v=2026123102'
+import {roomHeader,ROOM_TEXT} from '../shared/rooms-ui.mjs?v=2027010101'
+import {motionEnabled,setMotion,flightFrames,fitFlight} from '../shared/card-motion.mjs?v=2027010101'
+import {timerChoices,createClock,warnClock} from '../shared/timers.mjs?v=2027010101'
+import {sound,beep,flick,riffle,coins} from '../shared/audio.mjs?v=2027010101'
+import {chatPanel,cleanChat,limiter} from '../shared/chat.mjs?v=2027010101'
+import {ACT, DUO, EVENT, LAST, LIMIT, PLACE, P_, REG, TOLL, act, activeCount, anchored, assets, bot, canRepair, cardName, cur, feeOf, full, gain, insertPlace, laid, legal, mainSet, newGame, okRule, playableWildRegs, previewBoard, pullReg, room, ruleTxt, score, stake, stars, sum, timeUp, tollCount, tollRegs, undo, viewFor, whereReg, wildLast} from './engine.mjs?v=2027010101'
+import {ART, CASH, PHOTO, artURL, paint, pic} from './artwork.mjs?v=2027010101'
+import {AVC, AVN, DEFS, ava} from '../shared/illustrations.mjs?v=2027010101'
+import {$, esc, store, INAPP, me, BUILD} from '../shared/platform.mjs?v=2027010101'
+import {relay, rid, wait, roomCode, hostRoom} from '../shared/network.mjs?v=2027010101'
 
 // Sapu Semua screens, host state and event wiring. Rules live in engine.mjs.
 let V=null,seen=0,had=new Set(),sel=null,picks=new Set(),info=null,shownWin=false;
@@ -106,7 +107,7 @@ function level(){
   root.style.setProperty('--visible-h',h+'px');
   root.style.setProperty('--visible-top',Math.max(0,Math.round(z?.offsetTop||0))+'px');
   root.classList.toggle('kbd',h<300);
-  if(!root.classList.contains('in')||typing||!$('chat').hidden||keyboard||settleChat)return;
+  if(!root.classList.contains('in')||typing||document.querySelector('dialog.ll-chat[open]')||keyboard||settleChat)return;
   if(scrollX||scrollY)scrollTo(0,0)
  })
 }
@@ -115,8 +116,7 @@ function settleAfterInput(){
  clearTimeout(settleChat);
  settleChat=setTimeout(()=>{settleChat=0;level()},450)
 }
-$('chatin').addEventListener('blur',settleAfterInput);
-$('chatin').addEventListener('focus',level);
+
 for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>{if(document.documentElement.classList.contains('in'))e.preventDefault()},{passive:false}); // iPhone pinch, table only
 
 function ssFeedback(old,v){
@@ -134,7 +134,7 @@ function mamakSeat(o){
 }
 function render(){
  if(!V)return;if(RW.on&&V!==RW.v){if(V.win){RW.full=V;V=RW.v}else RW.stop(false)}show('game');if(V.clock!=null&&V.at!==1){endAt=V.deadline&&V.moveId?displayClock.sample(V.moveId,V.deadline,V.hostNow):Date.now()+V.clock;V={...V,at:1}}const was=spots(),before=prev,p=my(),c=cur(V),mine=c===p,w=V.pend&&V.pend.w[V.you],ev=EVENT[V.event];
- $('top').innerHTML=`<div>${V.rule.ev?`<b>${ev[0]}</b><p>Round ${V.round} of ${LAST}. ${ev[1]}</p>`:`<b>Round ${V.round}</b><p>of ${LAST}</p>`}</div><button class="b2 spk" data-do="mute" data-audio-state aria-label="Sound settings">${SPK(false)}</button>${NET.code?`<button class="b2" data-do="chat">${chatLbl()}</button>`:''}<button class="b2" data-do="menu">Menu</button>`;CHAT.paint();
+ $('top').innerHTML=`<div>${V.rule.ev?`<b>${ev[0]}</b><p>Round ${V.round} of ${LAST}. ${ev[1]}</p>`:`<b>Round ${V.round}</b><p>of ${LAST}</p>`}</div><button class="b2 spk" data-do="mute" data-audio-state aria-label="Sound settings">${SPK(false)}</button>${NET.code?'<span id="sapuChatMount"></span>':''}<button class="b2" data-do="menu">Menu</button>`;CHAT.paint();
 $('game').classList.toggle('mine',mine);try{ssFeedback(before,V)}catch(err){console.warn(err)}
 const last=V.log[V.log.length-1];
  $('opps').innerHTML=V.players.filter(o=>o!==p).map(o=>`<button class="opp ${o===c?'on':''}" data-opp="${o.id}"><div><span class="av">${head(o)}</span><b>${esc(o.name)}</b><small><span>${o.off?'away</span> <span>':''}${o.hc} card${o.hc==1?'':'s'}</span> <span>RM${sum(o.bank)}</span></small><span class="st">${badge(o)}</span></div>${mamakSeat(o)}</button>`).join('');
@@ -480,7 +480,7 @@ document.addEventListener('click',e=>{
   if(k=='close'){sel=info=null;if(V)sheet();else $('veil').hidden=true}
   if(k=='rules'){lessonIndex=0;lessonFull=false;$('sheet').scrollTop=0}if(['menu','log','rules'].includes(k)){info=k;sheet()}
   if(k=='rewind')RW.start();
-  if(k=='mute')sound.open();if(k=='chat')CHAT.toggle(!CHAT.open);if(k=='fb')FB.ask();if(k=='fblist')FB.show()
+  if(k=='mute')sound.open();if(k=='fb')FB.ask();if(k=='fblist')FB.show()
   if(k=='end')send({t:'end'});if(k=='ok')send({t:'reply',ok:1});if(k=='nope')send({t:'reply',nope:1});
   if(k=='pay'&&V.pend?.w[V.you]?.need=='pay'){
    const {win,key}=paymentPreview(my(),P_(V,V.pend.src));
@@ -566,7 +566,7 @@ const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store
    if(m.t=='lobby'){store.set('seat',code);this.L=m;lobbyView(m,false)}
    else{store.set('seat',code);if(V&&V.win&&!m.v.win){seen=0;had.clear();shownWin=false;sel=info=null}V=m.v;render()}
   });
-  try{await wait(this.link.ready,20000,NORELAY);$('netmsg').textContent='Knocking on room '+code+'...';hello();const k=setInterval(hello,3000);
+  try{await wait(this.link.ready,20000,NORELAY);$('netmsg').textContent=ROOM_TEXT.joining;hello();const k=setInterval(hello,3000);
    await wait(first,20000,'No answer from room '+code+'. Check the code, and ask the host to keep the game open on screen. Everyone should refresh to get the newest version.').finally(()=>clearInterval(k))}
   catch(e){this.close();throw e}
   clearInterval(this.beat);this.beat=setInterval(()=>{this.link.send('h',{t:'hb'});if(V&&Date.now()-last>15000)$('news').innerHTML='<span>Line buat hal. The host has gone quiet. Waiting for them to come back...</span>'},4000);
@@ -616,21 +616,20 @@ addEventListener('keydown',e=>{if(RW.on&&e.key=='Escape'){e.stopPropagation();RW
 
 // ===== Chat: rooms only. The host passes messages on, so everyone sees them in the same order =====
 
-const CHAT={list:[],wait:[],open:false,unread:0,n:0,
- reset(){this.list=[];this.wait=[];this.open=false;this.unread=0;this.n=0;this.paint()},
+const sapuChatPanel=chatPanel({onClose:settleAfterInput,avatarURL:m=>okPic(PICS[m.p])});
+const CHAT={list:[],wait:[],n:0,
+ reset(){this.list=[];this.wait=[];this.n=0;sapuChatPanel.reset();this.paint()},
  mine(){return NET.host?'p0':V?V.you:NET.L&&NET.L.you},
  ok(m){return m&&typeof m=='object'&&typeof m.x=='string'?{at:m.at,n:m.n|0,i:String(m.i).slice(0,20),p:String(m.p).slice(0,4),name:String(m.name).slice(0,14),ava:(m.ava|0)%AVN.length,x:cleanChat(m.x)}:null},
  all(l,n){this.list=(Array.isArray(l)?l:[]).map(m=>this.ok(m)).filter(Boolean).slice(-40);this.n=n|0;this.wait=this.wait.filter(w=>!this.list.some(m=>m.i==w.i));this.paint()},
- add(m){m=this.ok(m);if(!m||m.n<=this.n)return;this.n=m.n;const own=this.wait.some(w=>w.i==m.i)||m.p==this.mine();this.wait=this.wait.filter(w=>w.i!=m.i);this.list.push(m);this.list=this.list.slice(-40);
-  if(!own){beep(720,960);if(!this.shown()){this.unread++;this.pop(m)}}this.paint()},
- shown(){return this.open||$('game').hidden},
- say(x){x=cleanChat(x);if(!x)return;const i=rid();if(NET.host)return NET.talkIn('p0',{x,i});const w={i,x};this.wait.push(w);NET.send({t:'chat',x,i});setTimeout(()=>{if(this.wait.includes(w)){w.bad=true;this.paint()}},9000);this.paint()},
- pop(m){const s=$('say');clearTimeout(this.t);s.innerHTML=`<span class="av">${head({id:m.p,ava:m.ava})}</span><span><b>${esc(m.name)}</b> ${esc(m.x)}</span>`;s.hidden=true;void s.offsetWidth;s.hidden=false;this.t=setTimeout(()=>s.hidden=true,5000)},
- toggle(on){this.open=on;if(on){this.unread=0;$('say').hidden=true}this.paint();if(!on){settleAfterInput();$('chatin').blur()}level()},
- paint(){const room=!!NET.code&&$('home').hidden,game=!$('game').hidden,on=room&&(!game||this.open);document.documentElement.classList.toggle('room',room);$('chat').hidden=!on;if(!room||on)$('say').hidden=true;
-  const b=document.querySelector('[data-do=chat]');if(b)b.innerHTML=chatLbl();if(!on)return;const L=$('chatlog'),end=L.scrollHeight-L.scrollTop-L.clientHeight<60||!L.childElementCount,me_=this.mine();
-  L.innerHTML=this.list.map(m=>`<div class="cm${m.p==me_?' my':''}"><span class="av">${head({id:m.p,ava:m.ava})}</span><p><b>${esc(m.name)} <time>${chatTime(m.at)}</time></b>${esc(m.x)}</p></div>`).join('')+this.wait.map(w=>`<div class="cm my wt"><p>${esc(w.x)}${w.bad?`<button class="link" data-resend="${w.i}">Not sent. Try again</button>`:''}</p></div>`).join('')||'<p class="none">No messages yet.</p>';
-  if(end||this.wait.length)L.scrollTop=L.scrollHeight}};
+ add(m){m=this.ok(m);if(!m||m.n<=this.n)return;this.n=m.n;this.wait=this.wait.filter(w=>w.i!=m.i);this.list.push(m);this.list=this.list.slice(-40);this.paint()},
+ say(x){x=cleanChat(x);if(!x||!NET.code)return false;const i=rid();if(NET.host){NET.talkIn('p0',{x,i});return true}if(this.wait.length>=8)return false;const w={i,x};this.wait.push(w);NET.send({t:'chat',x,i});setTimeout(()=>{if(this.wait.includes(w)){w.bad=true;this.paint()}},9000);this.paint();return true},
+ retry(w){w.bad=false;NET.send({t:'chat',x:w.x,i:w.i});this.paint();setTimeout(()=>{if(this.wait.includes(w)){w.bad=true;this.paint()}},9000)},
+ paint(){const parent=$('game').hidden?document.querySelector('#lobby:not([hidden]) .ll-room-chat'):$('sapuChatMount');if(!NET.code||!parent||!$('home').hidden){sapuChatPanel.close();sapuChatPanel.button.remove();return}
+  sapuChatPanel.mount(parent,false,140);
+  sapuChatPanel.paint(this.list.map(m=>({...m,mine:m.p===this.mine()})),null,this.wait.map(w=>({...w,retry:()=>this.retry(w)})));
+ }};
+sapuChatPanel.submit=x=>CHAT.say(x);
 // feedback after a game. The site has no server, so it goes to the host's device and is kept there. Anyone can also share theirs as text
 const MOOD=[['😍','Loved it'],['🙂','It was OK'],['😴','Boring']],FB={r:-1,x:'',i:'',w:0,last:{},
  all(){const l=store.get('feedback');return Array.isArray(l)?l:[]},
@@ -656,21 +655,11 @@ $('fb').onclick=e=>{if(e.target==$('fb')&&!$('fbt'))return FB.close();const b=e.
  if(d.fb=='del'){if(b.dataset.sure){store.del('feedback');FB.count();FB.show()}else{b.dataset.sure=1;b.textContent='Tap again to delete all'}}};
 $('fbHome').onclick=()=>FB.show();FB.count();
 const SPK=off=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>${off?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/>'}</svg>`;
-const chatLbl=()=>`Chat${CHAT.unread?`<i class="un" aria-label="${CHAT.unread} new">${CHAT.unread>9?'9+':CHAT.unread}</i>`:''}`;
-$('quick').innerHTML=QUICK.map(q=>`<button type="button" class="b2">${q}</button>`).join('');
-$('quick').onclick=e=>{const b=e.target.closest('button');if(b)CHAT.say(b.textContent)};
-// Do not dismiss the keyboard and move the button between pointer-down and click.
-for(const btn of [$('chatform').querySelector('button'),$('quick')])btn.addEventListener('mousedown',e=>{if(document.activeElement===$('chatin')&&e.target.closest('button'))e.preventDefault()});
-$('chatform').onsubmit=e=>{e.preventDefault();CHAT.say($('chatin').value);$('chatin').value=''};
-$('chatlog').onclick=e=>{const b=e.target.closest('[data-resend]'),w=b&&CHAT.wait.find(w=>w.i==b.dataset.resend);if(w){CHAT.wait=CHAT.wait.filter(x=>x!=w);CHAT.say(w.x)}};
-$('chatx').onclick=()=>CHAT.toggle(false);$('say').onclick=()=>CHAT.toggle(true);
-
 function lobbyView(L,host){
- show('lobby');CHAT.paint();const link=location.protocol.startsWith('http')?location.origin+location.pathname+'#'+L.code:'';
- $('lobby').innerHTML=`<div><h2>${host?'Your room is open':'You are in'}</h2><div class="code" aria-label="Room code ${esc(L.code.split('').join(' '))}">${[...L.code].map(c=>'<span>'+esc(c)+'</span>').join('')}</div>${host&&link?'<button class="b2" id="copy">Copy invite link</button>':''}${L.seats.map(s=>`<div class="seat"><span class="av">${head(s)}</span><b>${esc(s.name)}</b>${host&&s.id!='p0'?`<button class="b2" data-kick="${esc(s.id)}">Remove</button>`:''}</div>`).join('')}${host?setBox():`<p>First to ${ruleTxt(okRule(L.rule))} wins. Timer: ${timeTxt(L.limit|0).toLowerCase()}. Round events: ${okRule(L.rule).ev?'on':'off'}.</p>`}${host?`<div class="row"><button class="teal" id="addbot" ${L.seats.length>4?'disabled':''}>Add a bot</button><button id="start" style="flex:1" ${L.seats.length<2?'disabled':''}>${L.seats.length<2?'Member tengah parking…':'Start the trip'}</button></div><p>Keep this page open.</p>`:'<p>Waiting for the host to start.</p>'}<button class="link" data-do="quit">Leave room</button>${VTXT}</div>`;
- sound.button($('lobby').firstElementChild);
+ show('lobby');
+ $('lobby').innerHTML=`<div><h2>Room lobby</h2>${roomHeader('sapu',L.code,L.seats.length,host)}<div class="ll-room-roster">${L.seats.map(s=>`<div class="seat"><span class="av">${head(s)}</span><b>${esc(s.name)}</b>${host&&s.id!='p0'?`<button class="b2" data-kick="${esc(s.id)}">Remove</button>`:''}</div>`).join('')}</div>${host?setBox():`<p>First to ${ruleTxt(okRule(L.rule))} wins. Timer: ${timeTxt(L.limit|0).toLowerCase()}. Round events: ${okRule(L.rule).ev?'on':'off'}.</p>`}${host?`<div class="row"><button class="teal" id="addbot" ${L.seats.length>4?'disabled':''}>Add a bot</button><button id="start" style="flex:1" ${L.seats.length<2?'disabled':''}>${L.seats.length<2?'Waiting for players':'Start game'}</button></div>`:''}<button class="link" data-do="quit">Leave room</button>${VTXT}</div>`;
+ CHAT.paint();sound.button($('lobby').firstElementChild);
  if(!host)return;
- if($('copy'))$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copy').textContent='Link copied'}catch{$('copy').textContent=link}};
  $('addbot').onclick=()=>{addBot();NET.lobby()};$('start').onclick=()=>NET.start();
  $('lobby').querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const id=b.dataset.kick,c=NET.conns[id];delete NET.conns[id];if(c)NET.link.send(c.cid,{t:'no',msg:'The host removed you.'});NET.seats=NET.seats.filter(s=>s.id!=id);NET.faces();NET.lobby()});
 }
@@ -707,21 +696,22 @@ async function checkRelease(code){
  }catch{return false}finally{clearTimeout(timer)}
 }
 let checking=false;
-const guard=(f,code='')=>async()=>{if(checking)return;ready();$('host').disabled=$('join').disabled=true;$('upd').hidden=true;$('netmsg').textContent='Connecting...';
- checking=true;
+const guard=(f,code='')=>async()=>{if(checking)return;ready();$('host').disabled=$('join').disabled=true;$('upd').hidden=true;$('netmsg').textContent=ROOM_TEXT.connecting;
+ checking=true;$('cancelConnect').hidden=false;
  try{
   if(!resumeLaunch&&await checkRelease(code))return;
   if($('home').hidden||V)return;
   await f()
- }catch(e){fail(e.message)}finally{checking=false;resumeLaunch=false}
+ }catch(e){fail(e.message)}finally{checking=false;resumeLaunch=false;$('cancelConnect').hidden=true}
 };
+$('cancelConnect').onclick=()=>location.replace(location.pathname+'?game=sapu'+($('code').value.trim()?'#'+encodeURIComponent($('code').value.trim()):''));
 $('host').onclick=guard(()=>{NET.begin();return NET.open()});
-$('join').onclick=()=>{const c=roomCode($('code').value,'sapu');if(!c)return $('netmsg').textContent='Enter a 4-letter room code.';guard(()=>NET.join(c),c)()};
-$('code').onkeydown=e=>{if(e.key=='Enter')$('join').click()};
+$('join').onclick=()=>{const c=roomCode($('code').value,'sapu');if(!c)return $('netmsg').textContent=ROOM_TEXT.invalid;guard(()=>NET.join(c),c)()};
+
 const old=store.get('save');if(old?.G?.players)for(const p of old.G.players)for(const r in p.reg)if(REG[r]&&p.reg[r].some(c=>c.sp===undefined)&&p.reg[r].length>REG[r].size){const oldCards=p.reg[r];p.reg[r]=[];for(const c of oldCards)insertPlace(p,r,c)}
 if(old&&old.G&&old.G.players.every(p=>REG.kn&&p.reg.kn)&&[...old.G.deck,...old.G.disc,...old.G.players.flatMap(p=>[...p.hand,...assets(p)])].every(c=>c.t=='cash'||c.t=='wild'&&(c.k=='wild'||DUO[c.k])||PLACE[c.k]&&REG[c.r]||ACT[c.k])){$('resume').hidden=false;$('resume').onclick=()=>{NET.host=true;Object.assign(NET,old);NET.talk=NET.talk||[];NET.talkN|=0;CHAT.all(NET.talk,NET.talkN);NET.faces();me.name=old.seats[0].name;for(const p of NET.G.players)if(!p.bot&&p.id!='p0')p.off=true;seen=NET.G.seq;if(!Number.isFinite(old.due)||!old.moveId)NET.nextClock();NET.push();if(NET.code&&!INAPP)NET.open().catch(()=>{})}}
 if(INAPP){$('host').disabled=$('join').disabled=$('code').disabled=true;$('netmsg').textContent='Online rooms work once this game is on its own web address. Bots work here now.'}
-else{const h=roomCode(location.hash.slice(1)||store.get('seat'),'sapu');if(h){$('code').value=h;$('joinRow').hidden=false;$('openJoin').setAttribute('aria-expanded','true');}}
+else{const h=roomCode(location.hash.slice(1)||store.get('seat'),'sapu');if(h){$('code').value=h;$('joinRow').hidden=false;}}
 $('home').hidden=false;
 let resumeLaunch=false;
 try{

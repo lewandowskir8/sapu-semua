@@ -1,6 +1,6 @@
-import { WIDTH, HEIGHT, RADIUS } from './courses.mjs?v=2026123102';
-import { heightAt } from './terrain.mjs?v=2026123102';
-import { obstacleAt, validShot } from './physics.mjs?v=2026123102';
+import { WIDTH, HEIGHT, RADIUS } from './courses.mjs?v=2027010101';
+import { heightAt } from './terrain.mjs?v=2027010101';
+import { obstacleAt, validShot } from './physics.mjs?v=2027010101';
 import { aimGuide } from './guide.mjs?v=terrain2';
 import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=terrain3';
 
