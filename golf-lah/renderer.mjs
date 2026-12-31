@@ -1,7 +1,7 @@
-import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123009';
+import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2026123101';
 import { VIEW, orbitView, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=terrain3';
-import { obstacleAt, validShot } from './physics.mjs?v=2026123009';
-import { heightAt } from './terrain.mjs?v=2026123009';
+import { obstacleAt, validShot } from './physics.mjs?v=2026123101';
+import { heightAt } from './terrain.mjs?v=2026123101';
 import { aimGuide } from './guide.mjs?v=terrain2';
 import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=terrain3';
 import { terrainGeometry, downhill, cameraDepth } from './terrain-view.mjs?v=terrain3';
@@ -39,6 +39,41 @@ function wallGeometry(r,c,height=r.height||24){
   const footprint=corners(r),base=footprint.map(q=>lift(q,heightAt(c,q)));
   const top=footprint.map(q=>lift(q,heightAt(c,q)+height));
   return {footprint,base,top};
+}
+// Project each real wall face and compare its depth at the ball's screen
+// position. This avoids the false "ball on top of a wall" painter's-order
+// illusion without moving the ball or changing collision rules.
+function faceDepthAt(p,face,v){
+  const a=face[0],b=face[1],c=face[2];
+  const A=viewPoint(a,v),B=viewPoint(b,v),C=viewPoint(c,v);
+  const dx=B.x-A.x,dy=B.y-A.y,ex=C.x-A.x,ey=C.y-A.y;
+  const det=dx*ey-dy*ex;
+  if(Math.abs(det)<1e-7)return -Infinity;
+  const u=((p.x-A.x)*ey-(p.y-A.y)*ex)/det;
+  const w=(dx*(p.y-A.y)-dy*(p.x-A.x))/det;
+  if(u<0||w<0||u+w>1)return -Infinity;
+  return (1-u-w)*cameraDepth(a,v)+u*cameraDepth(b,v)+w*cameraDepth(c,v);
+}
+function wallFaces(base,height){
+  const top=base.map(p=>({...p,z:p.z+height}));
+  return [top,...base.map((p,i)=>[p,base[(i+1)%4],top[(i+1)%4],top[i]])];
+}
+function occlusionFaces(c,tick){
+  const faces=[];
+  for(const r of [...c.walls,...c.movers.map(m=>obstacleAt(m,tick))]){
+    faces.push(...wallFaces(corners(r).map(p=>({...p,z:heightAt(c,p)})),r.height||24));
+  }
+  for(const {a,b,dx,dy} of terrainGeometry(c).rails){
+    const n=Math.hypot(dx,dy),x=-dy/n*5,y=dx/n*5;
+    faces.push(...wallFaces([a,b,{...b,x:b.x+x,y:b.y+y},{...a,x:a.x+x,y:a.y+y}],14));
+  }
+  return faces;
+}
+export function ballBehindWall(ball,c,v,tick=0,faces=occlusionFaces(c,tick)){
+  const p={...ball,z:(ball.z??heightAt(c,ball))+RADIUS};
+  const q=viewPoint(p,v),depth=cameraDepth(p,v);
+  return faces.some(f=>faceDepthAt(q,[f[0],f[1],f[2]],v)>depth+.1||
+    faceDepthAt(q,[f[0],f[2],f[3]],v)>depth+.1);
 }
 function wall3d(ctx,{footprint,base,top},p){
   for(let i=0;i<4;i++)if(exposed(footprint,i)){
@@ -308,12 +343,23 @@ export function drawCourse(ctx, c, ball, shot = null, trail = [], options = {}) 
   trail.forEach((pt,i)=>{const q=lift(pt,pt.z??heightAt(c,pt));circle(ctx,q.x,q.y,RADIUS*(i+1)/(trail.length+2),'#f9f9ea55');});
   if(shot)drawGuide(ctx,c,ball,shot,options.tick??ball.tick);
   const balls=options.balls||[{...ball,color:'#fffef3'}];
+  const faces=balls.length?occlusionFaces(c,options.tick??ball.tick):[];
   for(const b of balls)if(b.status!=='holed'){
     const ground=lift(b,heightAt(c,b)),q=lift(b,(b.z??heightAt(c,b))+RADIUS);
-    const shadow=offset(ground,3,4);circle(ctx,shadow.x,shadow.y,RADIUS+2,'#102f3b66');
+    const hidden=ballBehindWall(b,c,view,options.tick??ball.tick,faces);
+    if(!hidden){const shadow=offset(ground,3,4);circle(ctx,shadow.x,shadow.y,RADIUS+2,'#102f3b66');}
     const screen=viewPoint(q,view),det=view.a*view.d-view.b*view.c;
     ctx.save();ctx.transform(view.d/det,-view.b/det,-view.c/det,view.a/det,-(view.d*view.e-view.c*view.f)/det,(view.b*view.e-view.a*view.f)/det);
-    drawBall(ctx,{...b,...screen},b.color||'#fffef3',b.skin,(b.scale??1)*Math.hypot(view.a,view.c));ctx.restore();
+    const scale=(b.scale??1)*Math.hypot(view.a,view.c);
+    if(hidden){
+      // A dotted locator stays readable behind a solid obstacle, distinct
+      // from a lit ball resting on the obstacle's top.
+      const r=Math.max(5,RADIUS*scale);ctx.beginPath();ctx.arc(screen.x,screen.y,r,0,Math.PI*2);
+      ctx.strokeStyle='#20382e';ctx.lineWidth=3;ctx.stroke();
+      ctx.setLineDash([3,2]);ctx.strokeStyle=b.color||'#fffef3';ctx.lineWidth=1.8;ctx.stroke();
+      ctx.setLineDash([]);circle(ctx,screen.x,screen.y,1.6,'#fffef3');
+    }else drawBall(ctx,{...b,...screen},b.color||'#fffef3',b.skin,scale);
+    ctx.restore();
   }
   for(const e of options.effects||[]){
     ctx.save();ctx.globalAlpha=1-e.progress;ctx.strokeStyle=e.color||'#fffde8';ctx.lineWidth=2;

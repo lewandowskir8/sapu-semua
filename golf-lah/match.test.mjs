@@ -7,7 +7,9 @@ import { validShot } from './physics.mjs';
 
 const seats=[{id:'h',name:'Host'},{id:'g',name:'Guest'}];
 const STRAIGHT={x:0.09504483418766632,y:-0.8497008176377372};
-test('simultaneous shots, duplicate/stale rejection, no waiting during flight, auto next in three seconds',()=>{
+test('simultaneous shots, duplicate/stale rejection, no waiting during flight, auto next in three seconds',t=>{
+ // These known hole-in-one shots require the first authored hole.
+ t.mock.method(Math,'random',()=>0);
  const m=createMatch(seats,{mode:'quick',cap:8,timer:15},1000,'m');
  assert.ok(takeShot(m,'h',STRAIGHT,0,1,1100));assert.ok(takeShot(m,'g',STRAIGHT,0,1,1200));
  assert.equal(takeShot(m,'h',STRAIGHT,0,1,1100),false);
@@ -26,14 +28,18 @@ test('office uses one turn, timeout is paused during ball flight, next player re
  updateMatch(m,m.players[0].flight?.to??15500);
  assert.equal(m.turn,1);assert.ok(canShoot(m,'g',15500));assert.ok(m.players[1].deadline>15000);
 });
-test('stroke cap and leave do not strand round',()=>{
+test('stroke cap and leave do not strand round',t=>{
+ // These known hole-in-one shots require the first authored hole.
+ t.mock.method(Math,'random',()=>0);
  let m=createMatch(seats,{mode:'quick',cap:8,timer:15},0);
  for(let n=1;n<=8;n++)updateMatch(m,n*15000);
  assert.equal(m.phase,'summary');assert.equal(m.players[0].scores[0],8);
  m=createMatch(seats,{mode:'quick'},0);abandon(m,'g',0);takeShot(m,'h',STRAIGHT,0,1,100);
  updateMatch(m,m.players[0].flight.to);assert.equal(m.phase,'summary');assert.deepEqual(m.players.map(p=>p.scores[0]),[1,10]);
 });
-test('race awards sooner finish more points and common daily course selection',()=>{
+test('race awards sooner finish more points and common daily course selection',t=>{
+ // These known hole-in-one shots require the first authored hole.
+ t.mock.method(Math,'random',()=>0);
  const m=createMatch(seats,{mode:'race'},1000);
  takeShot(m,'h',STRAIGHT,0,1,1100);takeShot(m,'g',STRAIGHT,0,1,2100);
  updateMatch(m,6000);assert.deepEqual(m.players.map(p=>p.points),[2,1]);assert.equal(standings(m)[0].id,'h');

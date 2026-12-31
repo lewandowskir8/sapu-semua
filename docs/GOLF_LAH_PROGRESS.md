@@ -1,3 +1,9 @@
+## Ball depth and golfer camera — public beta (31 Dec 2026, build 2026123101)
+- Wide view compares projected wall/rail face depth against ball centre; hidden balls use a dotted locator, not a solid sphere or misplaced shadow. Includes moving barriers at the render tick. Partial occlusion is approximated by centre depth rather than full per-pixel depth.
+- Golfer POV uses camera-only cutaway for nearby walls entirely behind the addressed ball, with smaller putter head below the ball at rest. Ahead obstacles, actual physics, courses, aim prediction and multiplayer unchanged.
+- 55 Node tests passed (including 18-hole bot tests), 144 native Canvas frames across all 18 courses and four headings in both renderers; inspected montage. Three known-hole scoring test fixtures now pin the random course draw so the prior randomized course feature does not invalidate them. Build update and check passed. Browser suite attempted but Chromium executable missing behind its launcher; actual phone testing pending.
+- Next: verify actual phone camera cutaway and low-angle wall locator during play.
+
 ## Premium 2.5D terrain pass — experimental branch (30 Dec 2026)
 - Branch `feature/golf-lah-3d` only, based on `09569090d2b902d54114655c718a754c16046cbe`. Main stays at its existing release. Local preview: `http://localhost:8000/golf-lah/` (not the standalone `/3d/` lab).
 - Default camera is a lower isometric orbit. Iso, Top and Side presets blend over 300 ms (instant with reduced motion); locked shot vectors survive camera-only changes. Existing slow joystick and separate precision power unchanged. Slope toggle controls the downhill chevrons and cup elevation/lie grade readout; contour cues remain subtle. Height differences are fictional game metres.

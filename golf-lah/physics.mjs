@@ -1,6 +1,6 @@
-import { RADIUS, SURFACES } from './courses.mjs?v=2026123009';
+import { RADIUS, SURFACES } from './courses.mjs?v=2026123101';
 
-import { groundAt, heightAt } from './terrain.mjs?v=2026123009';
+import { groundAt, heightAt } from './terrain.mjs?v=2026123101';
 
 export const GRAVITY = 760;
 export const DT = 1 / 120;

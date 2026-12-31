@@ -85,3 +85,24 @@ test('short-putt gold direction arrow remains legible and accurate at every cup,
    assert.equal(ctx.fills.at(-1),'#ffdf88',c.id);
  }
 });
+
+test('wall-depth locator distinguishes an occluded ball, a visible ball and an airborne ball',async()=>{
+ const {ballBehindWall}=await import('./renderer.mjs');
+ const c={...COURSES[0],bounds:{x:0,y:0,w:360,h:540},terrain:[],voids:[],water:[],surfaces:[],
+   walls:[{x:100,y:240,w:160,h:16}],movers:[]};
+ for(const yaw of [0,Math.PI]){
+   const v=orbitView(c,{yaw,pitch:.42}),side=yaw===0?1:-1;
+   const hidden={x:180,y:248-side*16,z:0},visible={x:180,y:248+side*16,z:0};
+   assert.equal(ballBehindWall(hidden,c,v),true);
+   assert.equal(ballBehindWall(visible,c,v),false);
+   assert.equal(ballBehindWall({...hidden,z:50},c,v),false);
+   assert.equal(ballBehindWall(hidden,c,orbitView(c,{yaw,pitch:Math.PI/2})),false);
+ }
+});
+test('all 18 holes render actual balls across rotations, elevations and obstacle ticks',()=>{
+ for(const c of COURSES)for(const pitch of [.28,.77,Math.PI/2])for(let i=0;i<8;i++){
+   const b=createBall(c),ctx=recorder();
+   drawCourse(ctx,c,b,{x:0,y:-.08},[],{view:orbitView(c,{yaw:i*Math.PI/4,pitch}),tick:71});
+   assert.equal(ctx.fills.at(-1),'#ffdf88',c.id);
+ }
+});

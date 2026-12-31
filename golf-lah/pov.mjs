@@ -1,6 +1,6 @@
-import { WIDTH, HEIGHT, RADIUS } from './courses.mjs?v=2026123009';
-import { heightAt } from './terrain.mjs?v=2026123009';
-import { obstacleAt, validShot } from './physics.mjs?v=2026123009';
+import { WIDTH, HEIGHT, RADIUS } from './courses.mjs?v=2026123101';
+import { heightAt } from './terrain.mjs?v=2026123101';
+import { obstacleAt, validShot } from './physics.mjs?v=2026123101';
 import { aimGuide } from './guide.mjs?v=terrain2';
 import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=terrain3';
 
@@ -37,6 +37,19 @@ function boxPoints(r){
   const p=[point(r.x,r.y,0),point(r.x+r.w,r.y,0),point(r.x+r.w,r.y+r.h,0),point(r.x,r.y+r.h,0)];
   if(!r.angle)return p;const cx=r.x+r.w/2,cy=r.y+r.h/2,co=Math.cos(r.angle),si=Math.sin(r.angle);
   return p.map(q=>point(cx+(q.x-cx)*co-(q.y-cy)*si,cy+(q.x-cx)*si+(q.y-cy)*co,0));
+}
+// Near-camera cutaway: walls behind the addressed ball may cover the
+// entire view when the camera sits outside the green. Never cut away an
+// obstacle extending forward into the intended shot.
+export function foregroundWall(points,anchor,camera){
+  const forward=p=>(p.x-anchor.x)*camera.fx+(p.y-anchor.y)*camera.fy;
+  return points.every(p=>forward(p)<=1)&&points.some(p=>forward(p)>-135);
+}
+export function putterPose(pos,swing=-1){
+  const r=Math.min(40,RADIUS*pos.scale);
+  const width=r*1.85,depth=Math.max(6,r*.35);
+  const movement=swing<0?0:Math.sin(swing*2*Math.PI)*r*.66;
+  return {x:pos.x,y:pos.y+r+depth/2+5+movement,width,depth,r};
 }
 const themes={'Genting Adventure':['#9db7b6','#81a86e','#99b77c','#b1b5a1','#627568'],'KL After Dark':['#263b53','#3f8f80','#50a092','#719da3','#2b505d'],'Langkawi Escape':['#a9d9db','#76ac6c','#8dbb7d','#b78b56','#755939'],'Mamak Madness':['#efd5bd','#619b72','#73aa80','#be7359','#824737'],'Pasar Malam':['#dbc2a1','#609879','#77af8d','#ba7455','#765141']};
 function backdrop(ctx,c,colors,heading){
@@ -108,6 +121,7 @@ export function drawGolfer(ctx,c,anchor,heading,pitch,balls,shot,ball,options={}
   }
   const wall=(r,height=24)=>{
     const base=boxPoints(r).map(q=>({...q,z:heightAt(c,q)})),top=base.map(q=>({...q,z:q.z+height}));
+    if(foregroundWall(base,anchor,camera))return;
     for(let i=0;i<4;i++)add([base[i],base[(i+1)%4],top[(i+1)%4],top[i]],i%2?colors[4]:'#52665a');
     add(top,colors[3],-.05);
   };
@@ -149,11 +163,13 @@ export function drawGolfer(ctx,c,anchor,heading,pitch,balls,shot,ball,options={}
   if(options.putter){
     const pos=projectPoint({x:anchor.x,y:anchor.y,z:(anchor.z||0)+RADIUS},camera);
     if(pos){
-      const t=options.swing??-1,delta=t<0?0:(Math.sin(t*Math.PI*2)*45);
-      const x=pos.x+delta,y=pos.y+Math.max(10,22-20*Math.sin(Math.max(0,t)*Math.PI));
-      ctx.lineCap='round';ctx.strokeStyle='#303b43';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(WIDTH*.8,HEIGHT+15);ctx.lineTo(x+12,y);ctx.stroke();
-      ctx.strokeStyle='#c7d2d2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(WIDTH*.8-2,HEIGHT+15);ctx.lineTo(x+10,y);ctx.stroke();
-      ctx.fillStyle='#273a3c';ctx.fillRect(x-24,y-5,52,13);ctx.fillStyle='#adbac1';ctx.fillRect(x-21,y-5,46,4);
+      const {x,y,width,depth}=putterPose(pos,options.swing);
+      const end=x+width*.39,shaftX=Math.min(WIDTH-10,end+74),shaftY=Math.min(HEIGHT+12,y+100);
+      ctx.save();ctx.lineCap='round';
+      ctx.strokeStyle='#303b43';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(shaftX,shaftY);ctx.lineTo(end,y);ctx.stroke();
+      ctx.strokeStyle='#c7d2d2';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(shaftX-1,shaftY);ctx.lineTo(end-1,y);ctx.stroke();
+      ctx.fillStyle='#273a3c';ctx.fillRect(x-width/2,y-depth/2,width,depth);
+      ctx.fillStyle='#adbac1';ctx.fillRect(x-width/2+2,y-depth/2,width-4,Math.max(2,depth*.28));ctx.restore();
     }
   }
   // Independent heading indicator for close putts, even when no path dots

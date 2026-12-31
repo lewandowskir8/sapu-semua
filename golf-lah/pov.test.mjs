@@ -40,3 +40,16 @@ test('golfer view renders independent direction marker beside every cup at low p
    assert.equal(fills.at(-1),'#ffdf88',c.id);
  }
 });
+
+test('near-camera cutaway preserves walls ahead and the compact putter clears the ball',async()=>{
+ const {foregroundWall,putterPose}=await import('./pov.mjs');
+ for(const c of COURSES)for(let i=0;i<8;i++)for(const pitch of [.1,.23,.48]){
+   const b=createBall(c),heading=i*Math.PI/4,cam=golferCamera(b,heading,pitch);
+   const quad=d=>[-8,8].flatMap(x=>[0,4].map(y=>({x:b.x+cam.fx*(d+y)+cam.rx*x,y:b.y+cam.fy*(d+y)+cam.ry*x})));
+   assert.equal(foregroundWall(quad(-30),b,cam),true,c.id);
+   assert.equal(foregroundWall(quad(25),b,cam),false,c.id);
+   assert.equal(foregroundWall(quad(-2),b,cam),false,c.id);
+   const pos=projectPoint({...b,z:b.z+7},cam),club=putterPose(pos);
+   assert.ok(club.y-club.depth/2>pos.y+club.r,c.id);
+ }
+});

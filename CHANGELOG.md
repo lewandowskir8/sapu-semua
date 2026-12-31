@@ -1,3 +1,9 @@
+## Golf Lah! · Ball depth and golfer camera (2026123101)
+
+- Across all 18 holes, use projected wall and rail face depth to show a dotted ball locator when a fixed or moving barrier hides the ball. The ball no longer appears to sit on top of that barrier.
+- Golfer POV cuts away nearby walls entirely behind the addressed ball, preserves walls ahead, and places a smaller putter below the ball at rest.
+- No course layout, collision, aim prediction, scoring, room protocol or mode changes. Release cache keys updated.
+
 ## Golf Lah! · 18-hole visual and putting audit (unreleased feature branch)
 - Default to the improved isometric camera with consistently exaggerated visual elevation, stronger lit/shaded wall faces, clearer ramp contours, a refined side inspection angle and thematic scenery behind the playable geometry.
 - Keep a high-contrast, power-independent gold direction arrow above the ball/cup/flag; retain the simulated dotted path for power and fixed-wall bank prediction. The perspective view also gets an independent heading marker.

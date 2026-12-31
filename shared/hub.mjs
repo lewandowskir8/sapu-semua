@@ -1,10 +1,10 @@
-import * as timers from './timers.mjs?v=2026123009'
-import {sound} from './audio.mjs?v=2026123009'
-import {roomChat,limiter} from './chat.mjs?v=2026123009'
-import {$, esc, store, me, BUILD} from './platform.mjs?v=2026123009'
-import {ava} from './illustrations.mjs?v=2026123009'
-import {shuffle} from './random.mjs?v=2026123009'
-import {relay, wait, roomCode, hostRoom} from './network.mjs?v=2026123009'
+import * as timers from './timers.mjs?v=2026123101'
+import {sound} from './audio.mjs?v=2026123101'
+import {roomChat,limiter} from './chat.mjs?v=2026123101'
+import {$, esc, store, me, BUILD} from './platform.mjs?v=2026123101'
+import {ava} from './illustrations.mjs?v=2026123101'
+import {shuffle} from './random.mjs?v=2026123101'
+import {relay, wait, roomCode, hostRoom} from './network.mjs?v=2026123101'
 
 (()=>{
 const theme=document.getElementById('theme'),root=document.documentElement,join=document.getElementById('openJoin'),row=document.getElementById('joinRow');
@@ -31,7 +31,7 @@ $('refreshHub').onclick=()=>{
 };
 if(cardsMode){
  document.title='Sapu Semua';
- import('../sapu/game.mjs?v=2026123009').catch(error=>{
+ import('../sapu/game.mjs?v=2026123101').catch(error=>{
   console.error(error);$('home').hidden=true;$('lepak').hidden=false;
   $('notice').textContent='Could not load Sapu Semua. Refresh to try again.';
  });
