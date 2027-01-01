@@ -8,10 +8,11 @@ export function paintTheme(dark=isDark()){
  const meta=document.querySelector('meta[name=color-scheme]');
  if(meta)meta.content=dark?'dark':'light';
  document.querySelectorAll('[data-ll-theme]').forEach(button=>{
-  button.replaceChildren();
-  const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent=dark?'☀':'☾';
-  button.append(icon,document.createTextNode(dark?' Light':' Dark'));
-  button.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
+  const label=dark?'Switch to light mode':'Switch to dark mode';
+  const shape=dark?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4m11.2-11.2L19 5"/>':'<path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/>';
+  button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+shape+'</svg>';
+  button.setAttribute('aria-label',label);
+  button.setAttribute('title',label);
  })
  return dark;
 }
@@ -27,7 +28,7 @@ export function bindHeader(header,sound){
  if(theme)theme.onclick=()=>toggleTheme();
  if(audio){
   audio.onclick=()=>sound.open();
-  audio.setAttribute('aria-label',sound.preferences.muted?'Sound settings · muted':'Sound settings · on')
+  sound.paintButton(audio);
  }
  paintTheme();
  if(!listening){window.addEventListener('storage',event=>{if(event.key==='ssTheme')paintTheme()});listening=true}
