@@ -1,3 +1,6 @@
+## Unreleased: compact navigation controls
+- Replace sound and theme header text with consistent icons and accessible labels. Muted sound uses a speaker with an X, not a text strike or diagonal overlay. Preserve the shared sound settings dialog, volume and theme preferences. Update live controls on settings changes, including Sapu and Tai Ti gameplay.
+
 ## Lepak Lah platform refresh (2027010102)
 - Release Phases 1–3: shared brand typography, profile, navigation, theme, lobby and room UI for all six active multiplayer games; lighter Sapu lobby and redesigned Golf lobby.
 - Integrate Golf beta physics (resting-ball barrier contact, elevated wall geometry and short putts), synced release timing and visual prediction with the public random course order, default drag control, power HUD and wall locator/POV cutaway.

@@ -81,10 +81,19 @@ export function countdown(){
  };
 }
 let dialog;
+function paintButton(button){
+ if(!button)return;
+ const muted=prefs.muted||prefs.volume===0;
+ const label='Sound settings · '+(muted?'muted':'on');
+ button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 4V5L7 9z"/>'+(muted?'<path d="m16 9 6 6m0-6-6 6"/>':'<path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>')+'</svg>';
+ button.setAttribute('aria-label',label);
+ button.setAttribute('title',label);
+ button.setAttribute('aria-haspopup','dialog');
+}
 function refresh(){
  apply();
  g.document?.documentElement?.classList.toggle('ll-muted',prefs.muted);
- for(const b of g.document?.querySelectorAll?.('[data-audio-state]')||[])b.setAttribute('aria-label',prefs.muted?'Sound settings · muted':'Sound settings · on');
+ for(const b of g.document?.querySelectorAll?.('[data-audio-state]')||[])paintButton(b);
  if(!dialog)return;
  dialog.querySelector('input[type=checkbox]').checked=prefs.muted;
  dialog.querySelector('input[type=range]').value=Math.round(prefs.volume*100);
@@ -111,9 +120,9 @@ function open(){
 }
 function button(parent){
  if(!parent||parent.querySelector('.ll-audio-button'))return;
- const b=g.document.createElement('button');b.type='button';b.className='ll-audio-button secondary';b.textContent='Sound';b.setAttribute('aria-label','Sound settings');b.onclick=open;parent.append(b);
+ const b=g.document.createElement('button');b.type='button';b.className='ll-audio-button secondary';b.setAttribute('data-audio-state','');paintButton(b);b.onclick=open;parent.append(b);
 }
-export const sound={cue,open,button,set,countdown,get preferences(){return {...prefs}}};
+export const sound={cue,open,button,paintButton,set,countdown,get preferences(){return {...prefs}}};
 if(g.document&&g.addEventListener){
  refresh();
  for(const n of ['pointerup','touchend','keydown','click'])g.addEventListener(n,e=>{if(e.isTrusted)wake()},{capture:true,passive:true});
