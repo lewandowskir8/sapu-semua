@@ -11,7 +11,7 @@ export function sheet(title,html){
 }
 export function inspect(s,i,p){
   const t=tiles[i],l=s.lots[i],owner=l?.owner
-  const info={START:'Collect '+rm(s.cfg.lap)+' each lap.',Auction:'Bid on a bank-owned deed. Highest valid bid wins when bidding closes.',Jail:'Skip '+rules.jailTurns+' turns or pay '+rm(rules.bail)+' bail.', 'Lucky Card':'A random payout or small bill.'}
+  const info={START:'Collect '+rm(s.cfg.lap)+' each lap.',Trade:'Open a trading round with other players. Both sides must agree before any property or cash changes hands.',Jail:'Skip '+rules.jailTurns+' turns or pay '+rm(rules.bail)+' bail.', 'Lucky Card':'A random payout or small bill.'}
   if(!l)return sheet(t.name,info[t.name])
   const pub=publicProperty(i),pre=s.active===p&&s.phase==='roll'&&!s.rolled&&!s.players[p].out&&s.winner===null
   const levels=pub?[t.base,t.base*2,t.base*3]:rules.rents.map(m=>Math.round(t.base*m*rules.setBonus))
@@ -32,7 +32,7 @@ export function results(s,host){
   const w=s.winner
   const stats=s.players.map((a,i)=>{
     const top=Object.entries(a.income).sort((x,y)=>y[1]-x[1])[0]
-    return '<details '+(i===w?'open':'')+'><summary>'+esc(a.name)+(a.out?' · Bankrupt':'')+' · '+rm(finances(s,i).total)+'</summary>'+
+    return '<details '+(i===w?'open':'')+'><summary>'+esc(a.name)+(a.out?(a.outReason==='afk'?' · AFK kicked':' · Bankrupt'):'')+' · '+rm(finances(s,i).total)+'</summary>'+
       line('Rent in / out',rm(a.earned)+' / '+rm(a.paid))+line('Properties / upgrades',owns(s,i).length+' / '+a.upgrades)+
       line('Top earner',top?tiles[top[0]].name+' '+rm(top[1]):'None')+line('Biggest transaction',rm(a.big))+'</details>'
   })
@@ -50,31 +50,41 @@ export function offers(s,p){
   $('giveCash')?.dispatchEvent(new Event('input',{bubbles:true}))
   $('offers').innerHTML=s.offers.filter(o=>o.to===p||o.from===p).map(o=>
     '<div class="offer">'+impact(s,o)+'<small data-expiry="'+o.until+'"></small><div class="pair">'+
-    (o.to===p?button('accept:'+o.id,'Accept','gold'):'')+button('reject:'+o.id,o.to===p?'Reject':'Withdraw')+'</div></div>').join('')
+    (o.to===p?button('accept:'+o.id,'Accept','gold')+button('counter:'+o.id,'Counter'):'')+button('reject:'+o.id,o.to===p?'Reject':'Withdraw')+'</div></div>').join('')
 }
-export function tradeForm(s,p,send,latest){
-  function options(k){
-    return '<option value="">No property</option>'+owns(s,k).map(i=>'<option value="'+i+'">'+tiles[i].name+' · '+rm(value(s,i))+(canBuild(s,p,i)?' · Develop':'')+'</option>').join('')
-  }
+export function tradeForm(s,p,send,latest,counterId){
+  if(s.phase!=='trade'||s.players[p].out)return
+  const counter=s.offers.find(o=>o.id===counterId&&o.to===p)
+  const eligible=s.players.flatMap((a,k)=>k!==p&&!a.out&&(p===s.active||k===s.active)?[k]:[])
+  if(!eligible.length)return
   const side=(title,id)=>'<label>'+title+'<select id="'+id+'"></select></label><label>RM<input type="number" min="0" value="0" id="'+id+'Cash"></label>'
-  sheet('Trade','<div id="offers"></div><label>Trade with<select id="other">'+s.players.map((a,k)=>k===p||a.out?'':'<option value="'+k+'">'+esc(a.name)+'</option>').join('')+'</select></label>'+
-    '<div class="sides">'+side('You give','give')+side('You get','take')+'</div><small>One cash top-up. Keep values within '+rules.maxSpread*100+'% of each other. Offers last '+rules.offerMs/1000+'s.</small><div id="impact"></div><button class="gold" id="send">Send offer</button>')
-  offers(s,p)
-  s=structuredClone(s)
-  $('give').innerHTML=options(p)
-  const sideData=id=>{
-    const lot=$(id).value===''?null:+$(id).value
-    return {lot,cash:+$(id+'Cash').value,stamp:s.lots[lot]?.stamp}
+  sheet(counter?'Counter offer':'Trading Round','<div id="offers"></div><label>Trade with<select id="other" '+(counter?'disabled':'')+'>'+eligible.map(k=>'<option value="'+k+'">'+esc(s.players[k].name)+'</option>').join('')+'</select></label>'+
+    '<div class="sides">'+side('You give','give')+side('You get','take')+'</div><small>Exchange a deed, cash, or both. Both players must agree. Trades close when the round ends.</small><div id="impact"></div><button class="gold" id="send">'+(counter?'Send counter':'Send offer')+'</button>')
+  if(counter)$('other').value=counter.from
+  function sideData(id){
+    const state=latest(),lot=$(id).value===''?null:+$(id).value
+    return {lot,cash:+$(id+'Cash').value,stamp:state.lots[lot]?.stamp}
+  }
+  function refreshOptions(id,k){
+    const state=latest(),el=$(id),prior=el.value
+    el.innerHTML='<option value="">No property</option>'+owns(state,k).map(i=>'<option value="'+i+'">'+tiles[i].name+' · '+rm(value(state,i))+'</option>').join('')
+    if([...el.options].some(o=>o.value===prior))el.value=prior
   }
   function preview(){
     const state=latest()
-    const q=state.active===p&&state.phase==='roll'&&!state.rolled?quote(state,p,+$('other').value,sideData('give'),sideData('take')):null
-    $('impact').innerHTML=q?impact(state,q):'Choose a fair exchange.'
-    $('send').disabled=!q
-    $('send').onclick=()=>q&&send(q)
+    refreshOptions('give',p);refreshOptions('take',+$('other').value)
+    const q=quote(state,p,+$('other').value,sideData('give'),sideData('take'))
+    const valid=q&&!state.offers.some(o=>o.from===p&&o.to===q.to)&&(!counter||state.offers.some(o=>o.id===counter.id))
+    $('impact').innerHTML=valid?impact(state,q):'Choose a valid exchange of similar value.'
+    $('send').disabled=!valid
+    $('send').onclick=()=>{if(valid)send(counter?'counter':'offer',{...q,...counter?{id:counter.id}:{}})}
   }
-  $('other').onchange=()=>{$('take').innerHTML=options(+$('other').value);preview()}
-  $('other').onchange()
+  refreshOptions('give',p);refreshOptions('take',+$('other').value)
+  if(counter){
+    $('give').value=counter.take.lot??'';$('take').value=counter.give.lot??''
+    $('giveCash').value=counter.take.cash;$('takeCash').value=counter.give.cash
+  }
+  $('other').onchange=()=>{ $('take').value='';preview() }
   document.querySelector('.sides').oninput=preview
+  offers(s,p);preview()
 }
-

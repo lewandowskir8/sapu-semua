@@ -58,3 +58,7 @@ body .ll-header .ll-header-tools>.ll-audio-button{text-decoration:none!important
 .tile b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile small{white-space:nowrap}
 #actions button{flex-shrink:0}
+/* Muted uses a dimmed note and small X, without a line through the button. */
+body .ll-header .ll-header-tools>.ll-audio-button::after{display:none!important}
+.ll-muted body .ll-header .ll-header-tools>.ll-audio-button span{opacity:.52;text-decoration:none!important;position:relative}
+.ll-muted body .ll-header .ll-header-tools>.ll-audio-button span::after{content:"×";position:absolute;right:-7px;bottom:-3px;font-size:11px;font-weight:900;opacity:1}

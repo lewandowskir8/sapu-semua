@@ -11,7 +11,7 @@
 .portrait img,.portrait svg{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px #fff7df;background:#fff0b7}
 .portrait:after{content:"";position:absolute;inset:3%;border-radius:50%;background:linear-gradient(155deg,#fff8,transparent 37%)}
 .plinth{position:absolute;bottom:0;left:3%;width:94%;height:27%;border-radius:50% / 40%;background:linear-gradient(90deg,#18383b,var(--player) 22%,#fff9bc 30%,var(--player) 39% 73%,#132b38);box-shadow:0 1px 0 1px #152533,inset 0 2px 0 #ffc545}
-.tile.occupied .tileArt{opacity:.16}
+.tile.occupied .tileArt{opacity:.65}
 .tile.focusTile{outline:2px solid var(--tint);outline-offset:0;z-index:1}
 .current .portrait{box-shadow:0 0 0 2px #fff6a3,0 0 0 3px var(--player)}
 .current .figurine:before{position:absolute;bottom:112%;left:30%;width:40%;height:24%;content:"";clip-path:polygon(0 0,100% 0,50% 100%);background:#ffca29;animation:point .8s ease-in-out infinite alternate}
@@ -45,3 +45,4 @@
  .edge.piece .figurine{width:44%}
  .edge.piece[data-count="2"] .figurine{width:39%}
 }
+

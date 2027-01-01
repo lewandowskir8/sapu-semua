@@ -76,8 +76,8 @@ const landmark=(kind,c)=>{
 }
 export function miniature(i,level=0){
   const t=tiles[i],c=districts[t.group]
-  const special=t.name==='Lucky Card'?icons.Rezeki:t.name==='Auction'?at(-7,0,.7,coin)+at(8,2,.7,coin)+at(0,-12,.8,spark):t.name==='Jail'?rect(-17,-17,34,33,ink,3)+[-10,0,10].map(x=>rect(x-2,-15,4,28,cream)).join(''):icons[t.name]
+  const special=t.name==='Lucky Card'?icons.Rezeki:t.name==='Trade'?at(-7,0,.7,coin)+at(8,2,.7,coin)+at(0,-12,.8,spark):t.name==='Jail'?rect(-17,-17,34,33,ink,3)+[-10,0,10].map(x=>rect(x-2,-15,4,28,cream)).join(''):icons[t.name]
   let art=special?at(0,-14,1,special):landmark(t.art,c)
   if(level)art=at(-7,-3,.68,art)+at(12,0,.62,block(17+level*9,c,level===3?3:0))
-  return svg('-26 -51 52 61','<ellipse rx="23" ry="6" cy="3" fill="#11373b" opacity=".18"/>'+art)
+  return svg('-30 -55 60 68','<ellipse rx="23" ry="6" cy="3" fill="#11373b" opacity=".18"/>'+art)
 }

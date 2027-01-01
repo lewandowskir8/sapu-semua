@@ -1,7 +1,8 @@
-## Unreleased: JUTAWAN! Malaysia board (private feature preview)
-- 24 original tiles, market-informed regional deeds, pre-roll development, escalating rent, public transport portfolios, auction, jail, bankruptcy, and 12/15-minute caps.
-- Preserve original JUTAWAN art and shared Lepak Lah components; slower pieces, landmark miniatures and readable mute control.
-- Host-validated v2 rooms, 14 rule/animation tests, 12,000 seeded simulations, and 18 browser viewport checks. No public release or main merge.
+## Unreleased: JUTAWAN! trading and readability update (private feature preview)
+- Expand to 28 original tiles, 19 city deeds across seven mixed-size regions, three public transport deeds, and no tax.
+- Default unlimited matches; optional 10/15-minute modes. Four-second synchronized rent receipt after movement, RM prices, and improved miniature and sound-control visibility.
+- Trading round replaces auction, with landing-player negotiation, counters, mutual confirmation and a 30-second limit. Three consecutive AFK turn skips eliminate the player and release properties.
+- JUTAWAN-only v3 protocol; shared Lepak Lah code and artwork retained. 17 rule/animation tests, 13,500 seeded games, 18 browser viewport checks. Private preview only.
 
 ## Lepak Lah platform refresh (2027010102)
 - Release Phases 1–3: shared brand typography, profile, navigation, theme, lobby and room UI for all six active multiplayer games; lighter Sapu lobby and redesigned Golf lobby.

@@ -95,7 +95,9 @@ The board and interviews are optional for submitting an accusation. The three-pa
 
 
 ## JUTAWAN! (private feature beta)
-- Original 24-tile Malaysia board; 16 cities in eight two-city regions, 3 public transport deeds, START, Lucky Card, Auction and Jail.
-- Roll 6 for another roll. Develop a full region before the first roll of a turn; upgrades do not consume the turn and are unavailable after rolling.
-- Buy on landing; public portfolio rent scales with owned public deeds. Auction bids on an unsold bank deed; pre-roll property swaps are host validated.
-- Unaffordable rent triggers liquidation and bankruptcy elimination. Quick hard cap 12 minutes; Standard hard cap 15 minutes. Highest surviving net worth wins at expiry.
+- Original 28-tile Malaysian board: 19 city deeds, seven regions (2/3/3/3/3/3/2 cities), 3 public transport deeds, START, three Lucky Cards, Trade and Jail.
+- Roll 6 for another roll. Develop a complete region before the first roll of a turn; affordable upgrades do not consume the turn and remain unavailable after rolling.
+- Buy on landing; public portfolio rent scales with owned public deeds. Landing on Trade opens a 30-second trading round with the landing player. Offers and counters are mutually confirmed and host validated.
+- Rent receipts are synchronized and held for four seconds after pawn movement. Unaffordable rent triggers liquidation and bankruptcy elimination.
+- Three consecutive inactive pre-roll turns eliminate a human player, clear their cash and return their undeveloped deeds to the bank. Genuine action resets the count; jailed skips and post-roll timeouts do not increment it.
+- Default Unlimited has no match deadline, but still uses a 10-second turn clock to detect AFK. Optional Quick and Standard modes have 10- and 15-minute caps; highest surviving net worth wins on timeout.

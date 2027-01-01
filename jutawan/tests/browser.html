@@ -15,7 +15,7 @@ async function load(f,name){
   if(!f){f=document.createElement('iframe');f.width=390;f.height=844;document.body.append(f)}
   await new Promise(done=>{f.onload=done;f.src='../?localRelay=1'})
   const proto=f.contentWindow.Storage.prototype,write=proto.setItem
-  proto.setItem=function(k,v){if(k==='jutawan-seat-v2')f.seat=v;return write.call(this,k,v)}
+  proto.setItem=function(k,v){if(k==='jutawan-seat-v3')f.seat=v;return write.call(this,k,v)}
   f.contentWindow.Math.random=()=>.01
   f.contentWindow.addEventListener('error',e=>{failures++;log('ERROR '+e.message)})
   ;(await until(f,'#name')).value=name
@@ -33,10 +33,19 @@ async function run(n){
   await click(h,'[data-do=start]');for(const f of frames)await until(f,'#game:not([hidden])')
   check(h.contentDocument.querySelectorAll('[data-piece]').length===n,'Piece count')
   // Fixed roll: host buys Kangar, guest lands and transfers rent.
+  check($(h,'#goal').innerText.toLowerCase().includes('no match timer'),'Unlimited default');check(h.contentDocument.querySelectorAll('.tile').length===28,'28 tiles')
   await click(h,'[data-do=roll]');await click(h,'[data-do=buy]')
   for(const f of frames)await until(f,'.tile[aria-label*="Kangar · Kir"]')
   const g=frames[1];await click(g,'[data-do=roll]')
-  for(const f of frames)await until(f,'#feed',e=>e.textContent.includes('Kangar → Kir')||e.textContent.includes('Sewa masuk!'))
+  for(const f of frames)await until(f,'#rentReceipt:not([hidden])',e=>e.innerText.includes('Guest1 paid Kir')&&e.innerText.includes('RM'))
+  const receiptStarted=performance.now()
+  check(frames.every(f=>$(f,'#actions').inert),'Rent locks all actions')
+  await sleep(2900)
+  check(frames.every(f=>!$(f,'#rentReceipt').hidden),'Rent receipt remains readable')
+  for(const f of frames)await until(f,'#rentReceipt[hidden]')
+  check(performance.now()-receiptStarted>=3200,'Receipt duration')
+  check($(h,'.tile small').textContent.includes('RM'),'Currency labels')
+  check([...h.contentDocument.querySelectorAll('.tileArt svg')].every(e=>{const box=e.getBBox(),v=e.viewBox.baseVal;return box.x>=v.x-.5&&box.y>=v.y-.5&&box.x+box.width<=v.x+v.width+.5&&box.y+box.height<=v.y+v.height+.5}),'Artwork viewBox bounds')
   log('PASS '+n+' seats: host-selected dice, buy, rent, synchronized ownership')
   const sizes=[[320,568],[375,667],[390,844],[412,915],[844,390],[1366,768]]
   for(const [w,height] of sizes){
@@ -44,20 +53,46 @@ async function run(n){
     const box=k=>$(h,k).getBoundingClientRect(),board=box('#board')
     const bad=[...h.contentDocument.querySelectorAll('#game button,#board,#race,#dock')].filter(e=>{const b=e.getBoundingClientRect();return b.left<-.5||b.right>w+.5||b.bottom>height+.5||b.top<-.5})
     const overlap=w<600&&(box('#dock').top<board.bottom-1||box('#race').bottom>board.top+1)
+    const art=[...h.contentDocument.querySelectorAll('.tileArt')].filter(e=>e.getBoundingClientRect().height<4);check(!art.length,'Icons have space '+w+'x'+height)
     check(!bad.length&&!overlap,'Layout '+w+'x'+height+' '+bad.map(e=>e.id||e.className).join(','))
     log('PASS '+n+' seats '+w+'x'+height)
   }
   h.width=390;h.height=844
   await click(h,'[data-ll-sound]');await click(h,'dialog.ll-audio input[type=checkbox]')
   check(h.contentWindow.getComputedStyle($(h,'[data-ll-sound]')).textDecorationLine==='none','Sound strikethrough')
+  check(h.contentWindow.getComputedStyle($(h,'[data-ll-sound]'),'::after').display==='none','No stray mute slash')
   await click(h,'dialog.ll-audio button')
   // Each frame has its own pinned credential copy even though the harness shares sessionStorage.
   const hostSave=h.seat,guestSave=g.seat
-  await load(h,'Kir');sessionStorage.setItem('jutawan-seat-v2',hostSave);$(h,'#resume').hidden=false;await click(h,'#resume')
+  await load(h,'Kir');sessionStorage.setItem('jutawan-seat-v3',hostSave);$(h,'#resume').hidden=false;await click(h,'#resume')
   await until(h,'.tile[aria-label*="Kangar · Kir"]')
-  await load(g,'Guest1');sessionStorage.setItem('jutawan-seat-v2',guestSave);$(g,'#resume').hidden=false;await click(g,'#resume')
+  await load(g,'Guest1');sessionStorage.setItem('jutawan-seat-v3',guestSave);$(g,'#resume').hidden=false;await click(g,'#resume')
   await until(g,'.tile[aria-label*="Kangar · Kir"]')
   log('PASS '+n+' seats: host reload, guest reconnect, muted control')
+  const seed=JSON.parse(h.seat),state=seed.data.game
+  state.phase='trade';state.active=0;state.rolled=true;state.ready=Date.now();state.deadline=state.ready+30000;state.tradeRound={host:0,participated:[]};state.receipt=null;state.offers=[];state.rev++
+  state.lots[1].owner=0;state.lots[2].owner=1
+  await load(h,'Kir');sessionStorage.setItem('jutawan-seat-v3',JSON.stringify(seed));$(h,'#resume').hidden=false;await click(h,'#resume')
+  await until(g,'#deals',e=>!e.disabled)
+  await click(g,'#deals')
+  $(g,'#give').value='2';$(g,'#take').value='1';$(g,'#takeCash').value='20';$(g,'#giveCash').dispatchEvent(new g.contentWindow.Event('input',{bubbles:true}))
+  await click(g,'#send')
+  await until(h,'#deals',e=>e.textContent.includes('●'))
+  await click(h,'#deals');await click(h,'[data-do^="accept:"]')
+  for(const f of [h,g])await until(f,'.tile[aria-label*="Kangar · Guest1"]')
+  await click(h,'#close');await click(h,'[data-do=endTrade]')
+  await until(g,'#deals',e=>e.disabled)
+  log('PASS '+n+' seats: landing-player trade, atomic confirmation, synchronized transfer')
+  const afk=JSON.parse(h.seat),match=afk.data.game
+  match.active=1;match.phase='roll';match.rolled=false;match.acted=false;match.players[1].afk=2;match.ready=Date.now();match.deadline=match.ready+1500;match.rev++
+  match.lots[1].owner=1;match.lots[1].level=2
+  await load(h,'Kir');sessionStorage.setItem('jutawan-seat-v3',JSON.stringify(afk));$(h,'#resume').hidden=false;await click(h,'#resume')
+  for(const f of [h,g]){
+    await until(f,'.tile[aria-label^="Kangar RM140"]')
+    await until(f,'.player.eliminated')
+    check(!$(f,'[data-piece="1"]'),'AFK pawn gone')
+  }
+  log('PASS '+n+' seats: AFK removal and deed release synchronized')
   frames.forEach(f=>f.remove());await sleep(100)
 }
 try{for(const n of [2,3,4])await run(n);check(!failures,'Page errors');log('ALL PASS')}catch(e){log('FAIL '+e.stack)}

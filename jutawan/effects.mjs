@@ -65,7 +65,7 @@ export function outcomes(before,s,cells,trip,p){
     let caption=''
     if(trip&&before.players[k].pos>landing)fly(cells[0],panel(k))
     if(earned>=0&&trip){
-      fly(cells[landing],panel(earned))
+      fly(panel(k),panel(earned))
       caption='Rent RM'+(s.players[earned].earned-before.players[earned].earned)+' → '+(earned===p?'You':s.players[earned].name)
     }else if(trip&&net[k]){
       if(net[k]>0&&before.players[k].pos<landing)fly(cells[landing],panel(k))
@@ -95,10 +95,9 @@ export function outcomes(before,s,cells,trip,p){
       ids.forEach((i,j)=>cells[i].animate([{filter:'brightness(1.45)',outline:'3px solid #ffe570'},{filter:'none'}],{duration:630,delay:90*j}))
     }
     const out=s.players.findIndex((a,i)=>a.out&&!before.players[i].out)
-    if(out>=0)caption=s.players[out].name+' bankrupt!'
-    else if(s.auction&&!before.auction)caption='Auction · '+tiles[s.auction.lot].short
-    else if(before.auction&&!s.auction&&s.log[0].includes('won auction'))caption=s.log[0]
-    if(caption)message(caption)
+    if(out>=0)caption=s.players[out].name+(s.players[out].outReason==='afk'?' kicked for AFK!':' bankrupt!')
+    else if(s.tradeRound&&!before.tradeRound)caption='Trading Round!'
+    if(caption&&s.phase!=='rent')message(caption)
   })
 }
 

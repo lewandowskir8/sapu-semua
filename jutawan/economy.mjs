@@ -1,56 +1,61 @@
 // Original JUTAWAN economy. Market inputs are NAPIC 2025 provisional state averages,
 // not individual city valuations. All game amounts are whole RM.
 export const rules = {
-  cash:1400, timer:10, levels:3, resale:0.8, setBonus:1.5,
-  rents:[1,2.6,4.6,7.5], maxSpread:0.35, offerMs:20000, animation:3400,
-  matchMs:15*60*1000, auctionMs:12000, bidStep:10, jailTurns:2, bail:100,
+  cash:1100, timer:10, levels:3, resale:0.8, setBonus:1.5,
+  rents:[1,2.8,5.2,8.5], maxSpread:0.35, offerMs:30000, animation:3400,
+  matchMs:15*60*1000, tradeMs:30000, rentMs:4000, afkLimit:3, jailTurns:2, bail:100,
   seatBonus:35, reliefGap:650,
-  modes:{Quick:{lap:145,minutes:12}, Standard:{lap:145,minutes:15}},
-  lucky:[['Rezeki',100],['Bonus kecil',55],['Repair bill',-70],['Market fee',-45],['Lucky payout',160]]
+  modes:{Unlimited:{lap:110,minutes:null}, Quick:{lap:110,minutes:10}, Standard:{lap:110,minutes:15}},
+  lucky:[['Lucky payout',100],['Small bonus',55],['Repair bill',-70],['Market fee',-45],['Lucky payout',160]]
 }
-export function settings(mode='Quick') {
+export function settings(mode='Unlimited') {
   if(!Object.hasOwn(rules.modes,mode)) throw Error('Unknown mode')
   return {mode,...rules.modes[mode],cash:rules.cash,timer:rules.timer}
 }
 export const districts={
-  'Utara':'#f58369','Perak':'#70cddb','Pantai Timur':'#ffcd46','Selatan':'#e5a0b9',
-  'Penang':'#ab90f6','Borneo':'#56d6a3','Selangor':'#479fee','KL':'#f7973e','Public':'#7898a5'
+  Northern:'#a36a45',Perak:'#76cce8','East Coast':'#ec8eb7',Southern:'#f69b42',
+  Penang:'#f05856',Borneo:'#48ba75','Klang Valley':'#416bd0',Public:'#7898a5'
 }
 export const market={Perlis:253129,Kedah:326403,Perak:287003,Terengganu:313482,Kelantan:278811,Melaka:251231,Johor:472977,Penang:497857,Sabah:537799,Sarawak:559437,Selangor:567505,KL:819848}
 const round5=n=>Math.round(n/5)*5
 // Compress market disparity so entry-level regions remain competitive.
 const city=(name,group,state,landmark,art,short=name)=>{
   const price=round5(140+(market[state]-250000)*.00032)
-  return {name,group,state,market:market[state],landmark,art,short,price,base:round5(price*({Utara:.23,Perak:.24,'Pantai Timur':.24,Selatan:.25,Penang:.29,Borneo:.30,Selangor:.33,KL:.36}[group])),build:round5(price*.48)}
+  return {name,group,state,market:market[state],landmark,art,short,price,base:round5(price*({Northern:.17,Perak:.26,'East Coast':.27,Southern:.32,Penang:.36,Borneo:.39,'Klang Valley':.34}[group])),build:round5(price*.48)}
 }
 const publicLot=(name,landmark,art,short=name)=>({name,group:'Public',landmark,art,short,price:210,base:65,build:0})
 const event=(name,short=name)=>({name,short})
 export const tiles=[
   event('START'),
-  city('Kangar','Utara','Perlis','Kota Kayang Museum','museum'),
-  city('Alor Setar','Utara','Kedah','Alor Setar Tower','tower','Alor Setar'),
+  city('Kangar','Northern','Perlis','Kota Kayang Museum','museum'),
+  city('Alor Setar','Northern','Kedah','Alor Setar Tower','tower','Alor Setar'),
   publicLot('ETS','Rail station','train'),
   city('Taiping','Perak','Perak','Taiping Lake Gardens','lake'),
   city('Ipoh','Perak','Perak','Ipoh railway station','station'),
+  city('Kuala Kangsar','Perak','Perak','Ubudiah Mosque','mosque','K. Kangsar'),
   event('Lucky Card','Lucky'),
-  city('Kota Bharu','Pantai Timur','Kelantan','Siti Khadijah Market','market','KB'),
-  city('Kuala Terengganu','Pantai Timur','Terengganu','Crystal Mosque','mosque','KT'),
-  city('Melaka','Selatan','Melaka','A Famosa','fort'),
-  city('Johor Bahru','Selatan','Johor','Sultan Abu Bakar Mosque','mosque','JB'),
-  publicLot('Ferry','Passenger ferry','ferry'),
-  event('Auction'),
+  city('Kota Bharu','East Coast','Kelantan','Siti Khadijah Market','market','KB'),
+  city('Kuala Terengganu','East Coast','Terengganu','Crystal Mosque','mosque','KT'),
+  city('Besut','East Coast','Terengganu','Perhentian Islands','beach'),
+  city('Melaka','Southern','Melaka','A Famosa','fort'),
+  city('Muar','Southern','Johor','Sultan Ibrahim Jamek Mosque','mosque'),
+  city('Johor Bahru','Southern','Johor','Sultan Abu Bakar Mosque','mosque','JB'),
+  event('Trade'),
   city('Batu Ferringhi','Penang','Penang','Batu Ferringhi beach','beach','Batu F.'),
   city('George Town','Penang','Penang','Komtar','tower','G. Town'),
+  city('Butterworth','Penang','Penang','Penang ferry terminal','ferry','B. Worth'),
+  publicLot('Ferry','Passenger ferry','ferry'),
   city('Kota Kinabalu','Borneo','Sabah','Mount Kinabalu','mountain','KK'),
+  city('Sandakan','Borneo','Sabah','Agnes Keith House','museum'),
+  event('Jail'),
   city('Kuching','Borneo','Sarawak','Sarawak State Assembly','assembly'),
   publicLot('KLIA','Airport terminal','plane'),
-  event('Jail'),
-  city('Shah Alam','Selangor','Selangor','Blue Mosque','mosque','Shah Alam'),
-  city('Petaling Jaya','Selangor','Selangor','MBPJ Tower','tower','PJ'),
   event('Lucky Card','Lucky'),
-  city('Bukit Bintang','KL','KL','Pavilion shopping district','mall','B. Bintang'),
-  city('KLCC','KL','KL','Petronas Twin Towers','twins')
+  city('Petaling Jaya','Klang Valley','Selangor','MBPJ Tower','tower','PJ'),
+  city('KLCC','Klang Valley','KL','Petronas Twin Towers','twins'),
+  event('Lucky Card','Lucky')
 ]
+export const edge=(tiles.length/4)+1
 export const groups=Object.fromEntries(Object.keys(districts).map(g=>[g,tiles.flatMap((t,i)=>t.group===g?[i]:[])]))
 export const owns=(s,p)=>s.lots.flatMap((l,i)=>l?.owner===p?[i]:[])
 export const set=(s,p,i)=>p!=null&&!!tiles[i]?.group&&groups[tiles[i].group].every(k=>s.lots[k]?.owner===p)

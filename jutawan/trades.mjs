@@ -2,7 +2,7 @@ import {rules,value} from './economy.mjs'
 
 // A side contains at most one deed and a cash top-up. Pin the deed generation.
 export function quote(s,from,to,give,take){
-  if(!Number.isInteger(to)||!s.players[to]||from===to||!s.players[from]||s.players[from].out||s.players[to].out)return
+  if(s.phase!=='trade'||(s.active!==from&&s.active!==to)||!Number.isInteger(to)||!s.players[to]||from===to||!s.players[from]||s.players[from].out||s.players[to].out)return
   function side(p,x){
     if(!x||!Number.isSafeInteger(x.cash)||x.cash<0||x.cash>s.players[p].cash)return
     const i=x.lot
@@ -17,10 +17,12 @@ export function quote(s,from,to,give,take){
 }
 export const fresh=(s,o,now)=>o.until>now&&quote(s,o.from,o.to,o.give,o.take)
 export function trade(s,p,a,now){
-  if(a.type==='offer'){
+  if(a.type==='offer'||a.type==='counter'){
     const q=quote(s,p,a.to,a.give,a.take)
-    if(!q||s.offers.some(o=>o.from===p))return false
-    s.offers.push({...q,id:s.rev+1,until:now+rules.offerMs})
+    const old=a.type==='counter'?s.offers.find(o=>o.id===a.id&&o.to===p&&o.from===a.to&&fresh(s,o,now)):null
+    if(!q||a.type==='counter'&&!old||s.offers.some(o=>o.from===p&&o.to===a.to))return false
+    if(old)s.offers=s.offers.filter(o=>o!==old)
+    s.offers.push({...q,id:s.rev+1,until:Math.min(s.deadline,now+rules.offerMs)})
     return true
   }
   const o=s.offers.find(x=>x.id===a.id)

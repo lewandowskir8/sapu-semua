@@ -1,6 +1,6 @@
 import {avatarMarkup} from '../shared/components/profile.mjs'
 import {AVN} from '../shared/illustrations.mjs'
-import {tiles} from './economy.mjs'
+import {tiles,edge} from './economy.mjs'
 
 export const colors=['#ff5947','#3675ee','#a047df','#ef9c00']
 export const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -42,7 +42,7 @@ export function place(s,cells,trip){
   })
   s.players.forEach((a,k)=>{
     let pawn=board.querySelector('[data-piece="'+k+'"]')
-    if(a.out){pawn?.remove();return}
+    if(a.out&&trip?.k!==k){pawn?.remove();return}
     if(!pawn){
       pawn=document.createElement('span')
       pawn.className='piece'
@@ -52,18 +52,18 @@ export function place(s,cells,trip){
       pawn.innerHTML=chip(a.ava)
       board.append(pawn)
     }
-    const cell=cells[a.pos],group=seats[a.pos],rank=group.indexOf(k),n=group.length
+    const cell=cells[a.pos],group=seats[a.pos],rank=Math.max(0,group.indexOf(k)),n=Math.max(1,group.length)
     pawn.style.gridColumn=cell.style.gridColumn
     pawn.style.gridRow=cell.style.gridRow
     pawn.dataset.tile=a.pos
     pawn.dataset.count=n
-    pawn.classList.toggle('edge',a.pos>6&&a.pos<=12||a.pos>=18)
+    pawn.classList.toggle('edge',a.pos>=edge&&a.pos<2*(edge-1)||a.pos>3*(edge-1))
     pawn.classList.toggle('current',s.active===k&&s.winner===null)
     const x=n===1||n===3&&rank===2?50:rank%2?73:27
     const y=n>2?(rank<2?17:53):n===2?46:49
     pawn.style.setProperty('--x',x+'%')
     pawn.style.setProperty('--y',y+'%')
-    if(trip?.k===k)hop(pawn,cells,trip)
+    if(trip?.k===k){hop(pawn,cells,trip);if(a.out)setTimeout(()=>pawn.remove(),trip.arrival+220)}
   })
 }
 function hop(pawn,cells,{path,delay,step,arrival}){
