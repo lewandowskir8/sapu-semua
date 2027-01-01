@@ -23,15 +23,48 @@ export function route(before,s,remaining){
   if(!s.die||s.players[k].pos!==(from+s.die)%tiles.length)return
   const path=Array.from({length:s.die+1},(_,i)=>(from+i)%tiles.length)
   const delay=340,step=Math.min(420,Math.floor((remaining-delay-220)/s.die))
+  if(step<120)return
   return {k,path,delay,step,arrival:delay+s.die*step}
 }
 
-// The pawn layer shares the board grid. Only the short hop uses pixel offsets.
+// One clock drives both the pawn and its trailing ring, including skipped frames.
+export function hopFrame({path,delay,step},elapsed){
+  const last=path.length-1,time=Math.max(0,elapsed-delay)
+  const index=Math.min(last,Math.floor(time/step))
+  const lag=Math.min(65,step*.2)
+  const ring=Math.min(last,Math.floor(Math.max(0,time-lag)/step))
+  return {index,progress:index===last?0:time/step-index,ring,done:index===last&&ring===last}
+}
+let movement
+export function stopHop(){
+  if(!movement)return
+  clearTimeout(movement.frame)
+  movement.pawn.classList.remove('hopping')
+  movement.pawn.style.removeProperty('transform')
+  movement.ring?.classList.remove('hopRing')
+  movement=null
+}
+function slot(pawn,cell,pos,group,k){
+  const rank=Math.max(0,group.indexOf(k)),n=Math.max(1,group.length)
+  pawn.style.gridColumn=cell.style.gridColumn
+  pawn.style.gridRow=cell.style.gridRow
+  pawn.dataset.tile=pos
+  pawn.dataset.count=n
+  pawn.classList.toggle('edge',pos>=edge&&pos<2*(edge-1)||pos>3*(edge-1))
+  const x=n===1||n===3&&rank===2?50:rank%2?73:27
+  const y=n>2?(rank<2?17:53):n===2?46:49
+  pawn.style.setProperty('--x',x+'%')
+  pawn.style.setProperty('--y',y+'%')
+}
+// Keep real grid placement on the last reached tile, never the future destination.
 // A resize, reconnect or skipped revision always leaves the final position correct.
 export function place(s,cells,trip,visible=s){
+  stopHop()
   const board=document.getElementById('board')
-  const seats=cells.map(()=>[])
+  const seats=cells.map(()=>[]),shown=cells.map(()=>[])
   s.players.forEach((a,k)=>{if(!a.out)seats[a.pos].push(k)})
+  const positions=trip?visible:s
+  positions.players.forEach((a,k)=>{if(!a.out)shown[a.pos].push(k)})
   cells.forEach((cell,i)=>{
     const here=visible===s?seats[i]:visible.players.flatMap((a,k)=>!a.out&&a.pos===i?[k]:[])
     cell.classList.toggle('occupied',!!here.length)
@@ -52,40 +85,37 @@ export function place(s,cells,trip,visible=s){
       pawn.innerHTML=chip(a.ava)
       board.append(pawn)
     }
-    const cell=cells[a.pos],group=seats[a.pos],rank=Math.max(0,group.indexOf(k)),n=Math.max(1,group.length)
-    pawn.style.gridColumn=cell.style.gridColumn
-    pawn.style.gridRow=cell.style.gridRow
-    pawn.dataset.tile=a.pos
-    pawn.dataset.count=n
-    pawn.classList.toggle('edge',a.pos>=edge&&a.pos<2*(edge-1)||a.pos>3*(edge-1))
+    const pos=positions.players[k].pos
+    slot(pawn,cells[pos],pos,shown[pos],k)
     pawn.classList.toggle('current',visible.active===k&&visible.winner===null)
-    const x=n===1||n===3&&rank===2?50:rank%2?73:27
-    const y=n>2?(rank<2?17:53):n===2?46:49
-    pawn.style.setProperty('--x',x+'%')
-    pawn.style.setProperty('--y',y+'%')
-    if(trip?.k===k)hop(pawn,cells,trip)
+    if(trip?.k===k)hop(pawn,cells,trip,seats[a.pos])
   })
 }
-function hop(pawn,cells,{path,delay,step,arrival}){
-  const end=cells[path.at(-1)].getBoundingClientRect(),frames=[]
-  const piece=pawn.firstChild.getBoundingClientRect()
-  const dx=end.left+end.width/2-(piece.left+piece.width/2)
-  const dy=end.top+end.height*.47-piece.bottom
-  const stops=path.map((i,j)=>{
-    const box=cells[i].getBoundingClientRect()
-    return j===path.length-1?[0,0]:[box.left-end.left+dx,box.top-end.top+dy]
-  })
-  const scale=Math.min(2.5,end.width*.86/piece.width)
-  for(let j=0;j<stops.length;j++){
-    const [x,y]=stops[j],last=j===stops.length-1
-    frames.push({transform:`translate(${x}px,${y}px) scale(${last?1:scale})`,offset:j/(stops.length-1)})
-    if(last)break
-    const [u,v]=stops[j+1]
-    frames.push({transform:`translate(${(x+u)/2}px,${(y+v)/2-end.height*.29}px) rotate(${u>=x?9:-9}deg) scale(${scale*1.14})`,offset:(j+.5)/(stops.length-1)})
-    cells[path[j+1]].animate([{filter:'brightness(1.32) saturate(1.6)',boxShadow:'inset 0 0 0 3px #fff27a'},{filter:'none'}],{duration:420,delay:delay+j*step})
+function hop(pawn,cells,trip,destinationGroup){
+  const {path,k}=trip,last=path.length-1,start=performance.now()
+  const moving=movement={pawn,frame:0,ring:null}
+  pawn.classList.add('hopping')
+  let previous=0
+  function draw(now){
+    if(movement!==moving||!pawn.isConnected)return
+    const {index,progress,ring,done}=hopFrame(trip,now-start)
+    const pos=path[index],cell=cells[pos]
+    if(index!==previous){
+      slot(pawn,cell,pos,index===last?destinationGroup:[k],k)
+      previous=index
+    }
+    if(index<last){
+      const a=cell.getBoundingClientRect(),b=cells[path[index+1]].getBoundingClientRect()
+      const x=(b.left-a.left)*progress
+      const y=(b.top-a.top)*progress-Math.sin(Math.PI*progress)*a.height*.24
+      pawn.style.transform=`translate(${x}px,${y}px)`
+    }else pawn.style.removeProperty('transform')
+    if(moving.ring!==cells[path[ring]]){
+      moving.ring?.classList.remove('hopRing')
+      moving.ring=cells[path[ring]]
+      moving.ring.classList.add('hopRing')
+    }
+    if(!done)moving.frame=setTimeout(()=>draw(performance.now()),16)
   }
-  pawn.animate([{zIndex:9},{zIndex:9}],{duration:arrival})
-  pawn.firstChild.animate(frames,{duration:arrival-delay,delay,fill:'backwards'})
-  pawn.firstChild.animate([{transform:'scale(1.18,.83)'},{transform:'scale(.93,1.13)'},{transform:'none'}],{duration:220,delay:arrival})
+  draw(start)
 }
-

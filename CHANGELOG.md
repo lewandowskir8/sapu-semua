@@ -1,3 +1,6 @@
+## Unreleased: JUTAWAN! synchronized pawn and landing ring
+- Use the same frame clock for visible pawn hops and their trailing tile ring. Keep each pawn on its last reached grid tile until the next hop lands; the ring catches up approximately 65 ms later. Preserve movement duration and deferred rent and property decisions.
+
 ## Unreleased: JUTAWAN! landing reveal timing
 - Keep transaction history, property decisions, balances and landing highlights unrevealed during pawn movement. Show them only when the existing movement window finishes, with synchronized rent receipts and unchanged host rules/timers.
 

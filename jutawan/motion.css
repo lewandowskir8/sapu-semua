@@ -3,6 +3,8 @@
 #piecePreview .figurine{width:49px}
 .piece{position:relative;pointer-events:none;z-index:3;min-width:0;min-height:0}
 .piece.current{z-index:5}
+.piece.hopping{z-index:9}
+.tile.hopRing{outline:3px solid #fff27a;outline-offset:-2px;z-index:2}
 .figurine{display:block;position:relative;isolation:isolate;aspect-ratio:1/1.13;transform-origin:50% 95%;filter:drop-shadow(0 1px 1px #10232f85)}
 .piece .figurine{position:absolute;left:var(--x);top:var(--y);translate:-50% -100%;width:69%}
 .piece[data-count="2"] .figurine{width:49%}

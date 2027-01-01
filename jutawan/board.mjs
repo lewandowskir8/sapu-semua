@@ -7,7 +7,7 @@ import {skyline,miniature} from './city.mjs'
 export {money as rm} from './economy.mjs'
 import {money as rm} from './economy.mjs'
 export const button=(id,txt,style='',disabled=false)=>`<button data-do="${id}" class="${style}" ${disabled?'disabled':''}>${txt}</button>`
-import {colors,place,route,reduced} from './pieces.mjs'
+import {colors,place,route,stopHop,reduced} from './pieces.mjs'
 import {dice,outcomes,clearEffects} from './effects.mjs'
 const clock=createClock(),warn=sound.countdown()
 const cells=[]
@@ -78,7 +78,7 @@ function paintDetails(s,p,away){
 export function paint(s,p,time,away=[],onReady=()=>{}){
   const old=previous?.match===s.match?previous:null
   if(!old){
-    clearEffects()
+    stopHop();clearEffects()
     $('turn').replaceChildren()
     visible=staged=null
   }
@@ -113,7 +113,7 @@ export function paint(s,p,time,away=[],onReady=()=>{}){
   refresh()
   if(!deferred)onReady()
 }
-export function reset(){previous=visible=staged=current=null;unlock=0;clearEffects();clock.reset();$('board').classList.remove('trading');$('tradeDesk').hidden=true}
+export function reset(){previous=visible=staged=current=null;unlock=0;stopHop();clearEffects();clock.reset();$('board').classList.remove('trading');$('tradeDesk').hidden=true}
 function refresh(){
   if(!current)return
   const s=current,left=clock.left(),active=s.active===me&&s.winner===null
