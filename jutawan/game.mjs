@@ -5,6 +5,7 @@ import {installRoomUI,roomEntry,roomHeader,waitingRoom,seatBadge} from '../share
 import {sound} from '../shared/audio.mjs?v=2027010102'
 import {rules,settings} from './economy.mjs'
 import {intent} from './engine.mjs'
+import {pickPiece} from './pieces.mjs'
 import {codeOf,session,saved} from './rooms.mjs'
 import {button,rm,initBoard,paint,reset} from './board.mjs'
 import {sheet,inspect,assets,tradeForm,offers,results} from './sheets.mjs'
@@ -59,6 +60,7 @@ document.querySelector('.ll-header-tools').insertAdjacentHTML('afterbegin','<spa
 bindHeader(document.querySelector('header'),sound)
 $('profile').innerHTML=profileMarkup('name')
 const profile=bindLobbyProfile($('profile'),{profile:me,save:()=>store.set('me',me)})
+pickPiece($('profile'),me)
 initBoard()
 const code=codeOf(new URLSearchParams(location.search).get('room'))
 $('entry').innerHTML=roomEntry('jutawan','code','<button id="host">Host a room</button>','<button id="join">Join room</button>',code)

@@ -36,9 +36,17 @@ async function load(f,name){
 async function run(){
   check(['localhost','127.0.0.1'].includes(location.hostname),'Serve locally to run these tests')
   const h=await load(null,'Kir')
+  await click(h,'[data-av="9"]')
+  check($(h,'#piecePreview').innerText.includes('Frog'),'Avatar preview')
   await click(h,'#solo')
+  const pawn=$(h,'[data-piece="0"]')
+  check(pawn.querySelector('img').src.endsWith('ava-9.webp'),'Wrong piece')
+  check(h.contentDocument.querySelectorAll('[data-piece][data-tile="0"]').length===4,'Start stack')
+  log('PASS avatar and 4 chips at START')
   await click(h,'[data-do=roll]')
   await until(h,'[data-do=buy]')
+  check(pawn.dataset.tile==='1','Piece landing')
+  check($(h,'#die').getAttribute('aria-label')==='Rolled 1'||pawn.firstChild.getAnimations().length,'Movement did not start')
   for(const [w,height] of [[320,568],[375,667],[390,844],[412,915],[844,390],[1366,768]]){
     h.width=w;h.height=height;await sleep(70)
     const box=k=>$(h,k).getBoundingClientRect()
@@ -52,6 +60,7 @@ async function run(){
   }
   h.width=390;h.height=844
   await click(h,'[data-do=buy]')
+  check($(h,'.receipt')?.textContent.includes('Mamak')||h.contentWindow.matchMedia('(prefers-reduced-motion: reduce)').matches,'Purchase feedback')
   await click(h,'[data-do=mine]')
   check($(h,'#body').innerText.includes('Mamak'),'Missing property')
   await click(h,'#close')

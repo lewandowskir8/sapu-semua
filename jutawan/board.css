@@ -22,8 +22,6 @@ body.playing{height:100dvh;overflow:hidden;overscroll-behavior:none}
 .tile b{font-size:clamp(7px,2.15cqw,13px);letter-spacing:-.035em}
 .tile small{font-weight:900;font-size:clamp(8px,2.5cqw,15px)}
 .tile em{position:absolute;top:0;left:0;background:var(--owner);border:none;border-radius:2cqw 0 1.3cqw 0;width:3.7cqw;height:3.7cqw;font-size:2.6cqw}
-.pins{position:absolute;display:grid;grid-template-columns:repeat(2,auto);right:-1px;top:0;z-index:2}
-.pins i{width:5cqw;height:5cqw;font-size:3cqw;border:2px solid white;box-shadow:0 2px #152e37}
 #centre{grid-area:2/2/7/7;border-radius:11px;overflow:hidden;background:radial-gradient(ellipse at top,#168269,#075040);border:2px solid #5fbe88;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4cqw;color:#fff6d1;text-align:center}
 #sky{position:absolute;bottom:-4%;width:104%;opacity:.84}
 #centre>:not(#sky){position:relative;text-shadow:0 2px 2px #06372f}

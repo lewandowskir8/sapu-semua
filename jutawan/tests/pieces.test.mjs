@@ -1,0 +1,33 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {chip,route} from '../pieces.mjs'
+import {start,apply,intent} from '../engine.mjs'
+import {rules} from '../economy.mjs'
+const roster=[{id:'host',name:'A',ava:9},{id:'guest',name:'B',ava:5}]
+let reduced=false
+globalThis.matchMedia=()=>({matches:reduced})
+test('all platform avatars render on a single chip with the source artwork',()=>{
+  for(let i=0;i<10;i++)assert.match(chip(i),i<4?/<svg/:new RegExp('ava-'+i+'[.]webp'))
+})
+test('each possible roll hops once per pip around every corner within the host delay',()=>{
+  for(let i=0;i<24;i++)for(let d=1;d<=6;d++){
+    const s=start(roster,{},0,()=>0)
+    s.players[0].pos=i
+    const old=structuredClone(s)
+    assert(apply(s,0,intent(s,'roll'),0,()=>(d-.5)/6))
+    const r=route(old,s,rules.animation)
+    assert.deepEqual(r.path,Array.from({length:d+1},(_,k)=>(i+k)%24))
+    assert.equal(r.k,0)
+    assert(r.arrival<=rules.animation)
+  }
+})
+test('do not replay stale, duplicate, late or reduced-motion rolls',()=>{
+  const s=start(roster,{},0,()=>0)
+  const old=structuredClone(s)
+  apply(s,0,intent(s,'roll'),0,()=>0)
+  assert(!route(s,s,1150))
+  assert(!route(old,s,300))
+  assert(!route(old,{...s,rev:10},1150))
+  reduced=true
+  assert(!route(old,s,1150))
+})

@@ -18,7 +18,7 @@ Roll once, then buy, upgrade or pass when offered. Rent, events and tax settle a
 
 ## Checks from the repository root
 
-Run `node --test jutawan/tests/engine.test.mjs`. Serve locally, then open `jutawan/tests/browser.html` and repeat with `?seats=3` and `?seats=4`. The fixture uses real page frames and BroadcastChannel, with a fixed opening roll for repeatability. Use a fresh browser context as it creates local test profiles and session seats.
+Run `node --test jutawan/tests/*.test.mjs`. Serve locally, then open `jutawan/tests/browser.html` and repeat with `?seats=3` and `?seats=4`. The fixture uses real page frames and BroadcastChannel, with a fixed opening roll for repeatability. Use a fresh browser context as it creates local test profiles and session seats.
 
 Run `node jutawan/tests/sim.mjs 2000 Quick`, then repeat with `400 Standard`, `200 Long` and `800 Quick skip`. The last run makes seat index 0 pass on paid upgrades. Seed 1701 per command. Simulations use the real rule engine and bot choices with no voluntary trades. A stall means reaching turn 1,200 without a winner.
 
@@ -32,4 +32,8 @@ No stalls in 7,800 baseline or 2,400 strategy matches. Times are modeled, exclud
 
 Quick averaged 17.9 to 19.6 upgrades across the table. Skipping all paid upgrades cut seat 0 wins to 36.4%, 19.6% and 13.0%. Average rent per RM of held asset value per board roll ranged from 0.48% to 0.59% at two seats and 0.72% to 0.81% at four. Four-player districts remain rare without trades. Check with human groups before tuning again.
 
-The prototype passed 12 engine tests, six browser viewport checks and local 2/3/4-seat chat, exchange, host reload, upgrade and guest rejoin scenarios. A separate two-client public relay smoke test covered join, chat and a synchronized roll in one browser. Shared room, relay, chat, audio, timer and Sapu engine regression suites passed. Full games on physical Safari, Android, installed PWA, real network changes, the six older games end-to-end and actual human durations remain release checks. Update release build keys and changelog only when approved for release.
+The prototype passed 12 engine tests, three chip and movement tests, six browser viewport checks and local 2/3/4-seat chat, exchange, host reload, upgrade and guest rejoin scenarios. A separate two-client public relay smoke test covered join, chat and a synchronized roll in one browser. Shared room, relay, chat, audio, timer and Sapu engine regression suites passed. Full games on physical Safari, Android, installed PWA, real network changes, the six older games end-to-end and actual human durations remain release checks. Update release build keys and changelog only when approved for release.
+
+## Board animation
+
+The lobby previews your selected character. Each playing piece uses that same shared avatar on a coloured base. The dice and hop path, coin transfers, level changes and district highlights are local visual feedback for confirmed host state. They do not affect turn time. The hop tests cover every starting tile and die result, including wraparound. Reduced motion and missed snapshots settle directly at the confirmed position.

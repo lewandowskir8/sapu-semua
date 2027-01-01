@@ -1,15 +1,16 @@
 import {$,esc} from '../shared/platform.mjs'
 import {avatarMarkup} from '../shared/components/profile.mjs'
 import {createClock,warnClock} from '../shared/timers.mjs'
-import {coins,sound} from '../shared/audio.mjs?v=2027010102'
+import {sound} from '../shared/audio.mjs?v=2027010102'
 import {tiles,districts,rent,finances} from './economy.mjs'
 import {skyline,miniature} from './city.mjs'
 export const rm=x=>'RM'+x.toLocaleString('en-US')
 export const button=(id,txt,style='',disabled=false)=>`<button data-do="${id}" class="${style}" ${disabled?'disabled':''}>${txt}</button>`
-const colors=['#ff5947','#3675ee','#a047df','#ef9c00']
+import {colors,place,route,reduced} from './pieces.mjs'
+import {dice,outcomes,clearEffects} from './effects.mjs'
 const clock=createClock(),warn=sound.countdown()
 const cells=[]
-let previous,unlock=0,current,me,steps=[]
+let previous,unlock=0,current,me,traveler=-1
 const dot=(i)=>`<i class="pawn" style="--player:${colors[i]}">${i+1}</i>`
 export function initBoard(){
   $('sky').innerHTML=$('city').innerHTML=skyline()
@@ -24,22 +25,14 @@ export function initBoard(){
     cells.push(b)
   })
 }
-function paintTokens(s,moving=-1,pos=-1){
-  for(let i=0;i<cells.length;i++){
-    const tokens=s.players.map((a,k)=>(k===moving?pos:a.pos)===i?dot(k):'').join('')
-    const slot=cells[i].querySelector('.pins')
-    if(slot.dataset.tokens!==tokens){slot.innerHTML=tokens;slot.dataset.tokens=tokens}
-  }
-}
-function renderTile(s,i,old){
+function renderTile(s,i){
   const t=tiles[i],l=s.lots[i],b=cells[i],owned=l?.owner!=null
   const info=owned?rent(s,i):t.price
-  b.setAttribute('aria-label',t.name+(owned?' · '+s.players[l.owner].name+' · Rent ':' ')+(info?rm(info):''))
+  b.dataset.label=t.name+(owned?' · '+s.players[l.owner].name+' · Rent ':' ')+(info?rm(info):'')
   b.style.setProperty('--owner',owned?colors[l.owner]:'transparent')
   b.innerHTML=`<span class="tileArt">${miniature(i,l?.level)}</span>
   <b>${t.short}</b><small>${info?(owned?'↗':'')+info:t.name==='START'?'+'+s.cfg.lap:''}</small>
-  ${owned?'<em>'+(l.owner+1)+'</em>':''}<span class="pins"></span>`
-  if(old&&owned)b.animate([{transform:'translateY(-5px) scale(1.12)'},{transform:'none'}],{duration:350})
+  ${owned?'<em>'+(l.owner+1)+'</em>':''}`
 }
 function paintActions(s,p){
   const a=s.players[s.active],t=tiles[a.pos],mine=p===s.active
@@ -54,27 +47,25 @@ function paintActions(s,p){
 }
 export function paint(s,p,time,away=[]){
   const old=previous?.match===s.match?previous:null
+  if(!old){
+    clearEffects()
+    $('turn').replaceChildren()
+  }
   current=s
   me=p
   const moving=old&&s.die?s.players.findIndex((a,k)=>old.players[k].pos!==a.pos):-1
   const rolled=moving>=0
+  const trip=route(old,s,s.ready-time)
   if(!old||rolled){
-    steps.forEach(clearTimeout)
     unlock=Date.now()+Math.max(0,s.ready-time)
-    $('die').innerHTML=Array.from({length:9},(_,i)=>'<i class="'+([[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][(s.die||5)-1].includes(i)?'pip':'')+'"></i>').join('')
-    if(rolled){
-      sound.cue('place')
-      $('die').animate([{transform:'scale(.8) rotate(-150deg)'},{transform:'scale(1.18) rotate(15deg)'},{transform:'none'}],{duration:410})
-    }
+    traveler=trip?.k??-1
+    dice(s,trip)
   }
   tiles.forEach((t,i)=>{
-    if(!old||old.lots[i]?.stamp!==s.lots[i]?.stamp||t.price&&rent(old,i)!==rent(s,i))renderTile(s,i,old)
+    if(!old||old.lots[i]?.stamp!==s.lots[i]?.stamp||t.price&&rent(old,i)!==rent(s,i))renderTile(s,i)
   })
-  if(rolled&&unlock>Date.now()&&s.ready-time>900){
-    const from=old.players[moving].pos
-    paintTokens(s,moving,from)
-    steps=Array.from({length:s.die},(_,i)=>setTimeout(()=>paintTokens(current,moving,(from+i+1)%tiles.length),350+i*110))
-  }else if(rolled||!old||Date.now()>=unlock)paintTokens(s)
+  place(s,cells,trip)
+  delete $('board').dataset.actor
   $('race').innerHTML=s.players.map((a,k)=>{
     const total=finances(s,k).total,diff=old?a.cash-old.players[k].cash:0
     return `<button class="player ${s.active===k?'active':''}" style="--player:${colors[k]}" data-do="money:${k}">
@@ -83,9 +74,14 @@ export function paint(s,p,time,away=[]){
       <span class="bar"><i style="width:${Math.min(100,100*total/s.cfg.target)}%"></i></span>
       <small>${rm(a.cash)} cash</small>${diff?'<em>'+(diff>0?'+':'')+diff+'</em>':''}</button>`
   }).join('')
-  if(old&&s.players[p].cash>old.players[p].cash)coins()
+  outcomes(old,s,cells,trip,p)
+  if(old&&!reduced())s.players.forEach((a,i)=>{
+    const from=Math.min(100,finances(old,i).total*100/s.cfg.target)
+    const bar=$('race').children[i].querySelector('.bar i')
+    if(bar.style.width!==from+'%')bar.animate([{width:from+'%'},{width:bar.style.width}],{duration:470})
+  })
   $('goal').innerHTML='<small>'+s.cfg.mode+' · Target</small><b>'+rm(s.cfg.target)+'</b>'
-  $('turn').textContent=s.winner!==null?'Kaya dah!':s.active===p?'Turn Kau!':s.players[s.active].name
+
   $('feed').textContent=(s.log[0].includes('→ '+s.players[p].name+' −RM')?'Sewa masuk! '+s.log[0].split('−').at(-1):s.log[0])+'  ›'
   $('deals').textContent='Trade'+(s.offers.some(o=>o.to===p)?' ●':'')
   clock.sample([s.match,s.turn,s.phase].join('/'),s.deadline,time)
@@ -93,11 +89,23 @@ export function paint(s,p,time,away=[]){
   previous=structuredClone(s)
   refresh()
 }
-export function reset(){previous=current=null;steps.forEach(clearTimeout);clock.reset()}
+export function reset(){previous=current=null;clearEffects();clock.reset()}
 function refresh(){
   if(!current)return
   const s=current,left=clock.left(),active=s.active===me&&s.winner===null
-  $('actions').inert=Date.now()<unlock
+  const moving=Date.now()<unlock
+  const actor=moving&&traveler!==-1?traveler:s.active
+  if($('board').dataset.actor!==String(actor)){
+    $('board').dataset.actor=actor
+    $('board').querySelectorAll('.piece').forEach((el,k)=>el.classList.toggle('current',k===actor))
+    $('race').querySelectorAll('.player').forEach((el,k)=>el.classList.toggle('active',k===actor))
+  }
+  const text=s.winner!==null?'Kaya dah!':actor===me?(moving?'You':'Turn Kau!'):s.players[actor].name
+  if($('turn').textContent!==text||$('turn').dataset.seat!==String(actor)){
+    $('turn').innerHTML=avatarMarkup(s.players[actor].ava)+'<span>'+esc(text)+'</span>'
+    $('turn').dataset.seat=actor
+  }
+  $('actions').inert=moving
   $('clock').textContent=s.winner!==null?'GG':Date.now()<unlock?'Moving…':left+'s'
   warnClock($('clock'),left,active)
   warn(s.match+'/'+s.turn+'/'+s.phase,left,active)
