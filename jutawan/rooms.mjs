@@ -4,7 +4,7 @@ import {AVN} from '../shared/illustrations.mjs'
 import {start,apply} from './engine.mjs'
 import {tick} from './bots.mjs'
 
-const prefix='jutawan/v3/', key='jutawan-seat-v3'
+const prefix='jutawan/v4/', key='jutawan-seat-v4'
 export const codeOf=x=>roomCode(x,'jutawan')
 export function saved(){
   try{return JSON.parse(sessionStorage.getItem(key))}catch{return null}

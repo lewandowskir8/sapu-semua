@@ -90,15 +90,12 @@ body.playing{height:100dvh;overflow:hidden;overscroll-behavior:none}
 .tradeSides{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw;min-height:0}
 .tradeSide{min-width:0;display:grid;gap:.7cqw;background:#fff6d9;color:#173d36;border:2px solid var(--tradeColor);border-radius:9px;padding:1cqw;box-shadow:0 2px #133d34}
 .tradeSide>b{font-size:clamp(10px,2.9cqw,17px);line-height:1}
-.tradeProperty{background:#fffdf1;color:#173d36;min-height:0;height:clamp(39px,14cqw,86px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;border:1px dashed #83a499;box-shadow:none;border-radius:7px;font-size:clamp(9px,2.65cqw,15px);line-height:1.05;width:100%}
+.tradeProperty{background:#fffdf1;color:#173d36;min-height:0;height:clamp(51px,21cqw,127px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;border:1px dashed #83a499;box-shadow:none;border-radius:7px;font-size:clamp(9px,2.65cqw,15px);line-height:1.05;width:100%}
 .tradeProperty:disabled{opacity:1}
-.tradeProperty svg{width:100%;flex:1;min-height:0;max-height:55%}
+.tradeProperty svg{width:100%;flex:1;min-height:0;max-height:61%}
 .tradeProperty small{font-size:.92em}
 .tradeProperty span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .tradeEmpty{font-weight:700;color:#48665c;font-size:.88em}
-.tradeCash{display:flex;align-items:center;justify-content:space-around;gap:2px;font-size:clamp(9px,2.6cqw,14px)}
-.tradeCash input{min-height:26px;height:clamp(26px,8cqw,40px);padding:1px 3px;border:1px solid #96a99a;background:#fffdf1;color:#173d36;font-size:16px;border-radius:6px;text-align:center}
-.tradeCashRead{font-size:clamp(9px,2.55cqw,14px)}
 #board.trading .tile.tradeable{touch-action:none;cursor:grab}
 #board.trading .tile.tradeable:active{transform:none}
 #board.trading .tile.chosen{outline:3px solid #fff16a;outline-offset:0;z-index:2;filter:brightness(1.09)}
@@ -107,4 +104,4 @@ body.playing{height:100dvh;overflow:hidden;overscroll-behavior:none}
 #board.trading #sky{opacity:.2}
 #game:has(#board.trading) #actions{gap:4px}
 #game:has(#board.trading) #actions button{font-size:clamp(11px,3.2vw,15px);padding:5px 7px;min-width:0;flex:1;min-height:36px}
-@container (max-width:325px){.tile.owned{padding-top:0}.tile .ownerBadge{font-size:7px;padding:0 1px}.tradeSide{padding:2px}.tradeCash input{height:24px;min-height:24px}}
+@container (max-width:325px){.tile.owned{padding-top:0}.tile .ownerBadge{font-size:7px;padding:0 1px}.tradeSide{padding:2px}}

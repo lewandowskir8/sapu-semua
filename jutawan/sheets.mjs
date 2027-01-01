@@ -10,7 +10,7 @@ export function sheet(title,html){
 }
 export function inspect(s,i,p){
   const t=tiles[i],l=s.lots[i],owner=l?.owner
-  const info={START:'Collect '+rm(s.cfg.lap)+' each lap.',Trade:'Open a trading round with other players. Both sides must agree before any property or cash changes hands.',Jail:'Skip '+rules.jailTurns+' turns or pay '+rm(rules.bail)+' bail.', 'Lucky Card':'A random payout or small bill.'}
+  const info={START:'Collect '+rm(s.cfg.lap)+' each lap.',Trade:'Open a trading round with other players. Swap one property for another. Both sides must accept.',Jail:'Skip '+rules.jailTurns+' turns or pay '+rm(rules.bail)+' bail.', 'Lucky Card':'A random payout or small bill.'}
   if(!l)return sheet(t.name,info[t.name])
   const pub=publicProperty(i),pre=s.active===p&&s.phase==='roll'&&!s.rolled&&!s.players[p].out&&s.winner===null
   const levels=pub?[t.base,t.base*2,t.base*3]:rules.rents.map(m=>Math.round(t.base*m*rules.setBonus))

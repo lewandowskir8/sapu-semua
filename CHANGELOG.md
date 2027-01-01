@@ -1,3 +1,8 @@
+## Unreleased: JUTAWAN! property-only swaps and strategic bots
+- Remove cash top-ups, forced value parity and counter controls from the trade table. Swap one owned property for another with mutual consent; keep improvements attached to the deed.
+- Bots evaluate current and potential rent, complete regions, public portfolios, affordable development and rival strength, then propose their best viable swap or decline poor deals.
+- Isolate property-only trading in JUTAWAN v4 rooms so old clients cannot confuse cash offers with free swaps. Prices and standard game rules are unchanged. 22 automated tests, 10,800 seeded matches and 36 browser viewport checks passed.
+
 ## Unreleased: JUTAWAN! board-first trading UX (private feature preview)
 - Tap or swipe owned tiles into the on-board offer tray, choose partners from player cards, add cash, counter and confirm without hiding the board.
 - Owner-coloured tile footers identify each player by seat and name; transaction history describes purchases, rent, sales, development and trades in English sentences.

@@ -3,7 +3,7 @@
 export const money=x=>'RM'+x.toLocaleString('en-MY')
 export const rules = {
   cash:1100, timer:10, levels:3, resale:0.8, setBonus:1.5,
-  rents:[1,2.8,5.2,8.5], maxSpread:0.35, offerMs:30000, animation:3400,
+  rents:[1,2.8,5.2,8.5], offerMs:30000, animation:3400,
   matchMs:15*60*1000, tradeMs:30000, rentMs:4000, afkLimit:3, jailTurns:2, bail:100,
   seatBonus:35, reliefGap:650,
   modes:{Unlimited:{lap:110,minutes:null}, Quick:{lap:110,minutes:10}, Standard:{lap:110,minutes:15}},

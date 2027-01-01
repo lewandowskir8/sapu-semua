@@ -67,7 +67,7 @@ $('profile').innerHTML=profileMarkup('name')
 const profile=bindLobbyProfile($('profile'),{profile:me,save:()=>store.set('me',me)})
 pickPiece($('profile'),me)
 initBoard()
-const trading=tradingUI(send,notice)
+const trading=tradingUI(send)
 const code=codeOf(new URLSearchParams(location.search).get('room'))
 $('entry').innerHTML=roomEntry('jutawan','code','<button id="host">Host a room</button>','<button id="join">Join room</button>',code)
 installRoomUI(codeOf)
@@ -126,7 +126,7 @@ document.addEventListener('click',e=>{
     case 'less':net.removeBot();break
     case 'help':sheet('How to play',`<p>Buy Malaysian properties and collect rent. Roll a 6 for another roll.</p>
     <p>Own every city in a region to develop it. Tap your deeds before rolling, and build as often as you can afford. Public properties earn more rent as you collect them.</p>
-    <p>Land on Trade to open a 30-second trading round. Other players can exchange deeds or cash with the player who landed there. Short on rent? The bank sells your deeds for 80% of invested value. If you cannot pay, you are eliminated.</p>
+    <p>Land on Trade to open a 30-second trading round. Other players can swap one property for another with the player who landed there. Both players must accept. Short on rent? The bank sells your deeds for 80% of invested value. If you cannot pay, you are eliminated.</p>
     <p>Jail skips two turns unless you pay bail. Miss three consecutive turns and you are kicked; your properties return to the bank. Last player standing wins. Timed modes award the match to the highest remaining net worth.</p>`);break
     case 'menu':sheet('Match · '+(ctx.code||'Solo'),button('help','How to play')+button('log','Transactions')+button('leave',ctx.host&&!ctx.solo?'End room for everyone':'Leave match'));break
     case 'result':results(s,ctx.host);break
@@ -136,7 +136,7 @@ document.addEventListener('click',e=>{
     case 'mine':assets(s,p);break
     case 'money':if(!trading.choose(i))assets(s,i);break
     case 'upgrade':case 'sell':send(type,{lot:i,stamp:+$('deed').dataset.stamp});break
-    case 'trade':case 'tradeView':case 'tradeCompose':case 'tradeClear':case 'tradeCounter':case 'tradeSend':trading.action(type,index);break
+    case 'trade':case 'tradeCompose':case 'tradeClear':case 'tradeSend':trading.action(type,index);break
     case 'accept':case 'reject':send(type,{id:i});break
     default:send(type)
   }

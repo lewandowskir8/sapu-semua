@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {start,apply,intent,expire} from '../engine.mjs'
 import {rules,tiles,finances,rent,settings,resale,groups} from '../economy.mjs'
-import {tick} from '../bots.mjs'
+import {tick,proposal,reply,assessSwap} from '../bots.mjs'
 const roster=[0,1,2,3].map(id=>({name:'P'+id,id,ava:4+id}))
 const game=(n=2)=>start(roster.slice(0,n),{mode:'Standard'},0,()=>0)
 const roll=(s,die=1)=>apply(s,s.active,intent(s,'roll',{die:6}),s.ready,()=>(die-.5)/6)
@@ -66,7 +66,7 @@ test('trade round tied to landing player; expires with no pending transfers',()=
   const s=game(3);lot(s,1,0);lot(s,2,1);enterTrade(s)
   const side=(lot,cash=0)=>({lot,cash,stamp:0})
   assert(!move(s,'offer',1,{to:2,give:side(2),take:side(1)}))
-  assert(move(s,'offer',1,{to:0,give:side(2),take:side(1,20)}))
+  assert(move(s,'offer',1,{to:0,give:side(2),take:side(1)}))
   assert(!move(s,'endTrade',1))
   assert(!apply(s,0,intent(s,'accept',{id:s.offers[0].id}),s.deadline))
   assert(tick(s,s.deadline));assert.equal(s.phase,'roll');assert.equal(s.offers.length,0);assert.equal(s.lots[1].owner,0)
@@ -103,22 +103,70 @@ test('expiry chooses remaining net worth, freezes state and denies late intents'
   assert(!expire(s,s.ends-1));assert(!apply(s,0,intent(s,'roll'),s.ends))
   assert(tick(s,s.ends));assert.equal(s.winner,0);assert.equal(s.reason,'time');assert(!tick(s,s.ends+1))
 })
-test('trade is round-only, atomic, stamp pinned, eliminated parties excluded',()=>{
+test('property swaps are round-only, atomic, no cash, no forced value parity',()=>{
   const s=game(3),side=(lot,cash=0,stamp=0)=>({lot,cash,stamp})
-  lot(s,1,0);lot(s,2,1);const before=total(s);assert(!move(s,'offer',0,{to:1,give:side(1,20),take:side(2)}));enterTrade(s)
-  assert(move(s,'offer',0,{to:1,give:side(1,20),take:side(2)}))
+  lot(s,1,0);lot(s,26,1,3);const before=total(s),cash=s.players.map(a=>a.cash)
+  assert(!move(s,'offer',0,{to:1,give:side(1),take:side(26)}));enterTrade(s)
+  assert(!move(s,'offer',0,{to:1,give:side(1,20),take:side(26)}))
+  assert(!move(s,'offer',0,{to:1,give:side(null),take:side(26)}))
+  assert(!move(s,'offer',0,{to:1,give:side(1,0,1),take:side(26)}))
+  assert(move(s,'offer',0,{to:1,give:side(1),take:side(26)}))
   const accept=intent(s,'accept',{id:s.offers[0].id})
   assert(!apply(s,2,accept,s.ready));assert(apply(s,1,accept,s.ready));assert(!apply(s,1,accept,s.ready))
-  assert.equal(s.lots[1].owner,1);assert.equal(s.lots[2].owner,0);assert.equal(total(s),before)
+  assert.equal(s.lots[1].owner,1);assert.equal(s.lots[26].owner,0);assert.equal(s.lots[26].level,3);assert.equal(total(s),before)
+  assert.deepEqual(s.players.map(a=>a.cash),cash)
   s.players[1].out=true
-  assert(!move(s,'offer',0,{to:1,give:side(2,0,1),take:side(1,0,1)}))
+  assert(!move(s,'offer',0,{to:1,give:side(26,0,1),take:side(1,0,1)}))
 })
-
-test('counteroffer replaces the initial offer and only the other party can confirm',()=>{
- const s=game(3);lot(s,1,0);lot(s,2,1);enterTrade(s);const side=(lot,cash=0)=>({lot,cash,stamp:0})
- assert(move(s,'offer',1,{to:0,give:side(2),take:side(1,20)}))
- const id=s.offers[0].id
- assert(move(s,'counter',0,{id,to:1,give:side(1,10),take:side(2)}))
- assert.equal(s.offers.length,1);assert(!move(s,'accept',0,{id:s.offers[0].id}))
- assert(move(s,'accept',1,{id:s.offers[0].id}));assert.equal(s.lots[1].owner,1)
+test('decline is explicit, makes no transfer, and permits a different swap',()=>{
+  const s=game(3);lot(s,1,0);lot(s,2,1);lot(s,4,1);enterTrade(s)
+  const side=lot=>({lot,stamp:0})
+  assert(move(s,'offer',1,{to:0,give:side(2),take:side(1)}))
+  assert(move(s,'reject',0,{id:s.offers[0].id}))
+  assert.match(s.log[0],/P0 declined P1/)
+  assert.equal(s.lots[1].owner,0);assert.equal(s.lots[2].owner,1);assert.equal(s.offers.length,0)
+  assert(move(s,'offer',1,{to:0,give:side(4),take:side(1)}))
+  assert(move(s,'accept',0,{id:s.offers[0].id}));assert.equal(s.lots[4].owner,0)
+})
+function botOffer(s,give,take){
+  s.players[1].bot=true;enterTrade(s)
+  assert(move(s,'offer',0,{to:1,give:{lot:give,stamp:0},take:{lot:take,stamp:0}}))
+  return s.offers[0]
+}
+test('bot accepts a set-completing swap even when deed price alone is lower',()=>{
+  const s=game(3);lot(s,1,1);lot(s,2,0);lot(s,25,1)
+  const o=botOffer(s,2,25)
+  assert.equal(reply(s,o),'accept')
+  const cash=s.players.map(a=>a.cash)
+  assert(!tick(s,s.ready+500));assert(tick(s,s.ready+1200))
+  assert.equal(s.lots[2].owner,1);assert.deepEqual(s.players.map(a=>a.cash),cash)
+})
+test('bot rejects a bad swap that breaks its developed region',()=>{
+  const s=game(3);lot(s,25,1,3);lot(s,26,1,2);lot(s,1,0)
+  const o=botOffer(s,1,25)
+  assert.equal(reply(s,o),'reject')
+  assert(tick(s,s.ready+1200));assert.equal(s.lots[25].owner,1);assert.match(s.log[0],/declined/)
+})
+test('bot recognises public portfolio synergy',()=>{
+  const s=game(3);lot(s,3,1);lot(s,18,1);lot(s,23,0);lot(s,4,1)
+  const o=botOffer(s,23,4)
+  assert.equal(reply(s,o),'accept')
+})
+test('bot proposes best mutually viable property swap, not cash or random deeds',()=>{
+  const s=game(3)
+  for(const i of [4,5,8])lot(s,i,0)
+  for(const i of [6,9,10])lot(s,i,1)
+  s.players[0].bot=s.players[1].bot=true;enterTrade(s)
+  const q=proposal(s,0)
+  assert(q);assert.equal(q.give.lot,8);assert.equal(q.take.lot,6);assert.equal(q.give.cash,0);assert.equal(q.take.cash,0)
+  assert.equal(reply(s,q),'accept')
+  assert(move(s,'offer',0,q));assert.equal(proposal(s,0),null)
+  assert(move(s,'accept',1,{id:s.offers[0].id}))
+  assert.equal(s.lots[6].owner,0);assert.equal(s.lots[8].owner,1)
+})
+test('bot avoids a swap that hands opponent a dangerous developed monopoly',()=>{
+  const s=game(3);lot(s,25,0,3);lot(s,26,1,3);lot(s,1,0)
+  const o=botOffer(s,1,26)
+  assert(assessSwap(s,1,0,26,1).score<0)
+  assert.equal(reply(s,o),'reject')
 })

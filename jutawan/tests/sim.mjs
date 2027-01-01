@@ -24,7 +24,7 @@ for(const mode of ['Unlimited','Quick','Standard'])for(const n of [2,3,4]){
       if(s.phase==='rent'){time=s.deadline;action={type:'rentDone'}}
       else if(s.phase==='trade'){
         const o=s.offers[0]
-        const candidate=s.players.flatMap((a,id)=>a.out?[]:[{id,q:proposal(s,id)}]).find(x=>x.q)
+        const candidate=!o&&s.players.flatMap((a,id)=>a.out?[]:[{id,q:proposal(s,id)}]).find(x=>x.q)
         if(o){p=o.to;time=Math.max(s.ready,time)+1500;action={type:reply(s,o),id:o.id}}
         else if(candidate){p=candidate.id;time=Math.max(s.ready,time)+1500;action=candidate.q}
         else{time=Math.max(s.ready+3500,time+100);action={type:'endTrade'}}
@@ -38,12 +38,12 @@ for(const mode of ['Unlimited','Quick','Standard'])for(const n of [2,3,4]){
         }
       }
       if(time>=horizon){time=horizon;if(s.ends!==null)assert(expire(s,time));break}
-      const before=s.phase;const oldEarn=s.players.map(a=>a.earned)
+      const before=s.phase;const oldEarn=s.players.map(a=>a.earned),oldCash=s.players.map(a=>a.cash)
       assert(apply(s,p,intent(s,action.type,action),time,random,true), 'invalid strategy action '+JSON.stringify({p,action,phase:s.phase}))
       actions++
       if(s.phase==='trade'&&before!=='trade')rounds++
       if(action.type==='offer')offers++
-      if(action.type==='accept')completedTrades++
+      if(action.type==='accept'){completedTrades++;assert.deepEqual(s.players.map(a=>a.cash),oldCash,'No swap cash transfer')}
       for(const [k,a] of s.players.entries()){
         assert(a.cash>=0&&Number.isSafeInteger(a.cash))
         if(a.out)assert.equal(owns(s,k).length,0)
