@@ -1,59 +1,71 @@
-// All amounts are whole RM. Asset basis includes paid and event-funded improvements.
+// Original JUTAWAN economy. Market inputs are NAPIC 2025 provisional state averages,
+// not individual city valuations. All game amounts are whole RM.
 export const rules = {
-  cash:1000, timer:15, levels:3, resale:0.8, setBonus:1.45, pairBonus:1.35,
-  rents:[1,1.6,2.3,3], maxSpread:0.25, offerMs:30000, animation:2300,
-  modes:{
-    Quick:{target:3000,lap:200}, Standard:{target:5000,lap:220},
-    Long:{target:10000,lap:165}, Custom:{target:3000,lap:200}
-  },
-  bonus:95, tax:55, utilityPerPip:4, seatBonus:70, reliefGap:600, relief:55,
-  good:[['Tax refund',65],['Business bonus',85],['Government incentive',55],['Free upgrade',70]],
-  bad:[['Maintenance',45],['Repairs',60],['Unexpected expense',35],['Market dip',50]]
+  cash:1400, timer:10, levels:3, resale:0.8, setBonus:1.5,
+  rents:[1,2.6,4.6,7.5], maxSpread:0.35, offerMs:20000, animation:3400,
+  matchMs:15*60*1000, auctionMs:12000, bidStep:10, jailTurns:2, bail:100,
+  seatBonus:35, reliefGap:650,
+  modes:{Quick:{lap:145,minutes:12}, Standard:{lap:145,minutes:15}},
+  lucky:[['Rezeki',100],['Bonus kecil',55],['Repair bill',-70],['Market fee',-45],['Lucky payout',160]]
 }
-export function settings(mode='Quick', custom={}) {
+export function settings(mode='Quick') {
   if(!Object.hasOwn(rules.modes,mode)) throw Error('Unknown mode')
-  const cfg={mode,...rules.modes[mode],cash:rules.cash,timer:rules.timer}
-  if(mode==='Custom'){
-    for(const k of ['target','cash','timer']) cfg[k]=Number(custom[k]??cfg[k])
-    if(![cfg.target,cfg.cash,cfg.timer].every(Number.isSafeInteger)||cfg.target>20000||
-      cfg.cash<300||cfg.cash>5000||cfg.target<cfg.cash+500||cfg.timer<5||cfg.timer>60)
-      throw Error('Cash RM300 to 5,000. Target at least RM500 above cash, up to RM20,000. Timer 5 to 60s.')
-  }
-  return cfg
+  return {mode,...rules.modes[mode],cash:rules.cash,timer:rules.timer}
 }
 export const districts={
-  Food:'#ff8060', Residential:'#58c4fb', Commercial:'#bc96fa', Luxury:'#ffbf34',
-  Transport:'#51d9b4', Utility:'#ed84bd'
+  'Utara':'#f58369','Perak':'#70cddb','Pantai Timur':'#ffcd46','Selatan':'#e5a0b9',
+  'Penang':'#ab90f6','Borneo':'#56d6a3','Selangor':'#479fee','KL':'#f7973e','Public':'#7898a5'
 }
-const lot=(name,group,price,base,build,short=name)=>({name,group,price,base,build,short})
+export const market={Perlis:253129,Kedah:326403,Perak:287003,Terengganu:313482,Kelantan:278811,Melaka:251231,Johor:472977,Penang:497857,Sabah:537799,Sarawak:559437,Selangor:567505,KL:819848}
+const round5=n=>Math.round(n/5)*5
+// Compress market disparity so entry-level regions remain competitive.
+const city=(name,group,state,landmark,art,short=name)=>{
+  const price=round5(140+(market[state]-250000)*.00032)
+  return {name,group,state,market:market[state],landmark,art,short,price,base:round5(price*({Utara:.23,Perak:.24,'Pantai Timur':.24,Selatan:.25,Penang:.29,Borneo:.30,Selangor:.33,KL:.36}[group])),build:round5(price*.48)}
+}
+const publicLot=(name,landmark,art,short=name)=>({name,group:'Public',landmark,art,short,price:210,base:65,build:0})
 const event=(name,short=name)=>({name,short})
 export const tiles=[
-  event('START'),lot('Mamak','Food',105,24,50),lot('Kopitiam','Food',125,28,55),
-  event('Rezeki'),lot('Food Court','Food',150,33,65,'Food Ct'),lot('LRT','Transport',180,39,85),
-  event('Bonus'),lot('Apartment','Residential',165,35,75,'Apt'),lot('Condominium','Residential',185,40,85,'Condo'),
-  event('Nasib'),lot('Bungalow','Residential',210,45,95,'Villa'),lot('Water','Utility',165,19,75),
-  event('Rezeki'),lot('Shoplot','Commercial',225,48,100),lot('Office','Commercial',250,53,115),
-  event('Tax'),lot('Shopping Mall','Commercial',275,58,125,'Mall'),lot('MRT','Transport',180,39,85),
-  event('Nasib'),lot('Resort','Luxury',290,62,135),lot('Hotel','Luxury',315,71,145),
-  event('Bonus'),lot('Sky Tower','Luxury',350,78,160,'Tower'),lot('Power','Utility',165,19,75)
+  event('START'),
+  city('Kangar','Utara','Perlis','Kota Kayang Museum','museum'),
+  city('Alor Setar','Utara','Kedah','Alor Setar Tower','tower','Alor Setar'),
+  publicLot('ETS','Rail station','train'),
+  city('Taiping','Perak','Perak','Taiping Lake Gardens','lake'),
+  city('Ipoh','Perak','Perak','Ipoh railway station','station'),
+  event('Lucky Card','Lucky'),
+  city('Kota Bharu','Pantai Timur','Kelantan','Siti Khadijah Market','market','KB'),
+  city('Kuala Terengganu','Pantai Timur','Terengganu','Crystal Mosque','mosque','KT'),
+  city('Melaka','Selatan','Melaka','A Famosa','fort'),
+  city('Johor Bahru','Selatan','Johor','Sultan Abu Bakar Mosque','mosque','JB'),
+  publicLot('Ferry','Passenger ferry','ferry'),
+  event('Auction'),
+  city('Batu Ferringhi','Penang','Penang','Batu Ferringhi beach','beach','Batu F.'),
+  city('George Town','Penang','Penang','Komtar','tower','G. Town'),
+  city('Kota Kinabalu','Borneo','Sabah','Mount Kinabalu','mountain','KK'),
+  city('Kuching','Borneo','Sarawak','Sarawak State Assembly','assembly'),
+  publicLot('KLIA','Airport terminal','plane'),
+  event('Jail'),
+  city('Shah Alam','Selangor','Selangor','Blue Mosque','mosque','Shah Alam'),
+  city('Petaling Jaya','Selangor','Selangor','MBPJ Tower','tower','PJ'),
+  event('Lucky Card','Lucky'),
+  city('Bukit Bintang','KL','KL','Pavilion shopping district','mall','B. Bintang'),
+  city('KLCC','KL','KL','Petronas Twin Towers','twins')
 ]
 export const groups=Object.fromEntries(Object.keys(districts).map(g=>[g,tiles.flatMap((t,i)=>t.group===g?[i]:[])]))
 export const owns=(s,p)=>s.lots.flatMap((l,i)=>l?.owner===p?[i]:[])
-export const set=(s,p,i)=>groups[tiles[i].group].every(k=>s.lots[k]?.owner===p)
+export const set=(s,p,i)=>p!=null&&!!tiles[i]?.group&&groups[tiles[i].group].every(k=>s.lots[k]?.owner===p)
+export const publicProperty=i=>tiles[i]?.group==='Public'
+export const canBuild=(s,p,i)=>s.phase==='roll'&&s.active===p&&!s.rolled&&!s.players[p].jail&&!s.players[p].out&&s.lots[i]?.owner===p&&!publicProperty(i)&&set(s,p,i)&&s.lots[i].level<rules.levels&&s.players[p].cash>=tiles[i].build
 export const value=(s,i)=>tiles[i].price+tiles[i].build*s.lots[i].level
 export const resale=(s,i)=>Math.floor(value(s,i)*rules.resale)
 export function finances(s,p){
   let land=0,buildings=0
-  for(const i of owns(s,p)){
-    land+=tiles[i].price
-    buildings+=tiles[i].build*s.lots[i].level
-  }
+  for(const i of owns(s,p)){land+=tiles[i].price;buildings+=tiles[i].build*s.lots[i].level}
   const cash=s.players[p].cash
   return {cash,land,buildings,total:cash+land+buildings}
 }
-export function rent(s,i,die=3.5,level=s.lots[i].level){
-  const t=tiles[i], p=s.lots[i].owner
-  const base=t.base+(t.group==='Utility'?die*rules.utilityPerPip:0)
-  const mult=p!==null&&set(s,p,i)?(groups[t.group].length===2?rules.pairBonus:rules.setBonus):1
-  return Math.round(base*rules.rents[level]*mult)
+export function rent(s,i,die=0,level=s.lots[i].level){
+  const t=tiles[i],p=s.lots[i].owner
+  if(publicProperty(i))return t.base*Math.max(1,groups.Public.filter(k=>p!==null&&s.lots[k].owner===p).length)
+  return Math.round(t.base*rules.rents[level]*(set(s,p,i)?rules.setBonus:1))
 }

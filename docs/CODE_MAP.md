@@ -16,6 +16,7 @@ Lepak Lah is a static HTML/CSS/JS platform with separate engines. Read this map 
 | Tai Ti | `tai-ti/game.mjs`, `tai-ti/engine.mjs`, `tai-ti/style.css`, `tai-ti/lobby.css` | `tests/tai-ti-*.test.*` |
 | Golf Lah | `golf-lah/prototype.mjs` (UI), `rooms.mjs` (relay adapter), `match.mjs` (rounds), `physics.mjs` (ball), `renderer.mjs` (terrain), `courses.mjs` (holes) | `golf-lah/*.test.*` |
 | Golf Lah 3D practice | `golf-lah/3d/` | `golf-lah/3d/*.test.*` |
+| JUTAWAN! | `jutawan/economy.mjs`, `jutawan/engine.mjs`, `jutawan/game.mjs`, `jutawan/rooms.mjs` | `node --test jutawan/tests/*.test.mjs`, `node jutawan/tests/sim.mjs 2000`, `jutawan/tests/browser.html` |
 | Siapa Punya Kerja (solo, hidden) | `kes/game.mjs`, `kes/engine.mjs`, `kes/case.mjs`, `kes/style.css` | `tests/kes*.test.*` |
 
 ## Design system
@@ -47,3 +48,4 @@ rg -n 'canShoot|takeShot' golf-lah/match.mjs golf-lah/prototype.mjs
 node tests/rooms-ui.test.mjs
 node scripts/build.mjs --check
 ```
+

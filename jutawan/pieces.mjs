@@ -18,7 +18,7 @@ export function pickPiece(root,player){
 }
 
 export function route(before,s,remaining){
-  if(!before||s.rev!==before.rev+1||before.phase!=='roll'||remaining<700||reduced())return
+  if(!before||s.rev!==before.rev+1||before.phase!=='roll'||remaining<700||before.players[before.active].pos===s.players[before.active].pos||reduced())return
   const k=before.active,from=before.players[k].pos
   if(!s.die||s.players[k].pos!==(from+s.die)%tiles.length)return
   const path=Array.from({length:s.die+1},(_,i)=>(from+i)%tiles.length)
@@ -31,7 +31,7 @@ export function route(before,s,remaining){
 export function place(s,cells,trip){
   const board=document.getElementById('board')
   const seats=cells.map(()=>[])
-  s.players.forEach((a,k)=>seats[a.pos].push(k))
+  s.players.forEach((a,k)=>{if(!a.out)seats[a.pos].push(k)})
   cells.forEach((cell,i)=>{
     const here=seats[i]
     cell.classList.toggle('occupied',!!here.length)
@@ -42,6 +42,7 @@ export function place(s,cells,trip){
   })
   s.players.forEach((a,k)=>{
     let pawn=board.querySelector('[data-piece="'+k+'"]')
+    if(a.out){pawn?.remove();return}
     if(!pawn){
       pawn=document.createElement('span')
       pawn.className='piece'
@@ -87,3 +88,4 @@ function hop(pawn,cells,{path,delay,step,arrival}){
   pawn.firstChild.animate(frames,{duration:arrival-delay,delay,fill:'backwards'})
   pawn.firstChild.animate([{transform:'scale(1.18,.83)'},{transform:'scale(.93,1.13)'},{transform:'none'}],{duration:220,delay:arrival})
 }
+

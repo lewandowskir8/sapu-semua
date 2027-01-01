@@ -55,11 +55,29 @@ const icons={
   Power:circle(0,-4,13,gold)+rect(-6,8,12,8,ink,3)+circle(-4,-7,5,cream),
   train:rect(-14,-16,28,30,ink,6)+rect(-12,-14,24,21,'#4bd2c7',5)+rect(-10,-10,20,10,ink,2)+circle(-7,6,3,cream)+circle(7,6,3,cream)
 }
+// Landmark-inspired miniatures in the original comic style. Not photographs.
+// Each silhouette is authored for JUTAWAN, preserving the skyline and palette.
+const roof=(w,h,c)=>path('M-'+w+' 0L0 -'+h+'L'+w+' 0Z',c)
+const landmark=(kind,c)=>{
+  const arch=path('M-7 0V-14Q0 -24 7 -14V0Z',ink)
+  if(kind==='twins')return at(-10,0,.62,block(57,c,1))+at(10,0,.62,block(57,c,1))+rect(-12,-23,24,3,cream)+rect(-10,-43,1,9,ink)+rect(10,-43,1,9,ink)
+  if(kind==='tower')return rect(-3,-32,6,32,cream)+circle(0,-31,9,c)+rect(-9,-30,18,4,ink)+rect(-1,-47,2,9,ink)+rect(-10,-3,20,3,ink)
+  if(kind==='mosque')return rect(-14,-20,28,20,cream)+at(0,-20,1,path('M-14 0Q-14 -10 0 -19Q14 -10 14 0Z',c))+arch+[-19,19].map(x=>rect(x-2,-35,4,35,cream)+at(x,-35,.45,roof(8,11,c))).join('')
+  if(kind==='mountain')return path('M-24 0L-4 -40L6 -27L14 -35L24 0Z','#748b9a')+path('M-10 -29L-4 -40L6 -27L14 -35L19 -21L11 -25L4 -21L-2 -30Z',cream)+at(-15,0,.7,tree)
+  if(kind==='lake')return '<ellipse cx="0" cy="-1" rx="24" ry="8" fill="#5cbdcf"/>'+at(-15,-7,1.35,tree)+at(12,-7,1.2,tree)+path('M-12 -4Q0 -12 12 -4V0Q0 -7 -12 0Z','#a96f37')
+  if(kind==='beach')return path('M-25 -3L25 -3L25 5L-25 5Z','#5bc8d7')+path('M-25 -4Q-10 -9 25 -9L25 -2H-25Z','#fbd38e')+rect(-7,-32,2,28,ink)+path('M-18 -28Q-5 -46 10 -25L-4 -29Z','#25916b')+at(16,-16,.65,coin)
+  if(kind==='fort')return rect(-16,-24,32,24,'#d79969')+arch+[-15,-6,4,13].map(x=>rect(x,-29,4,7,cream)).join('')
+  if(kind==='assembly')return rect(-13,-23,26,23,cream)+at(0,-23,1,path('M-23 0L-12 -15L0 -23L12 -15L23 0Z',gold))+rect(-15,-12,30,4,c)+arch
+  if(kind==='museum'||kind==='station'||kind==='market')return rect(-20,-20,40,20,cream)+at(0,-20,1,roof(23,12,c))+[-13,0,13].map(x=>rect(x-4,-17,8,12,ink,2)).join('')+(kind==='station'?circle(0,-26,4,gold):'')
+  if(kind==='mall')return rect(-21,-23,42,23,cream)+rect(-21,-24,42,9,c)+[-14,0,14].map(x=>rect(x-5,-10,10,10,ink)).join('')
+  if(kind==='ferry')return path('M-24 -8H24L15 1H-14Z','#127e9d')+rect(-11,-21,23,12,cream,2)+rect(-6,-18,7,5,ink)+rect(3,-18,7,5,ink)+rect(-2,-28,4,7,c)
+  if(kind==='plane')return path('M-23 -11L-4 -15L-4 -39H4L7 -15L23 -7V-1L5 -5V3H-5V-5L-23 -4Z','#d8f4ef')+rect(-3,-27,6,5,c)
+  return kind==='train'?at(0,-14,1,icons.train):block(30,c)
+}
 export function miniature(i,level=0){
-  const t=tiles[i],c=districts[t.group],icon=icons[t.name]||(t.group==='Transport'?icons.train:null)
-  const style=({Food:2,Residential:i===10?3:0,Commercial:1,Luxury:i===22?4:0})[t.group]
-  const h=15+(i%3)*4+level*7
-  let art=icon?at(0,-14,1,icon):block(h,c,style)+at(15,0,.8,tree)
-  if(icon&&level)art=at(-9,0,.65,block(14+level*10,c))+at(6,0,.78,art)
+  const t=tiles[i],c=districts[t.group]
+  const special=t.name==='Lucky Card'?icons.Rezeki:t.name==='Auction'?at(-7,0,.7,coin)+at(8,2,.7,coin)+at(0,-12,.8,spark):t.name==='Jail'?rect(-17,-17,34,33,ink,3)+[-10,0,10].map(x=>rect(x-2,-15,4,28,cream)).join(''):icons[t.name]
+  let art=special?at(0,-14,1,special):landmark(t.art,c)
+  if(level)art=at(-7,-3,.68,art)+at(12,0,.62,block(17+level*9,c,level===3?3:0))
   return svg('-26 -51 52 61','<ellipse rx="23" ry="6" cy="3" fill="#11373b" opacity=".18"/>'+art)
 }

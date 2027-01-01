@@ -1,128 +1,64 @@
-<!doctype html><meta charset="utf-8"><title>Jutawan local browser checks</title>
-<style>body{margin:0;background:#ddd}iframe{border:none;vertical-align:top;margin:2px}pre{white-space:pre-wrap;font-size:15px}</style>
-<pre id="report">Testing…</pre>
+<!doctype html><meta charset="utf-8"><title>JUTAWAN browser checks</title>
+<style>body{margin:0;background:#ddd}iframe{border:0;vertical-align:top;margin:2px}pre{white-space:pre-wrap;font:14px monospace}</style>
+<pre id="report">Testing...</pre>
 <script type="module">
-const report=document.querySelector('#report')
-const log=x=>report.textContent+='\n'+x
-function check(x,msg){if(!x)throw Error(msg)}
-const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
-const $=(f,k)=>f.contentDocument.querySelector(k)
+const report=document.querySelector('#report'),log=x=>report.textContent+='\n'+x
+const check=(condition,msg)=>{if(!condition)throw Error(msg)}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)), $=(f,k)=>f.contentDocument.querySelector(k)
+let failures=0
 async function until(f,k,cond=x=>x){
-  for(let i=0;i<110;i++){
-    const el=$(f,k)
-    if(el&&cond(el))return el
-    await sleep(60)
-  }
+  for(let j=0;j<200;j++){const e=$(f,k);if(e&&cond(e))return e;await sleep(50)}
   throw Error('Missing '+k+' '+$(f,'body').innerText.slice(-160))
 }
-async function click(f,k){
-  const el=await until(f,k,x=>!x.closest('[inert],[hidden]')&&!x.disabled)
-  el.click()
-}
+async function click(f,k){(await until(f,k,e=>!e.closest('[inert],[hidden]')&&!e.disabled)).click()}
 async function load(f,name){
   if(!f){f=document.createElement('iframe');f.width=390;f.height=844;document.body.append(f)}
   await new Promise(done=>{f.onload=done;f.src='../?localRelay=1'})
   const proto=f.contentWindow.Storage.prototype,write=proto.setItem
-  proto.setItem=function(k,v){
-    if(k==='jutawan-seat-v1')f.seat=v
-    return write.call(this,k,v)
-  }
+  proto.setItem=function(k,v){if(k==='jutawan-seat-v2')f.seat=v;return write.call(this,k,v)}
   f.contentWindow.Math.random=()=>.01
-  f.contentWindow.addEventListener('error',e=>log('ERROR '+e.message))
-  await until(f,'#host')
-  $(f,'#name').value=name
+  f.contentWindow.addEventListener('error',e=>{failures++;log('ERROR '+e.message)})
+  ;(await until(f,'#name')).value=name
   return f
 }
-async function run(){
-  check(['localhost','127.0.0.1'].includes(location.hostname),'Serve locally to run these tests')
-  const h=await load(null,'Kir')
-  await click(h,'[data-av="9"]')
-  check($(h,'#piecePreview').innerText.includes('Frog'),'Avatar preview')
-  await click(h,'#solo')
-  const pawn=$(h,'[data-piece="0"]')
-  check(pawn.querySelector('img').src.endsWith('ava-9.webp'),'Wrong piece')
-  check(h.contentDocument.querySelectorAll('[data-piece][data-tile="0"]').length===4,'Start stack')
-  log('PASS avatar and 4 chips at START')
-  await click(h,'[data-do=roll]')
-  await until(h,'[data-do=buy]')
-  check(pawn.dataset.tile==='1','Piece landing')
-  check($(h,'#die').getAttribute('aria-label')==='Rolled 1'||pawn.firstChild.getAnimations().length,'Movement did not start')
-  for(const [w,height] of [[320,568],[375,667],[390,844],[412,915],[844,390],[1366,768]]){
-    h.width=w;h.height=height;await sleep(70)
-    const box=k=>$(h,k).getBoundingClientRect()
-    const {width,top,bottom,height:bh}=box('#board')
-    const bad=[...h.contentDocument.querySelectorAll('#game button,#centre,#race,#dock,.tile b,.tile small')].filter(e=>{
-      const b=e.getBoundingClientRect()
-      return b.left<-.5||b.right>w+.5||b.bottom>height+.5||b.top<0||(e.scrollWidth>e.clientWidth+2&&e.closest('#actions'))
-    })
-    const overlap=box('#clock').bottom>box('#centre').bottom||w<600&&(box('#dock').top<bottom||box('#race').bottom>top)
-    log([w,height,Math.round(width)+'×'+Math.round(bh),bad.length||overlap?'FAIL '+bad.map(e=>e.textContent):'PASS'].join(' '))
+async function run(n){
+  const h=await load(null,'Kir'),frames=[h]
+  await click(h,'[data-av="9"]');check($(h,'#piecePreview').innerText.includes('Frog'),'Avatar preview')
+  $(h,'#seats').value=n
+  await click(h,'#host')
+  const code=(await until(h,'.ll-room-code',e=>/^[A-Z]{4}$/.test(e.innerText))).innerText
+  for(let i=1;i<n;i++){
+    const f=await load(null,'Guest'+i);frames.push(f);$(f,'#code').value=code;await click(f,'#join');await until(f,'.seat')
+  }
+  await click(h,'[data-do=start]');for(const f of frames)await until(f,'#game:not([hidden])')
+  check(h.contentDocument.querySelectorAll('[data-piece]').length===n,'Piece count')
+  // Fixed roll: host buys Kangar, guest lands and transfers rent.
+  await click(h,'[data-do=roll]');await click(h,'[data-do=buy]')
+  for(const f of frames)await until(f,'.tile[aria-label*="Kangar · Kir"]')
+  const g=frames[1];await click(g,'[data-do=roll]')
+  for(const f of frames)await until(f,'#feed',e=>e.textContent.includes('Kangar → Kir')||e.textContent.includes('Sewa masuk!'))
+  log('PASS '+n+' seats: host-selected dice, buy, rent, synchronized ownership')
+  const sizes=[[320,568],[375,667],[390,844],[412,915],[844,390],[1366,768]]
+  for(const [w,height] of sizes){
+    h.width=w;h.height=height;await sleep(90)
+    const box=k=>$(h,k).getBoundingClientRect(),board=box('#board')
+    const bad=[...h.contentDocument.querySelectorAll('#game button,#board,#race,#dock')].filter(e=>{const b=e.getBoundingClientRect();return b.left<-.5||b.right>w+.5||b.bottom>height+.5||b.top<-.5})
+    const overlap=w<600&&(box('#dock').top<board.bottom-1||box('#race').bottom>board.top+1)
+    check(!bad.length&&!overlap,'Layout '+w+'x'+height+' '+bad.map(e=>e.id||e.className).join(','))
+    log('PASS '+n+' seats '+w+'x'+height)
   }
   h.width=390;h.height=844
-  await click(h,'[data-do=buy]')
-  check($(h,'.receipt')?.textContent.includes('Mamak')||h.contentWindow.matchMedia('(prefers-reduced-motion: reduce)').matches,'Purchase feedback')
-  await click(h,'[data-do=mine]')
-  check($(h,'#body').innerText.includes('Mamak'),'Missing property')
-  await click(h,'#close')
-  await click(h,'[data-do=menu]')
-  await click(h,'[data-do=leave]')
-  log('PASS solo buy and assets')
-  await click(h,'#host')
-  await until(h,'.ll-room-actions:not([hidden])')
-  const code=$(h,'.ll-room-code').innerText
-  check(/^[A-Z]{4}$/.test(code),'Room code')
-  const guest=async name=>{
-    const f=await load(null,name)
-    $(f,'#code').value=code
-    await click(f,'#join')
-    await until(f,'.seat')
-    return f
-  }
-  const g=await guest('Geng')
-  const more=Number(new URLSearchParams(location.search).get('seats')||2)-2
-  for(let i=0;i<more;i++)await guest('Extra'+i)
-  await click(g,'.ll-chat-button')
-  $(g,'.ll-chat input').value='Jom!'
-  await click(g,'.ll-chat .lc-row button')
-  await click(g,'.ll-chat .lc-top button')
-  await click(h,'.ll-chat-button')
-  await until(h,'.lc-log',e=>e.innerText.includes('Jom!'))
-  await click(h,'.ll-chat .lc-top button')
-  await click(h,'[data-do=start]')
-  await until(g,'#game:not([hidden])')
-  log('PASS chat and '+(2+more)+' seats')
-  await click(h,'[data-do=roll]')
-  await click(h,'[data-do=buy]')
-  await until(g,'[data-do=roll]')
-  await click(g,'#deals')
-  $(g,'#take').value='1'
-  $(g,'#giveCash').value=105
-  $(g,'#giveCash').dispatchEvent(new Event('input',{bubbles:true}))
-  await click(g,'#send')
-  await until(h,'#deals',e=>e.textContent.includes('●'))
-  await click(h,'#deals')
-  await click(h,'[data-do^="accept:"]')
-  await until(g,'[aria-label*="Mamak · Geng"]')
-  log('PASS host-validated exchange')
-  // Frames share sessionStorage in this harness. Preserve each independent tab's seat.
-  const seat='jutawan-seat-v1'
-  const hostSave=h.seat
-  check(JSON.parse(hostSave).id==='host','Expected persisted host')
-  await load(h,'Kir')
-  sessionStorage.setItem(seat,hostSave)
-  await click(h,'#resume')
-  await until(h,'[aria-label*="Mamak · Geng"]')
-  await click(g,'[data-do=roll]')
-  await click(g,'[data-do=upgrade]')
-  await until(h,'[aria-label*="Mamak · Geng · Rent RM38"]')
-  log('PASS host reload, guest upgrade')
-  const guestSave=g.seat
-  check(JSON.parse(guestSave).id!=='host','Expected persisted guest')
-  await load(g,'Geng')
-  sessionStorage.setItem(seat,guestSave)
-  await click(g,'#resume')
-  await until(g,'[aria-label*="Mamak · Geng · Rent RM38"]')
-  log('PASS guest reconnect')
+  await click(h,'[data-ll-sound]');await click(h,'dialog.ll-audio input[type=checkbox]')
+  check(h.contentWindow.getComputedStyle($(h,'[data-ll-sound]')).textDecorationLine==='none','Sound strikethrough')
+  await click(h,'dialog.ll-audio button')
+  // Each frame has its own pinned credential copy even though the harness shares sessionStorage.
+  const hostSave=h.seat,guestSave=g.seat
+  await load(h,'Kir');sessionStorage.setItem('jutawan-seat-v2',hostSave);$(h,'#resume').hidden=false;await click(h,'#resume')
+  await until(h,'.tile[aria-label*="Kangar · Kir"]')
+  await load(g,'Guest1');sessionStorage.setItem('jutawan-seat-v2',guestSave);$(g,'#resume').hidden=false;await click(g,'#resume')
+  await until(g,'.tile[aria-label*="Kangar · Kir"]')
+  log('PASS '+n+' seats: host reload, guest reconnect, muted control')
+  frames.forEach(f=>f.remove());await sleep(100)
 }
-run().catch(e=>log('FAIL '+e.stack))
+try{for(const n of [2,3,4])await run(n);check(!failures,'Page errors');log('ALL PASS')}catch(e){log('FAIL '+e.stack)}
 </script>

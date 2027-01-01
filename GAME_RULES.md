@@ -92,3 +92,10 @@ The board and interviews are optional for submitting an accusation. The three-pa
 - The host validates shot power, seat, sequence, round and readiness, simulates motion and validates shot timer (15/30/60 seconds or unlimited). Timers pause during motion. Online guests use synchronized release timestamps, with at most 750 ms of late arrival permitted; the host still verifies the current lie, turn, hole, sequence and power, and rejects stale or invalid requests. Cached untimed guests are validated at host receipt time without lag compensation. Predicted motion is visual only; only the host can change scores. Once all players finish or reach the cap, show a three-second scorecard and advance automatically. A timed-out decision costs a stroke.
 - Four-letter private rooms have 2–8 seats including bots; existing shared relays and chat. Rejoin saved seat after temporary disconnect; a missing guest is marked withdrawn after 90 seconds. The original host must remain available; there is no automatic host migration. Rewards are cosmetic only, and records are local.
 
+
+
+## JUTAWAN! (private feature beta)
+- Original 24-tile Malaysia board; 16 cities in eight two-city regions, 3 public transport deeds, START, Lucky Card, Auction and Jail.
+- Roll 6 for another roll. Develop a full region before the first roll of a turn; upgrades do not consume the turn and are unavailable after rolling.
+- Buy on landing; public portfolio rent scales with owned public deeds. Auction bids on an unsold bank deed; pre-roll property swaps are host validated.
+- Unaffordable rent triggers liquidation and bankruptcy elimination. Quick hard cap 12 minutes; Standard hard cap 15 minutes. Highest surviving net worth wins at expiry.

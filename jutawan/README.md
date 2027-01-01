@@ -1,39 +1,38 @@
 # JUTAWAN!
 
-Beli. Sewa. Kaya. Open `jutawan/` from the branch hub over HTTPS or localhost. Quick Play fills the selected seats with bots immediately. For friends, choose a mode and capacity, host a room, share its four-letter invite and optionally add bots. Keep the host tab open. Rejoin from the same tab after reloading.
+Beli. Sewa. Kaya. Open `jutawan/` from the feature branch or the owner-only preview. Quick Play fills seats with bots. Friends can host a room, share its four-letter code and add bots. Keep the host tab open; same-tab reconnect is supported.
 
-## Rules
+## Original Malaysia board
 
-Roll once, then buy, upgrade or pass when offered. Rent, events and tax settle automatically. Tap any tile for details and a player for the wealth breakdown. An owned property shows rent, with average rent for utilities. The numbered badge is the owner. The round tokens are the players.
+24 spaces: 16 city deeds, eight two-city regions, three public transport deeds, START, two Lucky Card spaces, Auction and Jail. No tax or standalone bonus/penalty tiles. Each city has an original landmark-inspired miniature. The historic JUTAWAN skyline, avatar pieces, board grid and shared Lepak Lah styles remain.
 
-- The winner is the first to reach the target after a transaction. Net worth is cash plus property and building cost. There is no borrowing. A free upgrade counts as a grant.
-- Quick starts at RM1,000 and pays RM200 per lap. Standard pays RM220 and Long RM165. Presets grant RM70 per later seat in the randomized starting order. Custom uses equal starting cash. Falling RM600 behind gives RM55 extra on crossing START.
-- The bank resells deeds for 80% of invested value. If short on a bill, sell automatically from cheapest loose holdings before breaking sets. Pay only the funds recovered. No elimination or missed turn.
-- Upgrade on landing up to three times. A full three-lot district pays 1.45 times rent. A transport or utility pair pays 1.35 times rent.
-- Offer one property per side with one cash adjustment, or buy a property for cash. The value gap cannot exceed 25% of the smaller side. Offers expire after 30 seconds. No exchange subsidy. Bots evaluate incoming offers but do not initiate trades.
+- Quick: 12-minute cap. Standard: 15-minute cap. Last player standing or highest net worth among surviving players at deadline wins; cash then starting order break exact ties. RM1,400 starting cash, RM35 per later starting seat; RM145 per lap.
+- One die; a six grants another roll unless jailed or eliminated. Develop in your pre-roll phase only, with a complete region. Repeat affordable upgrades on any such deed without consuming the turn. Once you roll, even a bonus roll does not reopen development.
+- City base rent rises by 50% with the complete region; building multipliers 1, 2.6, 4.6 and 7.5 apply to each level. Public properties cannot be developed and rent scales with number held.
+- Sell to the bank before rolling for 80% of invested cost. Unaffordable bills liquidate cheapest loose holdings first; an unpaid balance or zero net worth causes elimination and remaining deeds return to the bank. Bankrupt players cannot act.
+- Auction randomly selects an unsold deed, starting at 80% of list value rounded up to RM10. All live seats can bid in RM10 steps or pass; valid high bid wins. Late valid bids can extend the deadline within the 18s auction cap and overall match cap. Pre-roll fair swaps remain available, including cash top-ups, pinned to deed generations. Jail costs two skipped turns or RM100 bail. Lucky Cards use an original small payout/expense deck.
+- The host validates actor, phase, match, revision, deed generation and absolute deadlines. V2 room namespace separates incompatible old matches; shared chat and transport retained. Browser host is trusted, not an external referee. No host migration.
 
-## Code
+## Evidence and calibration
 
-`economy.mjs` owns tile order, rules and modes. `engine.mjs`, `bots.mjs` and `trades.mjs` are independent of the DOM. `rooms.mjs` uses the platform relay, seat credentials, monotonic snapshots and session storage. The host alone resolves dice, deadlines and transactions. Concurrent intents must match the current match and revision. Each deed also has a generation counter. The browser host remains trusted. There is no server referee, automatic host migration or public matchmaking.
+Official Plato Bankroll help (https://platoapp.com/en/games/bankroll) was reviewed for broad real-estate game mechanics, including a bonus roll on six, region-gated buildings, public-property portfolios, resale, jail and bankruptcy. The public documentation does not publish a verified complete per-property price/rent/upgrade table. JUTAWAN uses its own board, prices, rent curve, auction, artwork and elimination rules; do not interpret any JUTAWAN number as a Bankroll statistic.
 
-## Checks from the repository root
+Market proxy: NAPIC Property Market Report 2025, provisional **all-house average prices by state**, regional house price index charts (https://rehdainstitute.com/wp-content/uploads/2026/04/NAPIC-PMR-2025.pdf). City/state mapping and game price formula live in `economy.mjs`. Prices compress the range of state averages to keep entry regions affordable; rents are calibrated by simulation, not actual monthly market rents. Public properties have game-design pricing.
 
-Run `node --test jutawan/tests/*.test.mjs`. Serve locally, then open `jutawan/tests/browser.html` and repeat with `?seats=3` and `?seats=4`. The fixture uses real page frames and BroadcastChannel, with a fixed opening roll for repeatability. Use a fresh browser context as it creates local test profiles and session seats.
+## Validation
 
-Run `node jutawan/tests/sim.mjs 2000 Quick`, then repeat with `400 Standard`, `200 Long` and `800 Quick skip`. The last run makes seat index 0 pass on paid upgrades. Seed 1701 per command. Simulations use the real rule engine and bot choices with no voluntary trades. A stall means reaching turn 1,200 without a winner.
+`node --test jutawan/tests/*.test.mjs`: 14 tests. `node jutawan/tests/sim.mjs 2000`: 12,000 independent seeded matches, 2,000 per mode/seat combination, rotating balanced, aggressive, cautious and collector strategies. Results are modeled using 2.2s roll decisions, 2.6s other decisions, animation delays and auction bid delays. No voluntary swaps in economy simulations; trades tested separately. No real-human timing or latency claim.
 
-| Seats | Quick rolls | Bot pace min | Quick model min | Standard model min | Long model min | Quick first mover wins | Quick full district | Quick comeback |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2 | 93.15 | 4.01 | 7.98 | 13.31 | 27.91 | 47.2% | 48.0% | 24.3% |
-| 3 | 118.26 | 4.87 | 9.27 | 16.09 | 34.51 | 35.25% | 20.7% | 31.9% |
-| 4 | 136.67 | 5.50 | 10.22 | 17.41 | 38.55 | 27.8% | 10.05% | 36.8% |
+| Mode | Seats | Mean minutes | Median | Max | Last-standing finish | Complete region |
+|---|---:|---:|---:|---:|---:|---:|
+| Quick | 2 | 8.61 | 8.58 | 12 | 79.80% | 99.90% |
+| Quick | 3 | 10.24 | 11.02 | 12 | 59.55% | 98.80% |
+| Quick | 4 | 11.43 | 12 | 12 | 27.20% | 96.35% |
+| Standard | 2 | 8.97 | 8.68 | 15 | 90.90% | 99.95% |
+| Standard | 3 | 11.40 | 11.46 | 15 | 75.90% | 98.95% |
+| Standard | 4 | 13.19 | 14.98 | 15 | 50.30% | 96.65% |
 
-No stalls in 7,800 baseline or 2,400 strategy matches. Times are modeled, excluding relay and scheduling delays. The human model assumes 2.5 seconds to roll, 1.15 seconds for animation and 3.5 seconds per decision. Bot pace uses 1.05 and 0.9 seconds for those choices. A comeback means the eventual winner trailed when someone first reached halfway from starting cash to the target.
+Across configurations, observed max rent RM1,294, no stalls or invalid negative cash, no stale bid or double-debit in rule tests. Regional rent / held asset exposure per roll is about 1.12%–1.93%, depending on format and region; narrower within each format. First mover win shares range from 29.45% (4-seat Standard) to 52.35% (2-seat Quick). Two-seat matches often finish below 10 minutes; 3–4 seat modeled means meet target. Collector intentionally skips development and performs worse.
 
-Quick averaged 17.9 to 19.6 upgrades across the table. Skipping all paid upgrades cut seat 0 wins to 36.4%, 19.6% and 13.0%. Average rent per RM of held asset value per board roll ranged from 0.48% to 0.59% at two seats and 0.72% to 0.81% at four. Four-player districts remain rare without trades. Check with human groups before tuning again.
+Browser verification: `jutawan/tests/browser.html` on localhost with BroadcastChannel relay. Passed 2/3/4-seat join, synchronized host roll/buy and guest rent, host reload and guest reconnect; 18 viewport checks at 320×568, 375×667, 390×844, 412×915, 844×390 and 1366×768, and sound mute styling. Real public relay networking, physical devices and human timing require playtesting.
 
-The prototype passed 12 engine tests, three chip and movement tests, six browser viewport checks and local 2/3/4-seat chat, exchange, host reload, upgrade and guest rejoin scenarios. A separate two-client public relay smoke test covered join, chat and a synchronized roll in one browser. Shared room, relay, chat, audio, timer and Sapu engine regression suites passed. Full games on physical Safari, Android, installed PWA, real network changes, the six older games end-to-end and actual human durations remain release checks. Update release build keys and changelog only when approved for release.
-
-## Board animation
-
-The lobby previews your selected character. Each playing piece uses that same shared avatar on a coloured base. The dice and hop path, coin transfers, level changes and district highlights are local visual feedback for confirmed host state. They do not affect turn time. The hop tests cover every starting tile and die result, including wraparound. Reduced motion and missed snapshots settle directly at the confirmed position.

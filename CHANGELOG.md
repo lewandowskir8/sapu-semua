@@ -1,3 +1,8 @@
+## Unreleased: JUTAWAN! Malaysia board (private feature preview)
+- 24 original tiles, market-informed regional deeds, pre-roll development, escalating rent, public transport portfolios, auction, jail, bankruptcy, and 12/15-minute caps.
+- Preserve original JUTAWAN art and shared Lepak Lah components; slower pieces, landmark miniatures and readable mute control.
+- Host-validated v2 rooms, 14 rule/animation tests, 12,000 seeded simulations, and 18 browser viewport checks. No public release or main merge.
+
 ## Lepak Lah platform refresh (2027010102)
 - Release Phases 1–3: shared brand typography, profile, navigation, theme, lobby and room UI for all six active multiplayer games; lighter Sapu lobby and redesigned Golf lobby.
 - Integrate Golf beta physics (resting-ball barrier contact, elevated wall geometry and short putts), synced release timing and visual prediction with the public random course order, default drag control, power HUD and wall locator/POV cutaway.
@@ -252,5 +257,6 @@
 Earlier changes (summarized; not a complete commit history): Lepak Lah hub, original Malaysian comic card art and meme avatars, light/dark modes, mamak table layout, simplified tutorials, payment and opponent board previews, grouped money, rewind, wildcard anchors, Gajah/spare rules, clearer chat and mobile improvements.
 
 The actual Git history remains the detailed record. This file is the concise handover history; add entries for future runtime releases.
+
 
 

@@ -1,50 +1,64 @@
-import {start,apply,intent} from '../engine.mjs'
+import {start,apply,intent,expire} from '../engine.mjs'
 import {choose} from '../bots.mjs'
-import {tiles,groups,finances,rules} from '../economy.mjs'
+import {tiles,groups,finances,rules,owns} from '../economy.mjs'
 import assert from 'node:assert/strict'
-const count=Number(process.argv[2]||500)
-let seed=1701
-const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32)
+const count=Number(process.argv[2]||2000), strategies=['balanced','aggressive','cautious','collector']
 const round=n=>Math.round(n*100)/100
-for(const mode of (process.argv[3]?[process.argv[3]]:['Quick','Standard','Long']))for(const n of [2,3,4]){
-  const roster=Array.from({length:n},(_,id)=>({id,bot:true,name:'P'+id}))
-  let motion=0,seat0=0,rolls=0,decisions=0,first=0,sets=0,comebacks=0,stalls=0,upgrades=0,peak=0
-  const income=tiles.map(()=>0),basis=tiles.map(()=>0),times=[]
+const aggregate=[]
+for(const mode of ['Quick','Standard'])for(const n of [2,3,4]){
+  let seed=1701+n+(mode==='Quick'?0:300)
+  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32)
+  let rolls=0,sets=0,upgrades=0,bankrupt=0,early=0,auctions=0,bids=0,sold=0,first=0,seatWins=Array(n).fill(0),times=[],peakRent=0,actions=0,tradeCount=0
+  const wins={},uses={},regionIncome={},regionExposure={},regionCompletions={},auctionWins=Array(n).fill(0)
   for(let j=0;j<count;j++){
+    const roster=Array.from({length:n},(_,id)=>({id,bot:true,name:'P'+id}))
+    const strat=roster.map((_,k)=>strategies[(j+k)%strategies.length])
+    strat.forEach(x=>uses[x]=(uses[x]||0)+1)
     const s=start(roster,{mode},0,random)
-    let full=false,elapsed=0,mid
-    while(s.winner===null&&s.turn<1200){
-      const p=s.active,choice=choose(s),action=choice==="upgrade"&&process.argv[4]==="skip"&&p===0?"pass":choice,roll=action==='roll'
-      if(roll){
-        rolls++
-        for(let k=0;k<tiles.length;k++){
-          const l=s.lots[k]
-          if(l?.owner!=null)basis[k]+=tiles[k].price+l.level*tiles[k].build
+    let time=0,hadSet=false,previousAuction=null,steps=0
+    const completion=new Set()
+    while(s.winner===null){
+      if(time>=s.ends){assert(expire(s,time));break}
+      assert(++steps<1200,'stalled game')
+      let p=s.active,action
+      if(s.phase==='auction'){
+        const q=s.auction,seat=Array.from({length:n},(_,j)=>((q.high??s.active)+j+1)%n).find(k=>!s.players[k].out&&k!==q.high&&!q.passed.includes(k))??-1
+        if(seat===-1||time+1200>=s.deadline){p=s.active;time=s.deadline;action={type:'auctionClose'}}
+        else{p=seat;time=Math.max(s.ready,time)+1200;action=choose(s,strat[p],p)}
+        if(action.type==='bid')bids++
+      }else{
+        const delay=s.phase==='roll'?2200:2600
+        time=Math.max(s.ready,time)+delay
+        action=choose(s,strat[p],p)
+        if(action.type==='roll'){
+          rolls++
+          for(const [g,ids] of Object.entries(groups))for(const i of ids)if(s.lots[i].owner!==null)regionExposure[g]=(regionExposure[g]||0)+tiles[i].price+tiles[i].build*s.lots[i].level
         }
-      }else decisions++
-      elapsed+=roll?2.5:3.5
-      const at=s.ready
-      assert(apply(s,p,intent(s,action),s.ready,random))
-      if(roll){elapsed+=(s.ready-at)/1000;motion+=(s.ready-at)/1000}
-      if(!full&&action==='buy')full=Object.values(groups).some(g=>g.length===3&&g.every(k=>s.lots[k].owner===p))
-      for(const a of s.players)assert(a.cash>=0&&Number.isSafeInteger(a.cash))
-      if(!mid){
-        const values=s.players.map((_,k)=>finances(s,k).total)
-        if(Math.max(...values)>=(s.cfg.cash+s.cfg.target)/2)mid=values
       }
+      if(time>=s.ends){assert(expire(s,time));break}
+      const before=s.auction&&{...s.auction};const oldEarn=s.players.map(a=>a.earned)
+      assert(apply(s,p,intent(s,action.type,action),time,random,true), 'invalid strategy action '+JSON.stringify({p,action,phase:s.phase}))
+      actions++
+      if(s.auction&&!before)auctions++
+      if(before&&!s.auction&&s.lots[before.lot].owner!==null){sold++;auctionWins[s.lots[before.lot].owner]++}
+      for(const [k,a] of s.players.entries()){
+        assert(a.cash>=0&&Number.isSafeInteger(a.cash))
+        if(a.out)assert.equal(owns(s,k).length,0)
+        const diff=a.earned-oldEarn[k];peakRent=Math.max(peakRent,diff)
+        for(const [g,ids] of Object.entries(groups))if(ids.every(i=>s.lots[i].owner===k)&&!a.out){hadSet=true;completion.add(g)}
+      }
+      for(const l of s.lots)if(l){assert(l.level>=0&&l.level<=rules.levels);assert(l.owner===null||!s.players[l.owner].out)}
     }
-    if(s.winner===null){stalls++;continue}
-    seat0+=s.winner===0;first+=s.winner===s.first
-    sets+=full
-    comebacks+=mid[s.winner]<Math.max(...mid)
-    peak=Math.max(peak,s.turn)
-    times.push(elapsed/60)
-    for(const a of s.players){
-      upgrades+=a.upgrades
-      for(const [k,v] of Object.entries(a.income))income[k]+=v
-    }
+    assert(s.winner!==null&&!s.players[s.winner].out&&time<=s.ends+10000)
+    assert(s.ready<=s.ends||s.reason==='bankruptcy')
+    if(s.reason==='time')assert.equal(finances(s,s.winner).total,Math.max(...s.players.filter(a=>!a.out).map(a=>finances(s,s.players.indexOf(a)).total)))
+    times.push(Math.min(time,s.ends)/60000);early+=s.reason==='bankruptcy';first+=s.winner===s.first;seatWins[s.winner]++;sets+=hadSet;wins[strat[s.winner]]=(wins[strat[s.winner]]||0)+1
+    completion.forEach(g=>regionCompletions[g]=(regionCompletions[g]||0)+1)
+    for(const a of s.players){bankrupt+=a.out;upgrades+=a.upgrades;for(const [i,v] of Object.entries(a.income)){const g=tiles[i].group;regionIncome[g]=(regionIncome[g]||0)+v}}
   }
-  const roi=income.flatMap((v,i)=>basis[i]?[[tiles[i].name,round(100*v/basis[i])]]:[]).sort((x,y)=>y[1]-x[1])
+  times.sort((a,b)=>a-b)
   const pct=x=>round(x*100/count)
-  console.log(mode,n,{rolls:round(rolls/count),minutes:round(times.reduce((x,y)=>x+y,0)/count),botMin:round((rolls*1.05+motion+decisions*.9)/count/60),seat0:pct(seat0),first:pct(first),sets:pct(sets),comeback:pct(comebacks),upgrades:round(upgrades/count),stalls,peak,best:roi[0],worst:roi.at(-1)})
+  const result={mode,seats:n,matches:count,actions,meanMin:round(times.reduce((a,b)=>a+b,0)/count),p50:round(times[Math.floor(count*.5)]),p90:round(times[Math.floor(count*.9)]),max:round(times.at(-1)),earlyPct:pct(early),eliminations:bankrupt,firstPct:pct(first),seatPct:seatWins.map(pct),setPct:pct(sets),avgUpgrades:round(upgrades/count),peakRent,auctions,bids,sold,auctionWins,strategies:Object.fromEntries(strategies.map(k=>[k,round((wins[k]||0)*100/uses[k])])),roi:Object.fromEntries(Object.keys(groups).map(g=>[g,round(100*(regionIncome[g]||0)/(regionExposure[g]||1))])),regionCompletionPct:Object.fromEntries(Object.keys(groups).map(g=>[g,pct(regionCompletions[g]||0)]))}
+  aggregate.push(result);console.log(JSON.stringify(result))
 }
+console.log('PASS '+aggregate.reduce((s,x)=>s+x.matches,0)+' seeded matches')

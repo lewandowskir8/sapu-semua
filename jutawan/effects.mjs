@@ -1,6 +1,6 @@
 import {$} from '../shared/platform.mjs'
 import {coins,sound} from '../shared/audio.mjs?v=2027010102'
-import {groups,tiles,rules,rent} from './economy.mjs'
+import {groups,tiles,rules,rent,publicProperty} from './economy.mjs'
 import {reduced} from './pieces.mjs'
 
 const pips=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]]
@@ -53,7 +53,7 @@ function message(text){
 }
 const owner=(state,ids)=>ids.every(i=>state.lots[i].owner===state.lots[ids[0]].owner)?state.lots[ids[0]].owner:null
 export function outcomes(before,s,cells,trip,p){
-  if(!before||s.rev!==before.rev+1||reduced()||s.winner!==null)return
+  if(!before||s.rev!==before.rev+1||reduced())return
   const net=s.players.map((a,i)=>a.cash-before.players[i].cash)
   const earned=s.players.findIndex((a,i)=>a.earned>before.players[i].earned)
   const k=trip?.k,landing=s.players[k]?.pos
@@ -81,7 +81,7 @@ export function outcomes(before,s,cells,trip,p){
         cell.querySelector('small').animate([{color:'#08754b',transform:'scale(1.27)'},{transform:'none'}],{duration:800})
       }else if(a.owner!==null&&b.owner!==null){
         caption='Deal! '+tiles[i].short
-      }else if(b.owner!==null)caption=tiles[i].short+' sold!'
+      }else if(b.owner!==null)caption=tiles[i].short+' bought!'
       else if(!caption)caption=tiles[i].short+' · Cashed out'
       if(!trip&&a.owner===null&&b.owner!==null)fly(panel(b.owner),cell)
       if(!trip&&b.owner===null)fly(cell,panel(a.owner))
@@ -91,9 +91,14 @@ export function outcomes(before,s,cells,trip,p){
     for(const [group,ids] of Object.entries(groups)){
       const now=owner(s,ids)
       if(now===null||now===owner(before,ids))continue
-      caption=group+' ×'+(ids.length===2?rules.pairBonus:rules.setBonus)+' rent'
+      caption=group+' complete!'
       ids.forEach((i,j)=>cells[i].animate([{filter:'brightness(1.45)',outline:'3px solid #ffe570'},{filter:'none'}],{duration:630,delay:90*j}))
     }
+    const out=s.players.findIndex((a,i)=>a.out&&!before.players[i].out)
+    if(out>=0)caption=s.players[out].name+' bankrupt!'
+    else if(s.auction&&!before.auction)caption='Auction · '+tiles[s.auction.lot].short
+    else if(before.auction&&!s.auction&&s.log[0].includes('won auction'))caption=s.log[0]
     if(caption)message(caption)
   })
 }
+

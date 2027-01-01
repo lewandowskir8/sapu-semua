@@ -4,7 +4,7 @@ import {AVN} from '../shared/illustrations.mjs'
 import {start,apply} from './engine.mjs'
 import {tick} from './bots.mjs'
 
-const prefix='jutawan/v1/', key='jutawan-seat-v1'
+const prefix='jutawan/v2/', key='jutawan-seat-v2'
 export const codeOf=x=>roomCode(x,'jutawan')
 export function saved(){
   try{return JSON.parse(sessionStorage.getItem(key))}catch{return null}
@@ -152,7 +152,7 @@ export function session(draw,notice){
     if(!data||busy)return
     if(host&&data.game){
       const s=data.game
-      if(data.away?.includes(s.players[s.active].id)&&s.phase!=='over')s.deadline=Math.min(s.deadline,s.ready+2000)
+      if(data.away?.includes(s.players[s.active].id)&&s.phase!=='over'&&s.phase!=='auction')s.deadline=Math.min(s.deadline,s.ready+2000)
       if(tick(s))publish()
     }
     if(pending&&Date.now()-stamp>1600){pending=null;hello()}
@@ -173,3 +173,4 @@ export function session(draw,notice){
     if(host&&!data.game&&data.bots){data.bots--;publish()}
   }}
 }
+

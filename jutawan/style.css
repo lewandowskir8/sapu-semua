@@ -50,3 +50,11 @@ body .ll-header .ll-header-tools>button span[aria-hidden]{font-size:21px}
 @keyframes win{0%{transform:scale(.35) rotate(-18deg)}65%{transform:scale(1.15) rotate(3deg)}}
 #toast{position:fixed;bottom:14%;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:#142c30;padding:12px;color:white;border-radius:15px;z-index:30;pointer-events:none}
 @media(min-width:720px){#sheet{margin:auto;border-radius:22px}}
+
+/* The shared diagonal mute glyph is enough; never strike through the control text. */
+body .ll-header .ll-header-tools>.ll-audio-button{text-decoration:none!important}
+.player.eliminated{opacity:.55;filter:grayscale(.8)}
+#actions .choice{min-width:0;flex:1;overflow-wrap:anywhere}
+.tile b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile small{white-space:nowrap}
+#actions button{flex-shrink:0}

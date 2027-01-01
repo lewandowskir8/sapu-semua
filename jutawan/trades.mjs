@@ -2,7 +2,7 @@ import {rules,value} from './economy.mjs'
 
 // A side contains at most one deed and a cash top-up. Pin the deed generation.
 export function quote(s,from,to,give,take){
-  if(!Number.isInteger(to)||!s.players[to]||from===to||!s.players[from])return
+  if(!Number.isInteger(to)||!s.players[to]||from===to||!s.players[from]||s.players[from].out||s.players[to].out)return
   function side(p,x){
     if(!x||!Number.isSafeInteger(x.cash)||x.cash<0||x.cash>s.players[p].cash)return
     const i=x.lot
@@ -45,3 +45,4 @@ export function trade(s,p,a,now){
   s.log.unshift(s.players[o.from].name+' ⇄ '+s.players[p].name+' · Deal!')
   return true
 }
+
