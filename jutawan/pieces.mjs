@@ -22,7 +22,7 @@ export function route(before,s,remaining){
   const k=before.active,from=before.players[k].pos
   if(!s.die||s.players[k].pos!==(from+s.die)%tiles.length)return
   const path=Array.from({length:s.die+1},(_,i)=>(from+i)%tiles.length)
-  const delay=240,step=Math.min(245,Math.floor((remaining-delay-100)/s.die))
+  const delay=340,step=Math.min(420,Math.floor((remaining-delay-220)/s.die))
   return {k,path,delay,step,arrival:delay+s.die*step}
 }
 

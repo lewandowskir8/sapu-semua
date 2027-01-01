@@ -1,7 +1,7 @@
 // All amounts are whole RM. Asset basis includes paid and event-funded improvements.
 export const rules = {
   cash:1000, timer:15, levels:3, resale:0.8, setBonus:1.45, pairBonus:1.35,
-  rents:[1,1.6,2.3,3], maxSpread:0.25, offerMs:30000, animation:1150,
+  rents:[1,1.6,2.3,3], maxSpread:0.25, offerMs:30000, animation:2300,
   modes:{
     Quick:{target:3000,lap:200}, Standard:{target:5000,lap:220},
     Long:{target:10000,lap:165}, Custom:{target:3000,lap:200}

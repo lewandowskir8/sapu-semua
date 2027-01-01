@@ -78,7 +78,7 @@ function land(s,p,now,random){
     add('START',s.cfg.lap)
     if(gap>=rules.reliefGap)add('Catch-up grant',rules.relief)
   }
-  const ready=now+rules.animation
+  const ready=now+Math.min(rules.animation,850+die*270)
   if(l){
     if(l.owner!==null&&l.owner!==p)pay(s,p,rent(s,i,die),l.owner,i,t.name)
     else if(l.owner===null||l.level<rules.levels){
