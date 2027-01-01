@@ -11,7 +11,8 @@ import {colors,place,route,reduced} from './pieces.mjs'
 import {dice,outcomes,clearEffects} from './effects.mjs'
 const clock=createClock(),warn=sound.countdown()
 const cells=[]
-let previous,unlock=0,current,me,traveler=-1,matchEnd=0
+let previous,visible,staged,unlock=0,current,me,traveler=-1,matchEnd=0
+export const isMoving=()=>!!current&&Date.now()<unlock
 const dot=(i)=>`<i class="pawn" style="--player:${colors[i]}">${i+1}</i>`
 export function initBoard(){
   $('sky').innerHTML=$('city').innerHTML=skyline()
@@ -54,27 +55,12 @@ function paintActions(s,p){
     button('pass','Pass')+button('buy',(a.cash<t.price?'Short ':'Buy ')+rm(a.cash<t.price?t.price-a.cash:t.price),'gold',a.cash<t.price)
   $('actions').innerHTML=html
 }
-export function paint(s,p,time,away=[]){
-  const old=previous?.match===s.match?previous:null
-  if(!old){
-    clearEffects()
-    $('turn').replaceChildren()
-  }
-  current=s
-  matchEnd=s.ends===null?null:Date.now()+Math.max(0,s.ends-time)
-  me=p
-  const moving=old&&s.die?s.players.findIndex((a,k)=>old.players[k].pos!==a.pos):-1
-  const rolled=moving>=0
-  const trip=route(old,s,s.ready-time)
-  if(!old||rolled){
-    unlock=Date.now()+Math.max(0,s.ready-time)
-    traveler=trip?.k??-1
-    dice(s,trip)
-  }
+function paintDetails(s,p,away){
+  const old=visible?.match===s.match?visible:null
   tiles.forEach((t,i)=>{
     if(!old||old.lots[i]?.stamp!==s.lots[i]?.stamp||t.price&&rent(old,i)!==rent(s,i))renderTile(s,i,p)
   })
-  place(s,cells,trip)
+  place(s,cells,null)
   delete $('board').dataset.actor
   $('race').innerHTML=s.players.map((a,k)=>{
     const total=finances(s,k).total,diff=old?a.cash-old.players[k].cash:0
@@ -84,28 +70,67 @@ export function paint(s,p,time,away=[]){
       <span class="bar"><i style="width:${Math.min(100,100*total/Math.max(1,...s.players.map((_,q)=>finances(s,q).total)))}%"></i></span>
       <small>${a.afk&&!a.out?'AFK '+a.afk+'/3':rm(a.cash)+' cash'}</small>${diff?'<em>'+(diff>0?'+':'−')+rm(Math.abs(diff))+'</em>':''}</button>`
   }).join('')
-  outcomes(old,s,cells,trip,p)
-  $('goal').innerHTML=s.ends===null?'<small>No match timer</small>':'<small>Match ends in</small><b id="matchClock"></b>'
   $('feed').textContent=s.log[0]
-  $('deals').disabled=s.phase!=='trade'||s.players[p].out
   $('deals').textContent='Trade'+(s.offers.some(o=>o.to===p)?' ●':'')
-  clock.sample([s.match,s.turn,s.phase,s.ready].join('/'),s.deadline,time)
   paintActions(s,p)
-  previous=structuredClone(s)
-  refresh()
+  visible=structuredClone(s)
 }
-export function reset(){previous=current=null;clearEffects();clock.reset();$('board').classList.remove('trading');$('tradeDesk').hidden=true}
+export function paint(s,p,time,away=[],onReady=()=>{}){
+  const old=previous?.match===s.match?previous:null
+  if(!old){
+    clearEffects()
+    $('turn').replaceChildren()
+    visible=staged=null
+  }
+  current=s
+  matchEnd=s.ends===null?null:Date.now()+Math.max(0,s.ends-time)
+  me=p
+  const rolled=!!(old&&s.die&&s.players.some((a,k)=>old.players[k].pos!==a.pos))
+  const trip=route(old,s,s.ready-time)
+  if(!old||rolled){
+    unlock=Date.now()+Math.max(0,s.ready-time)
+    traveler=rolled?old.active:-1
+    dice(s,trip)
+  }
+  // The host resolves the roll immediately for validation. Keep the
+  // previous visible state until the pawn has finished its landing hop.
+  if(rolled&&isMoving()){
+    staged={before:old,trip,away,onReady}
+    place(s,cells,trip,old)
+    $('feed').textContent=s.players[traveler].name+' is moving…'
+    $('actions').innerHTML=button('inspect','Moving…','waiting',true)
+  }else if(staged){
+    // Presence/heartbeat snapshots must not reveal or replay the move.
+    staged.away=away;staged.onReady=onReady
+  }else{
+    paintDetails(s,p,away)
+    outcomes(old,s,cells,null,p)
+  }
+  $('goal').innerHTML=s.ends===null?'<small>No match timer</small>':'<small>Match ends in</small><b id="matchClock"></b>'
+  clock.sample([s.match,s.turn,s.phase,s.ready].join('/'),s.deadline,time)
+  previous=structuredClone(s)
+  const deferred=!!staged
+  refresh()
+  if(!deferred)onReady()
+}
+export function reset(){previous=visible=staged=current=null;unlock=0;clearEffects();clock.reset();$('board').classList.remove('trading');$('tradeDesk').hidden=true}
 function refresh(){
   if(!current)return
   const s=current,left=clock.left(),active=s.active===me&&s.winner===null
-  const moving=Date.now()<unlock
+  const moving=isMoving()
+  let settled
+  if(!moving&&staged){
+    settled=staged;staged=null
+    paintDetails(s,me,settled.away)
+    outcomes(settled.before,s,cells,settled.trip,me,0)
+  }
   const actor=moving&&traveler!==-1?traveler:s.active
   if($('board').dataset.actor!==String(actor)){
     $('board').dataset.actor=actor
     $('board').querySelectorAll('.piece').forEach(el=>el.classList.toggle('current',Number(el.dataset.piece)===actor))
     $('race').querySelectorAll('.player').forEach((el,k)=>el.classList.toggle('active',k===actor))
   }
-  const text=s.winner!==null?'Game over!':actor===me?(moving?'You':'Your turn!'):s.players[actor].name
+  const text=moving?(actor===me?'You':s.players[actor].name):s.winner!==null?'Game over!':actor===me?'Your turn!':s.players[actor].name
   if($('turn').textContent!==text||$('turn').dataset.seat!==String(actor)){
     $('turn').innerHTML=avatarMarkup(s.players[actor].ava)+'<span>'+esc(text)+'</span>'
     $('turn').dataset.seat=actor
@@ -114,6 +139,7 @@ function refresh(){
   $('board').classList.toggle('trading',trading)
   $('tradeDesk').hidden=!trading
   $('actions').inert=moving||s.phase==='rent'
+  $('feed').inert=moving
   $('deals').disabled=moving||s.phase!=='trade'||s.players[me].out
   const receipt=$('rentReceipt'),r=s.receipt
   receipt.hidden=!r||moving
@@ -124,9 +150,10 @@ function refresh(){
   }
   const seconds=Math.ceil(Math.max(0,matchEnd-Date.now())/1000)
   if($('matchClock'))$('matchClock').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
-  $('clock').textContent=s.winner!==null?'GG':Date.now()<unlock?'Moving…':left+'s'
-  warnClock($('clock'),left,active&&s.phase!=='rent')
-  warn(s.match+'/'+s.turn+'/'+s.phase+'/'+s.ready,left,active&&s.phase!=='rent')
+  $('clock').textContent=moving?'Moving…':s.winner!==null?'GG':left+'s'
+  warnClock($('clock'),left,active&&!moving&&s.phase!=='rent')
+  warn(s.match+'/'+s.turn+'/'+s.phase+'/'+s.ready,left,active&&!moving&&s.phase!=='rent')
+  settled?.onReady()
 }
 setInterval(refresh,150)
 

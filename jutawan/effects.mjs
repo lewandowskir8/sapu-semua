@@ -52,7 +52,7 @@ function message(text){
   effect.onfinish=()=>el.remove()
 }
 const owner=(state,ids)=>ids.every(i=>state.lots[i].owner===state.lots[ids[0]].owner)?state.lots[ids[0]].owner:null
-export function outcomes(before,s,cells,trip,p){
+export function outcomes(before,s,cells,trip,p,delay=trip?.arrival||0){
   if(!before||s.rev!==before.rev+1||reduced())return
   const net=s.players.map((a,i)=>a.cash-before.players[i].cash)
   const earned=s.players.findIndex((a,i)=>a.earned>before.players[i].earned)
@@ -60,7 +60,7 @@ export function outcomes(before,s,cells,trip,p){
   const changed=cells.flatMap((_,i)=>s.lots[i]?.stamp!==before.lots[i]?.stamp?[i]:[])
   const from=s.players.findIndex((_,i)=>net[i]<0),to=s.players.findIndex((_,i)=>net[i]>0)
   const panel=i=>$('race').children[i]
-  later(trip?.arrival||0,()=>{
+  later(delay,()=>{
     if(net[p]>0)coins()
     let caption=''
     if(trip&&before.players[k].pos>landing)fly(cells[0],panel(k))

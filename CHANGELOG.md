@@ -1,3 +1,6 @@
+## Unreleased: JUTAWAN! landing reveal timing
+- Keep transaction history, property decisions, balances and landing highlights unrevealed during pawn movement. Show them only when the existing movement window finishes, with synchronized rent receipts and unchanged host rules/timers.
+
 ## Unreleased: JUTAWAN! property-only swaps and strategic bots
 - Remove cash top-ups, forced value parity and counter controls from the trade table. Swap one owned property for another with mutual consent; keep improvements attached to the deed.
 - Bots evaluate current and potential rent, complete regions, public portfolios, affordable development and rival strength, then propose their best viable swap or decline poor deals.

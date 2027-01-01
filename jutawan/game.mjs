@@ -7,7 +7,7 @@ import {rules,settings} from './economy.mjs'
 import {intent} from './engine.mjs'
 import {pickPiece} from './pieces.mjs'
 import {codeOf,session,saved} from './rooms.mjs'
-import {button,rm,initBoard,paint,reset} from './board.mjs'
+import {button,rm,initBoard,paint,reset,isMoving} from './board.mjs'
 import {sheet,inspect,assets,results} from './sheets.mjs'
 import {tradingUI} from './trade-ui.mjs'
 
@@ -47,17 +47,19 @@ function draw(state){
   }
   screen('game')
   p=s.players.findIndex(a=>a.id===id)
-  paint(s,p,time,data.away)
-  if($('sheet').open&&((s.phase==='rent'&&previous?.phase!=='rent')||(s.phase==='trade'&&previous?.phase!=='trade')))$('sheet').close()
-  trading.update(s,p)
-  if(previous?.match===s.match&&s.players[p].afk>previous.players[p].afk)notice(s.players[p].out?'Kicked for inactivity. You are now spectating.':s.players[p].afk===2?'AFK warning! One more missed turn and you will be kicked.':'Turn skipped. AFK (1/3)')
-  if($('sheet').open&&$('balance'))assets(s,+$('balance').dataset.player)
-  if($('sheet').open&&$('deed'))inspect(s,+$('deed').dataset.tile,p)
-  if(s.winner!==null&&!finished){
-    finished=true
-    results(s,host)
-    sound.cue('win')
-  }
+  paint(s,p,time,data.away,()=>{
+    if($('sheet').open&&((s.phase==='rent'&&previous?.phase!=='rent')||(s.phase==='trade'&&previous?.phase!=='trade')))$('sheet').close()
+    trading.update(s,p)
+    if(previous?.match===s.match&&s.players[p].afk>previous.players[p].afk)notice(s.players[p].out?'Kicked for inactivity. You are now spectating.':s.players[p].afk===2?'AFK warning! One more missed turn and you will be kicked.':'Turn skipped. AFK (1/3)')
+    if($('sheet').open&&$('balance'))assets(s,+$('balance').dataset.player)
+    if($('sheet').open&&$('deed'))inspect(s,+$('deed').dataset.tile,p)
+    if(s.winner!==null&&!finished){
+      finished=true
+      results(s,host)
+      sound.cue('win')
+    }
+  })
+  if(isMoving()&&$('sheet').open)$('sheet').close()
 }
 const net=session(draw,notice)
 $('nav').innerHTML=headerMarkup('../')
@@ -116,7 +118,7 @@ function leave(){
 document.addEventListener('click',e=>{
   const action=e.target.closest('[data-do]')?.dataset.do
   if(!action)return
-  if(s?.phase==='rent'&&action!=='leave')return
+  if((isMoving()||s?.phase==='rent')&&action!=='leave')return
   const [type,index]=action.split(':'),i=Number(index)
   sound.cue('click')
   switch(type){

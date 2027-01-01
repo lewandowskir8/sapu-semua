@@ -18,7 +18,7 @@ test('each possible roll hops once per pip around every corner within the host d
     const r=route(old,s,s.ready)
     assert.deepEqual(r.path,Array.from({length:d+1},(_,k)=>(i+k)%tiles.length))
     assert.equal(r.k,0)
-    assert(r.arrival<=s.ready&&r.step>=340&&s.ready<=rules.animation)
+    assert(r.arrival+220<=s.ready&&r.step>=340&&s.ready<=rules.animation)
   }
 })
 test('do not replay stale, duplicate, late or reduced-motion rolls',()=>{

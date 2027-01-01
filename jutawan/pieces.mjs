@@ -28,21 +28,21 @@ export function route(before,s,remaining){
 
 // The pawn layer shares the board grid. Only the short hop uses pixel offsets.
 // A resize, reconnect or skipped revision always leaves the final position correct.
-export function place(s,cells,trip){
+export function place(s,cells,trip,visible=s){
   const board=document.getElementById('board')
   const seats=cells.map(()=>[])
   s.players.forEach((a,k)=>{if(!a.out)seats[a.pos].push(k)})
   cells.forEach((cell,i)=>{
-    const here=seats[i]
+    const here=visible===s?seats[i]:visible.players.flatMap((a,k)=>!a.out&&a.pos===i?[k]:[])
     cell.classList.toggle('occupied',!!here.length)
-    cell.classList.toggle('focusTile',i===s.players[s.active].pos&&s.winner===null)
-    cell.style.setProperty('--tint',colors[s.active])
+    cell.classList.toggle('focusTile',visible===s&&i===s.players[s.active].pos&&s.winner===null)
+    cell.style.setProperty('--tint',colors[visible.active])
     const label=cell.dataset.label
     cell.setAttribute('aria-label',label+(here.length?' · Here: '+here.map(k=>s.players[k].name).join(', '):''))
   })
   s.players.forEach((a,k)=>{
     let pawn=board.querySelector('[data-piece="'+k+'"]')
-    if(a.out&&trip?.k!==k){pawn?.remove();return}
+    if(a.out&&trip?.k!==k){if(visible===s)pawn?.remove();return}
     if(!pawn){
       pawn=document.createElement('span')
       pawn.className='piece'
@@ -58,12 +58,12 @@ export function place(s,cells,trip){
     pawn.dataset.tile=a.pos
     pawn.dataset.count=n
     pawn.classList.toggle('edge',a.pos>=edge&&a.pos<2*(edge-1)||a.pos>3*(edge-1))
-    pawn.classList.toggle('current',s.active===k&&s.winner===null)
+    pawn.classList.toggle('current',visible.active===k&&visible.winner===null)
     const x=n===1||n===3&&rank===2?50:rank%2?73:27
     const y=n>2?(rank<2?17:53):n===2?46:49
     pawn.style.setProperty('--x',x+'%')
     pawn.style.setProperty('--y',y+'%')
-    if(trip?.k===k){hop(pawn,cells,trip);if(a.out)setTimeout(()=>pawn.remove(),trip.arrival+220)}
+    if(trip?.k===k)hop(pawn,cells,trip)
   })
 }
 function hop(pawn,cells,{path,delay,step,arrival}){
