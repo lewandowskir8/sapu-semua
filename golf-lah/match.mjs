@@ -1,12 +1,14 @@
-import { COURSES } from './courses.mjs?v=2027010101';
-import { createBall, simulate, validShot, DT } from './physics.mjs?v=2027010101';
-import { simulateChaos } from './chaos.mjs?v=2027010101';
+import { COURSES } from './courses.mjs?v=2027010102';
+import { createBall, simulate, validShot, DT, stepIdle, step, moverMayReach, MAX_TICKS, safeSettle } from './physics.mjs?v=2027010102';
+import { releaseTime, MAX_SHOT_AGE } from './latency.mjs?v=2027010102';
+import { simulateChaos } from './chaos.mjs?v=2027010102';
 
 export const COLORS=['#ffca54','#ff8279','#74c9ff','#bd9dff','#f9faf1','#ffac65','#59e3a6','#e78ad9'];
 export const MODES={quick:3,classic:9,full:18,race:3,office:3,chaos:3,daily:3,practice:1,sudden:3};
 export const REACTIONS=['Nice shot!','Aduh!','Power lah!','Longkang!','GG'];
 export const HOLE_PAUSE=3000;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const precise=v=>Math.round(v*1000)/1000;
 const cleanName=s=>String(s??'').trim().slice(0,18)||'Golfer';
 const seedFrom=s=>[...String(s)].reduce((a,c)=>Math.imul(a^c.charCodeAt(0),16777619)>>>0,2166136261);
 export function dailyKey(now=Date.now()){
@@ -43,12 +45,12 @@ export const turnBased=m=>m.config.mode==='office'||m.config.mode==='chaos';
 export function canShoot(m,id,now=Date.now()){
   const p=m.players.find(p=>p.id===id);
   return !!p&&m.phase==='play'&&p.active&&!p.left&&!p.done&&!p.flight&&
-    (!turnBased(m)||(m.players[m.turn]?.id===id&&!m.players.some(q=>q.flight)))&&
+    (!turnBased(m)||(m.players[m.turn]?.id===id&&!m.players.some(q=>q.flight&&(!q.flight.ambient||m.config.mode==='chaos'))))&&
     (p.deadline===null||now<p.deadline);
 }
 function deadline(m,now){return m.config.timer?now+m.config.timer*1000:null;}
 function openHole(m,now){
-  m.phase='play';m.started=now;m.nextAt=null;m.turn=0;
+  m.phase='play';m.started=now;m.nextAt=null;m.turn=0;m.ambientBlockedUntil=0;
   for(const p of m.players){
     p.ball=createBall(currentCourse(m));
     if(m.config.mode==='chaos'){
@@ -56,7 +58,7 @@ function openHole(m,now){
       p.ball.x=clamp(p.ball.x-span/2,r.x+7,r.x+r.w-7-span)+m.players.indexOf(p)*17;
       p.ball.checkpoint={x:p.ball.x,y:p.ball.y};
     }
-    p.strokes=0;p.flight=null;p.done=p.left||!p.active;
+    p.strokes=0;p.flight=null;p.readyAt=now;p.lastShotId=null;p.done=p.left||!p.active;
     p.finish=null;p.seq=0;p.deadline=turnBased(m)?null:deadline(m,now);p.outcome=p.done?'DNF':'';
   }
   if(turnBased(m)){
@@ -69,15 +71,75 @@ function nextTurn(m,now){
   if(!turnBased(m))return;
   for(let i=1;i<=m.players.length;i++){
     const j=(m.turn+i)%m.players.length,p=m.players[j];
-    if(!p.done&&!p.left&&p.active){m.turn=j;p.deadline=deadline(m,now);return;}
+    if(!p.done&&!p.left&&p.active){m.turn=j;p.readyAt=now;p.deadline=deadline(m,m.config.mode==='chaos'?Math.max(now,m.ambientBlockedUntil||now):now);return;}
   }
 }
 function endPlayer(p,now,outcome){
   p.done=true;p.finish=outcome==='holed'?now:null;p.deadline=null;p.outcome=outcome;
 }
+// Simulate the first contact between an idle ball and a live obstacle on
+// the host clock. Send the same path format as a putt so every client sees
+// the push, including spectators, without per-frame network messages.
+function advanceIdle(m,p,now){
+  if(p.done||p.left||p.flight||!p.active)return false;
+  const c=currentCourse(m),target=Math.max(0,Math.floor((now-m.started)/(DT*1000)));
+  const b=p.ball;
+  if(b.tick>=target)return false;
+  if(!moverMayReach(b,c)){b.tick=target;return false;}
+  // A resumed host may have been asleep. Catch up at most two full sweeps;
+  // older stationary time cannot be replayed indefinitely on a phone.
+  const window=Math.max(1,...c.movers.map(q=>q.period))*2;
+  b.tick=Math.max(b.tick,target-window);
+  while(b.tick<target){
+    const before={...b},first=stepIdle(b,c);
+    if(!first.length&&b.status===before.status&&Math.hypot(b.x-before.x,b.y-before.y)<.001)continue;
+    const tick=before.tick,from=m.started+tick*DT*1000;
+    const points=[[before.x,before.y,0,before.z||0]],events=[];
+    // Include the rest of a short push and continue through an actual roll.
+    // Use whole clock ticks even if a slow gate nudges the ball repeatedly.
+    const end=Math.max(target+18,tick+21);
+    const record=hits=>{
+      const t=b.tick-tick;
+      for(const e of hits)events.push({...e,tick:t});
+      const hazard=hits.find(e=>e.type==='water'||e.type==='recovered');
+      if(hits.length||moverMayReach(b,c)||t%3===0||t===1)points.push([precise(hazard?.x??b.x),precise(hazard?.y??b.y),t,precise(hazard?.z??b.z??0)]);
+    };
+    record(first);
+    while(!['holed','water','recovered'].includes(b.status)&&
+          b.tick-tick<MAX_TICKS&&(b.status==='rolling'||b.tick<end)){
+      const hits=b.status==='rolling'?step(b,c):stepIdle(b,c);
+      record(hits);
+    }
+    if(b.status==='rolling')safeSettle(b,c);
+    const result={...b},duration=(b.tick-tick)*DT*1000;
+    const last=points.at(-1);
+    if(last[2]!==b.tick-tick)points.push([b.x,b.y,b.tick-tick,b.z||0]);
+    // Restore the original lie until the host settles the flight. Unlike a
+    // putt, a push does not count a stroke, consume the turn, or reset a timer.
+    p.ball=before;
+    const remaining=p.deadline===null?null:Math.max(0,p.deadline-from);
+    p.deadline=null;
+    p.flight={from,phaseTick:tick,to:from+duration,points,result,events:events.slice(0,12),ambient:true,impacted:true,remaining};
+    if(m.config.mode==='chaos'){
+      const active=m.players[m.turn];
+      if(active!==p&&active?.deadline!==null&&active?.deadline!==undefined){
+        const already=Math.max(now,m.ambientBlockedUntil||now);
+        active.deadline+=Math.max(0,p.flight.to-already);
+      }
+      m.ambientBlockedUntil=Math.max(m.ambientBlockedUntil||0,p.flight.to);
+    }
+    return true;
+  }
+  return false;
+}
+
 export function takeShot(m,id,shot,hole,seq,now=Date.now()){
   if(!validShot(shot)||hole!==m.index||!Number.isInteger(seq)||!canShoot(m,id,now))return false;
   const p=m.players.find(p=>p.id===id);if(seq!==p.seq+1)return false;
+  // Reject a putt if a barrier reached the ball since the last host update.
+  let pushed=false;
+  for(const q of (m.config.mode==='chaos'?m.players:[p]))pushed=advanceIdle(m,q,now)||pushed;
+  if(pushed){m.revision++;if(!canShoot(m,id,now))return false;}
   const c=currentCourse(m);
   // All players use the host's course clock for moving obstacle phase. Independent
   // balls cannot interfere in normal modes. Transmit a bounded path, not frame updates.
@@ -89,7 +151,7 @@ export function takeShot(m,id,shot,hole,seq,now=Date.now()){
     const to=now+Math.max(170,Math.ceil(r.ticks*DT*1000));
     for(const state of r.states){
       const q=m.players.find(x=>x.id===state.id);
-      q.flight={from:now,to,points:state.points,result:state.b,events:state.events.slice(0,12),impacted:q.id!==id};
+      q.flight={from:now,phaseTick:ball.tick,to,points:state.points,result:state.b,events:state.events.slice(0,12),impacted:q.id!==id};
     }
     m.revision++;return true;
   }
@@ -97,18 +159,74 @@ export function takeShot(m,id,shot,hole,seq,now=Date.now()){
   if(!result)return false;
   p.strokes++;p.seq=seq;p.deadline=null;
   const duration=Math.max(170,Math.ceil(result.state.shotTicks*DT*1000));
-  const points=result.points.map(q=>[Math.round(q.x*10)/10,Math.round(q.y*10)/10,q.tick,Math.round(q.z*10)/10]);
-  p.flight={from:now,to:now+duration,points,result:result.state,events:result.events.slice(0,12),near:result.state.status==='ready'&&result.points.some(q=>Math.hypot(q.x-c.cup.x,q.y-c.cup.y)<18)};
+  const points=result.points.map(q=>c.movers.length?[precise(q.x),precise(q.y),q.tick,precise(q.z)]:[Math.round(q.x*10)/10,Math.round(q.y*10)/10,q.tick,Math.round(q.z*10)/10]);
+  p.flight={from:now,phaseTick:ball.tick,to:now+duration,points,result:result.state,events:result.events.slice(0,12),near:result.state.status==='ready'&&result.points.some(q=>Math.hypot(q.x-c.cup.x,q.y-c.cup.y)<18)};
   m.revision++;return true;
 }
+export function takeTimedShot(m,id,packet,received,maxAge=MAX_SHOT_AGE){
+  const p=m.players.find(q=>q.id===id);
+  if(!p||!packet||packet.match!==m.id||packet.hole!==m.index||
+     typeof packet.request!=='string'||!packet.request||packet.request.length>80)return false;
+  // Idempotent retransmission, including after the shot has already settled.
+  if(p.seq===packet.seq&&p.lastShotId===packet.request)return true;
+  const at=releaseTime(packet.release,received,maxAge);
+  if(at===null||packet.readyAt!==p.readyAt||at<p.readyAt||at<m.started||
+     Math.floor((at-m.started)/(DT*1000))<p.ball.tick||!canShoot(m,id,at))return false;
+  if(m.config.mode==='chaos'&&m.players.some(q=>!q.done&&!q.left&&q.active&&
+     q.ball.tick>Math.floor((at-m.started)/(DT*1000))))return false;
+  if(!takeShot(m,id,packet.shot,packet.hole,packet.seq,at))return false;
+  p.lastShotId=packet.request;
+  return true;
+}
+
+// Cached public clients can still putt with server receipt time; they never
+// receive the late-release allowance. Partial timed packets are rejected.
+export function acceptRoomShot(m,id,packet,received,maxAge=MAX_SHOT_AGE,timedPeer=false){
+  if(!packet||packet.match!==m.id)return false;
+  if(timedPeer||'release' in packet||'request' in packet||'readyAt' in packet)
+    return takeTimedShot(m,id,packet,received,maxAge);
+  return takeShot(m,id,packet.shot,packet.hole,packet.seq,received);
+}
+
+// A guest can predict the same deterministic flight without mutating any
+// authoritative state. Chaos uses the same shared collision simulation.
+export function predictIdle(ball,c,target,previous=null){
+  const b=previous?{...previous}:{...ball};
+  if(b.tick>target||b.status==='holed')return b;
+  // Skip very old idle time after a suspended tab, just as the host does.
+  const window=Math.max(1,...c.movers.map(q=>q.period))*2;
+  b.tick=Math.max(b.tick,target-window);
+  while(b.tick<target){
+    if(b.status!=='rolling'&&!moverMayReach(b,c)){b.tick=target;break;}
+    const old=b.tick;
+    if(b.status==='rolling')step(b,c);else stepIdle(b,c);
+    if(b.tick===old||b.status==='holed')break;
+  }
+  return b;
+}
+export function predictShot(m,id,shot,at){
+  const copy=structuredClone(m);
+  if(!takeShot(copy,id,shot,copy.index,copy.players.find(q=>q.id===id)?.seq+1,at))return null;
+  return copy.players.find(q=>q.id===id)?.flight||null;
+}
 function settle(m,p,now){
-  const f=p.flight;p.ball=f.result;p.flight=null;
+  const f=p.flight;p.ball=f.result;p.flight=null;p.readyAt=now;
+  if(f.ambient){
+    p.outcome=p.ball.status==='water'?'knocked-water':p.ball.status==='recovered'?'knocked-out':p.ball.status;
+    if(p.ball.status==='holed'){
+      if(p.strokes===1)p.aces++;
+      endPlayer(p,f.to,'holed');
+      if(turnBased(m)&&m.players[m.turn]===p)nextTurn(m,now);
+    }else if(f.remaining!==null)p.deadline=(m.config.mode==='chaos'?Math.max(now,m.ambientBlockedUntil||now):now)+f.remaining;
+    else if(turnBased(m)&&m.players[m.turn]===p&&p.deadline!==null)p.deadline=deadline(m,now);
+    return;
+  }
   if(p.ball.status==='water'||p.ball.status==='recovered'){if(!f.impacted)p.strokes=Math.min(m.config.cap,p.strokes+1);p.outcome=p.ball.status==='water'?(f.impacted?'knocked-water':'water'):'recovered';}
   else p.outcome=f.near?'close':p.ball.status;
   if(p.ball.status==='holed'){p.strokes=Math.max(1,p.strokes);if(p.strokes===1&&!f.impacted)p.aces++;endPlayer(p,f.to,'holed');}
   else if(p.strokes>=m.config.cap)endPlayer(p,f.to,'DNF');
   else p.deadline=turnBased(m)?null:deadline(m,now);
-  if(!m.players.some(q=>q.flight))nextTurn(m,now);
+  if(!m.players.some(q=>q.flight&&!q.flight.ambient))nextTurn(m,now);
 }
 function scoreHole(m,now){
   const finishers=m.players.filter(p=>p.finish!==null);
@@ -135,13 +253,23 @@ function extraHole(m){
   const remaining=COURSES.map((_,i)=>i).filter(i=>!m.holes.includes(i));if(!remaining.length)return false;
   m.holes.push(remaining[Math.floor(Math.random()*remaining.length)]);m.extra++;return true;
 }
-export function updateMatch(m,now=Date.now()){
+export function updateMatch(m,now=Date.now(),{network=false}={}){
   const old=m.revision;
   if(m.phase==='play'){
+    for(const p of m.players)if(p.flight&&now>=p.flight.to){settle(m,p,now);m.revision++;}
+    // Chaos advances idle balls inside its shared shot simulation instead,
+    // avoiding two independent simulations of the same ball.
+    if(m.config.mode!=='chaos'||!m.players.some(p=>p.flight&&!p.flight.ambient)){
+      for(const p of m.players){
+        // Commit idle contact only after a remote shot could have arrived.
+        // Local play remains immediate, and putts advance their own lie to release.
+        const hold=network&&(m.config.mode==='chaos'||(!p.bot&&p.id!=='host'))?MAX_SHOT_AGE:0;
+        if(advanceIdle(m,p,now-hold))m.revision++;
+      }
+    }
     for(const p of m.players){
-      if(p.flight&&now>=p.flight.to){settle(m,p,now);m.revision++;}
-      else if(!p.done&&!p.flight&&p.deadline!==null&&now>=p.deadline){
-        p.strokes++;p.outcome='timeout';p.deadline=null;
+      if(!p.done&&!p.flight&&p.deadline!==null&&now-(network&&!p.bot&&p.id!=='host'?MAX_SHOT_AGE:0)>=p.deadline){
+        p.strokes++;p.outcome='timeout';p.deadline=null;p.readyAt=now;
         if(p.strokes>=m.config.cap)endPlayer(p,now,'DNF');
         else if(!turnBased(m))p.deadline=deadline(m,now);
         nextTurn(m,now);m.revision++;
@@ -155,12 +283,12 @@ export function updateMatch(m,now=Date.now()){
   }
   return old!==m.revision;
 }
-export function abandon(m,id,now=Date.now()){
+export function abandon(m,id,now=Date.now(),{network=false}={}){
   const p=m.players.find(q=>q.id===id);
   if(!p||p.left)return false;
   p.left=true;
   if(m.phase==='play'&&!p.done){p.flight=null;p.strokes=m.config.cap;endPlayer(p,now,'DNF');if(m.players[m.turn]===p)nextTurn(m,now);}
-  m.revision++;updateMatch(m,now);return true;
+  m.revision++;updateMatch(m,now,{network});return true;
 }
 export function addReaction(m,id,index,now=Date.now()){
   if(!m.players.some(p=>p.id===id&&!p.left)||!REACTIONS[index])return false;
@@ -168,9 +296,9 @@ export function addReaction(m,id,index,now=Date.now()){
   if(recent&&now-recent.at<1600)return false;
   m.reactions=[...m.reactions.slice(-7),{id,text:REACTIONS[index],at:now}];m.revision++;return true;
 }
-export function sampleFlight(f,now){
+export function sampleFlight(f,now,courseTick=null){
   if(!f)return null;
-  const t=clamp((now-f.from)/1000/DT,0,Infinity),a=f.points;
+  const t=clamp(courseTick!==null&&Number.isFinite(f.phaseTick)?courseTick-f.phaseTick:(now-f.from)/1000/DT,0,Infinity),a=f.points;
   let i=1;while(i<a.length&&a[i][2]<t)i++;
   if(i>=a.length)return {x:a.at(-1)[0],y:a.at(-1)[1],z:a.at(-1)[3]||0};
   const left=a[i-1],right=a[i],k=clamp((t-left[2])/Math.max(1,right[2]-left[2]),0,1);

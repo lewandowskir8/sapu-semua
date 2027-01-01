@@ -1,5 +1,5 @@
-import { RADIUS } from './courses.mjs?v=2027010101';
-import { DT, MAX_SPEED, MAX_TICKS, STOP_SPEED, startShot, step } from './physics.mjs?v=2027010101';
+import { RADIUS } from './courses.mjs?v=2027010102';
+import { DT, MAX_SPEED, MAX_TICKS, STOP_SPEED, startShot, step, stepIdle, safeSettle, moverMayReach } from './physics.mjs?v=2027010102';
 
 // Shared, deterministic turn-based collision simulation. The host owns all balls.
 export function simulateChaos(players,id,shot,course,tick){
@@ -10,14 +10,18 @@ export function simulateChaos(players,id,shot,course,tick){
   const shooter=states.find(s=>s.id===id);if(!shooter)return null;
   shooter.b=startShot(shooter.b,shot);if(!shooter.b)return null;
   const active=s=>s.b.status==='ready'||s.b.status==='rolling';
-  const record=(s,t)=>s.points.push([Math.round(s.b.x*10)/10,Math.round(s.b.y*10)/10,t,Math.round((s.b.z||0)*10)/10]);
+  const precise=v=>Math.round(v*1000)/1000;
+  const record=(s,t)=>s.points.push(course.movers.length?[precise(s.b.x),precise(s.b.y),t,precise(s.b.z||0)]:[Math.round(s.b.x*10)/10,Math.round(s.b.y*10)/10,t,Math.round((s.b.z||0)*10)/10]);
   let t=0;
   while(t<MAX_TICKS&&states.some(s=>s.b.status==='rolling')){
     t++;
     for(const s of states){
-      if(s.b.status==='rolling'){
+      if(active(s)){
+        const x=s.b.x,y=s.b.y,status=s.b.status;
         s.b.tick=tick+t-1;
-        for(const e of step(s.b,course)){s.events.push({...e,tick:t});if(e.type==='water')s.points.push([e.x,e.y,t,e.z||0]);}
+        const hits=status==='rolling'?step(s.b,course):stepIdle(s.b,course);
+        if(hits.length||s.b.status!==status||Math.hypot(s.b.x-x,s.b.y-y)>.001)s.changed=true;
+        for(const e of hits){s.events.push({...e,tick:t});if(e.type==='water')s.points.push([e.x,e.y,t,e.z||0]);}
       }
     }
     // Iterative collision resolution; fixed iteration count and seat order.
@@ -39,13 +43,13 @@ export function simulateChaos(players,id,shot,course,tick){
       for(const s of [a,b]){
         const speed=Math.hypot(s.b.vx,s.b.vy);
         if(speed>MAX_SPEED){s.b.vx*=MAX_SPEED/speed;s.b.vy*=MAX_SPEED/speed;}
-        if(speed>STOP_SPEED||Math.abs(s.b.vz||0)>STOP_SPEED)s.b.status='rolling';else{s.b.vx=s.b.vy=0;s.b.status='ready';}
+        if(speed>STOP_SPEED||Math.abs(s.b.vz||0)>STOP_SPEED)s.b.status='rolling';else{s.b.status='rolling';s.b.vx=s.b.vy=0;}
         s.events.push({type:'bounce',x:s.b.x,y:s.b.y,tick:t});
       }
     }
-    for(const s of states)if(t%7===0&&s.changed&&s.b.status!=='water')record(s,t);
+    for(const s of states)if((t%7===0||moverMayReach(s.b,course))&&s.changed&&s.b.status!=='water')record(s,t);
   }
-  for(const s of states)if(s.b.status==='rolling'){const saved=s.b.checkpoint;s.b={...s.b,...saved,vx:0,vy:0,vz:0,status:'recovered'};}
+  for(const s of states)if(s.b.status==='rolling')safeSettle(s.b,course);
   for(const s of states)if(s.changed){if(s.b.status!=='water')record(s,t);s.b.tick=tick+t;}
   return {ticks:t,states:states.filter(s=>s.changed)};
 }

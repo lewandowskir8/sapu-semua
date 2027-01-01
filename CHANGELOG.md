@@ -1,3 +1,9 @@
+## Lepak Lah platform refresh (2027010102)
+- Release Phases 1–3: shared brand typography, profile, navigation, theme, lobby and room UI for all six active multiplayer games; lighter Sapu lobby and redesigned Golf lobby.
+- Integrate Golf beta physics (resting-ball barrier contact, elevated wall geometry and short putts), synced release timing and visual prediction with the public random course order, default drag control, power HUD and wall locator/POV cutaway.
+- Cached legacy Golf guests use receipt-time validation without lag compensation. Existing profiles, records and non-Golf protocols are retained. No public matchmaking added.
+- Node regression and cache checks completed; browser/device verification remains separate.
+
 ## Unreleased: design system Phase 3
 - Standardized lobby branding, navigation, profiles, play choices, settings and real player state across Tai Ti, Betul Ke, Siapa Sus and Harga Berapa; aligned Sapu lobby and result presentation.
 - Reused existing room codes, invitations, chat and timers. Kept engines and wire formats compatible; no publication. Browser regression verification is pending because Chromium is unavailable.

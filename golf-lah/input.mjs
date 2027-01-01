@@ -1,6 +1,6 @@
-import { WIDTH, HEIGHT, SURFACES } from './courses.mjs?v=2027010101';
-import { worldPoint } from './projection.mjs?v=terrain3';
-import { validShot, MAX_SPEED, STOP_SPEED } from './physics.mjs?v=2027010101';
+import { WIDTH, HEIGHT, SURFACES } from './courses.mjs?v=2027010102';
+import { worldPoint } from './projection.mjs?v=2027010102';
+import { validShot, launchSpeed, STOP_SPEED } from './physics.mjs?v=2027010102';
 
 export const MAX_PULL = 144;
 export const CANCEL_RADIUS = 12; // CSS pixels, usable on small touchscreens
@@ -25,7 +25,7 @@ export function shotFromDrag(origin,point,pull,maxPull=MAX_PULL,deadZone=CANCEL_
  // not a prediction of cup capture, hazards, slopes or banks.
 export const UNITS_PER_METRE=40;
 export function flatRoll(power){
-  return Math.max(0,((MAX_SPEED*power)**2-STOP_SPEED**2)/(2*SURFACES.grass.drag))/UNITS_PER_METRE;
+  return Math.max(0,(launchSpeed(power)**2-STOP_SPEED**2)/(2*SURFACES.grass.drag))/UNITS_PER_METRE;
 }
 export function precisionShot(direction,percent){
   const length=Math.hypot(direction?.x,direction?.y);

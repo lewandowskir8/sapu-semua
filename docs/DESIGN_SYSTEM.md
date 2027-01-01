@@ -4,7 +4,7 @@
 
 - Sapu and hub: focused `feature/platform-design-system`, based on existing `feature/platform-standardization` (the modular Sapu shell and room UI were already present).
 - Golf: `feature/golf-lah-3d` based on the latest short-putt/contact beta. The same shared files are copied verbatim; no older Golf physics has been merged.
-- `main` and the public deployment are not changed. No release/build version bump until explicit publish approval.
+- Release build 2027010102 integrates both review branches after explicit publish approval.
 
 ## Component map
 
@@ -27,9 +27,9 @@ Keep existing IDs for game controllers. Use `ll-wordmark` for titles, `ll-game-t
 ## Verification and release readiness
 
 - Unit checks: `node tests/design-system.test.mjs` on both branches. Platform: `node tests/sapu-engine.test.mjs`, `node tests/sapu-wildcard-move.test.mjs`, `node tests/rooms-ui.test.mjs`, `node tests/audio.test.mjs`. Golf: `node --test golf-lah/*.test.mjs`.
-- Browser: `CHROMIUM=/path/to/chromium node tests/design-system-browser.test.cjs sapu` or `... golf` on the corresponding branch. This covers viewport widths 320, 375, 932 and 1280, light/dark, avatar/name/audio persistence, settings, navigation, solo and two-player room. Sapu also has `tests/sapu-browser.test.cjs`. A working Chromium binary is required; this session's installed launcher reported that its executable was missing. These browser tests must be executed before release.
-- Phase 3 is implemented on the review branches. Keep their scopes separate: do not merge the older stable Golf implementation into the latest beta. The stable Golf files on the platform branch were intentionally not replaced.
+- Browser: `CHROMIUM=/path/to/chromium node tests/design-system-browser.test.cjs sapu` or `... golf` on the corresponding branch. This covers viewport widths 320, 375, 932 and 1280, light/dark, avatar/name/audio persistence, settings, navigation, solo and two-player room. Sapu also has `tests/sapu-browser.test.cjs`. A working Chromium binary is required; this session's installed launcher reported that its executable was missing. Browser QA is outstanding; the user approved publication and is advised of this limitation.
+- Phase 3 was implemented on the review branches and integrated for this release. Keep their scopes separate: do not merge the older stable Golf implementation into the latest beta. The stable Golf files on the platform branch were intentionally not replaced.
 - All active games use the same room entry, four-letter generation/legacy acceptance, invitations and host-owned lobby/chat helpers. No public matchmaking queue exists or was invented. Readiness badges reflect real game state; games without a separate Ready step show Joined/Host/Bot. Existing results animations, timers and game-specific validation remain.
 - `node tests/platform-brand-browser.test.cjs` checks five platform routes, shared avatar/nickname/theme, clickable wordmark and portrait/landscape/desktop, light/dark. Existing `tests/betul-browser.test.cjs`, `tests/harga-browser.test.cjs` and `tests/tai-ti-browser.test.cjs` cover game-specific rooms. Run those plus the previous Sapu/Golf browser harnesses on a machine with Chromium. Do not claim successful visual or live-room QA before running them.
 - Verification here: component tests, room/chat/audio/timer tests, seeded Sapu/Tai Ti engines, Betul scenarios, Harga scoring and join lifecycle, Tai Ti controller DOM stub. Real Chromium launch remains blocked by a missing browser executable.
-- Release only on Kir's approval. Review both branches, run browser suites, bump build/cache keys with the existing release workflow and run `node scripts/build.mjs --check`. Do not merge or publish unreviewed branches.
+- Future releases require explicit approval. Reconcile published release changes with the beta branch before new Golf development. Run browser suites and build cache checks.

@@ -1,4 +1,4 @@
-import { standings } from './match.mjs?v=2027010101';
+import { standings } from './match.mjs?v=2027010102';
 const KEY='golf-lah-records-v2';
 export function readRecords(){
   try {const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.best&&Array.isArray(r.seen))return r;}catch{}

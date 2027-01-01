@@ -73,3 +73,14 @@ test('chaos transfers momentum to another ball and advances once all flights sto
  const to=a.flight.to;updateMatch(m,to);
  assert.equal(m.turn,1);assert.equal(canShoot(m,'g',to),true);
 });
+
+test('cached untimed guest packets retain receipt-time validation; no timing downgrade',async()=>{
+ const {acceptRoomShot}=await import('./match.mjs');
+ const m=createMatch(seats,{mode:'quick',timer:15},1000,'old');
+ const packet={match:m.id,hole:0,seq:1,shot:{x:0,y:-.2}};
+ assert.equal(acceptRoomShot(m,'g',packet,1100,750,true),false);
+ assert.equal(acceptRoomShot(m,'g',{...packet,release:1000},1100),false);
+ assert.equal(acceptRoomShot(m,'g',packet,16001),false);
+ assert.equal(acceptRoomShot(m,'g',packet,1100),true);
+ assert.equal(acceptRoomShot(m,'g',packet,1101),false);
+});

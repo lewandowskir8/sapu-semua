@@ -3,29 +3,31 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark"><meta name="robots" content="noindex">
-  <title>Golf Lah! (Beta)</title><link rel="stylesheet" href="../shared/chat.css?v=2027010101"><link rel="stylesheet" href="../shared/rooms-ui.css?v=2027010101"><link rel="stylesheet" href="./style.css?v=terrain3">
+  <title>Golf Lah! (Beta)</title><link rel="stylesheet" href="../shared/chat.css?v=2027010102"><link rel="stylesheet" href="../shared/audio.css?v=2027010102"><link rel="stylesheet" href="../shared/styles/typography.css?v=2027010102"><link rel="stylesheet" href="./style.css?v=2027010102"><link rel="stylesheet" href="../shared/rooms-ui.css?v=2027010102"><link rel="stylesheet" href="../shared/styles/theme.css?v=2027010102"><link rel="stylesheet" href="../shared/styles/components.css?v=2027010102"><link rel="stylesheet" href="./lobby.css?v=2027010102">
 </head>
 <body>
-<main class="shell">
-  <header class="top"><a class="back" href="../">‹ Lepak Lah!</a><div class="tools"><span id="chatMount"></span><button id="sound" type="button" aria-label="Sound settings">Sound</button><button id="theme" type="button" aria-label="Toggle light and dark mode">Dark</button></div></header>
+<main class="shell ll-design golf-shell">
+  <header class="top ll-header"><a class="ll-brand ll-wordmark" href="../" aria-label="Back to Lepak Lah!">LEPAK LAH!</a><div class="tools ll-header-tools"><span id="chatMount"></span><button id="sound" class="ll-audio-button" data-ll-sound data-audio-state type="button"><span aria-hidden="true">♫</span> Sound</button><button id="theme" data-ll-theme type="button">Dark</button></div></header>
   <section id="setup" class="setup">
-    <div class="hero"><div><h1>Golf Lah! <small class="beta">BETA</small></h1><p>Aim, putt, jangan masuk longkang.</p></div><canvas id="cover" width="480" height="720" aria-hidden="true"></canvas></div>
-    <div class="setup-form">
-      <label>Player name<input id="name" maxlength="18" autocomplete="nickname" placeholder="Your name"></label>
-      <label>Game mode<select id="mode"><option value="quick">Quick Match · 3 random holes</option><option value="classic" selected>Classic · 9 random holes</option><option value="full">Full Course · 18 shuffled holes</option><option value="race">Speed Golf · 3 holes</option><option value="chaos">Chaos · ball collisions</option><option value="office">Office Mode · turn-based</option><option value="sudden">Sudden Death · tie-break holes</option><option value="daily">Daily Challenge · 3 holes</option><option value="practice">Solo Practice · choose a hole</option></select></label>
+    <div class="hero"><div><div class="ll-title-row"><h1 class="ll-game-title ll-wordmark">GOLF LAH!</h1><small class="ll-beta">Beta</small></div><p>Aim, putt, jangan masuk longkang.</p></div><canvas id="cover" width="480" height="720" aria-hidden="true"></canvas></div>
+    <div class="ll-profile"><div class="ll-avatars" id="avs" aria-label="Choose your avatar"></div><input type="file" id="ownfile" accept="image/*" hidden><input id="name" class="ll-name" maxlength="18" autocomplete="nickname" placeholder="Your nickname" aria-label="Your nickname"></div>
+    <div class="setup-form ll-panel golf-mode"><label>Game mode<select id="mode"><option value="quick">Quick Match · 3 random holes</option><option value="classic">Classic · 9 random holes</option><option value="full">Full Course · 18 shuffled holes</option><option value="race">Speed Golf · 3 holes</option><option value="chaos">Chaos · ball collisions</option><option value="office">Office Mode · turn-based</option><option value="sudden">Sudden Death · tie-break holes</option><option value="daily">Daily Challenge · 3 holes</option><option value="practice">Solo Practice · choose a hole</option></select></label>
       <label id="practiceField" hidden>Practice hole<select id="holes"></select></label>
+    </div>
+    <div class="ll-panel golf-play"><h2>Play solo</h2><p class="sub">Practice or challenge the bots.</p><button class="primary ll-play" id="solo" type="button">Play solo</button></div>
+    <div class="ll-panel golf-play"><h2>Play with friends</h2>
+      <div class="ll-room-entry" data-room-entry="golf"><button id="host" type="button">Host a room</button><div class="ll-room-join"><input id="joinCode" data-room-input="golf" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Room code" placeholder="4-letter code"><button id="join" type="button">Join room</button></div></div>
+      <button id="resume" type="button" hidden>Rejoin saved room</button><p class="sub" id="setupStatus" role="status"></p>
+    </div>
+    <div class="setup-form ll-panel golf-settings"><details class="ll-settings"><summary>Game settings</summary>
       <div class="form-row"><label>Stroke limit<select id="cap"><option>8</option><option selected>10</option><option>12</option></select></label><label>Shot timer<select id="timer"><option value="15">15 sec</option><option value="30" selected>30 sec</option><option value="60">60 sec</option><option value="0">Unlimited</option></select></label></div>
       <div class="form-row"><label>Bots<select id="bots"><option value="0">None</option><option value="1">1 bot</option><option value="2">2 bots</option><option value="3">3 bots</option></select></label><label>Bot difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label></div>
-      <button class="primary" id="solo" type="button">Play solo</button>
-      <div class="ll-room-entry"><button id="host" type="button">Host a room</button><div class="ll-room-join"><input id="joinCode" data-room-input="golf" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Room code" placeholder="4-letter code"><button id="join" type="button">Join room</button></div></div>
-      <button id="resume" type="button" hidden>Rejoin saved room</button>
-      <p class="sub" id="setupStatus" role="status"></p>
-    </div>
-    <div class="records"><h2>Your clubhouse</h2><div id="recordStats" class="record-stats"></div><label>Ball style<select id="skin"><option value="classic">Classic</option><option value="striped">Stripe · 3 matches</option><option value="star">Star · 1 hole-in-one</option><option value="trail">Trail · 5 matches</option></select></label><details><summary>Personal bests by hole</summary><div id="personalBests" class="personal-bests"></div></details><p class="sub">Cosmetics only. No power advantage. Records stay on this device.</p></div>
+    </details></div>
+    <div class="records ll-panel"><h2>Your clubhouse</h2><div id="recordStats" class="record-stats"></div><label>Ball style<select id="skin"><option value="classic">Classic</option><option value="striped">Stripe · 3 matches</option><option value="star">Star · 1 hole-in-one</option><option value="trail">Trail · 5 matches</option></select></label><details class="ll-settings"><summary>Personal bests by hole</summary><div id="personalBests" class="personal-bests"></div></details><p class="sub">Cosmetics only. No power advantage. Records stay on this device.</p></div>
   </section>
   <section id="lobby" class="lobby panel" hidden>
-    <h2>Room lobby</h2><div id="golfRoomHeader"></div>
-    <p id="lobbyStatus" role="status"></p><div id="lobbyPlayers" class="lobby-players ll-room-roster"></div><button id="start" class="primary" type="button" hidden>Start game</button><button id="leaveLobby" type="button">Leave room</button>
+    <div id="golfRoomHeader"></div>
+    <p id="lobbyStatus" class="ll-status" role="status"></p><div id="lobbyPlayers" class="lobby-players ll-room-roster"></div><button id="start" class="primary" type="button" hidden>Start match</button><button id="leaveLobby" type="button">Leave room</button>
   </section>
   <section id="game" class="game" hidden>
     <div class="match-head"><div><p id="themeName" class="eyebrow"></p><h2 id="holeName"></h2></div><div class="hole-meta"><strong id="holeCount"></strong><span id="par"></span></div></div>
@@ -41,7 +43,7 @@
         <button id="cameraStick" class="aim-stick" type="button" aria-label="Camera controller: drag and hold to slowly rotate the view" title="Rotate the view"><span class="aim-cross" aria-hidden="true">✥</span><span id="cameraKnob" class="aim-knob" aria-hidden="true"></span><span id="viewStickLabel" class="aim-stick-label">VIEW</span></button>
         <button id="aimStick" hidden class="aim-stick" type="button" aria-label="Aim controller: drag towards your shot. Release to lock aim." title="Drag towards your shot"><span class="aim-cross" aria-hidden="true">✥</span><span id="aimKnob" class="aim-knob" aria-hidden="true"></span><span class="aim-stick-label">AIM</span></button>
       </div>
-      <div class="status-row"><p id="status" role="status">Drag anywhere to aim.</p><span id="clock" class="clock"></span></div>
+      <div class="status-row"><p id="status" role="status">Drag anywhere to aim.</p><span id="clock" class="clock ll-timer"></span></div>
       <div class="aim-mode-row"><label for="aimMode">Controls</label><select id="aimMode"><option value="precision">Precision</option><option value="aim-controller">Aim controller</option><option value="classic">Drag &amp; release</option></select><span id="cupDistance"></span></div><div id="terrainInfo" class="terrain-info" hidden></div>
       <div id="classicPower" class="power"><label for="power">Power</label><output id="powerText">0%</output><progress id="power" max="100" value="0"></progress></div>
       <div id="precisionPower" class="precision-power">
@@ -53,9 +55,9 @@
       <p id="hint" class="sub"></p>
     </div>
   </section>
-  <section id="summary" class="summary" hidden><div class="summary-sheet"><p id="summaryKicker" class="eyebrow"></p><h2 id="summaryTitle"></h2><p id="summaryNote" class="sub"></p><div id="standingRows"></div><p id="continueText" class="sub"></p><button id="playAgain" type="button" class="primary" hidden>Play again</button><button id="closeScores" type="button" hidden>Back to course</button><button id="backHome" type="button" hidden>Clubhouse</button></div></section>
+  <section id="summary" class="summary" hidden><div class="summary-sheet"><p id="summaryKicker" class="eyebrow"></p><h2 id="summaryTitle"></h2><p id="summaryNote" class="sub"></p><div id="standingRows" class="ll-results"></div><p id="continueText" class="sub"></p><button id="playAgain" type="button" class="primary" hidden>Play again</button><button id="closeScores" type="button" hidden>Back to course</button><button id="backHome" type="button" hidden>Clubhouse</button></div></section>
 </main>
-<script type="module" src="./prototype.mjs?v=2027010101"></script>
+<script type="module" src="./prototype.mjs?v=2027010102"></script>
 </body>
 </html>
 

@@ -1,0 +1,34 @@
+/* Golf clubhouse only. Keep match layout, drawing, input and physics in their own modules. */
+.golf-shell{--ll-accent:#217349;--ll-accent-ink:#fff;--ll-panel:#fffdf5;--ll-text:#223e32;--ll-secondary:#64766b;--ll-field:#fffdf5;--ll-action:#ffda49}
+.night .golf-shell{--ll-panel:#20332b;--ll-text:#edf4e9;--ll-secondary:#b6c7b8;--ll-field:#13231f}
+.golf-shell .ll-header{background:linear-gradient(120deg,#215b44,#2b7650);border:2px solid #251936;border-radius:14px;padding:4px 8px;min-height:52px;margin:0 auto 12px;max-width:900px}
+.golf-shell .ll-header .ll-brand{text-decoration:none}
+.golf-shell #setup{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));max-width:740px}
+.golf-shell #setup .hero{min-height:104px;padding:14px 18px;background:radial-gradient(ellipse at 80% 20%,#5eae71,transparent 80%),linear-gradient(145deg,#287a4b,#215b44);border:2px solid #251936;box-shadow:0 4px #251936;isolation:isolate}
+.golf-shell #setup .hero>div{max-width:calc(100% - 55px)}
+.golf-shell #setup .hero .ll-title-row{justify-content:flex-start;gap:8px}
+.golf-shell #setup .hero .ll-game-title{font:400 clamp(35px,7vw,56px)/1.1 var(--ll-display);letter-spacing:-.025em;white-space:nowrap}
+.golf-shell #setup .hero p{font:700 13px/1.4 var(--ll-body);max-width:none;margin-top:9px}
+.golf-shell #setup .hero canvas{width:82px;right:12px;top:-12px;border:3px solid #244738;border-radius:8px;transform:rotate(13deg);box-shadow:0 4px #173529}
+.golf-shell #setup .ll-profile{grid-column:1/-1;padding:12px;background:var(--ll-panel);border:2px solid var(--ll-edge);border-radius:var(--ll-radius);max-width:100%;box-shadow:var(--ll-elevation)}
+.golf-shell #setup .ll-name{background:var(--ll-field);color:var(--ll-text);border:2px solid var(--ll-edge)}
+.golf-shell #setup .golf-mode,.golf-shell #setup .golf-settings,.golf-shell #setup .records{grid-column:1/-1}
+.golf-shell #setup .golf-mode{padding:12px}
+.golf-shell #setup :is(.golf-mode,.golf-settings,.records) label{font:700 13px/1.3 var(--ll-body);color:var(--ll-secondary)}
+.golf-shell #setup :is(select,input:not([type=file])){font-size:16px}
+.golf-shell #setup .ll-panel h2{font:400 24px/1.1 var(--ll-display)}
+.golf-shell #setup .golf-play .ll-play{min-height:46px;background:var(--ll-accent);color:var(--ll-accent-ink);border:2px solid var(--ll-edge);border-radius:12px;box-shadow:0 3px var(--ll-edge);font:800 15px/1.2 var(--ll-body)}
+.golf-shell #setup .golf-play .sub:empty{display:none}
+.golf-shell #setup .golf-settings summary{min-height:28px;padding:3px 0}
+.golf-shell #setup .golf-settings .ll-settings{border:0;padding:0}
+.golf-shell #setup .golf-settings .form-row+.form-row{margin-top:10px}
+.golf-shell #setup .records .record-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px}
+.golf-shell #setup .records .record-stats span{font:700 13px/1.3 var(--ll-body);border:1px solid var(--border);border-radius:10px;padding:9px}
+@media(min-width:641px){.golf-shell #setup .golf-play{align-content:start}}
+@media(max-width:640px){.golf-shell #setup{grid-template-columns:1fr;gap:10px}.golf-shell #setup .hero{min-height:94px;padding:12px}.golf-shell #setup .hero canvas{width:64px;right:7px;top:-7px}.golf-shell #setup .hero .ll-title-row{gap:5px}.golf-shell #setup .hero .ll-game-title{font-size:clamp(32px,8.5vw,44px)}.golf-shell #setup .ll-profile{padding:10px}.golf-shell #setup .ll-panel{padding:12px}}
+@media(max-width:360px){.golf-shell #setup .hero canvas{width:49px;right:4px}.golf-shell #setup .hero>div{max-width:calc(100% - 42px)}.golf-shell #setup .hero .ll-title-row{gap:4px}.golf-shell #setup .hero .ll-game-title{font-size:30px}.golf-shell #setup .hero .ll-beta{font-size:9px;padding:4px}}
+.golf-shell .golf-lobby-avatar{width:38px;height:38px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center}
+.golf-shell .golf-lobby-avatar img,.golf-shell .golf-lobby-avatar svg{display:block;width:100%;height:100%;object-fit:cover}
+.golf-shell .ll-room-roster .ll-room-person{justify-content:flex-start}
+.golf-shell .ll-room-roster .ll-room-person strong{flex:1}
+.golf-shell .lobby #golfRoomHeader .ll-room{width:100%}

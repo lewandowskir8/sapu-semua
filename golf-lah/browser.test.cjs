@@ -70,7 +70,7 @@ test('two pages share local room, simultaneous putts, guest reload, automatic ro
  try{
   const he=await load(host,true),ge=await load(guest,true);
   await host.locator('#name').fill('Host');await host.locator('#host').click();await host.locator('#lobby').waitFor({state:'visible'});
-  const code=await host.locator('.ll-room-code').textContent();assert.match(code,/^[A-Z]{4}$/);
+  const code=await host.locator('#roomCode').textContent();assert.match(code,/^[A-Z]{4}$/);
   await guest.locator('#name').fill('Guest');await guest.locator('#joinCode').fill(code);await guest.locator('#join').click();
   await host.waitForFunction(()=>document.querySelectorAll('#lobbyPlayers .lobby-seat').length===2);
   await host.locator('#start').click();await guest.locator('#game').waitFor({state:'visible'});

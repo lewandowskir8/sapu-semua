@@ -1,8 +1,9 @@
-import { WIDTH, HEIGHT, RADIUS } from './courses.mjs?v=2027010101';
-import { heightAt } from './terrain.mjs?v=2027010101';
-import { obstacleAt, validShot } from './physics.mjs?v=2027010101';
-import { aimGuide } from './guide.mjs?v=terrain2';
-import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=terrain3';
+import { WIDTH, HEIGHT, RADIUS } from './courses.mjs?v=2027010102';
+import { heightAt, wallSections } from './terrain.mjs?v=2027010102';
+import { obstacleAt, validShot } from './physics.mjs?v=2027010102';
+import { terrainGeometry } from './terrain-view.mjs?v=2027010102';
+import { aimGuide } from './guide.mjs?v=2027010102';
+import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=2027010102';
 
 // A lightweight perspective camera, independent of the authoritative simulation.
 // Canvas polygons are clipped to the near plane and painted far to near.
@@ -120,20 +121,20 @@ export function drawGolfer(ctx,c,anchor,heading,pitch,balls,shot,ball,options={}
     add(pts,surf[cell.surface]||colors[1+cell.stripe],.04);
   }
   const wall=(r,height=24)=>{
-    const base=boxPoints(r).map(q=>({...q,z:heightAt(c,q)})),top=base.map(q=>({...q,z:q.z+height}));
-    if(foregroundWall(base,anchor,camera))return;
-    for(let i=0;i<4;i++)add([base[i],base[(i+1)%4],top[(i+1)%4],top[i]],i%2?colors[4]:'#52665a');
-    add(top,colors[3],-.05);
+    for(const {base,top} of wallSections(c,{...r,height})){
+      if(foregroundWall(base,anchor,camera))continue;
+      for(let i=0;i<base.length;i++){const j=(i+1)%base.length;add([base[i],base[j],top[j],top[i]],i%2?colors[4]:'#52665a');}
+      add(top,colors[3],-.05);
+    }
   };
   for(const r of c.walls)wall(r);
   for(const m of c.movers)wall(obstacleAt(m,options.tick??ball.tick));
-  const b=c.bounds;
-  // Section rails follow the actual height field; gaps are never filled over voids.
-  for(let y=b.y;y<b.y+b.h;y+=44)for(const x of [b.x,b.x+b.w-5]){
-    const h=Math.min(44,b.y+b.h-y);if(!c.voids.some(v=>inside({x:x+2,y:y+h/2},v)))wall({x,y,w:5,h},13);
-  }
-  for(let x=b.x;x<b.x+b.w;x+=44)for(const y of [b.y,b.y+b.h-5]){
-    const w=Math.min(44,b.x+b.w-x);if(!c.voids.some(v=>inside({x:x+w/2,y:y+2},v)))wall({x,y,w,h:5},13);
+  for(const {a,b,dx,dy} of terrainGeometry(c).rails){
+    const n=Math.hypot(dx,dy),offset=p=>({...p,x:p.x+dy/n*5,y:p.y-dx/n*5}),high=p=>({...p,z:p.z+14});
+    const outerA=offset(a),outerB=offset(b);
+    add([a,b,high(b),high(a)],colors[4]);
+    add([outerA,outerB,high(outerB),high(outerA)],colors[4]);
+    add([high(a),high(b),high(outerB),high(outerA)],colors[3]);
   }
   const z=heightAt(c,c.cup),cup=point(c.cup.x,c.cup.y,z+1);
   add(ring(cup.x,cup.y,cup.z,c.cup.r+2),'#b4d99b',-.3);add(ring(cup.x,cup.y,cup.z+.1,c.cup.r),'#182d26',-.4);
@@ -147,10 +148,10 @@ export function drawGolfer(ctx,c,anchor,heading,pitch,balls,shot,ball,options={}
   }
   const foreground=[];
   for(const b of balls)if(b.status!=='holed'){
+    add(ring(b.x,b.y,0,RADIUS*.85).map(p=>({...p,z:heightAt(c,p)+.08})),'#18372b77',-.1);
     const p={x:b.x,y:b.y,z:(b.z??heightAt(c,b))+RADIUS};
     const draw=q=>{
       const r=Math.max(1.5,Math.min(40,RADIUS*q.scale*(b.scale??1)));
-      ctx.fillStyle='#18372b77';ctx.beginPath();ctx.ellipse(q.x,q.y+r*.85,r*1.05,r*.3,0,0,Math.PI*2);ctx.fill();
       circle(ctx,q.x,q.y,r,'#25352d');circle(ctx,q.x,q.y,r*.86,b.color||'#f7f8ef');circle(ctx,q.x-r*.28,q.y-r*.32,r*.22,'#fffef4');
     };
     // The addressed ball must not be clipped by a ground tile's average depth.

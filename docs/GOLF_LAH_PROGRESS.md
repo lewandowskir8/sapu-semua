@@ -1,3 +1,8 @@
+## Platform release (1 Jan 2027, build 2027010102)
+- Integrated the dedicated Golf beta at e377e094 with the public renderer and input improvements. Keep the feature branch as the beta development baseline. Default drag and release, shuffled course modes, power HUD, wall occlusion adapted to tessellated terrain and compact putter all retained.
+- Shared visual lobby, player profile, room entry and chat. The 2.5D game remains the default, standalone solo 3D lab remains separate.
+- Cached guest fallback uses receipt-time validation and legacy hosts skip unshared motion prediction. Timed peers retain sequence, host-clock and lie validation. Browser and mixed-version live relay tests remain pending.
+
 ## Ball depth and golfer camera — public beta (31 Dec 2026, build 2026123101)
 - Wide view compares projected wall/rail face depth against ball centre; hidden balls use a dotted locator, not a solid sphere or misplaced shadow. Includes moving barriers at the render tick. Partial occlusion is approximated by centre depth rather than full per-pixel depth.
 - Golfer POV uses camera-only cutaway for nearby walls entirely behind the addressed ball, with smaller putter head below the ball at rest. Ahead obstacles, actual physics, courses, aim prediction and multiplayer unchanged.

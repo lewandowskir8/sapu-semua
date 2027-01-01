@@ -1,6 +1,6 @@
 import {COURSES,RADIUS} from '../courses.mjs?v=2026123009';
-import {heightAt,groundAt} from '../terrain.mjs?v=2026123009';
-import {simulate,validShot,DT} from '../physics.mjs?v=2026123009';
+import {heightAt,groundAt} from '../terrain.mjs?v=idlecontact1';
+import {simulate,validShot,DT} from '../physics.mjs?v=idlecontact1';
 export const HOLES=[0,5,13];
 export const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 export const inside=(x,y,r)=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h;
