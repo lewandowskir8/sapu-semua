@@ -18,9 +18,9 @@ globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,
 globalThis.matchMedia=()=>({matches:false});
 globalThis.window={addEventListener(){}};
 let opened=0;
-bindHeader({querySelector:q=>q==='[data-ll-theme]'?theme:audio},{preferences:{muted:false},open:()=>opened++});
+bindHeader({querySelector:q=>q==='[data-ll-theme]'?theme:audio},{preferences:{muted:false},paintButton:b=>b.setAttribute('aria-label','Sound settings · on'),open:()=>opened++});
 assert.equal(isDark(),false);theme.click();assert.equal(data.get('ssTheme'),'dark');assert(classList.night);
-assert.equal(theme.attributes['aria-label'],'Switch to light mode');toggleTheme();assert(!classList.night);
+assert.equal(theme.attributes['aria-label'],'Switch to light mode');assert.match(theme.innerHTML,/<circle/);assert.equal(theme.attributes.title,'Switch to light mode');toggleTheme();assert(!classList.night);assert.match(theme.innerHTML,/M20.8/);
 data.set('ssTheme','dark');paintTheme();assert(classList.night);audio.click();assert.equal(opened,1);
 const avatars=new Element(),name=new Element(),file=new Element();let saved=0;
 const profile={name:'Kir',ava:4,token:'existing'};
