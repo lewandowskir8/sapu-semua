@@ -66,7 +66,7 @@ export function outcomes(before,s,cells,trip,p){
     if(trip&&before.players[k].pos>landing)fly(cells[0],panel(k))
     if(earned>=0&&trip){
       fly(panel(k),panel(earned))
-      caption='Rent RM'+(s.players[earned].earned-before.players[earned].earned)+' → '+(earned===p?'You':s.players[earned].name)
+      caption=s.players[k].name+' paid '+(earned===p?'you':s.players[earned].name)+' RM'+(s.players[earned].earned-before.players[earned].earned)
     }else if(trip&&net[k]){
       if(net[k]>0&&before.players[k].pos<landing)fly(cells[landing],panel(k))
       if(net[k]<0)fly(panel(k),cells[landing])

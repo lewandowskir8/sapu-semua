@@ -4,7 +4,8 @@ import {createClock,warnClock} from '../shared/timers.mjs'
 import {sound} from '../shared/audio.mjs?v=2027010102'
 import {tiles,districts,rent,finances,rules,owns,canBuild,edge} from './economy.mjs'
 import {skyline,miniature} from './city.mjs'
-export const rm=x=>'RM'+x.toLocaleString('en-US')
+export {money as rm} from './economy.mjs'
+import {money as rm} from './economy.mjs'
 export const button=(id,txt,style='',disabled=false)=>`<button data-do="${id}" class="${style}" ${disabled?'disabled':''}>${txt}</button>`
 import {colors,place,route,reduced} from './pieces.mjs'
 import {dice,outcomes,clearEffects} from './effects.mjs'
@@ -26,14 +27,17 @@ export function initBoard(){
     cells.push(b)
   })
 }
-function renderTile(s,i){
+function renderTile(s,i,p){
   const t=tiles[i],l=s.lots[i],b=cells[i],owned=l?.owner!=null
   const info=owned?rent(s,i):t.price
   b.dataset.label=t.name+(owned?' · '+s.players[l.owner].name+' · Rent ':' ')+(info?rm(info):'')
   b.style.setProperty('--owner',owned?colors[l.owner]:'transparent')
+  b.classList.toggle('owned',owned)
+  b.style.setProperty('--owner-ink',owned&&[1,2].includes(l.owner)?'#fff':'#132d31')
+  const owner=owned?(l.owner===p?'You':s.players[l.owner].name.replace(/^Bot /,'')):''
   b.innerHTML=`<span class="tileArt">${miniature(i,l?.level)}</span>
   <b>${t.short}</b><small>${info?(owned?'<span class=rentLabel>Rent </span>':'')+rm(info):t.name==='START'?'+'+rm(s.cfg.lap):''}</small>
-  ${owned?'<em>'+(l.owner+1)+'</em>':''}`
+  ${owned?'<span class="ownerBadge"><b>'+(l.owner+1)+'</b><span>'+esc(owner)+'</span></span>':''}`
 }
 function paintActions(s,p){
   const a=s.players[s.active],t=tiles[a.pos],mine=p===s.active,me=s.players[p]
@@ -68,7 +72,7 @@ export function paint(s,p,time,away=[]){
     dice(s,trip)
   }
   tiles.forEach((t,i)=>{
-    if(!old||old.lots[i]?.stamp!==s.lots[i]?.stamp||t.price&&rent(old,i)!==rent(s,i))renderTile(s,i)
+    if(!old||old.lots[i]?.stamp!==s.lots[i]?.stamp||t.price&&rent(old,i)!==rent(s,i))renderTile(s,i,p)
   })
   place(s,cells,trip)
   delete $('board').dataset.actor
@@ -82,7 +86,7 @@ export function paint(s,p,time,away=[]){
   }).join('')
   outcomes(old,s,cells,trip,p)
   $('goal').innerHTML=s.ends===null?'<small>No match timer</small>':'<small>Match ends in</small><b id="matchClock"></b>'
-  $('feed').textContent=s.log[0]+'  ›'
+  $('feed').textContent=s.log[0]
   $('deals').disabled=s.phase!=='trade'||s.players[p].out
   $('deals').textContent='Trade'+(s.offers.some(o=>o.to===p)?' ●':'')
   clock.sample([s.match,s.turn,s.phase,s.ready].join('/'),s.deadline,time)
@@ -90,7 +94,7 @@ export function paint(s,p,time,away=[]){
   previous=structuredClone(s)
   refresh()
 }
-export function reset(){previous=current=null;clearEffects();clock.reset()}
+export function reset(){previous=current=null;clearEffects();clock.reset();$('board').classList.remove('trading');$('tradeDesk').hidden=true}
 function refresh(){
   if(!current)return
   const s=current,left=clock.left(),active=s.active===me&&s.winner===null
@@ -106,6 +110,9 @@ function refresh(){
     $('turn').innerHTML=avatarMarkup(s.players[actor].ava)+'<span>'+esc(text)+'</span>'
     $('turn').dataset.seat=actor
   }
+  const trading=!moving&&s.phase==='trade'&&!s.players[me].out&&s.winner===null
+  $('board').classList.toggle('trading',trading)
+  $('tradeDesk').hidden=!trading
   $('actions').inert=moving||s.phase==='rent'
   $('deals').disabled=moving||s.phase!=='trade'||s.players[me].out
   const receipt=$('rentReceipt'),r=s.receipt

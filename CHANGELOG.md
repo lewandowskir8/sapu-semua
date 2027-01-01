@@ -1,3 +1,8 @@
+## Unreleased: JUTAWAN! board-first trading UX (private feature preview)
+- Tap or swipe owned tiles into the on-board offer tray, choose partners from player cards, add cash, counter and confirm without hiding the board.
+- Owner-coloured tile footers identify each player by seat and name; transaction history describes purchases, rent, sales, development and trades in English sentences.
+- Economy, existing trading validation and room protocol unchanged.
+
 ## Unreleased: JUTAWAN! trading and readability update (private feature preview)
 - Expand to 28 original tiles, 19 city deeds across seven mixed-size regions, three public transport deeds, and no tax.
 - Default unlimited matches; optional 10/15-minute modes. Four-second synchronized rent receipt after movement, RM prices, and improved miniature and sound-control visibility.

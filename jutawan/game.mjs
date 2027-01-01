@@ -8,7 +8,8 @@ import {intent} from './engine.mjs'
 import {pickPiece} from './pieces.mjs'
 import {codeOf,session,saved} from './rooms.mjs'
 import {button,rm,initBoard,paint,reset} from './board.mjs'
-import {sheet,inspect,assets,tradeForm,offers,results} from './sheets.mjs'
+import {sheet,inspect,assets,results} from './sheets.mjs'
+import {tradingUI} from './trade-ui.mjs'
 
 let ctx,s,p,timeout,offset=0,lastMatch=0,finished=false,lastDraw=null
 function notice(msg){
@@ -47,8 +48,8 @@ function draw(state){
   screen('game')
   p=s.players.findIndex(a=>a.id===id)
   paint(s,p,time,data.away)
-  if($('sheet').open&&((s.phase==='rent'&&previous?.phase!=='rent')||$('offers')&&s.phase!=='trade'))$('sheet').close()
-  if($('sheet').open&&$('offers'))offers(s,p)
+  if($('sheet').open&&((s.phase==='rent'&&previous?.phase!=='rent')||(s.phase==='trade'&&previous?.phase!=='trade')))$('sheet').close()
+  trading.update(s,p)
   if(previous?.match===s.match&&s.players[p].afk>previous.players[p].afk)notice(s.players[p].out?'Kicked for inactivity. You are now spectating.':s.players[p].afk===2?'AFK warning! One more missed turn and you will be kicked.':'Turn skipped. AFK (1/3)')
   if($('sheet').open&&$('balance'))assets(s,+$('balance').dataset.player)
   if($('sheet').open&&$('deed'))inspect(s,+$('deed').dataset.tile,p)
@@ -66,6 +67,7 @@ $('profile').innerHTML=profileMarkup('name')
 const profile=bindLobbyProfile($('profile'),{profile:me,save:()=>store.set('me',me)})
 pickPiece($('profile'),me)
 initBoard()
+const trading=tradingUI(send,notice)
 const code=codeOf(new URLSearchParams(location.search).get('room'))
 $('entry').innerHTML=roomEntry('jutawan','code','<button id="host">Host a room</button>','<button id="join">Join room</button>',code)
 installRoomUI(codeOf)
@@ -106,6 +108,7 @@ function leave(){
   lastMatch=0
   lastDraw=null
   s=ctx=null
+  trading.update(null,0)
   $('sheet').close()
   $('resume').hidden=!saved()
   screen('setup')
@@ -129,12 +132,11 @@ document.addEventListener('click',e=>{
     case 'result':results(s,ctx.host);break
     case 'log':sheet('Transactions',s.log.map(x=>'<p>'+esc(x)+'</p>').join(''));break
     case 'inspect':inspect(s,s.players[s.active].pos,p);break
-    case 'tile':inspect(s,i,p);break
+    case 'tile':if(!trading.select(i))inspect(s,i,p);break
     case 'mine':assets(s,p);break
-    case 'money':assets(s,i);break
+    case 'money':if(!trading.choose(i))assets(s,i);break
     case 'upgrade':case 'sell':send(type,{lot:i,stamp:+$('deed').dataset.stamp});break
-    case 'trade':if(s.phase==='trade'&&!s.players[p].out)tradeForm(s,p,(type,q)=>send(type,q),()=>s);break
-    case 'counter':if(s.phase==='trade')tradeForm(s,p,(type,q)=>send(type,q),()=>s,i);break
+    case 'trade':case 'tradeView':case 'tradeCompose':case 'tradeClear':case 'tradeCounter':case 'tradeSend':trading.action(type,index);break
     case 'accept':case 'reject':send(type,{id:i});break
     default:send(type)
   }

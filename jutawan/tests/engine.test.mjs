@@ -74,6 +74,7 @@ test('trade round tied to landing player; expires with no pending transfers',()=
 test('receipt is authoritative, four seconds after movement, then next turn',()=>{
   const s=game(3);lot(s,1,1);assert(roll(s))
   assert.equal(s.phase,'rent');assert.equal(s.deadline-s.ready,4000)
+  assert.equal(s.log[0],s.players[0].name+' paid '+s.players[1].name+' RM'+rent(s,1)+' for landing on Kangar.')
   assert.deepEqual(s.receipt,{from:0,to:1,lot:1,amount:rent(s,1),paid:rent(s,1),fromCash:s.players[0].cash,toCash:s.players[1].cash,bankrupt:false})
   assert(!move(s,'roll',0));assert(!tick(s,s.deadline-1));assert(tick(s,s.deadline));assert.equal(s.active,1);assert.equal(s.receipt,null)
 })

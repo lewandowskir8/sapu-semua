@@ -1,5 +1,6 @@
 // Original JUTAWAN economy. Market inputs are NAPIC 2025 provisional state averages,
 // not individual city valuations. All game amounts are whole RM.
+export const money=x=>'RM'+x.toLocaleString('en-MY')
 export const rules = {
   cash:1100, timer:10, levels:3, resale:0.8, setBonus:1.5,
   rents:[1,2.8,5.2,8.5], maxSpread:0.35, offerMs:30000, animation:3400,

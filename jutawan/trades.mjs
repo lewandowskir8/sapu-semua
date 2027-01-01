@@ -1,4 +1,4 @@
-import {rules,value} from './economy.mjs'
+import {rules,value,tiles,money} from './economy.mjs'
 
 // A side contains at most one deed and a cash top-up. Pin the deed generation.
 export function quote(s,from,to,give,take){
@@ -44,7 +44,8 @@ export function trade(s,p,a,now){
     s.players[buyer].big=Math.max(s.players[buyer].big,x.sum)
   }
   s.offers=s.offers.filter(x=>x!==o)
-  s.log.unshift(s.players[o.from].name+' ⇄ '+s.players[p].name+' · Deal!')
+  const describe=x=>[x.lot===null?'':tiles[x.lot].name,x.cash?money(x.cash):''].filter(Boolean).join(' and ')
+  s.log.unshift(s.players[o.from].name+' traded '+describe(o.give)+' to '+s.players[p].name+' for '+describe(o.take)+'.')
   return true
 }
 

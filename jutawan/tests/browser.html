@@ -45,6 +45,8 @@ async function run(n){
   for(const f of frames)await until(f,'#rentReceipt[hidden]')
   check(performance.now()-receiptStarted>=3200,'Receipt duration')
   check($(h,'.tile small').textContent.includes('RM'),'Currency labels')
+  check($(h,'#feed').textContent==='Guest1 paid Kir RM'+(await import('../economy.mjs')).tiles[1].base+' for landing on Kangar.','Natural rent history')
+  check($(h,'.tile[data-do="tile:1"] .ownerBadge').innerText.includes('You')&&$(g,'.tile[data-do="tile:1"] .ownerBadge').innerText.includes('Kir'),'Owner labels from each viewpoint')
   check([...h.contentDocument.querySelectorAll('.tileArt svg')].every(e=>{const box=e.getBBox(),v=e.viewBox.baseVal;return box.x>=v.x-.5&&box.y>=v.y-.5&&box.x+box.width<=v.x+v.width+.5&&box.y+box.height<=v.y+v.height+.5}),'Artwork viewBox bounds')
   log('PASS '+n+' seats: host-selected dice, buy, rent, synchronized ownership')
   const sizes=[[320,568],[375,667],[390,844],[412,915],[844,390],[1366,768]]
@@ -74,15 +76,41 @@ async function run(n){
   state.lots[1].owner=0;state.lots[2].owner=1
   await load(h,'Kir');sessionStorage.setItem('jutawan-seat-v3',JSON.stringify(seed));$(h,'#resume').hidden=false;await click(h,'#resume')
   await until(g,'#deals',e=>!e.disabled)
-  await click(g,'#deals')
-  $(g,'#give').value='2';$(g,'#take').value='1';$(g,'#takeCash').value='20';$(g,'#giveCash').dispatchEvent(new g.contentWindow.Event('input',{bubbles:true}))
-  await click(g,'#send')
-  await until(h,'#deals',e=>e.textContent.includes('●'))
-  await click(h,'#deals');await click(h,'[data-do^="accept:"]')
-  for(const f of [h,g])await until(f,'.tile[aria-label*="Kangar · Guest1"]')
-  await click(h,'#close');await click(h,'[data-do=endTrade]')
+  await until(g,'#tradeDesk:not([hidden])')
+  // Tap your deed and swipe the other player's deed into the always-visible tray.
+  await click(g,'[data-do="tile:2"]')
+  const tile=$(g,'[data-do="tile:1"]'),b=tile.getBoundingClientRect(),win=g.contentWindow
+  const pointer=(kind,x,y)=>tile.dispatchEvent(new win.PointerEvent(kind,{bubbles:true,pointerId:1,isPrimary:true,button:0,clientX:x,clientY:y,pointerType:'touch'}))
+  pointer('pointerdown',b.x+5,b.y+5);pointer('pointermove',b.x+25,b.y+30);pointer('pointerup',b.x+25,b.y+30)
+  check($(g,'#tradeDesk').innerText.includes('Alor Setar')&&$(g,'#tradeDesk').innerText.includes('Kangar'),'Tap and swipe selected both deeds')
+  check(g.contentDocument.querySelectorAll('.tile.chosen').length===2,'Selection highlight')
+  $(g,'#takeCash').value='20';$(g,'#takeCash').dispatchEvent(new win.Event('input',{bubbles:true}))
+  check(!$(g,'#sendTrade').disabled,'Valid trade enabled')
+  for(const [w,height] of sizes){
+    g.width=w;g.height=height;await sleep(90)
+    const desk=$(g,'#tradeDesk').getBoundingClientRect(),board=$(g,'#board').getBoundingClientRect()
+    const bad=[...g.contentDocument.querySelectorAll('#game button,#board,#race,#dock,#tradeDesk input')].filter(e=>{const b=e.getBoundingClientRect();return b.width>0&&(b.left<-.5||b.right>w+.5||b.bottom>height+.5||b.top<-.5)})
+    check(!bad.length,'Trade layout '+w+'x'+height+' '+bad.map(e=>e.id||e.className).join(','))
+    const contained=[...g.contentDocument.querySelectorAll('#tradeDesk .tradeSide,#tradeDesk .tradeStatus')].every(e=>{const b=e.getBoundingClientRect();return b.top>=desk.top-.5&&b.bottom<=desk.bottom+.5&&b.left>=board.left&&b.right<=board.right})
+    check(contained,'Trade tray fits board '+w+'x'+height)
+  }
+  g.width=390;g.height=844
+  await click(g,'#sendTrade')
+  await until(h,'[data-do^="tradeCounter:"]')
+  await click(h,'[data-do^="tradeCounter:"]')
+  check($(h,'#tradeDesk').innerText.includes('Counter Guest1'),'Counter on the board')
+  $(h,'#giveCash').value='15';$(h,'#giveCash').dispatchEvent(new h.contentWindow.Event('input',{bubbles:true}))
+  await click(h,'#sendTrade')
+  await until(g,'#deals',e=>e.textContent.includes('(1)'))
+  if(!$(g,'[data-do^="accept:"]'))await click(g,'#deals')
+  await click(g,'[data-do^="accept:"]')
+  for(const f of [h,g]){
+    await until(f,'.tile[aria-label*="Kangar · Guest1"]')
+    check($(f,'#feed').textContent.includes('Kir traded Kangar and RM15 to Guest1 for Alor Setar.'),'Readable trade history')
+  }
+  await click(h,'[data-do=endTrade]')
   await until(g,'#deals',e=>e.disabled)
-  log('PASS '+n+' seats: landing-player trade, atomic confirmation, synchronized transfer')
+  log('PASS '+n+' seats: board tap/swipe, six trade layouts, counter and synchronized transfer')
   const afk=JSON.parse(h.seat),match=afk.data.game
   match.active=1;match.phase='roll';match.rolled=false;match.acted=false;match.players[1].afk=2;match.ready=Date.now();match.deadline=match.ready+1500;match.rev++
   match.lots[1].owner=1;match.lots[1].level=2

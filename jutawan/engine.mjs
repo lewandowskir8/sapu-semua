@@ -1,5 +1,5 @@
 import {deadlineAfter} from '../shared/timers.mjs'
-import {rules,tiles,settings,owns,set,rent,resale,finances,canBuild} from './economy.mjs'
+import {money,rules,tiles,settings,owns,set,rent,resale,finances,canBuild} from './economy.mjs'
 import {fresh,trade} from './trades.mjs'
 const end=s=>s.ends??Infinity
 const live=s=>s.players.flatMap((a,i)=>a.out?[]:[i])
@@ -41,7 +41,7 @@ function release(s,i){
 function sale(s,p,i){
   const amount=resale(s,i);s.players[p].cash+=amount
   s.players[p].big=Math.max(s.players[p].big,amount)
-  release(s,i);s.log.unshift(s.players[p].name+' sold '+tiles[i].name+' +RM'+amount)
+  release(s,i);s.log.unshift(s.players[p].name+' sold '+tiles[i].name+' for '+money(amount)+'.')
 }
 function eliminate(s,p,reason='bankruptcy'){
   const a=s.players[p];a.cash=0;a.out=true;a.jail=0;a.outReason=reason
@@ -60,25 +60,26 @@ function pay(s,p,amount,to,i,label){
   if(to!==null){
     const b=s.players[to];a.paid+=paid;b.earned+=paid;b.cash+=paid
     b.income[i]=(b.income[i]||0)+paid;b.big=Math.max(b.big,paid)
-    label+=' → '+b.name
+
   }
-  s.log.unshift(a.name+' · '+label+' −RM'+paid)
+  const payment=money(paid)+(paid<amount?' of '+money(amount):'')
+  s.log.unshift(to!==null?a.name+' paid '+s.players[to].name+' '+payment+' for landing on '+label+'.':a.name+' paid '+payment+' for '+label.toLowerCase()+'.')
   if(paid<amount||finances(s,p).total===0)eliminate(s,p)
   if(to!==null)s.receipt={from:p,to,lot:i,amount,paid,fromCash:a.cash,toCash:s.players[to].cash,bankrupt:a.out}
 }
 function upgrade(s,p,i){
   const a=s.players[p],l=s.lots[i],cost=tiles[i].build
   a.cash-=cost;a.big=Math.max(a.big,cost);a.upgrades++;l.level++;l.stamp++
-  s.log.unshift(a.name+' · '+tiles[i].name+' L'+l.level+' −RM'+cost)
+  s.log.unshift(a.name+' built a '+['','house','condo','villa'][l.level]+' on '+tiles[i].name+' for '+money(cost)+'.')
 }
 function buy(s,p,i,price){
   const a=s.players[p],l=s.lots[i];a.cash-=price;a.big=Math.max(a.big,price)
-  l.owner=p;l.stamp++;s.log.unshift(a.name+' bought '+tiles[i].name+' · RM'+price)
+  l.owner=p;l.stamp++;s.log.unshift(a.name+' bought '+tiles[i].name+' for '+money(price)+'.')
 }
 function land(s,p,now,random){
   const a=s.players[p],die=s.die=1+Math.floor(random()*6)
   s.rolled=true;s.offers=[]
-  const add=(label,x)=>{a.cash+=x;a.big=Math.max(a.big,x);s.log.unshift(a.name+' · '+label+' +RM'+x)}
+  const add=(label,x)=>{a.cash+=x;a.big=Math.max(a.big,x);s.log.unshift(a.name+' collected '+money(x)+(label==='START'?' for passing START':' from a '+label.toLowerCase())+'.')}
   if(a.pos+die>=tiles.length)add('START',s.cfg.lap)
   const i=a.pos=(a.pos+die)%tiles.length,t=tiles[i],l=s.lots[i]
   const ready=now+Math.min(rules.animation,700+die*440)
@@ -86,13 +87,13 @@ function land(s,p,now,random){
     if(l.owner!==null&&l.owner!==p){
       pay(s,p,rent(s,i),l.owner,i,t.name);phase(s,'rent',ready,rules.rentMs/1000);return
     }
-    else if(l.owner===null){phase(s,'buy',ready);s.log.unshift(a.name+' · '+t.name);return}
+    else if(l.owner===null){phase(s,'buy',ready);s.log.unshift(a.name+' landed on '+t.name+'.');return}
   }else if(t.name==='Trade'){
     s.tradeRound={host:p,participated:[]}
     phase(s,'trade',ready,rules.tradeMs/1000)
-    s.log.unshift(a.name+' opened a trading round');return
+    s.log.unshift(a.name+' opened a trading round.');return
   }else if(t.name==='Jail'){
-    a.jail=rules.jailTurns;s.log.unshift(a.name+' · Jail')
+    a.jail=rules.jailTurns;s.log.unshift(a.name+' went to jail.')
     next(s,ready);return
   }else if(t.name==='Lucky Card'){
     const [label,x]=rules.lucky[Math.floor(random()*rules.lucky.length)]
@@ -122,14 +123,14 @@ export function apply(s,p,a,now=Date.now(),random=Math.random,automatic=false){
       if(!who.bot&&!s.acted&&!s.rolled){
         who.afk++
         if(who.afk>=rules.afkLimit)eliminate(s,p,'afk')
-        else s.log.unshift(who.name+' missed a turn. AFK ('+who.afk+'/'+rules.afkLimit+')'+(who.afk===rules.afkLimit-1?' · One more and you are kicked.':''))
+        else s.log.unshift(who.name+' missed a turn. AFK ('+who.afk+'/'+rules.afkLimit+')'+(who.afk===rules.afkLimit-1?'. One more missed turn and you are kicked.':''))
       }
       next(s,now)
     }else if(a.type==='sell'&&s.phase==='roll'&&!s.rolled&&Number.isInteger(a.lot)&&s.lots[a.lot]?.owner===p&&s.lots[a.lot].stamp===a.stamp)sale(s,p,a.lot)
     else if(a.type==='upgrade'&&Number.isInteger(a.lot)&&s.lots[a.lot]?.stamp===a.stamp&&canBuild(s,p,a.lot))upgrade(s,p,a.lot)
     else if(s.phase==='roll'&&who.jail){
-      if(a.type==='bail'&&who.cash>=rules.bail){who.cash-=rules.bail;who.jail=0;s.log.unshift(who.name+' paid bail RM'+rules.bail)}
-      else if(a.type==='pass'){who.jail--;s.log.unshift(who.name+' · Jail turn skipped');next(s,now)}
+      if(a.type==='bail'&&who.cash>=rules.bail){who.cash-=rules.bail;who.jail=0;s.log.unshift(who.name+' paid '+money(rules.bail)+' in bail.')}
+      else if(a.type==='pass'){who.jail--;s.log.unshift(who.name+' skipped a turn in jail.');next(s,now)}
       else return false
     }else if(s.phase==='roll'&&a.type==='roll')land(s,p,now,random)
     else if(s.phase==='buy'){
