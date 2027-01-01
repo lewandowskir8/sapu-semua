@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#075749"><meta name="color-scheme" content="light dark">
+<title>JUTAWAN! | Lepak Lah!</title>
+<link rel="manifest" href="game.webmanifest"><link rel="apple-touch-icon" href="../lepak-lah-icon.png">
+<link rel="stylesheet" href="../shared/styles/typography.css">
+<link rel="stylesheet" href="../shared/styles/theme.css"><link rel="stylesheet" href="../shared/styles/components.css">
+<link rel="stylesheet" href="../shared/chat.css"><link rel="stylesheet" href="../shared/audio.css">
+<link rel="stylesheet" href="../shared/rooms-ui.css"><link rel="stylesheet" href="../shared/timers.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="board.css">
+</head><body class="ll-design">
+<main>
+<div id="nav"></div>
+<section id="setup">
+  <div class="hero"><div class="ll-title-row"><h1 class="ll-game-title ll-wordmark">JUTAWAN!</h1><small class="ll-beta">Beta</small></div>
+  <p>Beli. Sewa. Kaya.</p><div id="city"></div></div>
+  <div class="ll-panel">
+    <div id="profile"></div>
+    <div class="pair"><label>Match<select id="mode"></select></label><label>Seats<select id="seats"><option>2</option><option>3</option><option selected>4</option></select></label></div>
+    <div id="custom" hidden><label>Target<input id="target" type="number"></label><label>Cash<input id="cash" type="number"></label><label>Timer (s)<input id="timer" type="number"></label></div>
+    <button class="gold" id="solo">Quick Play</button>
+    <small id="soloHint"></small>
+  </div>
+  <div class="ll-panel"><h2>Play with friends</h2><div id="entry"></div><button id="resume" hidden>Rejoin saved room</button></div>
+  <button class="link" data-do="help">How to play</button>
+</section>
+<section id="lobby" hidden></section>
+<section id="game" hidden>
+  <div id="race"></div>
+  <div id="board"><div id="centre"><div id="sky"></div><div id="goal"></div><div id="die"></div><div id="turn"></div><strong id="clock"></strong></div></div>
+  <div id="dock">
+    <button id="feed" data-do="log"></button>
+    <div id="actions"></div>
+    <div class="toolbar"><button data-do="trade" id="deals">Trade</button><button data-do="mine">Assets</button><button data-do="menu">Menu</button></div>
+  </div>
+</section>
+</main>
+<dialog id="sheet"><button id="close" aria-label="Close">×</button><div id="body"></div></dialog>
+<div role="status" id="toast" hidden></div>
+<script type="module" src="game.mjs"></script></body></html>

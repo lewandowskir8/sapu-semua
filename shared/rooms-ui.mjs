@@ -5,6 +5,7 @@ export const ROOM_GAMES=Object.freeze({
  betul:{title:'Betul Ke?',min:2,max:12,route:'query'},
  harga:{title:'Harga Berapa?',min:2,max:12,route:'query'},
  tai:{title:'Tai Ti!',min:2,max:4,route:'tai-ti/'},
+ jutawan:{title:'JUTAWAN!',min:2,max:4,route:'jutawan/'},
  golf:{title:'Golf Lah!',min:2,max:8,route:'golf-lah/'}
 });
 export const ROOM_TEXT=Object.freeze({
