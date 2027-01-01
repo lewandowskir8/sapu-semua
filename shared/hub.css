@@ -190,7 +190,6 @@ html.night{color-scheme:dark;--paper:#242441;--field:#14162d;--label:#fff6e1;--r
 
 /* Phase 3, shared game lobby skin. In-play scenes stay owned by the games. */
 #lepak nav.ll-header{flex-wrap:nowrap;gap:7px}
-#lepak nav.ll-header .ll-header-tools>button{min-height:44px;min-width:44px;padding:6px 10px;font:800 13px/1.1 var(--ll-body);border-radius:12px;background:#251936;color:#fff9e9;box-shadow:none}
 #lepak nav.ll-header .ll-header-chat .ll-chat-button{min-height:44px;padding-inline:7px;font:800 13px var(--ll-body)}
 #lepak[data-ll-game=betul]{--ll-accent:#b93050;background:radial-gradient(ellipse at top,#ee9635,transparent 70%),linear-gradient(#af354e,#632851)}
 #lepak[data-ll-game=sus]{--ll-accent:#7144c6;background:radial-gradient(ellipse at top,#a27be0,transparent 65%),linear-gradient(#6635a5,#281a53)}
@@ -211,4 +210,4 @@ html.night{color-scheme:dark;--paper:#242441;--field:#14162d;--label:#fff6e1;--r
 #lepak .ll-lobby .ll-lobby-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #lepak .ll-lobby .ll-settings{margin:0}
 @media(max-width:640px){#lepak .ll-lobby .ll-lobby-grid{grid-template-columns:1fr}}
-@media(max-width:375px){#lepak nav.ll-header{gap:4px}#lepak nav.ll-header .ll-header-tools{gap:4px}#lepak nav.ll-header .ll-header-tools>button{padding-inline:6px;font-size:12px}#lepak nav.ll-header .ll-header-chat .ll-chat-button{min-width:32px;min-height:40px;padding:6px;font-size:12px}#lepak nav.ll-header .ll-brand{font-size:15px;padding:2px}}
+@media(max-width:375px){#lepak nav.ll-header{gap:4px}#lepak nav.ll-header .ll-header-tools{gap:4px}#lepak nav.ll-header .ll-header-chat .ll-chat-button{min-width:32px;min-height:40px;padding:6px;font-size:12px}#lepak nav.ll-header .ll-brand{font-size:15px;padding:2px}}
