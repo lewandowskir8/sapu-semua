@@ -82,3 +82,10 @@ test('covered passage has a collision-free entrance and roof supported by both p
  assert.ok(r.points.some(p=>p.y<270),'ball passes below roof');
  assert.ok(!r.events.some(e=>e.type==='bounce'));
 });
+
+test('Skybridge cannot be aced by aiming straight at the cup; the jump pad lines up with its ramp',()=>{
+ const c=COURSES.find(c=>c.id==='kl-sky'),a=Math.atan2(c.cup.y-c.tee.y,c.cup.x-c.tee.x);
+ for(let p=.1;p<1;p+=.02)assert.notEqual(simulate(createBall(c),{x:Math.cos(a)*p,y:Math.sin(a)*p},c).state.status,'holed');
+ const d=COURSES.find(c=>c.id==='pasar-booster'),pad=d.surfaces[0],ramp=d.terrain[0];
+ assert.deepEqual([pad.x,pad.w],[ramp.x,ramp.w]);assert.ok(pad.y<=ramp.y+ramp.h);
+});

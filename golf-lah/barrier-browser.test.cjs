@@ -36,7 +36,7 @@ test.before(async()=>{
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  base='http://127.0.0.1:'+server.address().port+'/golf-lah/';
- browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--disable-background-timer-throttling']});
 });
 test.after(async()=>{await browser?.close();if(server)await new Promise(r=>server.close(r));});
 const dist=(p,r)=>{
@@ -93,7 +93,7 @@ test('host and guest render barrier contact over actual local room transport wit
   });
   const host=await context.newPage(),guest=await context.newPage(),errors=[];
   for(const page of [host,guest]){page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'?localRelay=1');}
-  await host.locator('#mode').selectOption('full');await host.locator('#timer').selectOption('0');
+  await host.locator('#mode').selectOption('full');await host.locator('.golf-settings summary').click();await host.locator('#timer').selectOption('0');
   await host.locator('#host').click();await host.locator('#lobby').waitFor({state:'visible'});
   await guest.locator('#joinCode').fill(await host.locator('#roomCode').textContent());await guest.locator('#join').click();
   await host.waitForFunction(()=>document.querySelectorAll('#lobbyPlayers .lobby-seat').length===2);
@@ -108,4 +108,25 @@ test('host and guest render barrier contact over actual local room transport wit
   }
   assert.deepEqual(errors,[]);
  }finally{await context.close();}
+});
+test('live 10% and 20% putts through the real controls drop on all 18 greens',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await page.goto(base);await page.locator('#mode').selectOption('practice');await page.locator('#solo').click();
+  await page.locator('#aimMode').selectOption('precision');
+  for(const [index,c] of COURSES.entries())for(const [power,distance] of [['10',25],['20',50]]){
+   await page.evaluate(([i,p])=>golfFixture(i,[p],Date.now()),[index,{x:c.cup.x,y:c.cup.y+distance}]);
+   await page.waitForFunction(()=>!document.querySelector('#povCamera').disabled);
+   // Golfer POV addresses the cup without spending a stroke.
+   if(await page.locator('#povCamera').getAttribute('aria-pressed')==='true')await page.locator('#povCamera').click();
+   await page.locator('#povCamera').click();
+   await page.locator('#powerSlider').fill(power);await page.locator('#putt').click();
+   await page.waitForFunction(()=>golfState().match.players[0].seq===3&&!golfState().match.players[0].flight,undefined,{timeout:8000});
+   const p=await page.evaluate(()=>golfState().match.players[0]);
+   assert.ok(p.holedHistory.at(-1)||p.ball.status==='holed',c.id+' '+power+'% missed from '+distance+': '+JSON.stringify(p.ball));
+   assert.equal(p.strokes,3,c.id+' charged an extra stroke');
+  }
+  assert.deepEqual(errors,[]);
+ }finally{await page.close();}
 });

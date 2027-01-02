@@ -25,7 +25,12 @@ async function load(page,local=false){
  await page.waitForFunction(()=>document.querySelector('#holes').options.length===18);
  return errors;
 }
+// Matches shuffle their holes. Pin the draw to course order for a known opener.
+async function startOrdered(page,id){
+ await page.evaluate(id=>{const random=Math.random;Math.random=()=>0;try{document.getElementById(id).click();}finally{Math.random=random;}},id);
+}
 async function coords(page,x,y){
+ await page.locator('#course').scrollIntoViewIfNeeded();
  const b=await page.locator('#course').boundingBox(),q=viewPoint({x,y},orbitView(COURSES[0]));
  const v=page.viewportSize();
  assert.ok(b.x>=0&&b.y>=0&&b.x+b.width<=v.width+1&&b.y+b.height<=v.height+1,'whole course visible');
@@ -33,9 +38,11 @@ async function coords(page,x,y){
  return{x:b.x+q.x*b.width/480,y:b.y+q.y*b.height/720};
 }
 async function shotCoords(page){
- const a=await coords(page,150,300),direction=await coords(page,150-11.0252,398.5653);
+ // A direct 86% putt through Paddy Putt's hourglass holes out from the tee.
+ const {tee,cup}=COURSES[0],n=Math.hypot(cup.x-tee.x,cup.y-tee.y);
+ const a=await coords(page,210,300),direction=await coords(page,210-(cup.x-tee.x)/n*99,300-(cup.y-tee.y)/n*99);
  const board=await page.locator('#course').boundingBox(),dx=direction.x-a.x,dy=direction.y-a.y,l=Math.hypot(dx,dy);
- const power=Math.hypot(.09504483418766632,-.8497008176377372),pull=12+(pullLimit(board.width)-12)*((power-.05)/.95)**(1/1.55);
+ const power=.86,pull=12+(pullLimit(board.width)-12)*((power-.05)/.95)**(1/1.55);
  return [a,{x:a.x+dx/l*pull,y:a.y+dy/l*pull}];
 }
 async function drag(page,release=true){
@@ -45,7 +52,7 @@ async function drag(page,release=true){
 test('desktop solo, off-ball aiming, cancellation and automatic next hole',async()=>{
  const context=await browser.newContext({viewport:{width:1280,height:800}}),page=await context.newPage();
  try{
-  const errors=await load(page);await page.locator('#solo').click();await page.locator('#game').waitFor({state:'visible'});
+  const errors=await load(page);await startOrdered(page,'solo');await page.locator('#game').waitFor({state:'visible'});
   await page.locator('#lookCamera').click();const a=await coords(page,180,300),b=await coords(page,220,340);await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(b.x,b.y);await page.mouse.up();assert.match(await page.locator('#players').innerText(),/0 putts/);await page.locator('#resetCamera').click();await page.waitForTimeout(350);
   await drag(page,false);assert.notEqual(await page.locator('#powerText').textContent(),'0%');await page.keyboard.press('Escape');await page.mouse.up();
   await drag(page);await page.waitForFunction(()=>document.querySelector('#summaryTitle').textContent==='Hole-in-one!',{},{timeout:6000});
@@ -56,7 +63,7 @@ test('desktop solo, off-ball aiming, cancellation and automatic next hole',async
 for(const [name,options] of [['iPhone viewport',{...devices['iPhone 13'],defaultBrowserType:'chromium'}],['Android viewport',{...devices['Pixel 7'],defaultBrowserType:'chromium'}],['landscape',{viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:2}]])test(name+' touch and full board',async()=>{
  const context=await browser.newContext(options),page=await context.newPage();
  try{
-  const errors=await load(page);await page.locator('#solo').click();
+  const errors=await load(page);await startOrdered(page,'solo');
   const [a,b]=await shotCoords(page),cdp=await context.newCDPSession(page);
   const fire=(type,p)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:p?[{x:p.x,y:p.y,id:1}]:[]});
   await fire('touchStart',a);await fire('touchMove',b);assert.notEqual(await page.locator('#powerText').textContent(),'0%');await fire('touchCancel');
@@ -73,7 +80,7 @@ test('two pages share local room, simultaneous putts, guest reload, automatic ro
   const code=await host.locator('#roomCode').textContent();assert.match(code,/^[A-Z]{4}$/);
   await guest.locator('#name').fill('Guest');await guest.locator('#joinCode').fill(code);await guest.locator('#join').click();
   await host.waitForFunction(()=>document.querySelectorAll('#lobbyPlayers .lobby-seat').length===2);
-  await host.locator('#start').click();await guest.locator('#game').waitFor({state:'visible'});
+  await startOrdered(host,'start');await guest.locator('#game').waitFor({state:'visible'});
   await guest.reload();await guest.waitForFunction(()=>!document.querySelector('#resume').hidden);await guest.locator('#resume').click();await guest.locator('#game').waitFor({state:'visible'});
   await Promise.all([drag(host),drag(guest)]);
   await host.waitForFunction(()=>document.querySelector('#summaryKicker').textContent==='HOLE 1 COMPLETE',{},{timeout:7000});
@@ -85,7 +92,7 @@ test('two pages share local room, simultaneous putts, guest reload, automatic ro
 test('precision mode locks direction on release; slider changes power, explicit putt submits once',async()=>{
  const context=await browser.newContext({viewport:{width:1280,height:800}}),page=await context.newPage();
  try{
-  const errors=await load(page);await page.locator('#solo').click();
+  const errors=await load(page);await startOrdered(page,'solo');
   await page.locator('#aimMode').selectOption('precision');await drag(page);
   assert.match(await page.locator('#players').innerText(),/0 putts/);
   assert.equal(await page.locator('#putt').isEnabled(),true);
@@ -147,6 +154,7 @@ test('terrain views preserve locked aim and expose slope controls',async()=>{
   await page.locator('#holes').selectOption('13');
   await page.locator('#solo').click();
   await page.locator('#course').waitFor({state:'visible'});
+  await page.locator('#aimMode').selectOption('precision');
   const a=await coords(page,210,300),b=await coords(page,210,380);
   await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(b.x,b.y);await page.mouse.up();
   assert.equal(await page.locator('#putt').isEnabled(),true);
@@ -169,7 +177,7 @@ test('camera toolbar and joystick do not cover the course at desktop or phone si
    const board=await page.locator('#course').boundingBox(),tools=await page.locator('.camera-controls').boundingBox();
    assert.ok(board.x+board.width<=tools.x+1||tools.x+tools.width<=board.x+1||board.y+board.height<=tools.y+1||tools.y+tools.height<=board.y+1);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-   await page.locator('#powerSlider').scrollIntoViewIfNeeded();await page.locator('#powerSlider').fill('2');
+   await page.locator('#aimMode').selectOption('precision');await page.locator('#powerSlider').scrollIntoViewIfNeeded();await page.locator('#powerSlider').fill('2');
    assert.equal(await page.locator('#precisionText').innerText(),'2%');
   }finally{await page.close();}
  }

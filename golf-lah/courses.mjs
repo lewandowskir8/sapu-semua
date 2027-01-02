@@ -17,7 +17,7 @@ const hole=(id,name,theme,par,tee,cup,hint,geometry={})=>({
 export const COURSES=[
   // 01: the learner's hourglass, a gentle uphill green with generous approach.
   hole('paddy-putt','Paddy Putt','Kampung Classic',2,[210,574],[260,127],
-    'Aim through the hourglass and climb onto the raised green. Soft shots stop on the ramp.',{
+    'Aim through the hourglass and climb onto the raised green. Soft shots roll back down.',{
     bounds:rect(85,51,310,619),
     voids:[rect(85,51,36,130),rect(359,51,36,130),rect(85,481,55,189),rect(340,481,55,189)],
     terrain:[ramp(85,51,310,129,42,42),ramp(85,180,310,150,42,0)]
@@ -82,8 +82,9 @@ export const COURSES=[
     movers:[slider(151,340,58,18,120,220)]
   }),
   // 11: a genuine raised narrow bridge with continuous ramps on both approaches.
-  hole('kl-sky','Skybridge','KL After Dark',4,[240,584],[240,118],
-    'Stay centred on the icy raised bridge. Match the downhill speed before the cup.',{
+  // The offset cup means a straight tee-to-cup putt clips the bridge edge.
+  hole('kl-sky','Skybridge','KL After Dark',4,[240,584],[322,112],
+    'Cross the icy bridge on a true line, then turn for the cup. The direct line finds water.',{
     voids:[rect(47,51,74,146),rect(360,51,74,146),rect(47,495,74,175),rect(360,495,74,175)],
     water:[rect(47,286,158,122),rect(275,286,159,122)],
     terrain:[ramp(126,408,228,90,34,0),ramp(205,286,70,122,34,34),ramp(126,200,228,86,0,34)],
@@ -129,8 +130,8 @@ export const COURSES=[
   hole('pasar-booster','Apam Balik Dash','Pasar Malam',4,[107,573],[360,128],
     'Use enough power to jump the ditch or play around it along the dry route on the right.',{
     voids:[rect(47,51,38,141),rect(355,510,79,160)],
-    terrain:[ramp(65,375,105,105,55,0)],
-    surfaces:[surface(47,460,120,100,'boost',0,-420)],
+    terrain:[ramp(47,375,123,105,55,0)],
+    surfaces:[surface(47,460,123,100,'boost',0,-420)],
     water:[rect(47,333,158,42)],
     walls:[rail(238,233,107,-.58)]
   }),

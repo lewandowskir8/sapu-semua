@@ -209,23 +209,42 @@ function palm(ctx, x, y, scale = 1) {
 function poly(ctx, pts, fill) {
   ctx.beginPath();ctx.moveTo(...pts[0]);for(const p of pts.slice(1))ctx.lineTo(...p);ctx.closePath();ctx.fillStyle=fill;ctx.fill();
 }
+// Upright scenery block in the 360 x 540 scenery plane. Solid faces follow the
+// orbit camera, so props stand on the ground instead of lying flat on it.
+function block(ctx,x,y,w,h,z,{side,top,windows=false}){
+  const at=(px,py,pz)=>{const q=lift({x:px*4/3,y:py*4/3},pz);return [q.x*.75,q.y*.75];};
+  const pts=[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}];
+  poly(ctx,pts.map(p=>at(p.x+3,p.y+4,0)),'#293d3740');
+  for(let i=0;i<4;i++)if(exposed(pts,i)){
+    const a=pts[i],b=pts[(i+1)%4];
+    poly(ctx,[at(a.x,a.y,0),at(b.x,b.y,0),at(b.x,b.y,z),at(a.x,a.y,z)],tint(side,i%2?-14:0));
+    if(windows)for(let k=.16;k<.9;k+=.17)for(const u of [.18,.58]){
+      const p=(t,v)=>at(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,z*v);
+      poly(ctx,[p(u,k),p(u+.22,k),p(u+.22,k+.08),p(u,k+.08)],Math.round(k*100+y+u*50)%3?'#f5d88b':'#5e91ad');
+    }
+  }
+  return {at,pts};
+}
+function tower(ctx,x,y,w,h,z){
+  const {at,pts}=block(ctx,x,y,w,h,z,{side:'#39465f',windows:true});
+  poly(ctx,pts.map(p=>at(p.x,p.y,z)),'#69748f');
+}
 function roof(ctx,x,y,w,h,color='#ad6941') {
-  rect(ctx,{x:x+3,y:y+6,w,h},'#293d3740');
-  rect(ctx,{x,y:y+5,w,h},'#755344');rect(ctx,{x,y,w,h},color);
-  poly(ctx,[[x,y],[x+w/2,y-7],[x+w,y],[x+w/2,y+h/2]],'#f0b77d');
-  for(let k=7;k<w;k+=8)line(ctx,x+k,y+4,x+k,y+h-2,'#684b3435');
+  const {at,pts}=block(ctx,x,y,w,h,15,{side:'#8a6450'});
+  const eave=[{x:x-2,y:y-2},{x:x+w+2,y:y-2},{x:x+w+2,y:y+h+2},{x:x-2,y:y+h+2}],apex=at(x+w/2,y+h/2,31);
+  for(const front of [false,true])for(let i=0;i<4;i++)if(exposed(pts,i)===front){
+    const a=eave[i],b=eave[(i+1)%4];
+    poly(ctx,[at(a.x,a.y,15),at(b.x,b.y,15),apex],tint(color,[30,8,-6,18][i]));
+  }
 }
 function scenery(ctx, p, c, time) {
   const WIDTH=360,HEIGHT=540;
   const b={x:c.bounds.x*.75,y:c.bounds.y*.75,w:c.bounds.w*.75,h:c.bounds.h*.75};
   if(c.theme==='KL After Dark'){
     for(let side=0;side<2;side++)for(let y=12;y<HEIGHT;y+=73){
-      let x=side?333:2,w=24,h=48+(y%3)*5;
-      rect(ctx,{x:x+3,y:y+6,w,h},'#101b2d');rect(ctx,{x,y,w,h},'#39465f');
-      rect(ctx,{x:x+3,y:y+3,w:w-6,h:7},'#69748f');
-      for(let j=15;j<h-5;j+=9)for(let i=4;i<w-3;i+=8)rect(ctx,{x:x+i,y:y+j,w:3,h:4},(i+j+y)%3?'#f5d88b':'#5e91ad');
+      tower(ctx,side?334:3,y,22,22,58+(y%3)*12);
     }
-    for(let x=b.x;x<b.x+b.w;x+=28)circle(ctx,x,20,3,'#8ce1e2');
+    line(ctx,b.x,20,b.x+b.w,20,'#8ce1e2',2);
   }else if(c.theme==='Genting Adventure'){
     for(let y=0;y<HEIGHT;y+=58){
       poly(ctx,[[0,y+70],[0,y],[29,y+26],[18,y+43]],'#697e79');
@@ -252,11 +271,6 @@ function scenery(ctx, p, c, time) {
       }
     }
     if(c.theme==='Pasar Malam')for(let x=40;x<330;x+=19){line(ctx,x,14,x+19,14,'#795c48');circle(ctx,x,15,3,x%2?'#f6d77d':'#fc8e78');}
-  }
-  // Tiny seeded details remain outside the playable field.
-  for(let i=0;i<34;i++){
-    const y=(i*67+53)%HEIGHT,x=i%2?b.x-12:b.x+b.w+12;
-    circle(ctx,x,y,1.5,p===C.kl?'#9aafb8':'#f5e6b255');
   }
 }
 // Background scenery stays behind the course regardless of yaw. These are
