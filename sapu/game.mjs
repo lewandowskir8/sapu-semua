@@ -1,15 +1,15 @@
-import {bindHeader,headerMarkup} from '../shared/components/header.mjs?v=2027010212'
-import {mountProfile} from '../shared/components/profile.mjs?v=2027010212'
-import {roomHeader,ROOM_TEXT,seatBadge} from '../shared/rooms-ui.mjs?v=2027010212'
-import {motionEnabled,setMotion,flightFrames,fitFlight} from '../shared/card-motion.mjs?v=2027010212'
-import {timerChoices,createClock,warnClock} from '../shared/timers.mjs?v=2027010212'
-import {sound,beep,flick,riffle,coins} from '../shared/audio.mjs?v=2027010212'
-import {chatPanel,cleanChat,limiter} from '../shared/chat.mjs?v=2027010212'
-import {ACT, DUO, EVENT, LAST, LIMIT, PLACE, P_, REG, TOLL, act, activeCount, anchored, assets, bot, canRepair, cardName, cur, feeOf, full, gain, insertPlace, laid, legal, mainSet, newGame, okRule, playableWildRegs, previewBoard, pullReg, room, ruleTxt, score, stake, stars, sum, timeUp, tollCount, tollRegs, undo, viewFor, whereReg, wildLast} from './engine.mjs?v=2027010212'
-import {ART, CASH, PHOTO, artURL, paint, pic} from './artwork.mjs?v=2027010212'
-import {AVC, AVN, DEFS, ava} from '../shared/illustrations.mjs?v=2027010212'
-import {$, esc, store, INAPP, me, BUILD} from '../shared/platform.mjs?v=2027010212'
-import {relay, rid, wait, roomCode, hostRoom} from '../shared/network.mjs?v=2027010212'
+import {bindHeader,headerMarkup} from '../shared/components/header.mjs?v=2027010213'
+import {mountProfile} from '../shared/components/profile.mjs?v=2027010213'
+import {roomHeader,ROOM_TEXT,seatBadge} from '../shared/rooms-ui.mjs?v=2027010213'
+import {motionEnabled,setMotion,flightFrames,fitFlight} from '../shared/card-motion.mjs?v=2027010213'
+import {timerChoices,createClock,warnClock} from '../shared/timers.mjs?v=2027010213'
+import {sound,beep,flick,riffle,coins} from '../shared/audio.mjs?v=2027010213'
+import {chatPanel,cleanChat,limiter} from '../shared/chat.mjs?v=2027010213'
+import {ACT, DUO, EVENT, LAST, LIMIT, PLACE, P_, REG, TOLL, act, activeCount, anchored, assets, bot, canRepair, cardName, cur, feeOf, full, gain, insertPlace, laid, legal, mainSet, newGame, okRule, playableWildRegs, previewBoard, pullReg, room, ruleTxt, score, stake, stars, sum, timeUp, tollCount, tollRegs, undo, viewFor, whereReg, wildLast} from './engine.mjs?v=2027010213'
+import {ART, CASH, PHOTO, artURL, nameSize, paint, pic, tile} from './artwork.mjs?v=2027010213'
+import {AVC, AVN, DEFS, ava} from '../shared/illustrations.mjs?v=2027010213'
+import {$, esc, store, INAPP, me, BUILD} from '../shared/platform.mjs?v=2027010213'
+import {relay, rid, wait, roomCode, hostRoom} from '../shared/network.mjs?v=2027010213'
 
 // Sapu Semua screens, host state and event wiring. Rules live in engine.mjs.
 let V=null,seen=0,had=new Set(),sel=null,picks=new Set(),info=null,shownWin=false;
@@ -23,7 +23,7 @@ const warnSound=sound.countdown(),displayClock=createClock();
 const PACES={slow:['Slow',1.5],normal:['Normal',1],fast:['Fast',.55]};let pace=PACES[store.get('pace')]?store.get('pace'):'normal';const S_=ms=>ms*PACES[pace][1];
 let prev=null;const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const spots=()=>{const m={},q=(s,f)=>document.querySelectorAll(s).forEach(e=>{const r=e.getBoundingClientRect();if(r.width)m[f(e)]={x:r.x+r.width/2,y:r.y+r.height/2,w:r.width,e}});
- q('#hand .card',e=>e.dataset.card);q('#mine .slot[data-see]',e=>e.dataset.see);q('.opp',e=>'@'+e.dataset.opp);q('.opp .av',e=>'@'+e.closest('.opp').dataset.opp);q('[data-prop]',e=>e.dataset.prop);q('#deckp',()=>'deck');q('#usedp',()=>'used');q('#bankp',()=>'bank');return m};
+ q('#hand .card',e=>e.dataset.card);q('#mine .strip[data-see]',e=>e.dataset.see);q('.opp',e=>'@'+e.dataset.opp);q('.opp .av',e=>'@'+e.closest('.opp').dataset.opp);q('[data-prop]',e=>e.dataset.prop);q('#deckp',()=>'deck');q('#usedp',()=>'used');q('#bankp',()=>'bank');return m};
 const CW=88,SPRING='cubic-bezier(.34,1.56,.64,1)',BACK='<span class="cb"></span>';
 const bump=(e,s=1.08)=>e&&e.isConnected&&e.animate([{transform:`scale(${s})`},{transform:'scale(1)'}],{duration:S_(420),easing:SPRING});
 // one card in flight: a curved path, a slight tilt, an optional flip, then a soft landing. kind says what it lands on.
@@ -75,17 +75,22 @@ function moveCards(was,old,lead=0){
 // --- pieces
 const tag=c=>c.t=='place'?[REG[c.r].n,REG[c.r].c]:c.t=='wild'?['Any region','#0b7f80']:c.t=='cash'?['Money',CASH[c.v]]:c.k=='taknak'?['Defence','#d92f4b']:c.k=='tone'?['One player','#a3425f']:['Action','#6d4a86'];
 const frac=t=>`<span class="fr">${t.replace(/(\d+)\/(\d+)/g,'<b>$1</b><i>/$2</i>')}</span>`; // 1/2 with a light second half
+// one short line on each card; the full rule shows when it is tapped
+const SHORT={toll:'Every rival pays you a toll.',tone:'One rival pays your best toll.',saman:'Fine one rival RM5.',sapu:"Take a rival's finished region.",teh:'Draw 2 cards.',rempit:'Steal one place. Not from finished regions.',bawang:"See a rival's hand. Take one card.",swap:'Swap one place with a rival.',monyet:"Take the biggest card in a rival's bank.",gajah:"Break a rival's finished region.",pasar:'+RM3 toll on a finished region.',taknak:'Cancel an action against you.',wild:'Counts as any region.',...Object.fromEntries(Object.keys(DUO).map(k=>[k,'Counts as either region.']))};
 const card=(c,at='',cls='',own)=>{const[t,k]=tag(c);
- if(c.t!='place')return`<button class="card ${cls}" ${at}>${pic(c)}<span class="v">${c.t=='wild'?'<small>RM</small>':''}${c.v}</span><span class="nm">${cardName(c)}</span>${DUO[c.k]||TOLL[c.k]?`<span class="two">${(DUO[c.k]||TOLL[c.k]).map(r=>`<span style="background:${REG[r].c}">${REG[r].n}</span>`).join('')}</span>`:`<span class="tag" style="background:${k}">${t}</span>`}</button>`;
- // place cards look like a plain bus ticket: photo, name, tear line, coloured stub with the tolls
+ const n0=cardName(c),name=`<span class="nm"><span style="font-size:${nameSize(n0,c.t=='place'?14.2:12.6,c.t=='place'?2.25:c.t=='cash'?2.9:1.75)}em">${n0}</span>${c.t=='place'||c.t=='cash'?'':`<small>${SHORT[c.k]||SHORT.toll}</small>`}</span>`;
+ if(c.t!='place')return`<button class="card tx ${cls}" ${at} style="--rc:${c.t=='cash'?'#14713f':k}">${c.t=='cash'?'':`<span class="v"><small>RM</small>${c.v}</span>`}${name}${DUO[c.k]||TOLL[c.k]?`<span class="two">${(DUO[c.k]||TOLL[c.k]).map(r=>`<span style="background:${REG[r].c}">${REG[r].n}</span>`).join('')}</span>`:`<span class="tag">${t}</span>`}</button>`;
+ // place cards look like a plain bus ticket: name, tear line, coloured stub with the tolls
  const h=own||V&&V.players.find(p=>whereReg(p,c.id)),z=REG[c.r].size,n=h?activeCount(h,c.r):0;
- return`<button class="card tk ${cls}" ${at} style="--rc:${k}">${pic(c)}<span class="v"><small>RM</small>${c.v}</span><span class="nm">${cardName(c)}</span><span class="stub"><span class="rg"><span>${REG[c.r].sh&&own?REG[c.r].sh:t}</span>${own?frac(`${n}/${z}`):''}</span><span class="tl"><small>RM</small>${REG[c.r].fee.map((f,i)=>`<span class="${i+1==n?'on':''}">${f}</span>`).join('')}</span></span></button>`};
+ return`<button class="card tk ${cls}" ${at} style="--rc:${k}"><span class="v"><small>RM</small>${c.v}</span>${name}<span class="stub"><span class="rg"><span>${REG[c.r].sh&&own?REG[c.r].sh:t}</span>${own?frac(`${n}/${z}`):''}</span><span class="tl">${REG[c.r].fee.map((f,i)=>`<span class="${i+1==n?'on':''}">${f}</span>`).join('')}</span></span></button>`};
 // what a region charges with 1, 2, 3 or 4 places, the price right now lit up. Includes a Pasar Malam and the round's event
-const ladder=(p,r)=>{const z=REG[r].size,n=tollCount(p,r),x=V.event=='cuti'?2:0;return`<span class="ld" style="--rc:${REG[r].c}" aria-label="Toll now RM${feeOf(V,p,r)}"><small>Toll RM</small>${REG[r].fee.map((f,i)=>`<i class="${i+1==n?'on':''}">${f+x+(p.mkt[r]&&i+1==z?3:0)}</i>`).join('')}</span>${p.mkt[r]?' Pasar Malam +RM3':''}`};
+const ladder=(p,r)=>{const z=REG[r].size,n=tollCount(p,r),x=V.event=='cuti'?2:0;return`<span class="ld" style="--rc:${REG[r].c}" aria-label="Toll now RM${feeOf(V,p,r)}"><small>Toll RM</small>${REG[r].fee.map((f,i)=>`<i class="${i+1==n?'on':''}"><small>${i+1==z?'Set':i+1}</small>${f+x+(p.mkt[r]&&i+1==z?3:0)}</i>`).join('')}</span>${p.mkt[r]?' Pasar Malam +RM3':''}`};
 const spareLabel=(p,r)=>{const n=p.reg[r].filter(c=>c.sp).length;return n?' + '+n+' spare'+(n>1?'s':''):''};
+// collected cards sit in a stack with every name showing, like tickets tucked behind each other
+const strip=(c,r)=>`<button class="strip" data-see="${c.id}" aria-label="${c.sp?'Spare ':''}${cardName(c)}" style="--rc:${REG[r].c}"><span>${cardName(c)}</span>${DUO[c.k]?`<i>${DUO[c.k].map(x=>`<b style="background:${REG[x].c}"></b>`).join('')}</i>`:''}</button>`;
 const regs=p=>Object.keys(REG).filter(r=>p.reg[r].length).map(r=>{
  const main=mainSet(p,r),spares=p.reg[r].filter(c=>c.sp);
- return `<div class="reg ${full(p,r)?'f':''}"><h3 style="background:${REG[r].c}"><span>${REG[r].n}</span>${frac(count(p,r))}</h3><div class="slots">${main.map(c=>`<button class="slot" data-see="${c.id}" aria-label="${cardName(c)}">${pic(c)}${c.t=='wild'?'<span class="wl">Wild</span>':''}</button>`).join('')+'<span class="slot"></span>'.repeat(Math.max(0,REG[r].size-main.length))}</div><p>${ladder(p,r)}${!anchored(p,r)?' (real place needed for stars)':''}</p>${spares.length?`<p>Spare ${spares.length}/${REG[r].size}</p><div class="slots extra">${spares.map(c=>`<button class="slot" data-see="${c.id}" aria-label="Spare ${cardName(c)}">${pic(c)}<span class="wl">Spare</span></button>`).join('')}</div>`:''}</div>`;
+ return `<div class="reg ${full(p,r)?'f':''}"><h3 style="background:${REG[r].c}"><span>${REG[r].n}</span>${frac(count(p,r))}</h3><div class="tuck">${main.map(c=>strip(c,r)).join('')}</div><p>${ladder(p,r)}${!anchored(p,r)?' (real place needed for stars)':''}</p>${spares.length?`<p>Spare ${spares.length}/${REG[r].size}</p><div class="tuck">${spares.map(c=>strip(c,r)).join('')}</div>`:''}</div>`;
 }).join('');
 const my=()=>P_(V,V.you),nm=p=>p?(p.id==V.you?'You':esc(p.name)):'';
 const line=l=>{const p=V.players.find(p=>p.id==l.p);return(p?`<b>${esc(p.name)}</b> `:'')+esc(l.txt)};
@@ -131,7 +136,7 @@ function ssFeedback(old,v){
 }
 function mamakSeat(o){
  const n=Math.min(7,o.hc),fan=Array.from({length:n},(_,j)=>'<i style="--deg:'+((j-(n-1)/2)*8)+'deg"></i>').join('');
- const lots=Object.keys(REG).filter(r=>o.reg[r].length).map(r=>'<span class="lot '+(full(o,r)?'done':'')+'" data-count="'+o.reg[r].length+'" style="--band:'+REG[r].c+';--cards:'+o.reg[r].length+'" title="'+REG[r].n+'">'+laid(o,r).map(c=>'<i data-prop="'+c.id+'" aria-label="'+esc(cardName(c))+'">'+pic(c)+'</i>').join('')+'</span>').join('');
+ const lots=Object.keys(REG).filter(r=>o.reg[r].length).map(r=>'<span class="lot '+(full(o,r)?'done':'')+'" data-count="'+o.reg[r].length+'" style="--band:'+REG[r].c+';--cards:'+o.reg[r].length+'" title="'+REG[r].n+'">'+laid(o,r).map(c=>'<i data-prop="'+c.id+'" aria-label="'+esc(cardName(c))+'"></i>').join('')+'<span class="ln"><em>'+(REG[r].sh||REG[r].n)+'</em>'+count(o,r)+'</span></span>').join('');
  return (n?'<span class="backFan" aria-hidden="true">'+fan+'</span>':'')+'<span class="lots" style="--cols:'+Math.min(4,Object.values(o.reg).filter(a=>a.length).length||1)+'">'+lots+'</span>'
 }
 function render(){
@@ -140,7 +145,7 @@ function render(){
 $('game').classList.toggle('mine',mine);try{ssFeedback(before,V)}catch(err){console.warn(err)}
 const last=V.log[V.log.length-1];
  $('opps').innerHTML=V.players.filter(o=>o!==p).map(o=>`<button class="opp ${o===c?'on':''}" data-opp="${o.id}"><div><span class="av">${head(o)}</span><b>${esc(o.name)}</b><small><span>${o.off?'away</span> <span>':''}${o.hc} card${o.hc==1?'':'s'}</span> <span>RM${sum(o.bank)}</span></small><span class="st">${badge(o)}</span></div>${mamakSeat(o)}</button>`).join('');
- const top=V.disc[V.disc.length-1];$('piles').innerHTML=`<span class="pl"><span class="cb" id="deckp"><b>${V.deck}</b></span>Draw pile</span><span class="pl"><span class="up" id="usedp">${top?pic(top):''}</span>Used</span>`;
+ const top=V.disc[V.disc.length-1];$('piles').innerHTML=`<span class="pl"><span class="cb" id="deckp"><b>${V.deck}</b></span>Draw pile</span><span class="pl"><span class="up" id="usedp">${top?tile(top):''}</span>Used</span>`;
  $('news').innerHTML=RW.on?`<span>${RW.say()}</span>`:last?`<span>${line(last)}</span><span class="lk"><button class="link" data-do="log">History</button></span>`:'<span>Game on.</span>';
  $('mine').innerHTML=regs(p);
  const wait=V.pend?Object.keys(V.pend.w).map(i=>nm(P_(V,i))).join(', '):'';

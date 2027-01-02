@@ -1,5 +1,5 @@
-import {R, C, E, D, L, G, face, cloud, palm, sky, S} from '../shared/illustrations.mjs?v=2027010212'
-import {TOLL} from './engine.mjs?v=2027010212'
+import {R, C, E, D, L, G, face, cloud, palm, sky, S} from '../shared/illustrations.mjs?v=2027010213'
+import {DUO,PLACE,REG,TOLL,cardName} from './engine.mjs?v=2027010213'
 const trees=(y,c)=>[0,14,30,47,62,80,97,113].map((x,i)=>C(x,y+(i%3)*2,10,c)).join('')+R(0,y+4,120,60,c);
 const sea=(y,c='#2cb5cf',d='#1a97b6')=>R(0,y,120,90-y,c)+L(`M4 ${y+8}q5-4 10 0t10 0M84 ${y+6}q5-4 10 0t10 0M40 ${y+15}q5-4 10 0t10 0`,d,1.4);
 const ART={
@@ -43,10 +43,15 @@ const CASH={1:'#5b9bd8',2:'#a77bd0',3:'#3fae8c',5:'#4aa86a',10:'#e2574c'};
 ART.cash=c=>R(0,0,120,90,CASH[c.v])+C(60,46,60,'#ffffff18')+C(60,46,44,'#ffffff22')+[[14,16],[106,16],[14,76],[106,76]].map(([x,y])=>[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${y-5}" rx="3.200" ry="5" fill="#ffffff66" transform="rotate(${a} ${x} ${y})"/>`).join('')).join('')+C(60,46,29,'#fff')+`<text x="60" y="53" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="34" fill="${CASH[c.v]}">${c.v}</text>`+face(60,63,1);
 // photos live in img/<card>.webp; if one is missing, the drawn version is shown instead
 for(const k in TOLL)ART[k]=ART.toll;
-const PHOTO=new Set('sapu kb pcb machang klcc kltower batu merdeka george bridge hill kellie ipoh taiping sky turtle tioman kinabalu sipadan sepilok mulu kuching cameron genting toll saman teh rempit bawang swap monyet gajah pasar taknak wild'.split(' '));
-const DUOPIC={pgpk:['bridge','kellie'],sbsw:['sepilok','mulu'],klhl:['klcc','cameron'],knis:['kb','turtle']};
-const artURL=k=>k==='kellie'?'img/gua-tempurung.webp':`img/${k}.webp`;
-const pic=c=>c.k!='toll'&&c.k in TOLL?pic({t:'act',k:'toll'}):DUOPIC[c.k]?`<span class="duo">${DUOPIC[c.k].map(k=>pic({k})).join('')}</span>`:PHOTO.has(c.k)?`<img src="${artURL(c.k)}" data-k="${c.k}" alt="" decoding="sync" draggable="false">`:paint(c);
+const PHOTO=new Set('sapu toll saman teh rempit bawang swap monyet gajah pasar taknak wild'.split(' '));
+// Places are text only: the name in its region colour. Two-region wilds show just the two colours.
+const nameSize=(n,wide,max)=>Math.min(max,wide/Math.max(...n.split(' ').map(w=>w.length)));
+const textTile=(n,color)=>{const w=n.split(' '),size=nameSize(n,172,34),mid=45-(w.length-1)*size*.5;
+ return`<svg class="pt" viewBox="0 0 120 90" aria-hidden="true">${w.map((x,i)=>`<text x="60" y="${mid+i*size}" dy=".35em" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="${size}" fill="${color}">${x}</text>`).join('')}</svg>`};
+// The small used-pile card: text for every kind of card.
+const tile=c=>DUO[c.k]||PLACE[c.k]?pic(c):textTile(cardName(c),c.t=='cash'?'#14713f':'#6d4a86');
+const artURL=k=>`img/${k}.webp`;
+const pic=c=>c.k!='toll'&&c.k in TOLL?pic({t:'act',k:'toll'}):DUO[c.k]?`<span class="duo">${DUO[c.k].map(r=>`<i style="background:${REG[r].c}"></i>`).join('')}</span>`:PLACE[c.k]?textTile(PLACE[c.k][1],REG[PLACE[c.k][0]].c):PHOTO.has(c.k)?`<img src="${artURL(c.k)}" data-k="${c.k}" alt="" decoding="sync" draggable="false">`:paint(c);
 const paint=c=>`<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[c.k](c)}</svg>`;
 
-export {ART, CASH, PHOTO, artURL, pic, paint}
+export {ART, nameSize, tile, CASH, PHOTO, artURL, pic, paint}

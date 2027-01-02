@@ -1,13 +1,13 @@
-import {bindHeader} from './components/header.mjs?v=2027010212'
-import {profileMarkup,bindLobbyProfile} from './components/profile.mjs?v=2027010212'
-import * as roomsUI from './rooms-ui.mjs?v=2027010212'
-import * as timers from './timers.mjs?v=2027010212'
-import {sound} from './audio.mjs?v=2027010212'
-import {roomChat,limiter} from './chat.mjs?v=2027010212'
-import {$, esc, store, me, BUILD} from './platform.mjs?v=2027010212'
-import {ava} from './illustrations.mjs?v=2027010212'
-import {shuffle} from './random.mjs?v=2027010212'
-import {relay, wait, roomCode, hostRoom} from './network.mjs?v=2027010212'
+import {bindHeader} from './components/header.mjs?v=2027010213'
+import {profileMarkup,bindLobbyProfile} from './components/profile.mjs?v=2027010213'
+import * as roomsUI from './rooms-ui.mjs?v=2027010213'
+import * as timers from './timers.mjs?v=2027010213'
+import {sound} from './audio.mjs?v=2027010213'
+import {roomChat,limiter} from './chat.mjs?v=2027010213'
+import {$, esc, store, me, BUILD} from './platform.mjs?v=2027010213'
+import {ava} from './illustrations.mjs?v=2027010213'
+import {shuffle} from './random.mjs?v=2027010213'
+import {relay, wait, roomCode, hostRoom} from './network.mjs?v=2027010213'
 roomsUI.installRoomUI(roomCode);
 
 bindHeader(document.querySelector('#lepak nav'),sound);
@@ -39,8 +39,8 @@ if(cardsMode){
    const style=document.createElement('link');style.rel='stylesheet';style.href='sapu/style.css?v='+BUILD;
    style.onload=resolve;style.onerror=reject;document.head.append(style);
   });
-  await new Promise((resolve,reject)=>{const style=document.createElement('link');style.rel='stylesheet';style.href='sapu/lobby.css?v=2027010212';style.onload=resolve;style.onerror=reject;document.head.append(style)});
-  $('lepak').hidden=true;await import('../sapu/game.mjs?v=2027010212');
+  await new Promise((resolve,reject)=>{const style=document.createElement('link');style.rel='stylesheet';style.href='sapu/lobby.css?v=2027010213';style.onload=resolve;style.onerror=reject;document.head.append(style)});
+  $('lepak').hidden=true;await import('../sapu/game.mjs?v=2027010213');
  })().catch(error=>{
   console.error(error);if($('home'))$('home').hidden=true;$('lepak').hidden=false;
   $('desk').textContent='Could not load Sapu Semua. Refresh to try again.';

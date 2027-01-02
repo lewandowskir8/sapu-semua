@@ -33,10 +33,10 @@ html.in #chat{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index
 .card svg,.card img{width:100%;height:7.6em;flex:none;border-radius:.8em}.card .v{position:absolute;top:.1em;left:.1em;background:var(--sun);border-radius:.9em;padding:.15em .6em 0;font-size:1.3em;font-weight:800;line-height:1.35}
 .card .nm{display:block;font-size:1.3em;line-height:1.08;margin-top:.35em}.card .tag{position:absolute;left:.5em;right:.5em;bottom:.5em;color:#fff;border-radius:.6em;padding:.25em .5em .1em;font-size:1em;line-height:1.3;min-height:1.6em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fr{font-family:Archivo,Arial,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.fr b{font-family:inherit;font-weight:800}.fr i{font-style:normal;font-weight:500;opacity:.75}
-.tk{overflow:hidden;font-family:Archivo,Arial,sans-serif}.tk img,.tk svg{height:6.7em}.tk .nm{font-size:1.15em;font-weight:800;text-transform:uppercase;line-height:1.08;margin-top:.45em}.tk small{font-size:.6em;font-weight:700;letter-spacing:.02em}
-.tk .v{display:flex;align-items:baseline;gap:.12em;background:#fff;border-radius:2em;font-size:1.3em;font-weight:800;line-height:1;padding:.22em .5em .2em;top:.65em;left:.65em;box-shadow:0 1px 4px #0005}
+.tk{overflow:hidden;font-family:Archivo,Arial,sans-serif}.card:is(.tk,.tx){background:#fffaf0;padding:0;overflow:hidden;font-family:Archivo,Arial,sans-serif}.card:is(.tk,.tx) .nm{position:absolute;inset:2.1em 0 4.3em;margin:0;padding:0 .65em;display:flex;flex-direction:column;justify-content:center;gap:.45em;font-size:1em;color:var(--rc);font-weight:800;line-height:1;letter-spacing:-.02em}.tx .nm small{font-size:1.02em;font-weight:600;line-height:1.16;letter-spacing:0;color:var(--ink)}.card.tx .nm{bottom:2.3em}.card.tx:has(.two) .nm{bottom:3.9em}.card.tx :is(.tag,.two){left:0;right:0;bottom:0;border-radius:0;background:var(--rc);text-align:center}.card.tx .tag{padding:.35em .5em}.pt{background:#fffaf0;font-style:normal}.pt text{font-style:normal}:is(.tk,.tx) .v small{font-size:.6em;font-weight:700;letter-spacing:.02em}
+.card:is(.tk,.tx) .v{display:flex;align-items:baseline;gap:.12em;background:none;padding:0;font-size:1.3em;font-weight:800;line-height:1;top:.55em;left:.55em}
 .stub{position:absolute;left:0;right:0;bottom:0;height:4.3em;background:var(--rc);color:#fff;border-top:.2em dashed #fff;padding:.5em .7em 0;display:grid;align-content:start;gap:.4em;line-height:1.15}.rg{display:flex;justify-content:space-between;align-items:baseline;font-size:1.05em;font-weight:700;text-transform:uppercase;white-space:nowrap}
-.tl{display:flex;align-items:center;gap:.25em;font-size:1.15em}.tl small{opacity:.8;margin-right:.15em}.tl span{flex:1;max-width:2.4em;text-align:center;font-weight:700;border-radius:.4em;padding:.2em 0 .16em;line-height:1;background:#ffffff2e}.tl .on{background:#fff;color:var(--rc);font-weight:800}
+.tl{display:flex;align-items:center;justify-content:center;gap:.25em;font-size:1.15em}.tl small{opacity:.8;margin-right:.15em}.tl span{flex:1;max-width:2.4em;text-align:center;font-weight:700;border-radius:.4em;padding:.2em 0 .16em;line-height:1;background:#ffffff2e}.tl .on{background:#fff;color:var(--rc);font-weight:800}
 .stub::before,.stub::after{content:'';position:absolute;top:-.55em;width:.9em;height:.9em;border-radius:50%;background:#3a4a52}.stub::before{left:-.5em}.stub::after{right:-.5em}
 .card.pick{outline:4px solid var(--red);transform:translateY(-6px)}
 #veil{position:fixed;inset:0;background:#22152acc;display:grid;place-items:end center;z-index:5}#sheet{background:var(--cream);width:100%;max-width:640px;max-height:88%;overflow-y:auto;border-radius:26px 26px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:14px;animation:up .2s}@keyframes up{from{transform:translateY(40px)}}
@@ -283,3 +283,16 @@ html:not(.night) #game:not(.rw) #strip #news{border-left-color:#d82f4c;border-ra
 .swapBrief>div{display:grid;gap:3px;padding:10px;background:var(--field);border:1px solid var(--rim);border-radius:12px;overflow-wrap:anywhere}
 .swapBrief small{font-weight:900;text-transform:uppercase}
 .swapBrief span{font-size:14px}
+/* Collected cards: a stack of tickets with every name showing */
+.tuck{display:flex;flex-direction:column;padding:4px 6px 0}
+.strip{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;height:28px;min-height:0;margin:0;padding:4px 9px 0;border:1px solid #e0d2b8;border-bottom:0;border-radius:9px 9px 0 0;background:#fffaf0;color:var(--rc);box-shadow:0 -2px 4px #2a1c3614;font:800 14px/1.15 Archivo,Arial,sans-serif;letter-spacing:-.01em;text-align:left;position:relative}
+.strip+.strip{margin-top:-4px}
+.strip>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip i{display:flex;flex:none;width:20px;height:13px;border-radius:4px;overflow:hidden}.strip i b{flex:1}
+.tuck .strip:nth-child(even){margin-inline:3px -1px}
+.reg .tuck+p{border-top:2px dashed var(--line,#d8c8ab);margin:0 7px;padding:4px 0 5px;position:relative;background:var(--cream);text-align:center}#game #mine{align-items:flex-start}
+.ld i{display:inline-grid;line-height:1;min-width:24px;padding:2px 3px 1px}.ld i small{margin:0;font-size:9px;font-weight:600;opacity:.8}
+#game .reg .ld{font-size:14px;gap:3px}
+.lot{position:relative}.ln{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;background:var(--band);color:#fff;font:700 11px/1.1 Archivo,Arial,sans-serif;border-radius:3px;margin:1px 1px 1px;pointer-events:none}.ln em{font-style:normal;font-weight:800;font-size:9.5px;letter-spacing:-.02em;max-width:100%;overflow:hidden}
+#game #opps .lot{overflow:visible;width:100%;min-height:30px}#game #opps .lot:after{content:none!important}
+#game #opps .lot[data-count="2"]{box-shadow:2px 2px 0 #fffaf0,3px 3px 0 var(--band)}#game #opps .lot:is([data-count="3"],[data-count="4"],[data-count="5"],[data-count="6"]){box-shadow:2px 2px 0 #fffaf0,3px 3px 0 var(--band),5px 5px 0 #fffaf0,6px 6px 0 var(--band)}
