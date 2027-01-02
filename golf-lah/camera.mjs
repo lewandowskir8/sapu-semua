@@ -1,4 +1,4 @@
-import { DEFAULT_CAMERA, SIDE_CAMERA, blendCamera, moveCamera, orbitView } from './projection.mjs?v=2027010207';
+import { DEFAULT_CAMERA, SIDE_CAMERA, blendCamera, moveCamera, orbitView } from './projection.mjs?v=2027010208';
 
 // Direct camera drag: no velocity/inertia. A long swipe turns gradually.
 export function dragCamera(camera,dx,dy,width){
