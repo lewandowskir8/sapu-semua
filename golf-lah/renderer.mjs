@@ -1,10 +1,10 @@
-import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2027010209';
-import { VIEW, orbitView, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=2027010209';
-import { obstacleAt, validShot } from './physics.mjs?v=2027010209';
-import { heightAt, wallSections, archSections } from './terrain.mjs?v=2027010209';
-import { aimGuide } from './guide.mjs?v=2027010209';
-import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=2027010209';
-import { terrainGeometry, downhill, cameraDepth } from './terrain-view.mjs?v=2027010209';
+import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2027010210';
+import { VIEW, orbitView, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=2027010210';
+import { obstacleAt, validShot } from './physics.mjs?v=2027010210';
+import { heightAt, wallSections, archSections } from './terrain.mjs?v=2027010210';
+import { aimGuide } from './guide.mjs?v=2027010210';
+import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=2027010210';
+import { terrainGeometry, downhill, cameraDepth } from './terrain-view.mjs?v=2027010210';
 
 // Synchronous drawing only: each draw explicitly selects its projection.
 let view=VIEW;
@@ -273,7 +273,7 @@ function scenery(ctx, p, c, time) {
     if(c.theme==='Pasar Malam')for(let x=40;x<330;x+=19){line(ctx,x,14,x+19,14,'#795c48');circle(ctx,x,15,3,x%2?'#f6d77d':'#fc8e78');}
   }
 }
-// Matching gold rims connect the risky pipe mouth with its exit near the cup.
+// Matching gold rims connect the risky pipe mouth with its exit.
 const PIPE={rim:'#ffc93c',edge:'#8a5a12',dark:'#1d1a14'};
 function drawPipe(ctx,c){
   const ring=(p,r,fill)=>poly(ctx,Array.from({length:24},(_,i)=>{

@@ -1,5 +1,5 @@
-import {R, C, E, D, L, G, face, cloud, palm, sky, S} from '../shared/illustrations.mjs?v=2027010209'
-import {TOLL} from './engine.mjs?v=2027010209'
+import {R, C, E, D, L, G, face, cloud, palm, sky, S} from '../shared/illustrations.mjs?v=2027010210'
+import {TOLL} from './engine.mjs?v=2027010210'
 const trees=(y,c)=>[0,14,30,47,62,80,97,113].map((x,i)=>C(x,y+(i%3)*2,10,c)).join('')+R(0,y+4,120,60,c);
 const sea=(y,c='#2cb5cf',d='#1a97b6')=>R(0,y,120,90-y,c)+L(`M4 ${y+8}q5-4 10 0t10 0M84 ${y+6}q5-4 10 0t10 0M40 ${y+15}q5-4 10 0t10 0`,d,1.4);
 const ART={
