@@ -1,5 +1,5 @@
 // Presentation only. Rotate public seating, never touch engine turn order.
-import {AVN,ava} from '../shared/illustrations.mjs?v=2027010102';
+import {AVN,ava} from '../shared/illustrations.mjs?v=2027010201';
 export function seatLayout(players,self){
  const at=players.findIndex(p=>p.id===self);
  if(at<0)return [];

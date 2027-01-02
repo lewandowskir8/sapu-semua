@@ -187,6 +187,8 @@ html.night{color-scheme:dark;--paper:#242441;--field:#14162d;--label:#fff6e1;--r
 @media(max-width:580px){.tai-ti-mark{width:112px;max-width:none;transform:scale(.70);transform-origin:center}.tai-ti-mark span{left:-5px}.tai-ti-mark span:nth-child(2){left:24px}.tai-ti-mark span:nth-child(3){left:53px}}
 
 #lepak .cover.golf-cover{background:#3e9d73}
+#lepak .cover.jutawan-cover{background:#08785c}
+#lepak .jutawan-cover .hub-game-icon{max-width:330px;height:auto}
 
 /* Phase 3, shared game lobby skin. In-play scenes stay owned by the games. */
 #lepak nav.ll-header{flex-wrap:nowrap;gap:7px}
