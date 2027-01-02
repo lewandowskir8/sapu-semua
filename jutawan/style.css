@@ -14,7 +14,7 @@ button{box-shadow:0 3px var(--ll-edge)}
 button:active{transform:translateY(2px);box-shadow:none}
 button:disabled{opacity:.58;cursor:default}
 select,input{display:block;width:100%;font-size:16px}
-label{font-size:13px;display:grid;gap:4px}
+label{font-size:14px;display:grid;gap:4px}
 .gold{background:linear-gradient(#ffdf61,#ffbf30);color:#222736;box-shadow:inset 0 -3px #efa222,0 3px var(--ll-edge);font-weight:900}
 .ll-header{margin-bottom:2px}
 body .ll-header .ll-header-tools>button{background:#103d38;border:1px solid #ffffff4a;font-size:0;padding:0;gap:0;min-width:40px;min-height:40px;text-decoration:none}
@@ -62,3 +62,6 @@ body .ll-header .ll-header-tools>.ll-audio-button{text-decoration:none!important
 body .ll-header .ll-header-tools>.ll-audio-button::after{display:none!important}
 .ll-muted body .ll-header .ll-header-tools>.ll-audio-button span{opacity:.52;text-decoration:none!important;position:relative}
 .ll-muted body .ll-header .ll-header-tools>.ll-audio-button span::after{content:"×";position:absolute;right:-7px;bottom:-3px;font-size:11px;font-weight:900;opacity:1}
+#setup{grid-template-columns:minmax(0,1fr)}
+#custom>*,.pair>*{min-width:0;grid-template-columns:minmax(0,1fr)}
+#soloHint{font-size:14px}

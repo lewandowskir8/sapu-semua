@@ -1,4 +1,4 @@
-import { simulate, validShot } from './physics.mjs?v=2027010208';
+import { simulate, validShot } from './physics.mjs?v=2027010209';
 
 // Short power-sensitive, physically simulated preview. Never shows the complete
 // long-range result, or the exact stopping/holed point. At most one bank.

@@ -1,6 +1,6 @@
 /* Lobby only. Preserve table geometry, drag physics, cards and seat calculations. */
 #app.tai-shell{--ll-accent:#7144c6;--ll-action:#ffda49}
-#app:not(.at-table) .ll-header .ll-header-tools>button{min-height:44px;font-size:13px}
+#app:not(.at-table) .ll-header .ll-header-tools>button{min-height:44px;font-size:14px}
 #app .ll-tai-hero{padding:0;margin:10px auto 16px}
 #app .ll-tai-hero .ll-game-title{display:block;background:transparent;border:0;padding:0;border-radius:0;box-shadow:none;font:400 clamp(35px,8.5vw,64px)/1.1 var(--ll-display);letter-spacing:-.025em;transform:rotate(-3deg);-webkit-text-stroke:1.5px #231932;text-shadow:0 4px #241735;color:#fff7db}
 #app .ll-tai-hero p{margin:9px 0 0;font:700 14px/1.35 var(--ll-body)}

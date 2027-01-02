@@ -11,7 +11,7 @@ html:has(.ll-chat[open]){overflow:hidden;overscroll-behavior:none}
 .ll-chat .lc-log p{margin:0;border-radius:12px;padding:7px 11px;overflow-wrap:anywhere;min-width:0;background:var(--bubble);color:inherit}
 .ll-chat .lc-mine{flex-direction:row-reverse}
 .ll-chat .lc-mine p{background:var(--own)}
-.ll-chat time{margin-left:8px;font-size:12px;opacity:.85}
+.ll-chat time{margin-left:8px;font-size:14px;opacity:.85}
 .ll-chat small:empty{display:none}
 .ll-chat form{margin:0}
 .ll-chat .lc-quick{overflow-x:auto;overscroll-behavior-x:contain;padding:2px 0 7px}
@@ -22,14 +22,14 @@ html:has(.ll-chat[open]){overflow:hidden;overscroll-behavior:none}
 @media(max-height:380px){dialog.ll-chat[open]{gap:3px;padding:5px}.ll-chat button,.ll-chat input{min-height:32px}.ll-chat .lc-quick{padding-bottom:3px}}
 @media(max-width:400px){
  #lepak nav:has(.ll-chat-button){gap:4px}
- #lepak nav:has(.ll-chat-button) button{padding-inline:8px;font-size:13px}
+ #lepak nav:has(.ll-chat-button) button{padding-inline:8px;font-size:14px}
  .gamebar:has(.ll-chat-button){gap:4px}
  .gamebar .ll-chat-button{padding-inline:6px}
 }
 /* Same chat trigger in lobby and game headers. Preserve compact camera/card toolbars. */
 button.ll-chat-button{background:#ffda55!important;color:#251d41!important;border:2px solid #251d41!important;border-radius:12px;min-height:38px;min-width:52px;padding:6px 10px;font:800 14px/1.2 Archivo,Arial,sans-serif;box-shadow:0 2px #251d41;white-space:nowrap}
 .ll-chat .lc-pending p{border:1px dashed #5d9587;opacity:.85}
-.ll-chat .lc-pending small{display:inline-block;font-size:11px;margin-right:6px}
-.ll-chat .lc-pending button{min-height:30px;font-size:12px;padding:3px 7px}
+.ll-chat .lc-pending small{display:inline-block;font-size:14px;margin-right:6px}
+.ll-chat .lc-pending button{min-height:30px;font-size:14px;padding:3px 7px}
 html.in:has(dialog.ll-chat[open]) #turn{display:none}
 #sapuChatMount:empty{display:none}

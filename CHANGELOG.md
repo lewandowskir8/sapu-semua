@@ -1,3 +1,8 @@
+## Room security and accessibility (2027010209)
+- Seal every room message between one player and the host with per-seat keys. Knowing the room code no longer lets someone read another player's hand or role, or act in their name. Keys survive a refresh. Older builds cannot join newer rooms; everyone refreshes once.
+- GOLF LAH!: the score sheet is a proper dialog with focus and Escape. Putt by keyboard: arrows aim and set power, Enter putts.
+- Menus and lobbies use text of at least 14px. Long words and enlarged text no longer push menus sideways.
+
 ## Golf Lah! Sawah Bend launch ramp (2027010208)
 - Replace the Sawah Bend pipe with a real launch ramp that flies the ball over the gap to the cup side. Soft launches fall in the gap. Course revision 6.
 - Remove the gold flags, so the only flag on a course is the cup.

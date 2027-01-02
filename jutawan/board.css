@@ -2,14 +2,14 @@ body.playing{height:100dvh;overflow:hidden;overscroll-behavior:none}
 .playing main{display:grid;grid-template-rows:auto minmax(0,1fr);max-width:640px;height:100%}
 #game{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:9px;padding-bottom:4px}
 #race,.toolbar,#actions{display:flex;gap:5px}
-.player{position:relative;display:grid;flex:1;justify-items:center;gap:2px;min-width:0;padding:4px 2px 5px;background:var(--ll-panel);font-size:12px;line-height:1.1;border-radius:14px}
+.player{position:relative;display:grid;flex:1;justify-items:center;gap:2px;min-width:0;padding:4px 2px 5px;background:var(--ll-panel);font-size:14px;line-height:1.1;border-radius:14px}
 .player.active{outline:3px solid #ffd34d;outline-offset:-1px}
 .face{position:relative;width:31px;height:31px}
 .face>img,.face>svg{width:100%;border-radius:50%;background:var(--player)}
 .pawn,.tile em{display:grid;place-items:center;color:white;background:var(--player);font:900 10px/1 Arial;border-radius:50%;border:1.5px solid white;box-shadow:0 1px 2px #142729b5;text-shadow:0 1px #1226;width:16px;height:16px}
 .face i{position:absolute;right:-8px;bottom:-1px}
 .player b,.player small,.player strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.player strong{font-size:clamp(12px,3.6vw,17px)}
+.player strong{font-size:clamp(14px,3.6vw,17px)}
 .player small{font-size:clamp(9px,2.5vw,12px);color:var(--ll-secondary)}
 .bar{border-radius:8px;width:88%;height:5px;background:#91a8a34a;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--player)}
@@ -38,13 +38,13 @@ body.playing{height:100dvh;overflow:hidden;overscroll-behavior:none}
 #actions button{padding:7px;font-size:14px}
 #actions button:only-child{width:100%;font-size:18px}
 #actions .waiting{font-size:14px!important;background:transparent;box-shadow:none;border:0}
-.choice{display:grid;line-height:1.25;font-size:13px}
+.choice{display:grid;line-height:1.25;font-size:14px}
 .choice small{font-size:11px}
 .toolbar button{flex:1;background:#0a433c;color:white;border:1px solid #ffffff48;box-shadow:none}
 @media(max-height:700px){
  .face{display:none}.player b{border-left:6px solid var(--player);padding-left:4px}
  #game,#dock{gap:5px}.ll-header{min-height:40px}
- #actions{padding:4px}#actions button{font-size:12px;padding:5px}
+ #actions{padding:4px}#actions button{font-size:14px;padding:5px}
 }
 @media(min-aspect-ratio:6/5) and (min-width:620px){
  .playing main{max-width:1050px}
@@ -85,7 +85,7 @@ body.playing{height:100dvh;overflow:hidden;overscroll-behavior:none}
 #feed{white-space:normal;overflow-wrap:anywhere;line-height:1.25;font-size:clamp(11px,3.2vw,15px);min-height:34px;text-overflow:clip}
 #board.trading #centre>:is(#goal,#die,#turn,#clock,.receipt){display:none}
 #centre>#tradeDesk{position:absolute;inset:2%;z-index:14;display:flex;flex-direction:column;justify-content:center;gap:1cqw;padding:1.1cqw;color:#fff7dd;text-shadow:none}
-#tradeDesk>strong{font-size:clamp(12px,3.5cqw,21px);line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tradeDesk>strong{font-size:clamp(14px,3.5cqw,21px);line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tradeHint,.tradeStatus{font-size:clamp(9px,2.45cqw,14px);line-height:1.15}
 .tradeSides{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw;min-height:0}
 .tradeSide{min-width:0;display:grid;gap:.7cqw;background:#fff6d9;color:#173d36;border:2px solid var(--tradeColor);border-radius:9px;padding:1cqw;box-shadow:0 2px #133d34}
