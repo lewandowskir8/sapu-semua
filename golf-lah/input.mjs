@@ -1,6 +1,6 @@
-import { WIDTH, HEIGHT, SURFACES } from './courses.mjs?v=2027010204';
-import { worldPoint } from './projection.mjs?v=2027010204';
-import { validShot, launchSpeed, STOP_SPEED } from './physics.mjs?v=2027010204';
+import { WIDTH, HEIGHT, SURFACES } from './courses.mjs?v=2027010205';
+import { worldPoint } from './projection.mjs?v=2027010205';
+import { validShot, launchSpeed, STOP_SPEED } from './physics.mjs?v=2027010205';
 
 export const MAX_PULL = 144;
 export const CANCEL_RADIUS = 12; // CSS pixels, usable on small touchscreens

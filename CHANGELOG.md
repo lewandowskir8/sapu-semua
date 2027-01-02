@@ -1,3 +1,6 @@
+## Harga Berapa? wording (2027010205)
+- How to play now says to guess the regular price, not the sale price.
+
 ## Harga Berapa? Jaya Grocer price corrections (2027010204)
 - Recheck all 322 Jaya Grocer products against the store and correct 85 to the current regular single-unit price. Four drinks and ice creams were stored at their multipack price. Other retailers unchanged.
 

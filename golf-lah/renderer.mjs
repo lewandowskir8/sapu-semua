@@ -1,10 +1,10 @@
-import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2027010204';
-import { VIEW, orbitView, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=2027010204';
-import { obstacleAt, validShot } from './physics.mjs?v=2027010204';
-import { heightAt, wallSections, archSections } from './terrain.mjs?v=2027010204';
-import { aimGuide } from './guide.mjs?v=2027010204';
-import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=2027010204';
-import { terrainGeometry, downhill, cameraDepth } from './terrain-view.mjs?v=2027010204';
+import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2027010205';
+import { VIEW, orbitView, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=2027010205';
+import { obstacleAt, validShot } from './physics.mjs?v=2027010205';
+import { heightAt, wallSections, archSections } from './terrain.mjs?v=2027010205';
+import { aimGuide } from './guide.mjs?v=2027010205';
+import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=2027010205';
+import { terrainGeometry, downhill, cameraDepth } from './terrain-view.mjs?v=2027010205';
 
 // Synchronous drawing only: each draw explicitly selects its projection.
 let view=VIEW;
