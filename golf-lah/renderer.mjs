@@ -279,14 +279,6 @@ function drawPipe(ctx,c){
   const ring=(p,r,fill)=>poly(ctx,Array.from({length:24},(_,i)=>{
     const a=i*Math.PI/12,q={x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r};return xy(lift(q,heightAt(c,p)+.3));}),fill);
   for(const [p,r] of [[c.pipe.exit,6],[c.pipe,c.pipe.r]]){ring(p,r+4,PIPE.edge);ring(p,r+2.8,PIPE.rim);ring(p,r,PIPE.dark);}
-  goldFlag(ctx,c,{x:c.pipe.x,y:c.pipe.y-c.pipe.r});
-}
-// Marks a gamble: a pipe mouth or the lip of a launch ramp.
-function goldFlag(ctx,c,p){
-  const z=heightAt(c,p),foot=lift(p,z),top=lift(p,z+34);
-  const a=viewPoint(foot,view),b=viewPoint(top,view),pole=b.y>a.y-10?offset(foot,0,-10):top;
-  line(ctx,foot.x,foot.y,pole.x,pole.y,'#fff9e5',2);
-  poly(ctx,[pole,offset(pole,17,5),offset(pole,0,11)].map(xy),PIPE.rim);
 }
 // Background scenery stays behind the course regardless of yaw. These are
 // quiet silhouettes, never interactive or capable of covering the playfield.
@@ -376,7 +368,6 @@ export function drawCourse(ctx, c, ball, shot = null, trail = [], options = {}) 
   circle(ctx,tee.x,tee.y,13,'#ffffff25');
   circle(ctx,cup.x,cup.y,c.cup.r+3,'#b2d89a');circle(ctx,cup.x,cup.y,c.cup.r,'#193c30');circle(ctx,cup.x+1,cup.y+1,c.cup.r-3,'#0b241e');
   if(c.pipe)drawPipe(ctx,c);
-  if(c.launch)goldFlag(ctx,c,c.launch);
   // The flag is a marker, not an obstacle. Fade it around close putts.
   const nearCup=shot&&Math.hypot(ball.x-c.cup.x,ball.y-c.cup.y)<65;
   ctx.save();if(nearCup)ctx.globalAlpha=.42;

@@ -58,9 +58,9 @@ export const COURSES=[
   }),
   // 04: cutouts define a broad S-shaped fairway rather than loose blocks.
   hole('padi-bank','Sawah Bend','Kampung Classic',4,[135,585],[340,122],
-    'Follow the S-shaped paddy banks. Risky: hit the gold-flag ramp hard and fly over the gap.',{
+    'Follow the S-shaped paddy banks. Set up each corner.',{
 // Launch ramp over the cutout. The far bank turns a clean landing to the cup.
-    launch:{x:108,y:437},terrain:[ramp(104,435,57,92,23,0)],
+    terrain:[ramp(104,435,57,92,23,0)],
     voids:[rect(47,51,105,158),rect(47,277,164,109),rect(281,452,153,218)],
     walls:[rail(300,238,91,.37),rail(200,497,70,.62),rail(234,110,57,-.66)]
   }),

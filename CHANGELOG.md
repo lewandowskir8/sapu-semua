@@ -1,5 +1,6 @@
 ## Golf Lah! Sawah Bend launch ramp (2027010208)
 - Replace the Sawah Bend pipe with a real launch ramp that flies the ball over the gap to the cup side. Soft launches fall in the gap. Course revision 6.
+- Remove the gold flags, so the only flag on a course is the cup.
 
 ## Golf Lah! Risky pipe shortcuts (2027010207)
 - Nine courses get a gold-flag ramp and pipe in a formerly empty corner. Too soft rolls back, too hard lands in the water behind it. Seven drop the ball in the cup; the two par 5s leave a tap-in.
