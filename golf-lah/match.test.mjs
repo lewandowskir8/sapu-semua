@@ -6,8 +6,8 @@ import { botShot } from './bots.mjs';
 import { validShot, clearVisualLie } from './physics.mjs';
 
 const seats=[{id:'h',name:'Host'},{id:'g',name:'Guest'}];
-// Paddy Putt bank shot: off the left wall, around the centre block and in.
-const BANK_ACE={x:-0.556744777222,y:-0.806495662131};
+// Paddy Putt bank shot: off the right wall, around the centre block and in.
+const BANK_ACE={x:0.5115424579316304,y:-0.7945749264438603};
 test('simultaneous shots, duplicate/stale rejection, no waiting during flight, auto next in three seconds',t=>{
  // These known hole-in-one shots require the first authored hole.
  t.mock.method(Math,'random',()=>0);

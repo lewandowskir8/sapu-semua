@@ -1,3 +1,9 @@
+## Golf Lah! Fairer courses (2027010212)
+- Pulau Kecil and Pasar Malam Finale: ramps start at the tee and stay out of the dry route. Parking beside the ramp no longer beats jumping, and no aim clears the gap for free.
+- Longkang Crossing: wider bridge. It was the only way across and cost almost a penalty a round.
+- New rare hole-in-one lines on Roti Corner, Roti Terbang, Jambatan Kayu, Longkang Crossing, Rooftop Rush and Neon Pinball. Apam Balik Dash is no longer a coin-flip ace.
+- Pars now match how the holes play, 63 over 18 holes instead of 74. Course revision 9 starts fresh best scores.
+
 ## Golf Lah! Daring ramps (2027010211)
 - Remove every pipe. Players could park beside one and tap in, so there was no risk.
 - Sawah Bend, Pulau Kecil and Pasar Malam Finale now have a ramp jump. Landing it saves strokes. Missing it costs two extra strokes and sends you back.

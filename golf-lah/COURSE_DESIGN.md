@@ -16,3 +16,7 @@ Course revision 4 (extra guards and posts on 14 courses, no direct ace) requires
 
 ## Jumps
 Revision 8 removes the pipes and keeps three ramp jumps through `jumpRamp()`: Sawah Bend, Pulau Kecil and Pasar Malam Finale. A ball that leaves the ramp and ends in a hazard costs `JUMP_PENALTY` (2) instead of 1 and goes back to where it was hit. Jumps are tuned on expected strokes, not landing odds: for a decent player (1 degree, 2.5% power error) the jump must cost slightly less than the long way, and laying up beside the ramp first must not be better. Full power should usually overshoot into the back hazard. course-challenge.test.mjs measures this.
+
+Revision 9: keep a jump ramp out of the dry route and close to the tee. A ramp with open ground in front of it lets players stop at its foot and jump without risk.
+
+Fairness targets: a visible but rare hole-in-one line (about 5 to 25% for a decent player), a safe route that is rarely punished, and heavy penalties only where the player chose the gamble. Set par from simulated averages, not from length.
