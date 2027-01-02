@@ -1,0 +1,176 @@
+<!doctype html><meta charset="utf-8"><title>JUTAWAN browser checks</title>
+<style>body{margin:0;background:#ddd}iframe{border:0;vertical-align:top;margin:2px}pre{white-space:pre-wrap;font:14px monospace}</style>
+<pre id="report">Testing...</pre>
+<script type="module">
+const report=document.querySelector('#report'),log=x=>report.textContent+='\n'+x
+const check=(condition,msg)=>{if(!condition)throw Error(msg)}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)), $=(f,k)=>f.contentDocument.querySelector(k)
+let failures=0
+async function until(f,k,cond=x=>x){
+  for(let j=0;j<200;j++){const e=$(f,k);if(e&&cond(e))return e;await sleep(50)}
+  throw Error('Missing '+k+' '+$(f,'body').innerText.slice(-160))
+}
+async function click(f,k){(await until(f,k,e=>!e.closest('[inert],[hidden]')&&!e.disabled)).click()}
+async function load(f,name){
+  if(!f){f=document.createElement('iframe');f.width=390;f.height=844;document.body.append(f)}
+  await new Promise(done=>{f.onload=done;f.src='../?localRelay=1'})
+  const proto=f.contentWindow.Storage.prototype,write=proto.setItem
+  proto.setItem=function(k,v){if(k==='jutawan-seat-v4')f.seat=v;return write.call(this,k,v)}
+  f.contentWindow.Math.random=()=>.01
+  f.contentWindow.addEventListener('error',e=>{failures++;log('ERROR '+e.message)})
+  ;(await until(f,'#name')).value=name
+  return f
+}
+// Observe actual grid placement and rendered motion on a phone-size board,
+// not just the host's immediate final position.
+async function trace(f,from,die){
+  const pawn=$(f,'[data-piece="0"]'),cells=[...f.contentDocument.querySelectorAll('.tile')]
+  const landed=[],rings=[]
+  let translated=false
+  await click(f,'[data-do=roll]')
+  while($(f,'#feed').textContent==='Kir is moving…'){
+    const ring=$(f,'.tile.hopRing'),index=+pawn.dataset.tile-from
+    check(index>=0&&index<=die,'Pawn is on the current hop')
+    if(landed.at(-1)!==index)landed.push(index)
+    check(!$(f,'.tile.focusTile'),'No destination highlight')
+    if(ring){
+      const highlight=cells.indexOf(ring)-from
+      check(highlight<=index&&index-highlight<=1,'Ring never leads or lags by multiple tiles')
+      if(rings.at(-1)!==highlight)rings.push(highlight)
+    }
+    const a=pawn.getBoundingClientRect(),b=cells[from+index].getBoundingClientRect()
+    check(Math.abs(a.left-b.left)<=b.width+5&&Math.abs(a.top-b.top)<=b.height*1.3+5,'Rendered pawn cannot jump ahead of its hop')
+    if(Math.hypot(a.left-b.left,a.top-b.top)>3)translated=true
+    await sleep(24)
+  }
+  const expected=Array.from({length:die+1},(_,i)=>i).join(',')
+  check(landed.join(',')===expected&&rings.join(',')===expected,'All pawn hops and rings in order: '+landed+' / '+rings)
+  check(translated&&+pawn.dataset.tile===from+die,'Visible movement and exact destination')
+  check(!$(f,'.tile.hopRing')&&!pawn.classList.contains('hopping'),'No stale ring or transform')
+}
+async function runMotion(){
+  const f=await load(null,'Kir');$(f,'#seats').value=2
+  await click(f,'#solo');await until(f,'#game:not([hidden])')
+  f.contentWindow.Math.random=()=>.95
+  await trace(f,0,6)
+  await click(f,'[data-do=pass]')
+  f.contentWindow.Math.random=()=>.55
+  await trace(f,6,4)
+  log('PASS mobile: actual pawn hops and trailing ring, six roll and corner crossing')
+  f.remove()
+}
+async function run(n){
+  const h=await load(null,'Kir'),frames=[h]
+  await click(h,'[data-av="9"]');check($(h,'#piecePreview').innerText.includes('Frog'),'Avatar preview')
+  $(h,'#seats').value=n
+  await click(h,'#host')
+  const code=(await until(h,'.ll-room-code',e=>/^[A-Z]{4}$/.test(e.innerText))).innerText
+  for(let i=1;i<n;i++){
+    const f=await load(null,'Guest'+i);frames.push(f);$(f,'#code').value=code;await click(f,'#join');await until(f,'.seat')
+  }
+  await click(h,'[data-do=start]');for(const f of frames)await until(f,'#game:not([hidden])')
+  check(h.contentDocument.querySelectorAll('[data-piece]').length===n,'Piece count')
+  // Fixed roll: host buys Kangar, guest lands and transfers rent.
+  check($(h,'#goal').innerText.toLowerCase().includes('no match timer'),'Unlimited default');check(h.contentDocument.querySelectorAll('.tile').length===28,'28 tiles')
+  await click(h,'[data-do=roll]')
+  for(const f of frames)await until(f,'#feed',e=>e.textContent==='Kir is moving…')
+  check(frames.every(f=>$(f,'#actions').inert&&$(f,'#feed').inert&&$(f,'#actions').textContent==='Moving…'),'No destination text or decision during the first hop')
+  check(frames.every(f=>!$(f,'.tile.focusTile')),'No future landing highlight during hop')
+  for(const f of frames)await until(f,'#feed',e=>e.textContent==='Kir landed on Kangar.')
+  await click(h,'[data-do=buy]')
+  for(const f of frames)await until(f,'.tile[aria-label*="Kangar · Kir"]')
+  const g=frames[1],beforeCash=frames.map(f=>[...f.contentDocument.querySelectorAll('.player small')].map(e=>e.textContent).join('|'))
+  await click(g,'[data-do=roll]')
+  for(const f of frames)await until(f,'#feed',e=>e.textContent==='Guest1 is moving…')
+  check(frames.every((f,k)=>$(f,'#rentReceipt').hidden&&$(f,'#actions').textContent==='Moving…'&&[...f.contentDocument.querySelectorAll('.player small')].map(e=>e.textContent).join('|')===beforeCash[k]),'Rent and balances wait until pawn arrival')
+  check(frames.every(f=>!$(f,'.tile.focusTile')),'No future landing highlight on rent')
+  for(const f of frames)await until(f,'#rentReceipt:not([hidden])',e=>e.innerText.includes('Guest1 paid Kir')&&e.innerText.includes('RM'))
+  const receiptStarted=performance.now()
+  check(frames.every((f,k)=>[...f.contentDocument.querySelectorAll('.player small')].map(e=>e.textContent).join('|')!==beforeCash[k]&&$(f,'#feed').textContent.includes('Guest1 paid Kir')),'History and balances revealed with receipt')
+  check(frames.every(f=>$(f,'#actions').inert),'Rent locks all actions')
+  await sleep(2900)
+  check(frames.every(f=>!$(f,'#rentReceipt').hidden),'Rent receipt remains readable')
+  for(const f of frames)await until(f,'#rentReceipt[hidden]')
+  check(performance.now()-receiptStarted>=3200,'Receipt duration')
+  check($(h,'.tile small').textContent.includes('RM'),'Currency labels')
+  check($(h,'#feed').textContent==='Guest1 paid Kir RM'+(await import('../economy.mjs')).tiles[1].base+' for landing on Kangar.','Natural rent history')
+  check($(h,'.tile[data-do="tile:1"] .ownerBadge').innerText.includes('You')&&$(g,'.tile[data-do="tile:1"] .ownerBadge').innerText.includes('Kir'),'Owner labels from each viewpoint')
+  check([...h.contentDocument.querySelectorAll('.tileArt svg')].every(e=>{const box=e.getBBox(),v=e.viewBox.baseVal;return box.x>=v.x-.5&&box.y>=v.y-.5&&box.x+box.width<=v.x+v.width+.5&&box.y+box.height<=v.y+v.height+.5}),'Artwork viewBox bounds')
+  log('PASS '+n+' seats: hidden destination during movement, synchronized arrival, buy and rent')
+  const sizes=[[320,568],[375,667],[390,844],[412,915],[844,390],[1366,768]]
+  for(const [w,height] of sizes){
+    h.width=w;h.height=height;await sleep(90)
+    const box=k=>$(h,k).getBoundingClientRect(),board=box('#board')
+    const bad=[...h.contentDocument.querySelectorAll('#game button,#board,#race,#dock')].filter(e=>{const b=e.getBoundingClientRect();return b.left<-.5||b.right>w+.5||b.bottom>height+.5||b.top<-.5})
+    const overlap=w<600&&(box('#dock').top<board.bottom-1||box('#race').bottom>board.top+1)
+    const art=[...h.contentDocument.querySelectorAll('.tileArt')].filter(e=>e.getBoundingClientRect().height<4);check(!art.length,'Icons have space '+w+'x'+height)
+    check(!bad.length&&!overlap,'Layout '+w+'x'+height+' '+bad.map(e=>e.id||e.className).join(','))
+    log('PASS '+n+' seats '+w+'x'+height)
+  }
+  h.width=390;h.height=844
+  await click(h,'[data-ll-sound]');await click(h,'dialog.ll-audio input[type=checkbox]')
+  check(h.contentWindow.getComputedStyle($(h,'[data-ll-sound]')).textDecorationLine==='none','Sound strikethrough')
+  check(h.contentWindow.getComputedStyle($(h,'[data-ll-sound]'),'::after').display==='none','No stray mute slash')
+  await click(h,'dialog.ll-audio button')
+  // Each frame has its own pinned credential copy even though the harness shares sessionStorage.
+  const hostSave=h.seat,guestSave=g.seat
+  await load(h,'Kir');sessionStorage.setItem('jutawan-seat-v4',hostSave);$(h,'#resume').hidden=false;await click(h,'#resume')
+  await until(h,'.tile[aria-label*="Kangar · Kir"]')
+  await load(g,'Guest1');sessionStorage.setItem('jutawan-seat-v4',guestSave);$(g,'#resume').hidden=false;await click(g,'#resume')
+  await until(g,'.tile[aria-label*="Kangar · Kir"]')
+  log('PASS '+n+' seats: host reload, guest reconnect, muted control')
+  const seed=JSON.parse(h.seat),state=seed.data.game
+  state.phase='trade';state.active=0;state.rolled=true;state.ready=Date.now();state.deadline=state.ready+30000;state.tradeRound={host:0,participated:[]};state.receipt=null;state.offers=[];state.rev++
+  state.lots[1].owner=0;state.lots[2].owner=1
+  await load(h,'Kir');sessionStorage.setItem('jutawan-seat-v4',JSON.stringify(seed));$(h,'#resume').hidden=false;await click(h,'#resume')
+  await until(g,'#deals',e=>!e.disabled)
+  await until(g,'#tradeDesk:not([hidden])')
+  // Tap your deed and swipe the other player's deed into the always-visible tray.
+  await click(g,'[data-do="tile:2"]')
+  const tile=$(g,'[data-do="tile:1"]'),b=tile.getBoundingClientRect(),win=g.contentWindow
+  const pointer=(kind,x,y)=>tile.dispatchEvent(new win.PointerEvent(kind,{bubbles:true,pointerId:1,isPrimary:true,button:0,clientX:x,clientY:y,pointerType:'touch'}))
+  pointer('pointerdown',b.x+5,b.y+5);pointer('pointermove',b.x+25,b.y+30);pointer('pointerup',b.x+25,b.y+30)
+  check($(g,'#tradeDesk').innerText.includes('Alor Setar')&&$(g,'#tradeDesk').innerText.includes('Kangar'),'Tap and swipe selected both deeds')
+  check(g.contentDocument.querySelectorAll('.tile.chosen').length===2,'Selection highlight')
+  check(!$(g,'#tradeDesk input'),'No cash inputs')
+  check(!$(g,'#sendTrade').disabled,'Valid trade enabled')
+  for(const [w,height] of sizes){
+    g.width=w;g.height=height;await sleep(90)
+    const desk=$(g,'#tradeDesk').getBoundingClientRect(),board=$(g,'#board').getBoundingClientRect()
+    const bad=[...g.contentDocument.querySelectorAll('#game button,#board,#race,#dock,#tradeDesk input')].filter(e=>{const b=e.getBoundingClientRect();return b.width>0&&(b.left<-.5||b.right>w+.5||b.bottom>height+.5||b.top<-.5)})
+    check(!bad.length,'Trade layout '+w+'x'+height+' '+bad.map(e=>e.id||e.className).join(','))
+    const contained=[...g.contentDocument.querySelectorAll('#tradeDesk .tradeSide,#tradeDesk .tradeStatus')].every(e=>{const b=e.getBoundingClientRect();return b.top>=desk.top-.5&&b.bottom<=desk.bottom+.5&&b.left>=board.left&&b.right<=board.right})
+    check(contained,'Trade tray fits board '+w+'x'+height)
+  }
+  g.width=390;g.height=844
+  await click(g,'#sendTrade')
+  await until(h,'[data-do^="accept:"]')
+  check($(h,'#tradeDesk').innerText.includes('Guest1 wants to swap'),'Incoming swap on the board')
+  await click(h,'[data-do^="reject:"]')
+  await until(g,'#feed',e=>e.textContent.includes('Kir declined Guest1'))
+  await click(g,'[data-do="tile:2"]')
+  await click(g,'[data-do="tile:1"]')
+  await click(g,'#sendTrade')
+  await until(h,'[data-do^="accept:"]')
+  await click(h,'[data-do^="accept:"]')
+  for(const f of [h,g]){
+    await until(f,'.tile[aria-label*="Kangar · Guest1"]')
+    check($(f,'#feed').textContent.includes('Guest1 traded Alor Setar to Kir for Kangar.'),'Readable swap history')
+  }
+  await click(h,'[data-do=endTrade]')
+  await until(g,'#deals',e=>e.disabled)
+  log('PASS '+n+' seats: board tap/swipe, six trade layouts, decline, accept and synchronized transfer')
+  const afk=JSON.parse(h.seat),match=afk.data.game
+  match.active=1;match.phase='roll';match.rolled=false;match.acted=false;match.players[1].afk=2;match.ready=Date.now();match.deadline=match.ready+1500;match.rev++
+  match.lots[1].owner=1;match.lots[1].level=2
+  await load(h,'Kir');sessionStorage.setItem('jutawan-seat-v4',JSON.stringify(afk));$(h,'#resume').hidden=false;await click(h,'#resume')
+  for(const f of [h,g]){
+    await until(f,'.tile[aria-label^="Kangar RM140"]')
+    await until(f,'.player.eliminated')
+    check(!$(f,'[data-piece="1"]'),'AFK pawn gone')
+  }
+  log('PASS '+n+' seats: AFK removal and deed release synchronized')
+  frames.forEach(f=>f.remove());await sleep(100)
+}
+try{await runMotion();for(const n of [2,3,4])await run(n);check(!failures,'Page errors');log('ALL PASS')}catch(e){log('FAIL '+e.stack)}
+</script>

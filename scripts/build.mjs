@@ -1,7 +1,7 @@
 // Keep the entry-point cache keys in sync without changing game protocols.
 import fs from 'node:fs'
 const root=new URL('../',import.meta.url)
-const files=['index.html','sapu/shell.html','tai-ti/index.html','golf-lah/index.html',...['shared','sapu','tai-ti','golf-lah'].flatMap(dir=>
+const files=['index.html','sapu/shell.html','tai-ti/index.html','golf-lah/index.html','jutawan/index.html',...['shared','sapu','tai-ti','golf-lah','jutawan'].flatMap(dir=>
  fs.readdirSync(new URL(dir+'/',root)).filter(name=>name.endsWith('.mjs')).map(name=>dir+'/'+name)
 )]
 const read=file=>fs.readFileSync(new URL(file,root),'utf8')

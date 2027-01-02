@@ -1,3 +1,7 @@
+## JUTAWAN! public beta (2027010201)
+- Add the tested JUTAWAN! board game to the Lepak Lah game shelf with local routes, the shared profile, theme and room UI, and a Beta label. Includes property-only trading, strategic bots, synchronized pawn hops and readable rent receipts.
+- Release the game from feature/jutawan at b8f9ab1 without merging its branch or changing any other game rules.
+
 ## Lepak Lah platform refresh (2027010102)
 - Release Phases 1–3: shared brand typography, profile, navigation, theme, lobby and room UI for all six active multiplayer games; lighter Sapu lobby and redesigned Golf lobby.
 - Integrate Golf beta physics (resting-ball barrier contact, elevated wall geometry and short putts), synced release timing and visual prediction with the public random course order, default drag control, power HUD and wall locator/POV cutaway.

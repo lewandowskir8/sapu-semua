@@ -1,9 +1,9 @@
-import { WIDTH, HEIGHT, RADIUS } from './courses.mjs?v=2027010102';
-import { heightAt, wallSections } from './terrain.mjs?v=2027010102';
-import { obstacleAt, validShot } from './physics.mjs?v=2027010102';
-import { terrainGeometry } from './terrain-view.mjs?v=2027010102';
-import { aimGuide } from './guide.mjs?v=2027010102';
-import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=2027010102';
+import { WIDTH, HEIGHT, RADIUS } from './courses.mjs?v=2027010201';
+import { heightAt, wallSections } from './terrain.mjs?v=2027010201';
+import { obstacleAt, validShot } from './physics.mjs?v=2027010201';
+import { terrainGeometry } from './terrain-view.mjs?v=2027010201';
+import { aimGuide } from './guide.mjs?v=2027010201';
+import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=2027010201';
 
 // A lightweight perspective camera, independent of the authoritative simulation.
 // Canvas polygons are clipped to the near plane and painted far to near.
