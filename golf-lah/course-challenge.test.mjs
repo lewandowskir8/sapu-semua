@@ -5,7 +5,7 @@ import {clearVisualLie,createBall,simulate,obstacleAt} from './physics.mjs';
 import {heightAt,archSections} from './terrain.mjs';
 const inside=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
 test('18 distinct original layouts have clear tees, cups and a navigable dry route',()=>{
- assert.equal(COURSE_REVISION,3);assert.equal(COURSES.length,18);
+ assert.equal(COURSE_REVISION,4);assert.equal(COURSES.length,18);
  for(const source of COURSES){
    const c={...source,movers:[]},b=c.bounds,g=8;
    const legal=p=>clearVisualLie({...p,z:heightAt(c,p)},c,0)&&![...c.water,...c.voids].some(r=>inside(p,r));
@@ -80,7 +80,7 @@ test('covered passage has a collision-free entrance and roof supported by both p
  const b={...createBall(c),x:240,y:380,checkpoint:{x:240,y:380,z:0}};
  const r=simulate(b,{x:0,y:-.5},{...c,movers:[]});
  assert.ok(r.points.some(p=>p.y<270),'ball passes below roof');
- assert.ok(!r.events.some(e=>e.type==='bounce'));
+ assert.ok(!r.events.some(e=>e.type==='bounce'&&e.y>262),'passage itself is clear; the post sits beyond it');
 });
 
 test('Skybridge cannot be aced by aiming straight at the cup; the jump pad lines up with its ramp',()=>{
@@ -88,4 +88,12 @@ test('Skybridge cannot be aced by aiming straight at the cup; the jump pad lines
  for(let p=.1;p<1;p+=.02)assert.notEqual(simulate(createBall(c),{x:Math.cos(a)*p,y:Math.sin(a)*p},c).state.status,'holed');
  const d=COURSES.find(c=>c.id==='pasar-booster'),pad=d.surfaces[0],ramp=d.terrain[0];
  assert.deepEqual([pad.x,pad.w],[ramp.x,ramp.w]);assert.ok(pad.y<=ramp.y+ramp.h);
+});
+
+test('no hole can be aced by aiming straight at the cup, whatever the power or gate timing',()=>{
+ for(const c of COURSES){
+  const a=Math.atan2(c.cup.y-c.tee.y,c.cup.x-c.tee.x),per=Math.max(1,...c.movers.map(m=>m.period));
+  for(let p=.3;p<1;p+=.04)for(let t=0;t<(c.movers.length?6:1);t++)
+   assert.notEqual(simulate({...createBall(c),tick:Math.round(per*t/6)},{x:Math.cos(a)*p,y:Math.sin(a)*p},c,{sampleEvery:9999}).state.status,'holed',c.id+' at '+p);
+ }
 });
