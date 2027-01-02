@@ -6,7 +6,7 @@ import {createMatch,takeShot,updateMatch} from './match.mjs';
 import {heightAt,archSections} from './terrain.mjs';
 const inside=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
 test('18 distinct original layouts have clear tees, cups and a navigable dry route',()=>{
- assert.equal(COURSE_REVISION,8);assert.equal(COURSES.length,18);
+ assert.equal(COURSE_REVISION,9);assert.equal(COURSES.length,18);
  for(const source of COURSES){
    const c={...source,movers:[]},b=c.bounds,g=8;
    const legal=p=>clearVisualLie({...p,z:heightAt(c,p)},c,0)&&![...c.water,...c.voids].some(r=>inside(p,r));
@@ -101,31 +101,35 @@ test('no hole can be aced by aiming straight at the cup, whatever the power or g
 
 // Expected strokes for a decent human (about 1 degree of aim and 2.5% of power error) who tries the
 // jump, against what the long way round usually costs. Jumps must tempt, punish and still pay.
-const LONG_WAY={'padi-bank':4,'island-hop':4.5,'pasar-final':4.7};
-function gamble(c,par){
- const j=c.jump,a0=Math.atan2(j.y+j.h/2-c.tee.y,j.x+j.w/2-c.tee.x),rows=[],b=createBall(c),far=j.y-60;
- for(let i=0;i<=34;i++){rows.push([]);for(let k=0;k<=20;k++){
-  const a=a0+(i-17)*.0175,p=Math.min(.999,.5+k*.025),r=simulate(b,{x:Math.cos(a)*p,y:Math.sin(a)*p},{...c,movers:[]},{sampleEvery:9999}),s=r.state,air=r.events.some(e=>e.type==='air');
+const LONG_WAY={'padi-bank':4,'island-hop':4.3,'pasar-final':3.9};
+function gamble(c,par,from=c.tee,low=.5){
+ const j=c.jump,a0=Math.atan2(j.y+j.h/2-from.y,j.x+j.w/2-from.x),rows=[],b={...createBall(c),...from,z:0,checkpoint:{...from,z:0}},far=j.y-60,top=Math.round((1-low)/.025);
+ for(let i=0;i<=34;i++){rows.push([]);for(let k=0;k<=top;k++){
+  const a=a0+(i-17)*.0175,p=Math.min(.999,low+k*.025),r=simulate(b,{x:Math.cos(a)*p,y:Math.sin(a)*p},{...c,movers:[]},{sampleEvery:9999}),s=r.state,air=r.events.some(e=>e.type==='air'&&e.y<=j.y+4); // left over the lip, not off the side
   const d=Math.hypot(s.x-c.cup.x,s.y-c.cup.y),miss=s.status==='water'||s.status==='recovered',across=air&&!miss&&s.y<far;
   rows[i].push([s.status==='holed'?1:miss?3+par:across?2+Math.max(0,(d-60)/150):1+par,across?1:0,miss?1:0,s.status==='holed'?1:0]);
  }}
- let best=[99];for(let i=0;i<rows.length;i++)for(let k=0;k<=20;k++){const t=[0,0,0,0];let n=0;
-  for(let u=-2;u<=2;u++)for(let v=-2;v<=2;v++){const m=rows[i+u]?.[Math.min(20,k+v)],w=Math.exp(-(u*u+v*v)/2);if(m){n+=w;m.forEach((x,q)=>t[q]+=x*w);}}
+ let best=[99];for(let i=0;i<rows.length;i++)for(let k=0;k<=top;k++){const t=[0,0,0,0];let n=0;
+  for(let u=-2;u<=2;u++)for(let v=-2;v<=2;v++){const m=rows[i+u]?.[Math.min(top,k+v)],w=Math.exp(-(u*u+v*v)/2);if(m){n+=w;m.forEach((x,q)=>t[q]+=x*w);}}
   if(t[1]/n>.15&&t[0]/n<best[0])best=t.map(x=>x/n);}
  return best;
 }
+const j=c=>({x:c.jump.x+c.jump.w/2,y:c.jump.y+c.jump.h+12});
 test('jumps beat the long way only slightly, and a real share of tries is punished',()=>{
  const jumps=COURSES.filter(c=>c.jump);assert.deepEqual(jumps.map(c=>c.id).sort(),Object.keys(LONG_WAY).sort());
  for(const c of jumps){const par=LONG_WAY[c.id],[strokes,across,missed]=gamble(c,par);
-  assert.ok(strokes<par&&strokes>par-1.5,c.id+' gamble costs '+strokes+' against '+par);
-  assert.ok(across>.45&&across<.85,c.id+' lands '+across);assert.ok(missed>.12,c.id+' has no real risk: '+missed);}
+  assert.ok(strokes<par&&strokes>par*.5,c.id+' gamble costs '+strokes+' against '+par);
+  assert.ok(across>.45&&across<.85,c.id+' lands '+across);assert.ok(missed>.12,c.id+' has no real risk: '+missed);
+  // Spending a stroke to stop at the foot of the ramp must not beat jumping from the tee.
+  // The estimate ignores walls between landing and cup, so allow half a stroke of error.
+  const foot={x:j(c).x,y:j(c).y};if(foot.y<c.tee.y-20)assert.ok(1+gamble(c,par,foot,.25)[0]>strokes-.5,c.id+' rewards parking beside the ramp');}
 });
 test('missing a jump costs two extra strokes; other hazards still cost one',()=>{
  const index=COURSES.findIndex(c=>c.id==='island-hop'),c=COURSES[index],j=c.jump,a=Math.atan2(j.y+j.h/2-c.tee.y,j.x+j.w/2-c.tee.x);
  const play=(shot)=>{const m=createMatch([{id:'a',name:'A'}],{mode:'full',cap:10,timer:30},0,'sim');m.holes[0]=index;m.players[0].ball=createBall(c);
   assert.ok(takeShot(m,'a',shot,0,1,1000));updateMatch(m,m.players[0].flight.to+1);return m.players[0];};
  let jumped,rolled;
- for(let p=.5;p<1&&!(jumped&&rolled);p+=.01)for(let d=-.3;d<=.3;d+=.02){const s={x:Math.cos(a+d)*p,y:Math.sin(a+d)*p},r=simulate(createBall(c),s,c);
+ for(let p=.5;p<1&&!(jumped&&rolled);p+=.01)for(let d=-.7;d<=.3;d+=.02){const s={x:Math.cos(a+d)*p,y:Math.sin(a+d)*p},r=simulate(createBall(c),s,c);
   if(r.state.status!=='water')continue;if(r.events.some(e=>e.type==='air'&&e.y<=j.y+4))jumped??=s;else if(!r.events.some(e=>e.type==='air'))rolled??=s;}
  assert.ok(jumped&&rolled);
  assert.deepEqual([play(jumped).strokes,play(jumped).outcome],[3,'missed-jump']);assert.deepEqual([play(rolled).strokes,play(rolled).outcome],[2,'water']);

@@ -38,11 +38,11 @@ async function coords(page,x,y){
  return{x:b.x+q.x*b.width/480,y:b.y+q.y*b.height/720};
 }
 async function shotCoords(page){
- // Paddy Putt bank shot: off the left wall, around the centre block and in.
- const ux=Math.cos(-2.175),uy=Math.sin(-2.175);
+ // Paddy Putt bank shot: off the right wall, around the centre block and in.
+ const ux=Math.cos(-.9988),uy=Math.sin(-.9988);
  const a=await coords(page,210,300),direction=await coords(page,210-ux*99,300-uy*99);
  const board=await page.locator('#course').boundingBox(),dx=direction.x-a.x,dy=direction.y-a.y,l=Math.hypot(dx,dy);
- const power=.98,pull=12+(pullLimit(board.width)-12)*((power-.05)/.95)**(1/1.55);
+ const power=.945,pull=12+(pullLimit(board.width)-12)*((power-.05)/.95)**(1/1.55);
  return [a,{x:a.x+dx/l*pull,y:a.y+dy/l*pull}];
 }
 async function drag(page,release=true){

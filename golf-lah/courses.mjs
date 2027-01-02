@@ -1,7 +1,7 @@
 // Original mini-golf layouts in logical world units, not screen pixels.
 // Every course is authored around one primary shot problem. No random obstacles.
 export const WIDTH=480, HEIGHT=720, RADIUS=7;
-export const COURSE_REVISION=8;
+export const COURSE_REVISION=9;
 const rect=(x,y,w,h)=>({x,y,w,h});
 const rail=(cx,cy,w,angle=0,h=16,height=24)=>({x:cx-w/2,y:cy-h/2,w,h,angle,height});
 // Diamond-set post: scatters a straight ball instead of returning it.
@@ -21,25 +21,25 @@ const hole=(id,name,theme,par,tee,cup,hint,geometry={})=>({
 
 export const COURSES=[
   // 01: the learner's hourglass, a gentle uphill green with generous approach.
-  hole('paddy-putt','Paddy Putt','Kampung Classic',3,[210,574],[260,127],
+  hole('paddy-putt','Paddy Putt','Kampung Classic',3,[213,574],[292,151],
     'Pick a side around the centre block, then climb to the raised green. Soft shots roll back down.',{
     bounds:rect(85,51,310,619),
     voids:[rect(85,51,36,130),rect(359,51,36,130),rect(85,481,55,189),rect(340,481,55,189)],
-    walls:[rail(229,418,64)],
+    walls:[rail(267,413,64)],
     terrain:[ramp(85,51,310,129,42,42),ramp(85,180,310,150,42,0)]
   }),
   // 02: a diagonal bank at the elbow of a real dogleg, with a broad playing line.
   hole('bank-shot','Roti Corner','Mamak Madness',3,[132,570],[349,133],
     'Bank off the diagonal, then go around the counter.',{
     voids:[rect(47,51,150,220),rect(287,446,147,224)],
-    walls:[rail(245,346,110,-.62),rect(330,212,104,18)]
+    walls:[rail(226,315,110,-.78),rect(342,212,92,18)]
   }),
   // 03: the only dry crossing is the central bridge; a moving gate guards its entrance.
-  hole('longkang-crossing','Longkang Crossing','Langkawi Escape',4,[240,580],[240,120],
+  hole('longkang-crossing','Longkang Crossing','Langkawi Escape',3,[240,580],[280,136],
     'Time the gate and cross the bridge, then play around the angled bank before the cup.',{
     voids:[rect(47,51,55,117),rect(379,51,55,117),rect(47,498,65,172),rect(369,498,65,172)],
-    water:[rect(47,260,143,101),rect(290,260,144,101)],
-    walls:[rail(246,200,92,.42)],
+    water:[rect(47,260,123,86),rect(310,260,124,86)],
+    walls:[rail(223,203,92,-.37)],
     movers:[slider(193,408,38,18,57,240)]
   }),
   // 04: cutouts define a broad S-shaped fairway rather than loose blocks.
@@ -51,15 +51,15 @@ export const COURSES=[
     walls:[rail(300,238,91,.37),rail(200,497,70,.62),rail(243,157,60,-.61)]
   }),
   // 05: symmetrical funnel leads to a wooden crossing and a wider receiving green.
-  hole('kampung-bridge','Jambatan Kayu','Kampung Classic',4,[240,585],[240,119],
+  hole('kampung-bridge','Jambatan Kayu','Kampung Classic',3,[240,585],[208,127],
     'Go around the post and bank off the funnel onto the bridge. Watch the gate on the far side.',{
     voids:[rect(47,51,68,139),rect(366,51,68,139)],
     water:[rect(47,268,139,100),rect(295,268,139,100)],
-    walls:[rail(152,445,110,-.72),rail(328,445,110,.72),post(240,505,34)],
+    walls:[rail(152,445,110,-.72),rail(328,445,110,.72),post(265,505,34)],
     movers:[slider(197,220,34,15,53,252)]
   }),
   // 06: a slow windmill in a dedicated circular-sweep zone. No colliding scenery.
-  hole('mamak-spin','Roti Terbang','Mamak Madness',4,[240,575],[240,125],
+  hole('mamak-spin','Roti Terbang','Mamak Madness',3,[240,575],[208,117],
     'Time the paddle and slip around the cup guard.',{
     bounds:rect(96,51,288,619),
     voids:[rect(96,51,40,147),rect(344,51,40,147),rect(96,483,40,187),rect(344,483,40,187)],
@@ -73,22 +73,22 @@ export const COURSES=[
     walls:[rail(174,478,160),rail(305,350,162),rail(161,222,134)]
   }),
   // 08: sand-side shortcut vs a clean longer outside line around the separator.
-  hole('island-sand','Pantai Pasir','Langkawi Escape',4,[132,574],[332,125],
+  hole('island-sand','Pantai Pasir','Langkawi Escape',3,[132,574],[332,125],
     'Sand on the left, a side wall on the right.',{
     voids:[rect(47,51,50,122),rect(384,51,50,122),rect(47,530,28,140),rect(406,530,28,140)],
     walls:[rail(246,333,180,Math.PI/2,20),rect(330,318,104,18),rail(262,178,78,.83)],
     surfaces:[surface(122,239,104,212,'sand')]
   }),
   // 09: staggered islands leave a continuous but winding dry route.
-  hole('island-hop','Pulau Kecil','Langkawi Escape',5,[335,579],[227,143],
+  hole('island-hop','Pulau Kecil','Langkawi Escape',4,[337,582],[363,111],
     'Take the dry zigzag, or jump the lagoon. Missing the jump costs two extra.',{
-    ...jumpRamp(254,309,50,63,26),
+    ...jumpRamp(345,466,60,55,16),
     voids:[rect(47,51,48,132),rect(386,51,48,132),rect(47,512,58,158),rect(376,512,58,158)],
-    walls:[rail(150,180,62,-.3)],
-    water:[rect(47,388,237,76),rect(191,218,243,76),rect(180,62,61,25)]
+    walls:[rail(331,185,71,-.22)],
+    water:[rect(192,388,242,76),rect(47,209,225,70),rect(340,290,80,40)]
   }),
   // 10: one wide timing chamber, then a narrower raised-feeling exit.
-  hole('kl-roof','Rooftop Rush','KL After Dark',4,[240,580],[240,120],
+  hole('kl-roof','Rooftop Rush','KL After Dark',3,[240,580],[208,168],
     'Time the barrier, then squeeze past the rooftop unit.',{
     voids:[rect(47,51,116,172),rect(318,51,116,172),rect(47,488,69,182),rect(365,488,69,182)],
     walls:[{...rect(203,240,74,40),height:30},rect(316,420,118,18)],
@@ -105,7 +105,7 @@ export const COURSES=[
     surfaces:[surface(205,286,70,122,'ice')]
   }),
   // 12: two planned offset rebounds separated by a generous central channel.
-  hole('kl-neon','Neon Pinball','KL After Dark',4,[124,571],[349,123],
+  hole('kl-neon','Neon Pinball','KL After Dark',3,[124,571],[349,139],
     'Bounce between the banks and bumper posts.',{
     voids:[rect(47,51,72,144),rect(361,520,73,150)],
     walls:[rail(170,432,132,-.6),rail(312,249,132,-.6),post(262,352),post(388,352),post(210,205)]
@@ -118,14 +118,14 @@ export const COURSES=[
     walls:[rect(47,438,145,24),rect(276,265,158,24)]
   }),
   // 14: a true descent into the valley, followed by an opposing elevated green.
-  hole('genting-down','Cable Car Drop','Genting Adventure',5,[355,595],[120,120],
+  hole('genting-down','Cable Car Drop','Genting Adventure',4,[355,595],[120,120],
     'Control the downhill roll, bank through the valley and climb the opposite ramp.',{
     voids:[rect(47,555,95,115),rect(339,51,95,125)],
     terrain:[ramp(47,435,387,120,0,70),ramp(47,555,387,115,70,70),ramp(47,51,387,125,42,42),ramp(47,176,387,120,42,0)],
     walls:[rect(211,323,223,27),rect(47,220,145,24)]
   }),
   // 15: two physical waves, then a switchback bank at the upper crest.
-  hole('genting-switch','Highland Switchback','Genting Adventure',5,[120,574],[351,122],
+  hole('genting-switch','Highland Switchback','Genting Adventure',4,[120,574],[351,122],
     'Cross the two waves and use the switchback to reach the level green.',{
     voids:[rect(47,570,45,100),rect(385,570,49,100)],
     terrain:[ramp(47,300,387,120,60,0),ramp(47,250,387,50,60,60),ramp(47,135,387,115,0,60),ramp(47,505,387,24,0,10),ramp(47,529,387,26,10,0)],
@@ -142,7 +142,7 @@ export const COURSES=[
     movers:[slider(159,430,40,16,112,228)]
   }),
   // 17: ramp shortcut across the ditch, with a broad safe bypass on the right.
-  hole('pasar-booster','Apam Balik Dash','Pasar Malam',4,[107,573],[360,128],
+  hole('pasar-booster','Apam Balik Dash','Pasar Malam',3,[107,573],[328,136],
     'Jump the ditch or go around on the right. A wall shields the cup from the landing side.',{
     voids:[rect(47,51,38,141),rect(355,510,79,160)],
     terrain:[ramp(47,375,123,105,55,0)],
@@ -151,12 +151,12 @@ export const COURSES=[
     walls:[rail(238,233,107,-.58),rail(292,122,84,Math.PI/2),rect(322,292,112,18)]
   }),
   // 18: a final two-stage timing challenge, then a narrow bridge and uncluttered green.
-  hole('pasar-final','Pasar Malam Finale','Pasar Malam',5,[331,584],[283,79],
+  hole('pasar-final','Pasar Malam Finale','Pasar Malam',4,[348,494],[258,101],
     'Time the gate and spinner for the bridge, or jump the river. Missing the jump costs two extra.',{
-    ...jumpRamp(320,289,55,170,34),
-    voids:[rect(47,51,64,131),rect(370,51,64,131),rect(47,516,76,154),rect(376,516,58,154)],
-    water:[rect(47,204,141,76),rect(292,204,142,76),rect(299,90,36,43)],
-    walls:[rail(282,167,110,.22,16,40)],
+    ...jumpRamp(325,287,48,132,17),
+    voids:[rect(47,51,64,131),rect(370,51,64,131),rect(47,538,387,132)],
+    water:[rect(47,204,141,76),rect(292,204,142,76),rect(315,77,49,27)],
+    walls:[rail(270,171,54,.26,16,40)],
     movers:[slider(158,471,43,16,113,260),spinner(240,350,126,335)]
   }),
 ];
