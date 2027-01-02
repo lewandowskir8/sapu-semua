@@ -1,5 +1,5 @@
 // Drawing geometry only. All heights and gradients come from the gameplay height field.
-import { groundAt } from './terrain.mjs?v=2027010209';
+import { groundAt } from './terrain.mjs?v=2027010210';
 const cache=new WeakMap();
 const inside=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
 const point=(x,y,z)=>({x,y,z});

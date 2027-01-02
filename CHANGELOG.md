@@ -1,3 +1,8 @@
+## Golf Lah! Fairer shortcuts (2027010210)
+- Pipe exits move about three times further from the cup. Roughly 1 in 3 attempts still gets through, but only about 1 in 10 drops straight in; the rest leave a putt. Where the ball enters the pipe decides where it comes out, never a random roll.
+- Sawah Bend: the cup moves to the right side and a small pond waits behind the landing area, giving the ramp the same odds.
+- Hard bots no longer get stuck repeating a shot that goes nowhere. Course revision 7.
+
 ## Room security and accessibility (2027010209)
 - Seal every room message between one player and the host with per-seat keys. Knowing the room code no longer lets someone read another player's hand or role, or act in their name. Keys survive a refresh. Older builds cannot join newer rooms; everyone refreshes once.
 - GOLF LAH!: the score sheet is a proper dialog with focus and Escape. Putt by keyboard: arrows aim and set power, Enter putts.

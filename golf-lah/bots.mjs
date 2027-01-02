@@ -1,5 +1,5 @@
-import { RADIUS } from './courses.mjs?v=2027010209';
-import { simulate, DT, launchSpeed } from './physics.mjs?v=2027010209';
+import { RADIUS } from './courses.mjs?v=2027010210';
+import { simulate, DT, launchSpeed } from './physics.mjs?v=2027010210';
 // Navigation field is geometry-only, cached per authored hole. It helps bots
 // choose a route around walls instead of repeatedly aiming at a blocked cup.
 const fields=new Map(),G=18;
@@ -42,6 +42,7 @@ export function botShot(p,c,elapsed,difficulty='normal'){
     const result=simulate(b,shot,c,{sampleEvery:1000});if(!result)continue;
     const s=result.state;
     let value=s.status==='holed'?-100:(difficulty==='easy'?Math.hypot(s.x-c.cup.x,s.y-c.cup.y):nav.lookup(s).value)+(s.status==='water'?210:0)+(s.status==='recovered'?160:0);
+    if(p.seq>=2&&s.status==='ready'&&Math.hypot(s.x-b.x,s.y-b.y)<12)value+=200; // never settle for staying put
     if(difficulty==='easy')value+=Math.sin(angle*9.1+power*19+p.seq*8)*55;
     if(value<best.value)best={shot,value};
   }

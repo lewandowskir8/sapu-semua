@@ -6,7 +6,7 @@ import {aimGuide} from './guide.mjs';
 import {heightAt,archSections} from './terrain.mjs';
 const inside=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
 test('18 distinct original layouts have clear tees, cups and a navigable dry route',()=>{
- assert.equal(COURSE_REVISION,6);assert.equal(COURSES.length,18);
+ assert.equal(COURSE_REVISION,7);assert.equal(COURSES.length,18);
  for(const source of COURSES){
    const c={...source,movers:[]},b=c.bounds,g=8;
    const legal=p=>clearVisualLie({...p,z:heightAt(c,p)},c,0)&&![...c.water,...c.voids].some(r=>inside(p,r));
@@ -101,19 +101,22 @@ test('no hole can be aced by aiming straight at the cup, whatever the power or g
 
 // A decent human attempt: about 1 degree of aim and 2.5% of power error.
 function pipeChance(c){
- const rad=Math.PI/180,a0=Math.atan2(c.pipe.y-c.tee.y,c.pipe.x-c.tee.x),da=.3*rad,dp=.01,b=createBall(c),hit=[],wet=[];
- for(let i=0;i<=36;i++){hit.push([]);wet.push([]);for(let j=0;j<=44;j++){
+ const rad=Math.PI/180,a0=Math.atan2(c.pipe.y-c.tee.y,c.pipe.x-c.tee.x),da=.3*rad,dp=.01,b=createBall(c),hit=[],wet=[],won=[];
+ for(let i=0;i<=36;i++){hit.push([]);wet.push([]);won.push([]);for(let j=0;j<=44;j++){
   const a=a0+(i-18)*da,p=.45+j*dp,r=simulate(b,{x:Math.cos(a)*p,y:Math.sin(a)*p},{...c,movers:[]},{sampleEvery:9999});
   const through=r.events.some(e=>e.type==='pipe');hit[i].push(through?1:0);wet[i].push(!through&&r.state.status==='water'?1:0);
-  if(through)assert.ok(c.pipe.tapIn?r.state.status==='ready'&&Math.hypot(r.state.x-c.cup.x,r.state.y-c.cup.y)<34:r.state.status==='holed',c.id+' pipe must pay off');
+  const holed=r.state.status==='holed';won[i].push(through&&holed?1:0);
+  if(through)assert.ok(holed||r.state.status==='ready'&&Math.hypot(r.state.x-c.cup.x,r.state.y-c.cup.y)<50,c.id+' pipe must leave a makeable putt');
  }}
- let best=[0,0];for(let i=0;i<37;i++)for(let j=0;j<45;j++){let n=0,h=0,w=0;for(let u=-8;u<=8;u++)for(let v=-6;v<=6;v++){
-  const k=Math.exp(-.5*((u*.3)**2+(v*dp/.025)**2));n+=k;h+=k*(hit[i+u]?.[j+v]||0);w+=k*(wet[i+u]?.[j+v]||0);}if(h/n>best[0])best=[h/n,w/n];}
+ let best=[0,0,0];for(let i=0;i<37;i++)for(let j=0;j<45;j++){let n=0,h=0,w=0,z=0;for(let u=-8;u<=8;u++)for(let v=-6;v<=6;v++){
+  const k=Math.exp(-.5*((u*.3)**2+(v*dp/.025)**2));n+=k;h+=k*(hit[i+u]?.[j+v]||0);w+=k*(wet[i+u]?.[j+v]||0);z+=k*(won[i+u]?.[j+v]||0);}if(h/n>best[0])best=[h/n,w/n,z/n];}
  return best;
 }
-test('eight risky pipes: about one in three attempts get through, misses can find water, success pays off',()=>{
+test('eight risky pipes: one in three attempts get through to a distant exit, about one in ten drop in, misses can find water',()=>{
  const pipes=COURSES.filter(c=>c.pipe);assert.equal(pipes.length,8);
- for(const c of pipes){const [chance,water]=pipeChance(c);
+ for(const c of pipes){const [chance,water,drop]=pipeChance(c);
+  assert.ok(Math.hypot(c.pipe.exit.x-c.cup.x,c.pipe.exit.y-c.cup.y)>=100,c.id+' exit too near the cup');
+  assert.ok(drop>=.06&&drop<=.16,c.id+' drop-in chance '+drop);
   assert.ok(chance>=.24&&chance<=.43,c.id+' chance '+chance);assert.ok(water>=.1,c.id+' has no real risk: '+water);}
 });
 test('pipe travel hides the ball, keeps prediction and live play identical, and the guide never reveals it',()=>{
@@ -126,14 +129,13 @@ test('pipe travel hides the ball, keeps prediction and live play identical, and 
  assert.ok(aimGuide(createBall(c),shot,c).points.every(p=>p.z>=0&&p.y>c.pipe.y-c.pipe.r-1));
 });
 
-test('Sawah Bend launch ramp clears the gap to the cup side, soft launches drop in, and the walk-around stays open',()=>{
- const c=COURSES.find(c=>c.id==='padi-bank'),n={holed:0,near:0,drop:0},total=29*21;
- // Around the intended line: 1.365 rad, 92% power.
- for(let i=-14;i<=14;i++)for(let j=-10;j<=10;j++){
-  const a=-1.365+i*.0025,p=Math.min(.999,.92+j*.005),r=simulate(createBall(c),{x:Math.cos(a)*p,y:Math.sin(a)*p},c,{sampleEvery:3}),s=r.state;
-  if(!r.events.some(e=>e.type==='air'))continue;
-  if(s.status==='holed')n.holed++;else if(s.status==='ready'&&Math.hypot(s.x-c.cup.x,s.y-c.cup.y)<70)n.near++;else if(s.status==='recovered')n.drop++;
+test('Sawah Bend launch ramp: a full-power jump lands about one in three, drops in about one in ten, and soft launches fall short',()=>{
+ const c=COURSES.find(c=>c.id==='padi-bank');let n=0,land=0,holed=0;
+ // Human error around the intended line: full power, 1.387 rad.
+ for(let i=-15;i<=15;i++)for(let j=-15;j<=0;j++){
+  const u=i/6,v=j/6,k=Math.exp(-(u*u+v*v)/2)*(j?1:3.6),a=-1.387+u*.0155,p=Math.min(.999,1+v*.0225),r=simulate(createBall(c),{x:Math.cos(a)*p,y:Math.sin(a)*p},c,{sampleEvery:9999}),s=r.state;n+=k;
+  if(!r.events.some(e=>e.type==='air'))continue;if(s.status==='holed'){land+=k;holed+=k;}else if(s.status==='ready'&&s.y<262)land+=k;
  }
- const good=(n.holed+n.near)/total;assert.ok(good>.25&&good<.6,'landing share '+good);assert.ok(n.holed>0);
- const soft=simulate(createBall(c),{x:Math.cos(-1.365)*.6,y:Math.sin(-1.365)*.6},c);assert.equal(soft.state.status,'recovered');
+ assert.ok(land/n>.24&&land/n<.45,'landing share '+land/n);assert.ok(holed/n>.05&&holed/n<.17,'drop-in share '+holed/n);
+ const soft=simulate(createBall(c),{x:Math.cos(-1.387)*.6,y:Math.sin(-1.387)*.6},c);assert.equal(soft.state.status,'recovered');
 });

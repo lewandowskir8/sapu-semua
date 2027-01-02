@@ -1,6 +1,6 @@
-import { RADIUS, SURFACES } from './courses.mjs?v=2027010209';
+import { RADIUS, SURFACES } from './courses.mjs?v=2027010210';
 
-import { groundAt, heightAt } from './terrain.mjs?v=2027010209';
+import { groundAt, heightAt } from './terrain.mjs?v=2027010210';
 
 export const GRAVITY = 760;
 export const DT = 1 / 120;
@@ -71,20 +71,22 @@ function cupCanCapture(b,c){
   return v<=CUP_SPEED*chord;
 }
 // Risky shortcut: a slow, grounded ball drops into the raised mouth, travels
-// unseen for a fixed time and rolls out towards the cup. No luck involved.
+// unseen for a fixed time and rolls out towards the cup. Each mouth has
+// a sweet spot; entering to one side of it turns the exit the same way. No luck involved.
 function pipeStep(b,c){
   const p=c.pipe;b.tick++;b.shotTicks++;
   if(--b.pipe>0)return [];
-  delete b.pipe;
-  const dx=c.cup.x-p.exit.x,dy=c.cup.y-p.exit.y,d=Math.hypot(dx,dy);
+  const a=Math.atan2(c.cup.y-p.exit.y,c.cup.x-p.exit.x)+((b.pipeSide??p.sweet)-p.sweet)*p.fan;
+  delete b.pipe;delete b.pipeSide;
   b.x=p.exit.x;b.y=p.exit.y;b.z=heightAt(c,b);b.vz=0;
-  b.vx=dx/d*p.speed;b.vy=dy/d*p.speed;
+  b.vx=Math.cos(a)*p.speed;b.vy=Math.sin(a)*p.speed;
   return [{type:'pipe-out',x:b.x,y:b.y,z:b.z}];
 }
 function enterPipe(b,c,events){
   const p=c.pipe;
   if(!p||Math.hypot(b.x-p.x,b.y-p.y)>p.r||speed(b)>p.max)return false;
   events.push({type:'pipe',x:p.x,y:p.y,z:b.z});
+  b.pipeSide=(b.x-p.x)/p.r;
   b.x=p.x;b.y=p.y;b.z=PIPE_Z;b.vx=b.vy=b.vz=0;b.pipe=PIPE_TICKS;
   return true;
 }
