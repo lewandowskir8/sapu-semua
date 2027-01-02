@@ -1,5 +1,5 @@
-import { standings } from './match.mjs?v=2027010202';
-import { COURSE_REVISION } from './courses.mjs?v=2027010202';
+import { standings } from './match.mjs?v=2027010203';
+import { COURSE_REVISION } from './courses.mjs?v=2027010203';
 const KEY='golf-lah-records-v2';
 export function readRecords(){
   try {const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.best&&Array.isArray(r.seen)){if(r.courseRevision!==COURSE_REVISION){r.previousCourses={...(r.previousCourses||{}),[r.courseRevision??1]:{best:r.best,daily:r.daily}};r.best={};r.daily={};r.courseRevision=COURSE_REVISION;}return r;}}catch{}

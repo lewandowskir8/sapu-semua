@@ -1,7 +1,7 @@
-import { COURSES } from './courses.mjs?v=2027010202';
-import { createBall, simulate, validShot, DT, stepIdle, step, moverMayReach, MAX_TICKS, safeSettle } from './physics.mjs?v=2027010202';
-import { releaseTime, MAX_SHOT_AGE } from './latency.mjs?v=2027010202';
-import { simulateChaos } from './chaos.mjs?v=2027010202';
+import { COURSES } from './courses.mjs?v=2027010203';
+import { createBall, simulate, validShot, DT, stepIdle, step, moverMayReach, MAX_TICKS, safeSettle, clearVisualLie } from './physics.mjs?v=2027010203';
+import { releaseTime, MAX_SHOT_AGE } from './latency.mjs?v=2027010203';
+import { simulateChaos } from './chaos.mjs?v=2027010203';
 
 export const COLORS=['#ffca54','#ff8279','#74c9ff','#bd9dff','#f9faf1','#ffac65','#59e3a6','#e78ad9'];
 export const MODES={quick:3,classic:9,full:18,race:3,office:3,chaos:3,daily:3,practice:1,sudden:3};
@@ -49,13 +49,23 @@ export function canShoot(m,id,now=Date.now()){
     (p.deadline===null||now<p.deadline);
 }
 function deadline(m,now){return m.config.timer?now+m.config.timer*1000:null;}
+// Clear ground either side of the tee. Shaped fairways have cutouts inside the
+// outer bounds, so a wide Chaos line-up must not start over a drop or water.
+function teeSpan(c){
+  const clear=x=>clearVisualLie({x,y:c.tee.y},c,0)&&![...c.water,...(c.voids||[])].some(r=>
+    x>=r.x-7&&x<=r.x+r.w+7&&c.tee.y>=r.y&&c.tee.y<=r.y+r.h);
+  let from=c.tee.x,to=c.tee.x;
+  while(clear(from-1))from--;
+  while(clear(to+1))to++;
+  return {from,to};
+}
 function openHole(m,now){
   m.phase='play';m.started=now;m.nextAt=null;m.turn=0;m.ambientBlockedUntil=0;
   for(const p of m.players){
     p.ball=createBall(currentCourse(m));
     if(m.config.mode==='chaos'){
-      const r=currentCourse(m).bounds,span=(m.players.length-1)*17;
-      p.ball.x=clamp(p.ball.x-span/2,r.x+7,r.x+r.w-7-span)+m.players.indexOf(p)*17;
+      const r=teeSpan(currentCourse(m)),span=(m.players.length-1)*17;
+      p.ball.x=clamp(p.ball.x-span/2,r.from,Math.max(r.from,r.to-span))+m.players.indexOf(p)*17;
       p.ball.checkpoint={x:p.ball.x,y:p.ball.y};
     }
     p.strokes=0;p.flight=null;p.readyAt=now;p.lastShotId=null;p.done=p.left||!p.active;

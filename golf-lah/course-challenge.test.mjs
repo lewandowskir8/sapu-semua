@@ -1,14 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {COURSES, RADIUS, COURSE_REVISION} from './courses.mjs';
-import {clearVisualLie,createBall,simulate} from './physics.mjs';
-import {heightAt} from './terrain.mjs';
+import {clearVisualLie,createBall,simulate,obstacleAt} from './physics.mjs';
+import {heightAt,archSections} from './terrain.mjs';
 const inside=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
 test('18 distinct original layouts have clear tees, cups and a navigable dry route',()=>{
- assert.equal(COURSE_REVISION,2);assert.equal(COURSES.length,18);
+ assert.equal(COURSE_REVISION,3);assert.equal(COURSES.length,18);
  for(const source of COURSES){
    const c={...source,movers:[]},b=c.bounds,g=8;
-   assert.ok(c.walls.some(w=>Number.isFinite(w.angle)&&w.angle!==0),c.id+' angled bank');
    const legal=p=>clearVisualLie({...p,z:heightAt(c,p)},c,0)&&![...c.water,...c.voids].some(r=>inside(p,r));
    assert.ok(legal(c.tee)&&legal(c.cup),c.id+' invalid tee/cup');
    const nodes=new Map();
@@ -34,4 +33,59 @@ test('rotated permanent bank changes trajectory; clear shot without it is distin
  const b=createBall(c),withBank=simulate(b,{x:0,y:-.75},c),without=simulate(b,{x:0,y:-.75},{...c,walls:[]});
  assert.ok(withBank.events.some(e=>e.type==='bounce'));
  assert.ok(Math.abs(withBank.state.x-without.state.x)>20);
+});
+
+// Separating-axis test for actual rotated footprints, not their bounding boxes.
+// Edge-to-edge contact is allowed only when attached to the perimeter.
+function corners(r){
+ const a=r.angle||0,cs=Math.cos(a),sn=Math.sin(a);
+ return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>({
+   x:r.x+r.w/2+u*r.w/2*cs-v*r.h/2*sn,
+   y:r.y+r.h/2+u*r.w/2*sn+v*r.h/2*cs
+ }));
+}
+function overlaps(a,b){
+ const p=corners(a),q=corners(b);
+ for(const r of [a,b])for(const t of [r.angle||0,(r.angle||0)+Math.PI/2]){
+   const axis=v=>v.x*Math.cos(t)+v.y*Math.sin(t);
+   const x=p.map(axis),y=q.map(axis);
+   if(Math.min(Math.max(...x),Math.max(...y))-Math.max(Math.min(...x),Math.min(...y))<1e-6)return false;
+ }
+ return true;
+}
+test('all authored obstacles are inside playable ground, disjoint, and moving sweeps remain clear',()=>{
+ for(const c of COURSES){
+   const validate=r=>{
+     assert.ok(corners(r).every(p=>p.x>=c.bounds.x-1e-6&&p.y>=c.bounds.y-1e-6&&p.x<=c.bounds.x+c.bounds.w+1e-6&&p.y<=c.bounds.y+c.bounds.h+1e-6),c.id+' obstacle outside board');
+     assert.ok([...c.voids,...c.water].every(q=>!overlaps(r,q)),c.id+' obstacle intersects hazard');
+   };
+   c.walls.forEach(validate);
+   c.walls.forEach((a,i)=>c.walls.slice(i+1).forEach(b=>assert.ok(!overlaps(a,b),c.id+' overlapping walls')));
+   for(const m of c.movers){
+     for(let t=0;t<=m.period;t++){
+       const r=obstacleAt(m,t);validate(r);
+       assert.ok(c.walls.every(w=>!overlaps(r,w)),c.id+' moving rail overlaps wall');
+       for(const n of c.movers.filter(n=>n!==m)){
+         for(let u=0;u<=n.period;u+=4)assert.ok(!overlaps(r,obstacleAt(n,u)),c.id+' moving rails intersect');
+       }
+     }
+   }
+ }
+});
+test('covered passage has a collision-free entrance and roof supported by both physical piers',()=>{
+ const c=COURSES.find(c=>c.id==='pasar-lane'),roof=c.arches[0];
+ assert.ok(roof.clearance>2*RADIUS);
+ assert.equal(c.walls.filter(w=>overlaps(w,roof)&&w.height===roof.clearance).length,2);
+ assert.ok(archSections(c,roof).every(s=>s.base.every(p=>p.z>=roof.clearance)));
+ const b={...createBall(c),x:240,y:380,checkpoint:{x:240,y:380,z:0}};
+ const r=simulate(b,{x:0,y:-.5},{...c,movers:[]});
+ assert.ok(r.points.some(p=>p.y<270),'ball passes below roof');
+ assert.ok(!r.events.some(e=>e.type==='bounce'));
+});
+
+test('Skybridge cannot be aced by aiming straight at the cup; the jump pad lines up with its ramp',()=>{
+ const c=COURSES.find(c=>c.id==='kl-sky'),a=Math.atan2(c.cup.y-c.tee.y,c.cup.x-c.tee.x);
+ for(let p=.1;p<1;p+=.02)assert.notEqual(simulate(createBall(c),{x:Math.cos(a)*p,y:Math.sin(a)*p},c).state.status,'holed');
+ const d=COURSES.find(c=>c.id==='pasar-booster'),pad=d.surfaces[0],ramp=d.terrain[0];
+ assert.deepEqual([pad.x,pad.w],[ramp.x,ramp.w]);assert.ok(pad.y<=ramp.y+ramp.h);
 });

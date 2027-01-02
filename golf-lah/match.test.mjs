@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { COURSES } from './courses.mjs';
 import { createMatch, takeShot, updateMatch, canShoot, standings, abandon, courseOrder, dailyKey, sampleFlight } from './match.mjs';
 import { botShot } from './bots.mjs';
-import { validShot } from './physics.mjs';
+import { validShot, clearVisualLie } from './physics.mjs';
 
 const seats=[{id:'h',name:'Host'},{id:'g',name:'Guest'}];
 const STRAIGHT={x:0.09504483418766632,y:-0.8497008176377372};
@@ -62,7 +62,8 @@ test('host rejects unknown seat, malformed shot, replay, and ended game',()=>{
  assert.ok(takeShot(m,'h',STRAIGHT,0,1,1000));
  assert.equal(takeShot(m,'h',STRAIGHT,0,1,1100),false);
 });
-test('chaos transfers momentum to another ball and advances once all flights stop',()=>{
+test('chaos transfers momentum to another ball and advances once all flights stop',t=>{
+ t.mock.method(Math,'random',()=>0);
  const m=createMatch(seats,{mode:'chaos',timer:30},1000);
  const a=m.players[0],b=m.players[1];a.ball.x=b.ball.x=180;a.ball.y=405;b.ball.y=374;
  assert.equal(canShoot(m,'g',1000),false);
@@ -83,4 +84,20 @@ test('cached untimed guest packets retain receipt-time validation; no timing dow
  assert.equal(acceptRoomShot(m,'g',packet,16001),false);
  assert.equal(acceptRoomShot(m,'g',packet,1100),true);
  assert.equal(acceptRoomShot(m,'g',packet,1101),false);
+});
+
+test('Chaos line-ups of 2 to 8 players start on solid ground on all 18 holes',()=>{
+  const inside=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h,random=Math.random;
+  try{
+    for(let i=0;i<COURSES.length;i++)for(let n=2;n<=8;n++){
+      Math.random=()=>(i+.5)/COURSES.length;
+      const m=createMatch(Array.from({length:n},(_,k)=>({id:'p'+k,name:'P'+k})),{mode:'chaos'},0),c=COURSES[m.holes[0]];
+      assert.equal(m.holes[0],i);
+      for(const p of m.players){
+        assert.ok(clearVisualLie(p.ball,c,0),c.id+' starts in a wall');
+        assert.ok(![...c.voids,...c.water].some(r=>inside(p.ball,r)),`${c.id} ${n} players: starts over a hazard`);
+      }
+      m.players.slice(1).forEach((p,k)=>assert.ok(p.ball.x-m.players[k].ball.x>=14,c.id+' overlapping starts'));
+    }
+  }finally{Math.random=random;}
 });

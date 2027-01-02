@@ -8,8 +8,26 @@ test('2000 questions, 18 categories, difficulty and Malaysian balance',()=>{
  assert(E.validateBank(bank));assert.equal(bank.length,2000);assert.equal(bank.filter(x=>x.malaysia).length,536);
  const counts=(items,key)=>Object.fromEntries([...new Set(items.map(q=>q[key]))].sort().map(v=>[v,items.filter(q=>q[key]===v).length]));
  assert.deepEqual(counts(bank,'category'),{"Animals & Nature":73,"Bahasa & Language":74,"Brands & Products":89,"Everyday Knowledge":74,"Food & Drinks":114,"Gaming":90,"History":49,"Logic & Common Sense":64,"Malaysia":190,"Malaysian Nostalgia":60,"Money & Finance":93,"Movies & TV":205,"Music":136,"Science":124,"Sports":250,"Technology":78,"Weird But True":30,"World Geography":207});
- assert.deepEqual(counts(bank,'difficulty'),{Easy:445,Medium:924,Hard:631});
+ assert.deepEqual(counts(bank,'difficulty'),{Easy:454,Medium:919,Hard:627});
  assert(bank.every(q=>/^https:\/\//.test(q.source)||q.source.startsWith('Calculation')));
+});
+test('generated packs use curated rivals; corrected facts stay corrected',()=>{
+ const {peers}=require('../betul/review.js');
+ for(const [family,sets] of Object.entries(peers)){
+  const answers=new Set();
+  for(const q of bank.filter(q=>q.family===family)){
+   const answer=q.options.find(o=>o.id===q.correctId).text;answers.add(answer);
+   if(answer==='Mehmet Kurtuluş')continue;
+   assert.deepEqual(q.options.filter(o=>o.id!==q.correctId).map(o=>o.text),sets[answer],q.id+' lacks curated rivals');
+  }
+  for(const key of Object.keys(sets)){assert(answers.has(key),family+' unused set '+key);assert(sets[key].length===3&&new Set([key,...sets[key]]).size===4,key)}
+ }
+ const q=id=>bank.find(q=>q.id===id),answer=id=>q(id).options.find(o=>o.id===q(id).correctId).text;
+ assert.equal(answer('facts4-album_artist-Q115374'),'Selena');
+ assert.match(q('facts4-malaysia_films-Q6782509').text,/1965/);assert.match(q('facts4-malaysia_films-Q5313244').text,/2018/);assert.match(q('facts4-gaming-Q610968').text,/1983/);
+ const options=text=>bank.find(q=>q.text.includes(text)).options.map(o=>o.text);
+ assert(!options('cuisine is lontong').includes('Malaysia'));assert(!options('California roll').includes('Canada'));assert(!options('border with France').includes('Netherlands'));
+ assert(bank.every(q=>new Set(q.options.map(o=>o.text.toLowerCase())).size===4));
 });
 test('browser packs load in order and match the Node bank',()=>{
  const fs=require('node:fs'),vm=require('node:vm');const ctx=vm.createContext({});

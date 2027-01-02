@@ -1,3 +1,11 @@
+## Golf Lah course redesign and quiz corrections (2027010203)
+- GOLF LAH!: rebuild all 18 original courses around distinct shot routes, including shaped fairways, banks, slalom, water crossings, raised greens, a supported covered passage and a ramp shortcut. Course revision 3 separates new geometry from older rooms and bests.
+- Move the Skybridge cup off the straight tee line, align the Apam Balik jump pad with its ramp, and correct the Paddy Putt slope hint. Scenery towers, stalls and roofs now stand upright in every camera view.
+- Fix Chaos line-ups of 6 to 8 players starting over a cutout on three courses.
+- Repair the outdated Golf browser suites and add live 10% and 20% putt, Chaos start and Skybridge checks.
+- BETUL KE?: curated rival answers for about 340 film, music, gaming, founder and technology questions. Correct four wrong facts, remove nine distractors that could also be right, and mark self-answering founder questions as Easy.
+- HARGA BERAPA?: label four LED tube listings as packs of 20. Prices unchanged.
+
 ## Lepak Lah catalogue and course refresh (2027010202)
 - HARGA BERAPA?: 1,000 products, including 270 additional Malaysian retailer listings and local official retailer photos, 150 sports items and 55 running shoes. Add sports quick theme. Photo reuse permission remains unverified at owner direction. Keep price evidence and photo source links; legacy saved rooms use the original pool.
 - BETUL KE?: 2,000 questions across 18 categories, 250 Sports questions, and 105 legacy distractor/difficulty/clarity reviews. Add new source-linked packs and family-diverse rotation while retaining stable IDs.

@@ -807,7 +807,7 @@ const node=typeof module==='object';
 const review=node?require('./review.js'):root.BetulReview;
 const extraPacks=node?['sports','world','facts','mixed'].flatMap(name=>require('./packs/'+name+'.js')):root.BetulPacks;
 if(typeof review!=='function'||!Array.isArray(extraPacks))throw Error('Incomplete Betul Ke question packs');
-const merged=[...review(bank),...extraPacks].map(q=>{
+const merged=[...review(bank),...review.packs(extraPacks)].map(q=>{
  // Families group repeated factual formats without changing the transmitted question shape.
  const family=/^(sports4-(?:pl|ucl|f1|wc|olympic|winter)|world4-(?:capital|currency|border|element)|facts4-(?:place|malaysia_films|film_director|film_animation|gaming|album_artist|band_country|company_country|brand_founder|food_origin|tech|nature)|mixed4-(?:idiom|proverb))-/.exec(q.id)?.[1];
  return family?{...q,family}:q;
