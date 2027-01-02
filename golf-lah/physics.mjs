@@ -1,6 +1,6 @@
-import { RADIUS, SURFACES } from './courses.mjs?v=2027010210';
+import { RADIUS, SURFACES } from './courses.mjs?v=2027010211';
 
-import { groundAt, heightAt } from './terrain.mjs?v=2027010210';
+import { groundAt, heightAt } from './terrain.mjs?v=2027010211';
 
 export const GRAVITY = 760;
 export const DT = 1 / 120;
@@ -8,9 +8,6 @@ export const MAX_SPEED = 620;
 export const MAX_TICKS = 120 * 12;
 export const STOP_SPEED = 5;
 export const CUP_SPEED = 220;
-export const PIPE_TICKS = 42;
-// Below every height field: a ball travelling inside a pipe, never drawn or hit.
-export const PIPE_Z = -99;
 const REST_IMPACT_SPEED = 45;
 const RESTITUTION = 0.72;
 const EPS = 0.001;
@@ -69,26 +66,6 @@ function cupCanCapture(b,c){
   const miss=Math.abs(dx*b.vy-dy*b.vx)/v;
   const chord=Math.sqrt(Math.max(0,1-(miss/r)**2));
   return v<=CUP_SPEED*chord;
-}
-// Risky shortcut: a slow, grounded ball drops into the raised mouth, travels
-// unseen for a fixed time and rolls out towards the cup. Each mouth has
-// a sweet spot; entering to one side of it turns the exit the same way. No luck involved.
-function pipeStep(b,c){
-  const p=c.pipe;b.tick++;b.shotTicks++;
-  if(--b.pipe>0)return [];
-  const a=Math.atan2(c.cup.y-p.exit.y,c.cup.x-p.exit.x)+((b.pipeSide??p.sweet)-p.sweet)*p.fan;
-  delete b.pipe;delete b.pipeSide;
-  b.x=p.exit.x;b.y=p.exit.y;b.z=heightAt(c,b);b.vz=0;
-  b.vx=Math.cos(a)*p.speed;b.vy=Math.sin(a)*p.speed;
-  return [{type:'pipe-out',x:b.x,y:b.y,z:b.z}];
-}
-function enterPipe(b,c,events){
-  const p=c.pipe;
-  if(!p||Math.hypot(b.x-p.x,b.y-p.y)>p.r||speed(b)>p.max)return false;
-  events.push({type:'pipe',x:p.x,y:p.y,z:b.z});
-  b.pipeSide=(b.x-p.x)/p.r;
-  b.x=p.x;b.y=p.y;b.z=PIPE_Z;b.vx=b.vy=b.vz=0;b.pipe=PIPE_TICKS;
-  return true;
 }
 function stop(b, status) {
   b.vx = b.vy = b.vz = 0;
@@ -323,7 +300,6 @@ export function moverMayReach(b,c){
 export function step(ball, c) {
   const b = ball, events = [];
   if (b.status !== 'rolling') return events;
-  if(b.pipe)return pipeStep(b,c);
   if(b.z===undefined)b.z=heightAt(c,b);if(b.vz===undefined)b.vz=0;
   if (!validState(b, c)) {
     recover(b, c, 'recovered'); return [{ type: 'recovered' }];
@@ -387,7 +363,6 @@ export function step(ball, c) {
       events.push({ type: 'water', x: b.x, y: b.y,z:b.z });
       recover(b, c, 'water'); break;
     }
-    if(grounded&&enterPipe(b,c,events))break;
     if (grounded&&cupCanCapture(b,c)) {
       b.x = c.cup.x; b.y = c.cup.y;b.z=heightAt(c,c.cup); stop(b, 'holed');
       events.push({ type: 'holed' }); break;
@@ -416,7 +391,7 @@ export function simulate(ball, shot, course, { sampleEvery = 5, limit = MAX_TICK
     const nearMoverBefore=moverMayReach(state,course);
     const hits = step(state, course);
     for (const hit of hits) events.push({ ...hit, tick: state.shotTicks });
-    if (nearMoverBefore||moverMayReach(state,course)||hits.some(h => h.type === 'bounce' || h.type === 'water' || h.type.startsWith('pipe')) || state.shotTicks % sampleEvery === 0 || state.status !== 'rolling') {
+    if (nearMoverBefore||moverMayReach(state,course)||hits.some(h => h.type === 'bounce' || h.type === 'water') || state.shotTicks % sampleEvery === 0 || state.status !== 'rolling') {
       const water = hits.find(h => h.type === 'water');
       points.push({ x: water?.x ?? state.x, y: water?.y ?? state.y,z:water?.z??state.z, tick: state.shotTicks, bounces: hits.filter(h => h.type === 'bounce').length });
     }

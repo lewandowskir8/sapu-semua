@@ -1,7 +1,7 @@
 import {$,esc} from '../shared/platform.mjs'
 import {avatarMarkup} from '../shared/components/profile.mjs'
 import {createClock,warnClock} from '../shared/timers.mjs'
-import {sound} from '../shared/audio.mjs?v=2027010210'
+import {sound} from '../shared/audio.mjs?v=2027010211'
 import {tiles,districts,rent,finances,rules,owns,canBuild,edge} from './economy.mjs'
 import {skyline,miniature} from './city.mjs'
 export {money as rm} from './economy.mjs'

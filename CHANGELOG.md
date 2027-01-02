@@ -1,3 +1,8 @@
+## Golf Lah! Daring ramps (2027010211)
+- Remove every pipe. Players could park beside one and tap in, so there was no risk.
+- Sawah Bend, Pulau Kecil and Pasar Malam Finale now have a ramp jump. Landing it saves strokes. Missing it costs two extra strokes and sends you back.
+- Sawah Bend: a jump that clears the gap now has a fair landing area and a short putt. Course revision 8.
+
 ## Golf Lah! Fairer shortcuts (2027010210)
 - Pipe exits move about three times further from the cup. Roughly 1 in 3 attempts still gets through, but only about 1 in 10 drops straight in; the rest leave a putt. Where the ball enters the pipe decides where it comes out, never a random roll.
 - Sawah Bend: the cup moves to the right side and a small pond waits behind the landing area, giving the ramp the same odds.

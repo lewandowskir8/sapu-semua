@@ -131,29 +131,3 @@ test('live 10% and 20% putts through the real controls drop on all 18 greens',as
   assert.deepEqual(errors,[]);
  }finally{await page.close();}
 });
-test('live pipe shot: ball vanishes, pops out at the cup, and host and guest agree',async()=>{
- const {createBall,simulate}=await import('./physics.mjs');
- const index=COURSES.findIndex(c=>c.id==='mamak-zigzag'),c=COURSES[index],a=Math.atan2(c.pipe.y-c.tee.y,c.pipe.x-c.tee.x);let shot;
- for(let p=.52;p<.62&&!shot;p+=.005)for(let d=-.04;d<=.04;d+=.01){const s={x:Math.cos(a+d)*p,y:Math.sin(a+d)*p};if(simulate(createBall(c),s,c).state.status==='holed'){shot=s;break;}}
- assert.ok(shot);
- const context=await browser.newContext({viewport:{width:1000,height:800}}),errors=[];
- try{
-  const host=await context.newPage(),guest=await context.newPage();
-  for(const page of [host,guest]){page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'?localRelay=1');}
-  await host.locator('#mode').selectOption('full');await host.locator('#host').click();await host.locator('#lobby').waitFor({state:'visible'});
-  await guest.locator('#joinCode').fill(await host.locator('#roomCode').textContent());await guest.locator('#join').click();
-  await host.waitForFunction(()=>document.querySelectorAll('#lobbyPlayers .lobby-seat').length===2);
-  await host.locator('#start').click();await guest.locator('#game').waitFor({state:'visible'});await guest.waitForFunction(()=>golfState().synced);
-  await host.evaluate(i=>golfFixture(i,[],Date.now()),index);
-  await guest.waitForFunction(i=>golfState().match.holes[0]===i,index);
-  for(const page of [host,guest])await page.evaluate(()=>{window.golfFrames=[];});
-  await host.evaluate(s=>golfShoot(s),shot);
-  await guest.waitForFunction(()=>golfState().match.players[0].done,undefined,{timeout:8000});
-  for(const page of [host,guest]){
-   const {state,hidden,seen}=await page.evaluate(()=>{const s=golfState(),id=s.match.players[0].id,f=golfFrames;
-    return {state:s.match.players[0],hidden:f.filter(x=>!x.balls.some(b=>b.id===id)).length,seen:f.some(x=>x.balls.some(b=>b.id===id&&b.z<-.5))};});
-   assert.equal(state.strokes,3);assert.equal(state.outcome,'holed');assert.ok(hidden>0,'ball hidden in pipe');assert.equal(seen,false,'never drawn below ground');
-  }
-  assert.deepEqual(errors,[]);
- }finally{await context.close();}
-});

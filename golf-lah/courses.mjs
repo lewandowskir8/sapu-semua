@@ -1,7 +1,7 @@
 // Original mini-golf layouts in logical world units, not screen pixels.
 // Every course is authored around one primary shot problem. No random obstacles.
 export const WIDTH=480, HEIGHT=720, RADIUS=7;
-export const COURSE_REVISION=7;
+export const COURSE_REVISION=8;
 const rect=(x,y,w,h)=>({x,y,w,h});
 const rail=(cx,cy,w,angle=0,h=16,height=24)=>({x:cx-w/2,y:cy-h/2,w,h,angle,height});
 // Diamond-set post: scatters a straight ball instead of returning it.
@@ -11,24 +11,12 @@ const ramp=(x,y,w,h,from,to,axis='y')=>({...rect(x,y,w,h),from,to,axis});
 const slider=(x,y,w,h,travel,period)=>({...rect(x,y,w,h),axis:'x',travel,period});
 const spinner=(cx,cy,w,period)=>({...rect(cx-w/2,cy-7,w,14),spin:true,period});
 const standard=rect(47,51,387,619);
-// Optional gamble in an otherwise empty corner: a ramp up to a pipe mouth with
-// water behind it. Too soft rolls back, too hard flies into the water. Mouth
-// size and entry speed are tuned so a decent attempt succeeds about 1 in 3.
-// Par 5 pipes leave a tap-in; the others drop the ball.
-const PLATFORM=26,PIT=40;
-const risky=(x,y,w,h,height,r,max,exit,fan,sweet)=>({x,y,w,h,height,r,max,exit:{x:exit[0],y:exit[1]},fan,sweet});
-function pipeParts(g,cup){
-  const p=g.pipe,d=Math.hypot(cup.x-p.exit.x,cup.y-p.exit.y);
-  return {
-    terrain:[...(g.terrain||[]),ramp(p.x,p.y,p.w,p.h,p.height,0),ramp(p.x,p.y-PLATFORM,p.w,PLATFORM,p.height,p.height)],
-    water:[...(g.water||[]),rect(p.x,p.y-PLATFORM-PIT,p.w,PIT)],
-    pipe:{x:p.x+p.w/2,y:p.y-PLATFORM/2,r:p.r,max:p.max,exit:p.exit,fan:p.fan,sweet:p.sweet,speed:Math.sqrt(630*(d+20))},
-  };
-}
+// A jump is a ramp facing a hazard. Missing it costs JUMP_PENALTY instead of one.
+export const JUMP_PENALTY=2;
+const jumpRamp=(x,y,w,h,height)=>({jump:rect(x,y,w,h),terrain:[ramp(x,y,w,h,height,0)]});
 const hole=(id,name,theme,par,tee,cup,hint,geometry={})=>({
   id,name,theme,par,tee:{x:tee[0],y:tee[1]},cup:{x:cup[0],y:cup[1],r:10.5},hint,
   bounds:{...standard},walls:[],surfaces:[],terrain:[],water:[],voids:[],movers:[],arches:[],...geometry,
-  ...(geometry.pipe?pipeParts(geometry,{x:cup[0],y:cup[1]}):{}),
 });
 
 export const COURSES=[
@@ -42,8 +30,7 @@ export const COURSES=[
   }),
   // 02: a diagonal bank at the elbow of a real dogleg, with a broad playing line.
   hole('bank-shot','Roti Corner','Mamak Madness',3,[132,570],[349,133],
-    'Bank off the diagonal, then go around the counter. Risky: the gold pipe on the left skips both.',{
-    pipe:risky(47,395,44,62,15,9.5,110,[228,90],0.42,-0.7),
+    'Bank off the diagonal, then go around the counter.',{
     voids:[rect(47,51,150,220),rect(287,446,147,224)],
     walls:[rail(245,346,110,-.62),rect(330,212,104,18)]
   }),
@@ -56,14 +43,12 @@ export const COURSES=[
     movers:[slider(193,408,38,18,57,240)]
   }),
   // 04: cutouts define a broad S-shaped fairway rather than loose blocks.
-  hole('padi-bank','Sawah Bend','Kampung Classic',4,[135,585],[390,160],
-    'Follow the S-shaped paddy banks. Set up each corner.',{
-// Launch ramp over the cutout. The far bank turns a clean landing
-// towards the cup; a wild one runs on into the pond.
-    terrain:[ramp(109,435,49,94,18,0)],
-    water:[rect(152,106,50,35)],
-    voids:[rect(47,51,105,158),rect(47,277,164,109),rect(281,452,153,218)],
-    walls:[rail(300,238,91,.37),rail(200,497,70,.62),rail(230,164,77,-.69)]
+  hole('padi-bank','Sawah Bend','Kampung Classic',4,[135,585],[186,86],
+    'Follow the S-shaped paddy banks, or jump the gap. Missing the jump costs two extra.',{
+    ...jumpRamp(107,443,52,96,14),
+    water:[rect(205,75,113,40)],
+    voids:[rect(47,51,115,158),rect(47,277,164,76),rect(281,452,153,218)],
+    walls:[rail(300,238,91,.37),rail(200,497,70,.62),rail(243,157,60,-.61)]
   }),
   // 05: symmetrical funnel leads to a wooden crossing and a wider receiving green.
   hole('kampung-bridge','Jambatan Kayu','Kampung Classic',4,[240,585],[240,119],
@@ -75,8 +60,7 @@ export const COURSES=[
   }),
   // 06: a slow windmill in a dedicated circular-sweep zone. No colliding scenery.
   hole('mamak-spin','Roti Terbang','Mamak Madness',4,[240,575],[240,125],
-    'Time the paddle and slip around the cup guard. Risky: the gold pipe on the left skips both.',{
-    pipe:risky(96,355,47,47,17,8,95,[334,84],0.26,-0.2),
+    'Time the paddle and slip around the cup guard.',{
     bounds:rect(96,51,288,619),
     voids:[rect(96,51,40,147),rect(344,51,40,147),rect(96,483,40,187),rect(344,483,40,187)],
     walls:[rect(96,236,84,18),rect(300,236,84,18),rail(240,186,58)],
@@ -84,31 +68,28 @@ export const COURSES=[
   }),
   // 07: attached alternating banks form a clean three-turn slalom.
   hole('mamak-zigzag','Meja Pusing','Mamak Madness',4,[290,581],[166,123],
-    'Weave through the three gates. Risky: the gold pipe on the right skips them all.',{
-    pipe:risky(331,436,55,47,23,9.5,120,[290,110],0.28,0.45),
+    'Weave through the three gates.',{
     bounds:rect(94,51,292,619),
     walls:[rail(174,478,160),rail(305,350,162),rail(161,222,134)]
   }),
   // 08: sand-side shortcut vs a clean longer outside line around the separator.
   hole('island-sand','Pantai Pasir','Langkawi Escape',4,[132,574],[332,125],
-    'Sand on the left, a side wall on the right. Risky: the gold pipe hugs the left edge.',{
-    pipe:risky(47,304,52,46,24,8,110,[212,90],0.3,0),
+    'Sand on the left, a side wall on the right.',{
     voids:[rect(47,51,50,122),rect(384,51,50,122),rect(47,530,28,140),rect(406,530,28,140)],
     walls:[rail(246,333,180,Math.PI/2,20),rect(330,318,104,18),rail(262,178,78,.83)],
     surfaces:[surface(122,239,104,212,'sand')]
   }),
   // 09: staggered islands leave a continuous but winding dry route.
-  hole('island-hop','Pulau Kecil','Langkawi Escape',5,[335,579],[141,123],
-    'Cross the islands on the dry zigzag. Risky: the gold pipe on the right crosses for you.',{
-    pipe:risky(388,362,46,53,22,9.5,110,[262,110],0.4,0.55),
+  hole('island-hop','Pulau Kecil','Langkawi Escape',5,[335,579],[227,143],
+    'Take the dry zigzag, or jump the lagoon. Missing the jump costs two extra.',{
+    ...jumpRamp(254,309,50,63,26),
     voids:[rect(47,51,48,132),rect(386,51,48,132),rect(47,512,58,158),rect(376,512,58,158)],
     walls:[rail(150,180,62,-.3)],
-    water:[rect(47,388,237,76),rect(191,218,243,76)]
+    water:[rect(47,388,237,76),rect(191,218,243,76),rect(180,62,61,25)]
   }),
   // 10: one wide timing chamber, then a narrower raised-feeling exit.
   hole('kl-roof','Rooftop Rush','KL After Dark',4,[240,580],[240,120],
-    'Time the barrier, then squeeze past the rooftop unit. Risky: the gold pipe in the left corner.',{
-    pipe:risky(47,290,50,49,20,8,110,[296,228],0.24,-0.25),
+    'Time the barrier, then squeeze past the rooftop unit.',{
     voids:[rect(47,51,116,172),rect(318,51,116,172),rect(47,488,69,182),rect(365,488,69,182)],
     walls:[{...rect(203,240,74,40),height:30},rect(316,420,118,18)],
     movers:[slider(151,340,58,18,120,220)]
@@ -125,8 +106,7 @@ export const COURSES=[
   }),
   // 12: two planned offset rebounds separated by a generous central channel.
   hole('kl-neon','Neon Pinball','KL After Dark',4,[124,571],[349,123],
-    'Bounce between the banks and bumper posts. Risky: the gold pipe on the left beats them all.',{
-    pipe:risky(47,293,44,63,19,8,110,[228,112],0.38,-0.45),
+    'Bounce between the banks and bumper posts.',{
     voids:[rect(47,51,72,144),rect(361,520,73,150)],
     walls:[rail(170,432,132,-.6),rail(312,249,132,-.6),post(262,352),post(388,352),post(210,205)]
   }),
@@ -171,12 +151,12 @@ export const COURSES=[
     walls:[rail(238,233,107,-.58),rail(292,122,84,Math.PI/2),rect(322,292,112,18)]
   }),
   // 18: a final two-stage timing challenge, then a narrow bridge and uncluttered green.
-  hole('pasar-final','Pasar Malam Finale','Pasar Malam',5,[240,584],[240,118],
-    'Time the gate and spinner, then cross the bridge. Risky: the gold pipe on the left skips them all.',{
-    pipe:risky(47,347,49,45,22,8,110,[352,130],0.36,-0.2),
-    voids:[rect(47,51,64,131),rect(370,51,64,131),rect(47,516,76,154),rect(358,516,76,154)],
-    water:[rect(47,204,141,76),rect(292,204,142,76)],
-    walls:[rail(240,174,54)],
+  hole('pasar-final','Pasar Malam Finale','Pasar Malam',5,[331,584],[283,79],
+    'Time the gate and spinner for the bridge, or jump the river. Missing the jump costs two extra.',{
+    ...jumpRamp(320,289,55,170,34),
+    voids:[rect(47,51,64,131),rect(370,51,64,131),rect(47,516,76,154),rect(376,516,58,154)],
+    water:[rect(47,204,141,76),rect(292,204,142,76),rect(299,90,36,43)],
+    walls:[rail(282,167,110,.22,16,40)],
     movers:[slider(158,471,43,16,113,260),spinner(240,350,126,335)]
   }),
 ];

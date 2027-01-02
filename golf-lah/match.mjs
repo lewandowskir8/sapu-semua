@@ -1,7 +1,7 @@
-import { COURSES } from './courses.mjs?v=2027010210';
-import { createBall, simulate, validShot, DT, stepIdle, step, moverMayReach, MAX_TICKS, safeSettle, clearVisualLie } from './physics.mjs?v=2027010210';
-import { releaseTime, MAX_SHOT_AGE } from './latency.mjs?v=2027010210';
-import { simulateChaos } from './chaos.mjs?v=2027010210';
+import { COURSES, JUMP_PENALTY } from './courses.mjs?v=2027010211';
+import { createBall, simulate, validShot, DT, stepIdle, step, moverMayReach, MAX_TICKS, safeSettle, clearVisualLie } from './physics.mjs?v=2027010211';
+import { releaseTime, MAX_SHOT_AGE } from './latency.mjs?v=2027010211';
+import { simulateChaos } from './chaos.mjs?v=2027010211';
 
 export const COLORS=['#ffca54','#ff8279','#74c9ff','#bd9dff','#f9faf1','#ffac65','#59e3a6','#e78ad9'];
 export const MODES={quick:3,classic:9,full:18,race:3,office:3,chaos:3,daily:3,practice:1,sudden:3};
@@ -161,7 +161,7 @@ export function takeShot(m,id,shot,hole,seq,now=Date.now()){
     const to=now+Math.max(170,Math.ceil(r.ticks*DT*1000));
     for(const state of r.states){
       const q=m.players.find(x=>x.id===state.id);
-      q.flight={from:now,phaseTick:ball.tick,to,points:state.points,result:state.b,events:state.events.slice(0,12),impacted:q.id!==id};
+      q.flight={from:now,phaseTick:ball.tick,to,points:state.points,result:state.b,events:state.events.slice(0,12),missed:missedJump(c,state.events),impacted:q.id!==id};
     }
     m.revision++;return true;
   }
@@ -170,7 +170,7 @@ export function takeShot(m,id,shot,hole,seq,now=Date.now()){
   p.strokes++;p.seq=seq;p.deadline=null;
   const duration=Math.max(170,Math.ceil(result.state.shotTicks*DT*1000));
   const points=result.points.map(q=>c.movers.length?[precise(q.x),precise(q.y),q.tick,precise(q.z)]:[Math.round(q.x*10)/10,Math.round(q.y*10)/10,q.tick,Math.round(q.z*10)/10]);
-  p.flight={from:now,phaseTick:ball.tick,to:now+duration,points,result:result.state,events:result.events.slice(0,12),near:result.state.status==='ready'&&result.points.some(q=>Math.hypot(q.x-c.cup.x,q.y-c.cup.y)<18)};
+  p.flight={from:now,phaseTick:ball.tick,to:now+duration,points,result:result.state,events:result.events.slice(0,12),missed:missedJump(c,result.events),near:result.state.status==='ready'&&result.points.some(q=>Math.hypot(q.x-c.cup.x,q.y-c.cup.y)<18)};
   m.revision++;return true;
 }
 export function takeTimedShot(m,id,packet,received,maxAge=MAX_SHOT_AGE){
@@ -219,6 +219,11 @@ export function predictShot(m,id,shot,at){
   if(!takeShot(copy,id,shot,copy.index,copy.players.find(q=>q.id===id)?.seq+1,at))return null;
   return copy.players.find(q=>q.id===id)?.flight||null;
 }
+// A hazard only counts as a missed jump when the ball really left the ramp.
+function missedJump(c,events){
+  const j=c.jump,i=j?events.findIndex(e=>e.type==='air'&&e.x>=j.x-6&&e.x<=j.x+j.w+6&&e.y>=j.y-12&&e.y<=j.y+j.h):-1;
+  return i>=0&&events.slice(i).some(e=>e.type==='water'||e.type==='recovered');
+}
 function settle(m,p,now){
   const f=p.flight;p.ball=f.result;p.flight=null;p.readyAt=now;
   if(f.ambient){
@@ -231,7 +236,7 @@ function settle(m,p,now){
     else if(turnBased(m)&&m.players[m.turn]===p&&p.deadline!==null)p.deadline=deadline(m,now);
     return;
   }
-  if(p.ball.status==='water'||p.ball.status==='recovered'){if(!f.impacted)p.strokes=Math.min(m.config.cap,p.strokes+1);p.outcome=p.ball.status==='water'?(f.impacted?'knocked-water':'water'):'recovered';}
+  if(p.ball.status==='water'||p.ball.status==='recovered'){if(!f.impacted)p.strokes=Math.min(m.config.cap,p.strokes+(f.missed?JUMP_PENALTY:1));p.outcome=f.missed&&!f.impacted?'missed-jump':p.ball.status==='water'?(f.impacted?'knocked-water':'water'):'recovered';}
   else p.outcome=f.near?'close':p.ball.status;
   if(p.ball.status==='holed'){p.strokes=Math.max(1,p.strokes);if(p.strokes===1&&!f.impacted)p.aces++;endPlayer(p,f.to,'holed');}
   else if(p.strokes>=m.config.cap)endPlayer(p,f.to,'DNF');

@@ -14,7 +14,5 @@ On level grass the old 10% power travelled approximately 16 units (0.4 m) and 20
 
 Course revision 4 (extra guards and posts on 14 courses, no direct ace) requires matching peers in new online rooms. Existing open old tabs can complete their old matches, but reopening an old room in the updated client is blocked to avoid mismatched geometry. Older personal bests are archived separately; cumulative statistics and unlocked cosmetics are preserved.
 
-## Risky pipes
-Revision 5 adds `pipe` to nine holes through `risky()` in courses.mjs: ramp, platform, mouth and water pit as one unit. `physics.mjs` owns entry, hidden travel and exit, so prediction, hosts, guests, Chaos and bots share it. "One in three" means 1 degree of aim and 2.5% of power error around the best line; course-challenge.test.mjs measures it. Retune with the mouth radius and maximum entry speed.
-
-Revision 7 moves every pipe exit at least 100 units from the cup. `sweet` is where on the mouth (-1 left, 1 right) a ball must enter to be sent straight at the cup; `fan` is how far the exit turns per unit away from it. Together they set the roughly one in ten drop-in rate. Sawah Bend's pond, far bank and cup give its jump the same odds.
+## Jumps
+Revision 8 removes the pipes and keeps three ramp jumps through `jumpRamp()`: Sawah Bend, Pulau Kecil and Pasar Malam Finale. A ball that leaves the ramp and ends in a hazard costs `JUMP_PENALTY` (2) instead of 1 and goes back to where it was hit. Jumps are tuned on expected strokes, not landing odds: for a decent player (1 degree, 2.5% power error) the jump must cost slightly less than the long way, and laying up beside the ramp first must not be better. Full power should usually overshoot into the back hazard. course-challenge.test.mjs measures this.
