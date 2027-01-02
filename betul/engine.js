@@ -14,14 +14,29 @@ const eligible=(s,bank)=>bank.filter(q=>(s.difficulty==='Mixed'||q.difficulty===
 function sequence(s,bank,previous=[],rng=Math.random){
  const pool=eligible(s,bank);if(pool.length<s.count)return null;
  // Prefer an approximately 40% Malaysian mix; fall back to available filtered questions.
- const fresh=pool.filter(q=>!previous.includes(q.id)),old=pool.filter(q=>previous.includes(q.id));
- const selected=[];
+ const seen=new Set(previous);
+ const fresh=pool.filter(q=>!seen.has(q.id)),old=pool.filter(q=>seen.has(q.id));
+ const selected=[],familyCounts=new Map();
+ // Prefer varied formats (e.g. football finals, capitals, vocabulary) within
+ // each local/global quota. Still exhaust all unseen IDs before recycling.
+ function take(candidates,target){
+  const left=shuffle(candidates,rng);
+  while(left.length&&target-->0){
+   let best=0,lowest=Infinity;
+   for(let i=0;i<left.length;i++){
+    const key=left[i].family||left[i].id,count=familyCounts.get(key)||0;
+    if(count<lowest){best=i;lowest=count;if(!count)break}
+   }
+   const q=left.splice(best,1)[0],key=q.family||q.id;
+   familyCounts.set(key,(familyCounts.get(key)||0)+1);selected.push(q);
+  }
+ }
  for(const local of [true,false]){
   const target=local?Math.round(s.count*.4):s.count-Math.round(s.count*.4);
-  selected.push(...shuffle(fresh.filter(q=>q.malaysia===local),rng).slice(0,target));
+  take(fresh.filter(q=>q.malaysia===local),target);
  }
  const remaining=fresh.filter(q=>!selected.includes(q));
- selected.push(...shuffle(remaining,rng).slice(0,s.count-selected.length));
+ take(remaining,s.count-selected.length);
  // Exhaust unseen items before recycling the least recently selected IDs.
  const rank=new Map(previous.map((id,i)=>[id,i]));
  selected.push(...old.sort((a,b)=>rank.get(a.id)-rank.get(b.id)).slice(0,s.count-selected.length));
@@ -46,7 +61,7 @@ function start(g,id,s,bank,now,rng=Math.random){
  let seen=g.rotation||g.previous;
  try{const saved=JSON.parse(globalThis.localStorage.getItem(key));if(Array.isArray(saved))seen=saved}catch{}
  const qs=sequence(valid,bank,seen,rng);if(!qs)return false;
- g.settings=valid;g.sequence=qs;g.previous=qs.map(q=>q.id);g.rotation=[...new Set(seen.filter(id=>!g.previous.includes(id)&&bank.some(q=>q.id===id))),...g.previous];
+ g.settings=valid;g.sequence=qs;g.previous=qs.map(q=>q.id);const bankIds=new Set(bank.map(q=>q.id)),currentIds=new Set(g.previous);g.rotation=[...new Set(seen.filter(id=>!currentIds.has(id)&&bankIds.has(id))),...g.previous];
  try{globalThis.localStorage.setItem(key,JSON.stringify(g.rotation))}catch{}
  g.match++;g.round=-1;g.history=[];
  g.players=g.players.map(p=>({...player(p.id,p.name,p.ava),ready:true}));next(g,now);return true;

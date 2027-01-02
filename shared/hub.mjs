@@ -67,7 +67,7 @@ if(hargaMode){
  $('llHome').hidden=false;$('llTag').hidden=true;
  $('desk').textContent='Loading quiz…';
  window.lepakGame={roomsUI,sound,timers,relay,wait,roomCode,hostRoom,roomChat,limiter,esc,shuffle,ava,build:BUILD,profileMarkup,bindLobbyProfile,profile:{me,save:()=>store.set('me',me)}};
- (async()=>{for(const file of ['engine','questions','game']){
+ (async()=>{for(const file of ['engine','review','packs/sports','packs/world','packs/facts','packs/mixed','questions','game']){
   await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='betul/'+file+'.js?v='+BUILD;script.onload=resolve;script.onerror=reject;document.head.append(script)});
  }})().catch(()=>{$('desk').textContent='Could not load Betul Ke? Refresh to try again.'});
 }
