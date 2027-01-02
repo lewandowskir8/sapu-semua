@@ -1,4 +1,4 @@
-import {AVN} from './illustrations.mjs?v=2027010206'
+import {AVN} from './illustrations.mjs?v=2027010207'
 const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get:k=>{try{return JSON.parse(localStorage.getItem('jk-'+k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem('jk-'+k,JSON.stringify(v))}catch{}},del:k=>{try{localStorage.removeItem('jk-'+k)}catch{}}};
 const INAPP=!!window.claude||/claude/.test(location.hostname);

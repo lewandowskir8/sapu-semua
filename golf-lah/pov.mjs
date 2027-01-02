@@ -1,9 +1,9 @@
-import { WIDTH, HEIGHT, RADIUS } from './courses.mjs?v=2027010206';
-import { heightAt, wallSections, archSections } from './terrain.mjs?v=2027010206';
-import { obstacleAt, validShot } from './physics.mjs?v=2027010206';
-import { terrainGeometry } from './terrain-view.mjs?v=2027010206';
-import { aimGuide } from './guide.mjs?v=2027010206';
-import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=2027010206';
+import { WIDTH, HEIGHT, RADIUS } from './courses.mjs?v=2027010207';
+import { heightAt, wallSections, archSections } from './terrain.mjs?v=2027010207';
+import { obstacleAt, validShot } from './physics.mjs?v=2027010207';
+import { terrainGeometry } from './terrain-view.mjs?v=2027010207';
+import { aimGuide } from './guide.mjs?v=2027010207';
+import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=2027010207';
 
 // A lightweight perspective camera, independent of the authoritative simulation.
 // Canvas polygons are clipped to the near plane and painted far to near.
@@ -143,6 +143,9 @@ export function drawGolfer(ctx,c,anchor,heading,pitch,balls,shot,ball,options={}
   }
   const z=heightAt(c,c.cup),cup=point(c.cup.x,c.cup.y,z+1);
   add(ring(cup.x,cup.y,cup.z,c.cup.r+2),'#b4d99b',-.3);add(ring(cup.x,cup.y,cup.z+.1,c.cup.r),'#182d26',-.4);
+  if(c.pipe)for(const [p,r] of [[c.pipe.exit,6],[c.pipe,c.pipe.r]]){
+    const pz=heightAt(c,p)+1;add(ring(p.x,p.y,pz,r+4),'#ffc93c',-.3);add(ring(p.x,p.y,pz+.1,r),'#1d1a14',-.4);
+  }
   const flag=point(cup.x,cup.y,z+46);
   const f=projectPoint(flag,camera),g=projectPoint(cup,camera);
   if(f&&g)queue.push({d:g.d-.8,draw:()=>{ctx.strokeStyle='#fff9e5';ctx.lineWidth=Math.max(1,2*g.scale);ctx.beginPath();ctx.moveTo(g.x,g.y);ctx.lineTo(f.x,f.y);ctx.stroke();face(ctx,[f,{x:f.x+24*f.scale,y:f.y+7*f.scale},{x:f.x,y:f.y+17*f.scale}],'#ef614c');}});
