@@ -1,3 +1,7 @@
+## Golf Lah! More obstacles (2027010206)
+- Add guards, posts, side walls and blocks to 14 of 18 courses so no hole is only a straight line and gate timing. Paddy Putt is now par 3 and Rooftop Rush par 4. Course revision 4: older rooms and personal bests stay separate.
+- Regression check: aiming straight at the cup never aces any hole at any sampled power or gate timing.
+
 ## Harga Berapa? wording (2027010205)
 - How to play now says to guess the regular price, not the sale price.
 

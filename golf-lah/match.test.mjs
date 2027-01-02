@@ -6,20 +6,21 @@ import { botShot } from './bots.mjs';
 import { validShot, clearVisualLie } from './physics.mjs';
 
 const seats=[{id:'h',name:'Host'},{id:'g',name:'Guest'}];
-const STRAIGHT={x:0.09504483418766632,y:-0.8497008176377372};
+// Paddy Putt bank shot: off the left wall, around the centre block and in.
+const BANK_ACE={x:-0.556744777222,y:-0.806495662131};
 test('simultaneous shots, duplicate/stale rejection, no waiting during flight, auto next in three seconds',t=>{
  // These known hole-in-one shots require the first authored hole.
  t.mock.method(Math,'random',()=>0);
  const m=createMatch(seats,{mode:'quick',cap:8,timer:15},1000,'m');
- assert.ok(takeShot(m,'h',STRAIGHT,0,1,1100));assert.ok(takeShot(m,'g',STRAIGHT,0,1,1200));
- assert.equal(takeShot(m,'h',STRAIGHT,0,1,1100),false);
+ assert.ok(takeShot(m,'h',BANK_ACE,0,1,1100));assert.ok(takeShot(m,'g',BANK_ACE,0,1,1200));
+ assert.equal(takeShot(m,'h',BANK_ACE,0,1,1100),false);
  assert.equal(takeShot(m,'h',{x:5,y:1},0,2,1100),false);
  assert.equal(canShoot(m,'h',1200),false);
  const f=m.players[0].flight;assert.ok(Number.isFinite(sampleFlight(f,1400).x));
  const end=Math.max(...m.players.map(p=>p.flight.to));updateMatch(m,end);
  assert.equal(m.phase,'summary');assert.deepEqual(m.players.map(p=>p.scores),[[1],[1]]);
  updateMatch(m,end+2999);assert.equal(m.index,0);updateMatch(m,end+3000);
- assert.equal(m.index,1);assert.equal(m.phase,'play');assert.equal(takeShot(m,'g',STRAIGHT,0,1,end+3100),false);
+ assert.equal(m.index,1);assert.equal(m.phase,'play');assert.equal(takeShot(m,'g',BANK_ACE,0,1,end+3100),false);
 });
 test('office uses one turn, timeout is paused during ball flight, next player receives full timer',()=>{
  const m=createMatch(seats,{mode:'office',timer:15},0,'office');
@@ -34,14 +35,14 @@ test('stroke cap and leave do not strand round',t=>{
  let m=createMatch(seats,{mode:'quick',cap:8,timer:15},0);
  for(let n=1;n<=8;n++)updateMatch(m,n*15000);
  assert.equal(m.phase,'summary');assert.equal(m.players[0].scores[0],8);
- m=createMatch(seats,{mode:'quick'},0);abandon(m,'g',0);takeShot(m,'h',STRAIGHT,0,1,100);
+ m=createMatch(seats,{mode:'quick'},0);abandon(m,'g',0);takeShot(m,'h',BANK_ACE,0,1,100);
  updateMatch(m,m.players[0].flight.to);assert.equal(m.phase,'summary');assert.deepEqual(m.players.map(p=>p.scores[0]),[1,10]);
 });
 test('race awards sooner finish more points and common daily course selection',t=>{
  // These known hole-in-one shots require the first authored hole.
  t.mock.method(Math,'random',()=>0);
  const m=createMatch(seats,{mode:'race'},1000);
- takeShot(m,'h',STRAIGHT,0,1,1100);takeShot(m,'g',STRAIGHT,0,1,2100);
+ takeShot(m,'h',BANK_ACE,0,1,1100);takeShot(m,'g',BANK_ACE,0,1,2100);
  updateMatch(m,6000);assert.deepEqual(m.players.map(p=>p.points),[2,1]);assert.equal(standings(m)[0].id,'h');
  m.players[0].points=1;m.players[0].scores=[2];m.players[1].scores=[1];assert.equal(standings(m)[0].id,'g');assert.equal(standings(m)[1].rank,2);
  assert.equal(dailyKey(Date.parse('2026-12-30T16:05:00Z')),'2026-12-31');
@@ -56,11 +57,11 @@ test('all 18 courses represented and legal bot shots',()=>{
 });
 test('host rejects unknown seat, malformed shot, replay, and ended game',()=>{
  const m=createMatch(seats,{mode:'quick'},1000);
- assert.equal(takeShot(m,'intruder',STRAIGHT,0,1,1000),false);
+ assert.equal(takeShot(m,'intruder',BANK_ACE,0,1,1000),false);
  assert.equal(takeShot(m,'h',{x:NaN,y:0},0,1,1000),false);
- assert.equal(takeShot(m,'h',STRAIGHT,0,2,1000),false);
- assert.ok(takeShot(m,'h',STRAIGHT,0,1,1000));
- assert.equal(takeShot(m,'h',STRAIGHT,0,1,1100),false);
+ assert.equal(takeShot(m,'h',BANK_ACE,0,2,1000),false);
+ assert.ok(takeShot(m,'h',BANK_ACE,0,1,1000));
+ assert.equal(takeShot(m,'h',BANK_ACE,0,1,1100),false);
 });
 test('chaos transfers momentum to another ball and advances once all flights stop',t=>{
  t.mock.method(Math,'random',()=>0);
