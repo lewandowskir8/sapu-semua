@@ -1,7 +1,7 @@
 // Original mini-golf layouts in logical world units, not screen pixels.
 // Every course is authored around one primary shot problem. No random obstacles.
 export const WIDTH=480, HEIGHT=720, RADIUS=7;
-export const COURSE_REVISION=5;
+export const COURSE_REVISION=6;
 const rect=(x,y,w,h)=>({x,y,w,h});
 const rail=(cx,cy,w,angle=0,h=16,height=24)=>({x:cx-w/2,y:cy-h/2,w,h,angle,height});
 // Diamond-set post: scatters a straight ball instead of returning it.
@@ -58,10 +58,11 @@ export const COURSES=[
   }),
   // 04: cutouts define a broad S-shaped fairway rather than loose blocks.
   hole('padi-bank','Sawah Bend','Kampung Classic',4,[135,585],[340,122],
-    'Follow the S-shaped paddy banks. Risky: the gold pipe on the left skips every bend.',{
-    pipe:risky(47,460,56,60,15,9.5,110,[340,86]),
+    'Follow the S-shaped paddy banks. Set up each corner.',{
+// Launch ramp over the cutout. The far bank turns a clean landing to the cup.
+    terrain:[ramp(104,435,57,92,23,0)],
     voids:[rect(47,51,105,158),rect(47,277,164,109),rect(281,452,153,218)],
-    walls:[rail(300,238,91,.37),rail(200,497,70,.62)]
+    walls:[rail(300,238,91,.37),rail(200,497,70,.62),rail(234,110,57,-.66)]
   }),
   // 05: symmetrical funnel leads to a wooden crossing and a wider receiving green.
   hole('kampung-bridge','Jambatan Kayu','Kampung Classic',4,[240,585],[240,119],

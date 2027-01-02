@@ -133,8 +133,8 @@ test('live 10% and 20% putts through the real controls drop on all 18 greens',as
 });
 test('live pipe shot: ball vanishes, pops out at the cup, and host and guest agree',async()=>{
  const {createBall,simulate}=await import('./physics.mjs');
- const index=COURSES.findIndex(c=>c.id==='padi-bank'),c=COURSES[index],a=Math.atan2(c.pipe.y-c.tee.y,c.pipe.x-c.tee.x);let shot;
- for(let p=.48;p<.56&&!shot;p+=.005)for(let d=-.04;d<=.04;d+=.01){const s={x:Math.cos(a+d)*p,y:Math.sin(a+d)*p};if(simulate(createBall(c),s,c).state.status==='holed'){shot=s;break;}}
+ const index=COURSES.findIndex(c=>c.id==='mamak-zigzag'),c=COURSES[index],a=Math.atan2(c.pipe.y-c.tee.y,c.pipe.x-c.tee.x);let shot;
+ for(let p=.52;p<.62&&!shot;p+=.005)for(let d=-.04;d<=.04;d+=.01){const s={x:Math.cos(a+d)*p,y:Math.sin(a+d)*p};if(simulate(createBall(c),s,c).state.status==='holed'){shot=s;break;}}
  assert.ok(shot);
  const context=await browser.newContext({viewport:{width:1000,height:800}}),errors=[];
  try{

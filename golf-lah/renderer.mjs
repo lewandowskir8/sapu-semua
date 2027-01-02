@@ -1,10 +1,10 @@
-import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2027010207';
-import { VIEW, orbitView, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=2027010207';
-import { obstacleAt, validShot } from './physics.mjs?v=2027010207';
-import { heightAt, wallSections, archSections } from './terrain.mjs?v=2027010207';
-import { aimGuide } from './guide.mjs?v=2027010207';
-import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=2027010207';
-import { terrainGeometry, downhill, cameraDepth } from './terrain-view.mjs?v=2027010207';
+import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2027010208';
+import { VIEW, orbitView, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=2027010208';
+import { obstacleAt, validShot } from './physics.mjs?v=2027010208';
+import { heightAt, wallSections, archSections } from './terrain.mjs?v=2027010208';
+import { aimGuide } from './guide.mjs?v=2027010208';
+import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=2027010208';
+import { terrainGeometry, downhill, cameraDepth } from './terrain-view.mjs?v=2027010208';
 
 // Synchronous drawing only: each draw explicitly selects its projection.
 let view=VIEW;
@@ -279,10 +279,6 @@ function drawPipe(ctx,c){
   const ring=(p,r,fill)=>poly(ctx,Array.from({length:24},(_,i)=>{
     const a=i*Math.PI/12,q={x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r};return xy(lift(q,heightAt(c,p)+.3));}),fill);
   for(const [p,r] of [[c.pipe.exit,6],[c.pipe,c.pipe.r]]){ring(p,r+4,PIPE.edge);ring(p,r+2.8,PIPE.rim);ring(p,r,PIPE.dark);}
-  const z=heightAt(c,c.pipe),foot=lift({x:c.pipe.x,y:c.pipe.y-c.pipe.r},z),top=lift({x:c.pipe.x,y:c.pipe.y-c.pipe.r},z+34);
-  const a=viewPoint(foot,view),b=viewPoint(top,view),pole=b.y>a.y-10?offset(foot,0,-10):top;
-  line(ctx,foot.x,foot.y,pole.x,pole.y,'#fff9e5',2);
-  poly(ctx,[pole,offset(pole,17,5),offset(pole,0,11)].map(xy),PIPE.rim);
 }
 // Background scenery stays behind the course regardless of yaw. These are
 // quiet silhouettes, never interactive or capable of covering the playfield.
