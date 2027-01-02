@@ -7,7 +7,7 @@ export const DT = 1 / 120;
 export const MAX_SPEED = 620;
 export const MAX_TICKS = 120 * 12;
 export const STOP_SPEED = 5;
-export const CUP_SPEED = 150;
+export const CUP_SPEED = 220;
 const REST_IMPACT_SPEED = 45;
 const RESTITUTION = 0.72;
 const EPS = 0.001;
@@ -39,8 +39,11 @@ export function validShot(shot) {
 // range more useful travel without changing the shot packet or max speed.
 export function launchSpeed(power) {
   const p = clamp(power, 0, 1);
+  // 10% now travels roughly 27 units on flat grass, 20% roughly 68.
+  // Preserve truly soft taps and the entire 40-100% range.
   const scaled = p <= .02 || p >= .4 ? p :
-    p <= .1 ? .02 + (p-.02)*1.75 : .16 + (p-.1)*.8;
+    p <= .1 ? .02 + (p-.02)*2.375 :
+    p <= .2 ? .21 + (p-.1)*1.25 : .335 + (p-.2)*.325;
   return scaled * MAX_SPEED;
 }
 
@@ -51,6 +54,19 @@ export function startShot(ball, shot) {
     shotTicks: 0, status: 'rolling', checkpoint: { x: ball.x, y: ball.y, z:ball.z||0 }, vz:0 };
 }
 
+// A centred ball can enter faster than a glancing lip shot: a longer chord
+// over the opening gives gravity more time to drop it. No proximity magnet,
+// heading correction or capture through walls/airborne terrain.
+function cupCanCapture(b,c){
+  if(Math.abs(b.z-heightAt(c,c.cup))>=2)return false;
+  const dx=b.x-c.cup.x,dy=b.y-c.cup.y,r=c.cup.r-.75;
+  if(Math.hypot(dx,dy)>r)return false;
+  const v=speed(b);
+  if(v<=65)return true;
+  const miss=Math.abs(dx*b.vy-dy*b.vx)/v;
+  const chord=Math.sqrt(Math.max(0,1-(miss/r)**2));
+  return v<=CUP_SPEED*chord;
+}
 function stop(b, status) {
   b.vx = b.vy = b.vz = 0;
   b.status = status;
@@ -347,7 +363,7 @@ export function step(ball, c) {
       events.push({ type: 'water', x: b.x, y: b.y,z:b.z });
       recover(b, c, 'water'); break;
     }
-    if (grounded&&Math.abs(b.z-heightAt(c,c.cup))<2&&Math.hypot(b.x - c.cup.x, b.y - c.cup.y) <= c.cup.r - 2 && speed(b) <= CUP_SPEED) {
+    if (grounded&&cupCanCapture(b,c)) {
       b.x = c.cup.x; b.y = c.cup.y;b.z=heightAt(c,c.cup); stop(b, 'holed');
       events.push({ type: 'holed' }); break;
     }

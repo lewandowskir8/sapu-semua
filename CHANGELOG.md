@@ -1,3 +1,8 @@
+## Unreleased: Golf Lah! real mini-golf challenge
+- Refresh all 18 original 2.5D layouts with angled banks, slalom pegs, narrow routes, an extra terrain wave and existing moving barriers; fix the Pulau Kecil tee on a dry lie.
+- Recalibrate short-putt power and speed/line-based cup entry. Keep tiny taps and 40–100% power unchanged, no auto-aim; preserve host-authoritative physics and latency compensation.
+- Improve bot routing for rotated geometry, guard course-version mismatch in multiplayer, archive old course bests while retaining lifetime rewards. Add regression coverage for angled wall contacts and close putts.
+
 ## JUTAWAN! public beta (2027010201)
 - Add the tested JUTAWAN! board game to the Lepak Lah game shelf with local routes, the shared profile, theme and room UI, and a Beta label. Includes property-only trading, strategic bots, synchronized pawn hops and readable rent receipts.
 - Release the game from feature/jutawan at b8f9ab1 without merging its branch or changing any other game rules.

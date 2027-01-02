@@ -12,3 +12,10 @@ test('personal records count actual holes and do not double count after reload',
   assert.ok(unlocked(r).star);assert.equal(recordResult(readRecords(),m,'p',COURSES.map(c=>c.id)),false);
  }finally{delete globalThis.localStorage;}
 });
+
+test('legacy records retain lifetime statistics and archive course bests separately',()=>{
+ const legacy={rounds:8,aces:3,wins:2,best:{'paddy-putt':1},daily:{'2027-01-01':5},seen:['old']};
+ globalThis.localStorage={getItem:()=>JSON.stringify(legacy)};
+ try{const r=readRecords();assert.equal(r.rounds,8);assert.equal(r.aces,3);assert.deepEqual(r.best,{});assert.deepEqual(r.daily,{});assert.deepEqual(r.previousCourses[1].best,legacy.best);assert.ok(unlocked(r).star);}
+ finally{delete globalThis.localStorage;}
+});
