@@ -1,23 +1,23 @@
-import {bindHeader} from '../shared/components/header.mjs?v=2027010210';
-import {mountProfile,avatarMarkup,validPicture} from '../shared/components/profile.mjs?v=2027010210';
-import {roomHeader,installRoomUI,ROOM_TEXT,seatBadge} from '../shared/rooms-ui.mjs?v=2027010210';
-import {me as playerProfile,store as profileStore} from '../shared/platform.mjs?v=2027010210';
-import { COURSES, WIDTH, HEIGHT, COURSE_REVISION } from './courses.mjs?v=2027010210';
-import { DT, createBall, clearVisualLie } from './physics.mjs?v=2027010210';
-import { bindAimStick } from './aim-stick.mjs?v=2027010210';
-import { bindCamera } from './camera.mjs?v=2027010210';
-import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=2027010210';
-import { drawGolfer } from './pov.mjs?v=2027010210';
-import { terrainSummary } from './terrain-view.mjs?v=2027010210';
-import { drawCourse } from './renderer.mjs?v=2027010210';
-import { createMatch, settings, takeShot, acceptRoomShot, predictShot, predictIdle, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=2027010210';
-import { botShot } from './bots.mjs?v=2027010210';
-import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2027010210';
-import { readRecords, recordResult, unlocked } from './records.mjs?v=2027010210';
-import { roomChat } from '../shared/chat.mjs?v=2027010210';
-import { sound, beep, flick } from '../shared/audio.mjs?v=2027010210';
+import {bindHeader} from '../shared/components/header.mjs?v=2027010211';
+import {mountProfile,avatarMarkup,validPicture} from '../shared/components/profile.mjs?v=2027010211';
+import {roomHeader,installRoomUI,ROOM_TEXT,seatBadge} from '../shared/rooms-ui.mjs?v=2027010211';
+import {me as playerProfile,store as profileStore} from '../shared/platform.mjs?v=2027010211';
+import { COURSES, WIDTH, HEIGHT, COURSE_REVISION } from './courses.mjs?v=2027010211';
+import { DT, createBall, clearVisualLie } from './physics.mjs?v=2027010211';
+import { bindAimStick } from './aim-stick.mjs?v=2027010211';
+import { bindCamera } from './camera.mjs?v=2027010211';
+import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=2027010211';
+import { drawGolfer } from './pov.mjs?v=2027010211';
+import { terrainSummary } from './terrain-view.mjs?v=2027010211';
+import { drawCourse } from './renderer.mjs?v=2027010211';
+import { createMatch, settings, takeShot, acceptRoomShot, predictShot, predictIdle, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=2027010211';
+import { botShot } from './bots.mjs?v=2027010211';
+import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2027010211';
+import { readRecords, recordResult, unlocked } from './records.mjs?v=2027010211';
+import { roomChat } from '../shared/chat.mjs?v=2027010211';
+import { sound, beep, flick } from '../shared/audio.mjs?v=2027010211';
 
-import { createClock, localTime, retryState, smoothPosition, shotAgeBudget } from './latency.mjs?v=2027010210';
+import { createClock, localTime, retryState, smoothPosition, shotAgeBudget } from './latency.mjs?v=2027010211';
 
 const clockSync=createClock(),clockRequests=new Map(),visuals=new Map(),idleViews=new Map(),peerTiming=new Map();
 let lastClockPing=0,ownIdleBlocked=false,hostTimed=true;
@@ -346,6 +346,7 @@ function finishCue(p){
   if(!p)return;
   if(p.outcome==='holed'){sfx(p.strokes===1?'ace':'hole');notice(p.strokes===1?'HOLE-IN-ONE!':p.strokes<currentCourse(match()).par?'Birdie!':'Nice putt!');}
   else if(p.outcome==='water'){sfx('water');notice('Masuk longkang! +1');}
+  else if(p.outcome==='missed-jump'){sfx('water');notice('Aiyo, missed the jump! +2');}
   else if(p.outcome==='knocked-water'){sfx('water');notice('Knocked into the water!');}
   else if(p.outcome==='recovered'){sfx('water');notice('Out of bounds! +1');}
   else if(p.outcome==='knocked-out')notice('Barrier pushed you out. No penalty.');
@@ -456,7 +457,6 @@ function render(){
         if(age>=0&&age<340&&!reduced.matches)effects.push({x:e.x??c.cup.x,y:e.y??c.cup.y,z:e.z,progress:age/340,color:e.type==='water'?'#a6efff':'#fff4b4'});
         const key=m.id+':'+m.index+':'+q.id+':'+f.from+':'+e.tick+':'+e.type;
         if(!replay&&q.id===seat&&age>=0&&age<200&&e.type==='bounce'&&!heard.has(key)){heard.add(key);sfx('bounce');}
-        if(!replay&&q.id===seat&&age>=0&&age<200&&e.type==='pipe'&&!heard.has(key)){heard.add(key);sfx('bounce');notice('Lepas! Through the pipe.');}
       }
     }
     const key=f?['flight',f.from,f.points.length,f.result.x,f.result.y,f.result.status].join(':'):'lie:'+q.seq+':'+q.ball.x+':'+q.ball.y;
@@ -468,7 +468,6 @@ function render(){
       if(c.movers.length&&!clearVisualLie(visual.pos,c,tick))visual=smoothPosition(null,pos,key,performance.now(),true);
       visuals.set(q.id,visual);pos=visual.pos;
     }
-    if((pos.z??0)<-.5)continue; // Inside a pipe.
     balls.push({...pos,status,scale,color:q.color,skin:q.id===seat?skin:'classic',id:q.id});
   }
   // Draw our ball on top when several players are still at the same tee.

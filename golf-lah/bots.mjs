@@ -1,5 +1,5 @@
-import { RADIUS } from './courses.mjs?v=2027010210';
-import { simulate, DT, launchSpeed } from './physics.mjs?v=2027010210';
+import { RADIUS } from './courses.mjs?v=2027010211';
+import { simulate, DT, launchSpeed } from './physics.mjs?v=2027010211';
 // Navigation field is geometry-only, cached per authored hole. It helps bots
 // choose a route around walls instead of repeatedly aiming at a blocked cup.
 const fields=new Map(),G=18;
