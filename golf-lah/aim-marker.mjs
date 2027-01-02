@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT } from './courses.mjs?v=2027010203';
+import { WIDTH, HEIGHT } from './courses.mjs?v=2027010204';
 
 // Direction only, never a range estimate. Size is in CSS pixels rather than
 // world units, so a near-cup putt or a steep camera angle cannot erase it.

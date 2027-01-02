@@ -1,3 +1,6 @@
+## Harga Berapa? Jaya Grocer price corrections (2027010204)
+- Recheck all 322 Jaya Grocer products against the store and correct 85 to the current regular single-unit price. Four drinks and ice creams were stored at their multipack price. Other retailers unchanged.
+
 ## Golf Lah course redesign and quiz corrections (2027010203)
 - GOLF LAH!: rebuild all 18 original courses around distinct shot routes, including shaped fairways, banks, slalom, water crossings, raised greens, a supported covered passage and a ramp shortcut. Course revision 3 separates new geometry from older rooms and bests.
 - Move the Skybridge cup off the straight tee line, align the Apam Balik jump pad with its ramp, and correct the Paddy Putt slope hint. Scenery towers, stalls and roofs now stand upright in every camera view.
