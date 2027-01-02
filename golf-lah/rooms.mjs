@@ -1,4 +1,4 @@
-import { relay, hostRoom, wait, rid, roomCode } from '../shared/network.mjs?v=2027010201';
+import { relay, hostRoom, wait, rid, roomCode } from '../shared/network.mjs?v=2027010202';
 const PREFIX='golf-lah-v3/';
 const KEY='golf-lah-seat-v3';
 const now=()=>Date.now();

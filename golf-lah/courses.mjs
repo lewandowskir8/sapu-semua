@@ -2,6 +2,8 @@
 export const WIDTH = 480;
 export const HEIGHT = 720;
 export const RADIUS = 7;
+// Course geometry generation. Peers must use identical physics and obstacles.
+export const COURSE_REVISION = 2;
 
 const layouts = [
   {
@@ -65,6 +67,54 @@ const point=p=>({x:Math.round(p.x*scale),y:Math.round(p.y*scale)});
 const rect=r=>({...r,...point(r),w:Math.round(r.w*scale),h:Math.round(r.h*scale),...(r.travel?{travel:Math.round(r.travel*scale)}:{})});
 const wall=(x,y,w,h)=>({x,y,w,h});
 const terrain=(x,y,w,h,from,to,axis='y')=>({x,y,w,h,from,to,axis});
+// Mini-golf-inspired angled banks, staggered pegs and precision channels.
+// All dimensions/arrangements are original and use the same solid geometry
+// for the renderer, trajectory preview, bots and host simulation.
+const rail=(cx,cy,length,angle,height=24)=>({x:cx-length/2,y:cy-7,w:length,h:14,angle,height});
+const peg=(x,y,size=18)=>({x:x-size/2,y:y-size/2,w:size,h:size});
+const challenge=(c,i)=>{
+  const add=(...w)=>c.walls.push(...w);
+  switch(i){
+    case 0: // Keep an inviting introductory line; a side bank offers an alternate approach.
+      add(rail(137,440,68,.52));break;
+    case 1: // Angled bank / return, two routes around the table.
+      add(rail(315,346,85,-.62),rail(174,160,65,.45));c.hint='Use an angled bank to get around the table; the safe route takes another putt.';break;
+    case 2: // Two offset passages over a narrow bridge with moving gates.
+      c.water[0].w+=19;c.water[1].x-=19;c.water[1].w+=19;
+      add(rail(208,442,46,-.45),peg(272,255,16));c.hint='Line up the narrower bridge, slip past the offset peg and time both gates.';break;
+    case 3: // Staggered reeds make a genuine bank-shot bend.
+      add(rail(195,274,64,-.58),peg(294,457));c.hint='Bank through the angled paddy bend; avoid the reed peg and dry cutouts.';break;
+    case 4: // Approach funnel and offset exit on a bridge.
+      add(rail(219,472,67,.49),rail(337,172,60,-.55));c.hint='Choose your angle into the bridge, time the gate, then find the diagonal exit.';break;
+    case 5: // Pinwheel, then offset paddles. Avoid narrowing the spinner sweep.
+      add(rail(236,469,75,-.62),peg(243,238,20));c.hint='Bank off the angled paddle, time the rotating roti blade, then avoid the peg.';break;
+    case 6: // Slalom posts and a wedge near the final turn.
+      add(peg(282,393),peg(112,270),rail(225,173,65,.52));c.hint='Weave the slalom pegs and turn around the last angled stall.';break;
+    case 7: // Split bunker shot: a risky bank through a tight gap or slow outer route.
+      add(rail(202,467,82,-.47),rail(293,314,64,.65));c.hint='Find the bank between the two angled bumpers, or play the longer sand-side route.';break;
+    case 8: // Islands with a deflector controlling the dry zigzag.
+      c.tee={x:286,y:573};add(rail(306,491,62,.68),peg(230,317,18));c.hint='Follow the dry zigzag and play around the deflector instead of hitting straight across water.';break;
+    case 9: // Staggered sticks and time-sensitive gate.
+      add(peg(200,465,20),peg(248,399,20),rail(296,240,64,-.6));c.hint='Slalom the rooftop pegs, then time the neon gate and bank toward the green.';break;
+    case 10: // Bank into the elevated passage; keep the central ramp and bridge clear.
+      add(rail(224,540,64,.66),rail(230,163,62,-.55));c.hint='Bank into the raised icy bridge, stay on the ramp and take the angled exit.';break;
+    case 11: // Angled pinball rebound through the zigzag.
+      add(rail(350,408,68,-.6),peg(115,237,18));c.hint='Use the diagonal pinball rail and thread the peg between the rooftop barriers.';break;
+    case 12: // Long incline with wedge deflection; keep a clear plateau around the cup.
+      add(rail(236,439,70,-.5),peg(216,182,18));c.hint='Climb the hill with enough pace, then use the angled bank and avoid the plateau peg.';break;
+    case 13: // Downhill bank returns into the opposite ramp.
+      add(rail(302,528,77,-.52),peg(255,196,20));c.hint='Control the downhill bank, turn through the valley, then climb the opposite ramp.';break;
+    case 14: // Double-wave surface with a separate gentle entry hump.
+      c.terrain.push(terrain(c.bounds.x,505,c.bounds.w,24,0,10),terrain(c.bounds.x,529,c.bounds.w,26,10,0));
+      add(rail(268,465,65,.55));c.hint='Cross two waves and bank around the slanted switchback rail.';break;
+    case 15: // Narrow gate and staggered sticks.
+      add(peg(198,425,18),peg(262,385,18),rail(215,218,69,-.53));c.hint='Weave the satay pegs, time the slider and bank through the staggered exit.';break;
+    case 16: // Original ramp jump remains; the dry route has an angled bank and peg.
+      add(rail(300,355,73,-.57),peg(311,254));c.hint='Jump the ditch from the ramp or use the more technical bank-and-peg dry route.';break;
+    case 17: // Finale: slanted entry, narrow channel, spinner and two exit posts.
+      add(rail(223,499,74,-.51),peg(220,208,18),peg(277,146,18));c.hint='Bank through the entry, time the spinner, cross the channel and thread the final pegs.';break;
+  }
+};
 export const COURSES=layouts.map((original,i)=>{
   const c={...original,bounds:rect(original.bounds),tee:point(original.tee),cup:{...point(original.cup),r:10.5},
     walls:original.walls.map(rect),surfaces:original.surfaces.map(rect),water:original.water.map(rect),movers:original.movers.map(rect),terrain:[],voids:[]};
@@ -105,6 +155,7 @@ export const COURSES=layouts.map((original,i)=>{
       c.hint='Launch over the ditch from the ramp, or take the longer dry route on the right.';c.par=5;break;
     case 17: c.voids=[wall(47,51,105,105),wall(330,550,103,119)];c.tee={x:125,y:568};c.cup={x:350,y:123,r:10.5};c.walls.push(wall(47,177,140,24),wall(290,468,143,25));c.hint='Thread the stalls, time the spinning paddle and cross the narrow channel.';c.par=5;break;
   }
+  challenge(c,i);
   // Intentional visual cliffs at the edge of the raised tee/green; no overlap
   // between terrain regions except a shared edge.
   return c;

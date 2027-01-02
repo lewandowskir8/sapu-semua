@@ -1,11 +1,14 @@
 import {parse,day,grade,rank,life,bot,select,accept,view} from './core.mjs?v=2026122606'
-const {roomsUI,sound,timers,roomChat,relay,wait,roomCode,hostRoom,build,roomBuild=build,esc:e,ava,me,profileMarkup,bindLobbyProfile,saveProfile}=window.hargaHub
-// The shell refactor does not change Harga’s wire format or saved-state schema.
+const {roomsUI,sound,timers,roomChat,relay,wait,roomCode,hostRoom,build,roomBuild:currentRoomBuild=build,esc:e,ava,me,profileMarkup,bindLobbyProfile,saveProfile}=window.hargaHub
+// New catalogue IDs require matched catalogue generations for a multiplayer room.
+const legacyRoomBuild=2026122606;
+let roomBuild=currentRoomBuild;
+const compatibleResume=b=>b===currentRoomBuild||b===legacyRoomBuild;
 const catalogueResponse=await fetch('harga/products.json?v='+build)
 if(!catalogueResponse.ok)throw new Error('Price catalogue unavailable')
 const {products:pool}=await catalogueResponse.json()
 const displayName=s=>s.replace(/\s*[\u2013\u2014]\s*/g,' - ').replace(/\bUSB - C\b/g,'USB-C')
-const products=new Map(pool.map(p=>[p.id,p])),categories=[...new Set(pool.filter(p=>!p.retired).map(p=>p.category))]
+const products=new Map(pool.map(p=>[p.id,p])),legacyPool=pool.filter(p=>!p.id.startsWith('item-')),categories=[...new Set(pool.filter(p=>!p.retired).map(p=>p.category))]
 const root=document.querySelector('#desk')
 root.className='hb'
 const $=id=>root.querySelector('#hb'+id),uid=()=>crypto.randomUUID().replaceAll('-','')
@@ -39,11 +42,13 @@ function leave(){
  chat?.destroy();chat=null
  releasePhoto()
  session++;opening?.close();opening=null;joinDeadline=0;link?.close();link=null;code='';s=null;lastKey='';offset=0;pending=null;warning='';host=false
- save('resume',null);history.replaceState(null,'',address());menu()
+ roomBuild=currentRoomBuild;save('resume',null);history.replaceState(null,'',address());menu()
 }
+const roomPool=()=>roomBuild===legacyRoomBuild?legacyPool:pool;
 const themes={
  geng:['Gen Z mix',['School','Gaming','Cinema','Snacks','Phones','Drinks','Electronics']],
- tech:['Tech & gaming',['Gaming','Phones','Electronics']],
+ tech:['Tech & gaming',['Gaming','Phones','Electronics','PC Components']],
+ sports:['Sports & running',['Running Shoes','Sportswear','Football','Basketball','Racket Sports','Golf','Sports Accessories','Fitness & Training','Swimming']],
  cars:['Cars',['Cars']],
  school:['School bag',['School']],
  cinema:['Movie passes',['Cinema']]
@@ -59,7 +64,7 @@ function commitProfile(){
 function menu(){
  let saved=read('resume'),daily=read('daily')
  root.innerHTML='<h1 class="ll-game-title ll-wordmark">HARGA BERAPA?</h1><p class="tag ll-entry-tag">Selalu beli, tapi tahu harga ke?</p><div class="ll-lobby"><section class="ll-panel">'+profileMarkup('hbname',18)+'</section>'+
- (saved?.build===roomBuild?button('resume','Resume '+(saved.code||modes[saved.s.mode]),'lime'):'')+
+ (compatibleResume(saved?.build)?button('resume','Resume '+(saved.code||modes[saved.s.mode]),'lime'):'')+
  '<div class="ll-lobby-grid"><section class="ll-panel"><h2>Play solo</h2>'+button('quick','Quick Play · 10 items','yellow')+
  '<div class="pair">'+button('bots','Bot Match')+button('life','Survival<br><small>3 lives · Within 20%</small>')+button('daily','Daily Challenge')+'</div>'+
  '<details class="ll-settings"><summary>Quick themes · solo</summary><div class="pair">'+Object.entries(themes).map(([k,[label]])=>button(k,label,'plain')).join('')+'</div></details>'+button('custom','Custom solo','plain')+'</section>'+
@@ -108,8 +113,8 @@ function configure(){
 }
 function start(){
  let o=s.opts,mode=s.mode,d=day()
- if(mode===2||mode===4)o=s.opts={count:mode===4?5:pool.length,time:20}
- let deck=select(pool,o,mode===4?[]:read(historyKey,[]),mode===4?d:'')
+ if(mode===2||mode===4)o=s.opts={count:mode===4?5:roomPool().length,time:20}
+ let deck=select(roomPool(),o,mode===4?[]:read(historyKey,[]),mode===4?d:'')
  if(!deck.length||(deck.length<o.count&&mode!==2)){
   lobby()
   $('warn').textContent='Only '+deck.length+' available. Widen your filters.'
@@ -133,7 +138,7 @@ function next(){
  if(s.num&&((s.mode===2&&!s.lives)||(s.mode!==2&&s.num>=s.deck.length))){
  s.phase='end';return sync()
  }
- if(s.num===s.deck.length)s.deck.push(...select(pool,s.opts,read(historyKey,[])))
+ if(s.num===s.deck.length)s.deck.push(...select(roomPool(),s.opts,read(historyKey,[])))
  s.current=s.deck[s.num++];s.phase='play';s.rows=null;s.until=timers.deadlineAfter(s.opts.time)
  for(let p of s.players){
  delete p.guess
@@ -440,7 +445,7 @@ root.onclick=async event=>{
  }
  if(a==='multi')return multi()
  if(a==='resume'){
- let saved=read('resume');if(!saved||saved.build!==roomBuild)return menu();code=saved.code;host=!saved.guest
+ let saved=read('resume');if(!saved||!compatibleResume(saved.build))return menu();roomBuild=saved.build;code=saved.code;host=!saved.guest
  if(host){s=saved.s;draw()}
  if(code)connect()
  return
@@ -525,7 +530,7 @@ setInterval(()=>{
 setInterval(()=>{if(!host&&link)hello()},1800)
 window.addEventListener('online',()=>{if(!host&&link)hello()})
 let saved=read('resume')
-if(invite&&saved?.code===invite&&saved.build===roomBuild){
- code=invite;host=!saved.guest;if(host){s=saved.s;draw()}connect()
+if(invite&&saved?.code===invite&&compatibleResume(saved.build)){
+ roomBuild=saved.build;code=invite;host=!saved.guest;if(host){s=saved.s;draw()}connect()
 }else if(invite)multi()
 else menu()

@@ -32,11 +32,11 @@ test('power curve is monotonic, 2% and 40–100% unchanged; short roll estimate 
   const b=at(c,{x:240,y:850}),s=simulate(b,{x:0,y:-power},c);
   assert.ok(Math.abs((b.y-s.state.y)/40-flatRoll(power))<.025);
  }
- assert.ok(flatRoll(.1)>.35);
- assert.ok(flatRoll(.2)>.8);
+ assert.ok(flatRoll(.1)>.65);
+ assert.ok(flatRoll(.2)>1.65);
 });
-test('10% from 20 units and 20% from 35 units sink clean grass putts on all 18 courses',()=>{
- for(const c of COURSES)for(const [d,power] of [[20,10],[35,20],[10,20]]){
+test('10% from 25–35 units and 20% from 50–60 units sink clean grass putts on all 18 courses',()=>{
+ for(const c of COURSES)for(const [d,power] of [[20,10],[25,10],[35,10],[35,20],[50,20],[60,20],[10,20]]){
   const {p,dir}=approach(c,d),b=at(c,p),shot=precisionShot(dir,power);
   const r=simulate(b,shot,c);
   assert.equal(r.state.status,'holed',c.id+' '+d+' '+power);
@@ -66,7 +66,7 @@ test('slope-wall lies from Highland Switchback and Cable Car Drop settle and per
 });
 test('near-cup short putts agree in every mode at 50/100/200/300 ms latency',()=>{
  let checked=0;
- for(const [i,c] of COURSES.entries())for(const mode of Object.keys(MODES))for(const [d,power] of [[20,10],[35,20]]){
+ for(const [i,c] of COURSES.entries())for(const mode of Object.keys(MODES))for(const [d,power] of [[25,10],[60,20]]){
   const {p,dir}=approach(c,d),m=createMatch([{id:'guest',name:'Guest'},{id:'host',name:'Host'}],{mode,timer:0},1000,'putt');
   m.holes=[i];m.players[0].ball=at(c,p);m.players[1].ball=createBall(c);
   const shot=precisionShot(dir,power),release=2200;
@@ -82,4 +82,32 @@ test('near-cup short putts agree in every mode at 50/100/200/300 ms latency',()=
   }
  }
  assert.equal(checked,1296);
+});
+
+test('close cup capture remains directional: lip misses and overpowered shots do not magically sink',()=>{
+ const c={...COURSES[0],bounds:{x:0,y:0,w:300,h:350},terrain:[],walls:[],water:[],voids:[],surfaces:[],movers:[],cup:{x:150,y:120,r:10.5}};
+ const start=at(c,{x:150,y:150});
+ for(const p of [10,20]){
+  assert.equal(simulate(start,precisionShot({x:0,y:-1},p),c).state.status,'holed');
+  const wrong=simulate(start,precisionShot({x:.65,y:-1},p),c);
+  assert.notEqual(wrong.state.status,'holed');
+ }
+ const glancing=at(c,{x:160.5,y:150});
+ assert.notEqual(simulate(glancing,{x:0,y:-.2},c).state.status,'holed');
+ const blocked={...c,walls:[{x:125,y:132,w:50,h:3}]};
+ assert.notEqual(simulate(at(blocked,{x:150,y:150}),{x:0,y:-.2},blocked).state.status,'holed');
+ const fast={...start,vx:0,vy:0};
+ const trace=simulate(fast,{x:0,y:-1},c);
+ assert.ok(trace.points.some(p=>p.y<c.cup.y-10),'a fast shot crosses the cup before it can stop');
+});
+test('all compass approaches: perfectly aimed 20% putts from 50 and 60 units reach the cup',()=>{
+ let tested=0;
+ for(const c of COURSES)for(const d of [50,60])for(let i=0;i<16;i++){
+   const a=i*Math.PI/8,dx=Math.cos(a),dy=Math.sin(a),point=t=>({x:c.cup.x+dx*t,y:c.cup.y+dy*t});
+   if(!Array.from({length:d+1},(_,j)=>point(j)).every(p=>clearVisualLie({...p,z:heightAt(c,p)},c,0)&&Math.abs(heightAt(c,p)-heightAt(c,c.cup))<.001&&![...c.water,...c.voids,...c.surfaces].some(r=>inRect(p,r))))continue;
+   const result=simulate(at(c,point(d)),precisionShot({x:-dx,y:-dy},20),c);
+   assert.equal(result.state.status,'holed',c.id+' '+d+' angle '+i);tested++;
+ }
+ assert.ok(tested>=360,'enough level and clear approaches: '+tested);
+ console.log('Close-putt compass cases:',tested);
 });

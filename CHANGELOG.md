@@ -1,3 +1,9 @@
+## Lepak Lah catalogue and course refresh (2027010202)
+- HARGA BERAPA?: 1,000 products, including 270 additional Malaysian retailer listings and local official retailer photos, 150 sports items and 55 running shoes. Add sports quick theme. Photo reuse permission remains unverified at owner direction. Keep price evidence and photo source links; legacy saved rooms use the original pool.
+- BETUL KE?: 2,000 questions across 18 categories, 250 Sports questions, and 105 legacy distractor/difficulty/clarity reviews. Add new source-linked packs and family-diverse rotation while retaining stable IDs.
+- GOLF LAH!: refresh all 18 original 2.5D layouts with angled banks, staggered pegs, narrower passages and an additional terrain wave. Short-putt calibration strengthens 10–20% power; cup entry is directional and speed-sensitive, not auto-aim. Original tee and cup positions retained except safe Pulau Kecil tee adjustment; friends need matching course revision. Archive legacy course bests, preserve lifetime records.
+- Preserve the public JUTAWAN beta and existing unrelated game rules. Browser/device integration remains pending on working Chromium.
+
 ## JUTAWAN! public beta (2027010201)
 - Add the tested JUTAWAN! board game to the Lepak Lah game shelf with local routes, the shared profile, theme and room UI, and a Beta label. Includes property-only trading, strategic bots, synchronized pawn hops and readable rent receipts.
 - Release the game from feature/jutawan at b8f9ab1 without merging its branch or changing any other game rules.

@@ -6,7 +6,10 @@ import { createBall,startShot,step,simulate,MAX_TICKS } from './physics.mjs';
 import { createMatch,takeShot,updateMatch } from './match.mjs';
 const near=(a,b,t=.002)=>assert.ok(Math.abs(a-b)<=t,`${a} != ${b}`);
 const inside=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
-const dist=(p,r)=>Math.hypot(p.x-Math.max(r.x,Math.min(r.x+r.w,p.x)),p.y-Math.max(r.y,Math.min(r.y+r.h,p.y)));
+const dist=(p,r)=>{
+ const dx=p.x-r.x-r.w/2,dy=p.y-r.y-r.h/2,cs=Math.cos(r.angle||0),sn=Math.sin(r.angle||0);
+ return Math.hypot(Math.max(0,Math.abs(dx*cs+dy*sn)-r.w/2),Math.max(0,Math.abs(-dx*sn+dy*cs)-r.h/2));
+};
 const legal=(p,c)=>p.x>=c.bounds.x+RADIUS-.001&&p.y>=c.bounds.y+RADIUS-.001&&p.x<=c.bounds.x+c.bounds.w-RADIUS+.001&&p.y<=c.bounds.y+c.bounds.h-RADIUS+.001&&
  ![...c.voids,...c.water].some(r=>inside(p,r))&&c.walls.every(w=>dist(p,w)>=RADIUS-.001);
 const at=(c,p)=>({...createBall(c),...p,z:heightAt(c,p),checkpoint:{...p,z:heightAt(c,p)}});
@@ -15,8 +18,12 @@ test('all 18: stationary wall and corner lies, low power contact and max power i
   const b=c.bounds,cases=[];
   for(const x of [b.x+RADIUS,b.x+b.w-RADIUS])for(const y of [b.y+RADIUS,b.y+b.h-RADIUS,b.y+b.h/2])cases.push([{x,y},{x:x<b.x+b.w/2?-1:1,y:0}]);
   for(const w of c.walls){
-   for(const y of [w.y-RADIUS,w.y+w.h+RADIUS])cases.push([{x:w.x+w.w/2,y},{x:0,y:y<w.y?1:-1}]);
-   for(const x of [w.x-RADIUS,w.x+w.w+RADIUS])cases.push([{x,y:w.y+w.h/2},{x:x<w.x?1:-1,y:0}]);
+   const cs=Math.cos(w.angle||0),sn=Math.sin(w.angle||0),cx=w.x+w.w/2,cy=w.y+w.h/2;
+   const face=(x,y,nx,ny)=>cases.push([{x:cx+x*cs-y*sn,y:cy+x*sn+y*cs},{x:nx*cs-ny*sn,y:nx*sn+ny*cs}]);
+   for(const side of [-1,1]){
+    face(0,side*(w.h/2+RADIUS),0,-side);
+    face(side*(w.w/2+RADIUS),0,-side,0);
+   }
   }
   let checked=0;
   for(const [p,d] of cases){
@@ -29,7 +36,7 @@ test('all 18: stationary wall and corner lies, low power contact and max power i
     near(soft.state.z,heightAt(c,soft.state));assert.ok(legal(soft.state,c),c.id);
     assert.ok(startShot(soft.state,{x:-d.x*.1,y:-d.y*.1}),c.id);
    }
-   const fast=startShot(ball,d),events=step(fast,c);
+   const fast=startShot(ball,{x:d.x*.999999999,y:d.y*.999999999}),events=step(fast,c);
    assert.ok(!events.some(e=>e.type==='recovered'),c.id);
    if(fast.status==='rolling'||fast.status==='ready')assert.ok(legal(fast,c),c.id);
   }

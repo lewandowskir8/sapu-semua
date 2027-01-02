@@ -1,23 +1,23 @@
-import {bindHeader} from '../shared/components/header.mjs?v=2027010201';
-import {mountProfile,avatarMarkup,validPicture} from '../shared/components/profile.mjs?v=2027010201';
-import {roomHeader,installRoomUI,ROOM_TEXT,seatBadge} from '../shared/rooms-ui.mjs?v=2027010201';
-import {me as playerProfile,store as profileStore} from '../shared/platform.mjs?v=2027010201';
-import { COURSES, WIDTH, HEIGHT } from './courses.mjs?v=2027010201';
-import { DT, createBall, clearVisualLie } from './physics.mjs?v=2027010201';
-import { bindAimStick } from './aim-stick.mjs?v=2027010201';
-import { bindCamera } from './camera.mjs?v=2027010201';
-import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=2027010201';
-import { drawGolfer } from './pov.mjs?v=2027010201';
-import { terrainSummary } from './terrain-view.mjs?v=2027010201';
-import { drawCourse } from './renderer.mjs?v=2027010201';
-import { createMatch, settings, takeShot, acceptRoomShot, predictShot, predictIdle, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=2027010201';
-import { botShot } from './bots.mjs?v=2027010201';
-import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2027010201';
-import { readRecords, recordResult, unlocked } from './records.mjs?v=2027010201';
-import { roomChat } from '../shared/chat.mjs?v=2027010201';
-import { sound, beep, flick } from '../shared/audio.mjs?v=2027010201';
+import {bindHeader} from '../shared/components/header.mjs?v=2027010202';
+import {mountProfile,avatarMarkup,validPicture} from '../shared/components/profile.mjs?v=2027010202';
+import {roomHeader,installRoomUI,ROOM_TEXT,seatBadge} from '../shared/rooms-ui.mjs?v=2027010202';
+import {me as playerProfile,store as profileStore} from '../shared/platform.mjs?v=2027010202';
+import { COURSES, WIDTH, HEIGHT, COURSE_REVISION } from './courses.mjs?v=2027010202';
+import { DT, createBall, clearVisualLie } from './physics.mjs?v=2027010202';
+import { bindAimStick } from './aim-stick.mjs?v=2027010202';
+import { bindCamera } from './camera.mjs?v=2027010202';
+import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=2027010202';
+import { drawGolfer } from './pov.mjs?v=2027010202';
+import { terrainSummary } from './terrain-view.mjs?v=2027010202';
+import { drawCourse } from './renderer.mjs?v=2027010202';
+import { createMatch, settings, takeShot, acceptRoomShot, predictShot, predictIdle, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=2027010202';
+import { botShot } from './bots.mjs?v=2027010202';
+import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2027010202';
+import { readRecords, recordResult, unlocked } from './records.mjs?v=2027010202';
+import { roomChat } from '../shared/chat.mjs?v=2027010202';
+import { sound, beep, flick } from '../shared/audio.mjs?v=2027010202';
 
-import { createClock, localTime, retryState, smoothPosition, shotAgeBudget } from './latency.mjs?v=2027010201';
+import { createClock, localTime, retryState, smoothPosition, shotAgeBudget } from './latency.mjs?v=2027010202';
 
 const clockSync=createClock(),clockRequests=new Map(),visuals=new Map(),idleViews=new Map(),peerTiming=new Map();
 let lastClockPing=0,ownIdleBlocked=false,hostTimed=true;
@@ -91,11 +91,11 @@ function setupLocal(){
 $('solo').onclick=setupLocal;
 function saveRoom(){
   if(!isOnline||!room)return;
-  persistSeat({host:isHost,code:room.code,seat,name:playerName(),room:isHost?room:null,localRelay});
+  persistSeat({host:isHost,code:room.code,seat,name:playerName(),room:isHost?room:null,localRelay,courseRevision:COURSE_REVISION});
 }
 function snapshot(to){
   if(!pipe||!room)return;
-  pipe.send(to,{type:'snapshot',room,at:Date.now(),timedShots:1});
+  pipe.send(to,{type:'snapshot',room,at:Date.now(),timedShots:1,courseRevision:COURSE_REVISION});
 }
 function publish(){
   if(!room||!isHost)return;room.version++;
@@ -137,6 +137,7 @@ function onHostPacket(from,msg){
   if(!room||!pipe||!msg||typeof from!=='string'||from.length>100||from==='host'||from.startsWith('bot-'))return;
   let p=room.members.find(q=>q.id===from);
   if(msg.type==='hello'){
+    if(msg.courseRevision!==COURSE_REVISION){pipe.send(from,{type:'error',text:'Different Golf Lah course version. Refresh and join a new room.'});return;}
     if(!p){
       if(room.match||room.members.filter(q=>!q.left).length>=8||room.members.length>=8){pipe.send(from,{type:'error',text:'Room full or already playing.'});return;}
       p=member(String(msg.name||'Golfer').slice(0,18),from,null,avatarChoice(msg.ava));room.members.push(p);chat?.receive(from,msg);publish();return;
@@ -196,6 +197,7 @@ function onGuestPacket(from,msg){
     return;
   }
   if(msg.type!=='snapshot'||!msg.room||msg.room.code!==room?.code||!Array.isArray(msg.room.members)||!msg.room.members.some(p=>p.id===seat))return;
+  if(msg.courseRevision!==COURSE_REVISION){leave(true);setText('setupStatus','This room uses an older course layout. Ask the host to refresh and open a new room.');return;}
   if(msg.room.version<(room?.version??-1))return;
   lastHost=Date.now();joinDeadline=0;lobbyStatus='Waiting for host to start.';clockSync.seed(msg.at,localTime());
   const old=room.match,oldMine=old?.players.find(p=>p.id===seat);
@@ -213,6 +215,7 @@ function onGuestPacket(from,msg){
 function setOpening(v,text=''){opening=v;setupFields();setText('setupStatus',text);}
 async function connect(asHost,code='',resume=null){
   if(opening)return;
+  if(resume&&resume.courseRevision!==COURSE_REVISION){setText('setupStatus','Course layout updated. Finish the old room in its existing tab or start a new room.');return;}
   const generation=++joinGeneration;
   profileEditor.commitName('Golfer');setStored('golf-name',playerName());setOpening(true,ROOM_TEXT.connecting);
   isHost=asHost;isOnline=true;seat=asHost?'host':resume?.seat||makeId();resetTiming();
@@ -237,7 +240,7 @@ function pingClock(){
   for(const [key,t] of clockRequests)if(t0-t>2500)clockRequests.delete(key);
   clockRequests.set(id,t0);pipe.send('host',{type:'clock',id});
 }
-function hello(){if(pipe&&room&&!isHost)pipe.send('host',{type:'hello',name:playerName(),ava:avatarChoice(playerProfile.ava),version:room.version,chatSince:chat?.cursor()??-1});}
+function hello(){if(pipe&&room&&!isHost)pipe.send('host',{type:'hello',name:playerName(),ava:avatarChoice(playerProfile.ava),version:room.version,chatSince:chat?.cursor()??-1,courseRevision:COURSE_REVISION});}
 function leave(notify=true){
   if(notify&&isOnline&&!isHost)pipe?.send('host',{type:'leave'});
   chat?.destroy();chat=null;
