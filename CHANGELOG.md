@@ -1,3 +1,8 @@
+## Unreleased: HARGA BERAPA? candidate catalogue review
+- Stage 270 additional retailer-sourced Malaysian product records, including 150 sports items and 55 running shoes, across five stores.
+- Keep official photo source URLs and regular-price evidence for review; image permission remains pending, so no new gameplay assets or products are activated.
+- Add candidate audit and activation checklist. The live 730-item bank and room protocol remain unchanged.
+
 ## JUTAWAN! public beta (2027010201)
 - Add the tested JUTAWAN! board game to the Lepak Lah game shelf with local routes, the shared profile, theme and room UI, and a Beta label. Includes property-only trading, strategic bots, synchronized pawn hops and readable rent receipts.
 - Release the game from feature/jutawan at b8f9ab1 without merging its branch or changing any other game rules.

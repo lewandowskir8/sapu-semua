@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url),'utf8'));
+const live = read('../products.json').products;
+const pending = read('./candidates-20270102.json');
+assert.equal(pending.status,'review-only');
+assert.equal(pending.products.length,270);
+const normalize = name => name.toLowerCase().replace(/[^a-z0-9]/g,'');
+const canonical = url => {const parsed = new URL(url); return parsed.hostname.toLowerCase()+parsed.pathname.toLowerCase().replace(/\/$/,'')};
+const names = new Set(live.map(item=>normalize(item.name)));
+const urls = new Set(live.filter(item=>item.url).map(item=>canonical(item.url)));
+const ids = new Set(live.map(item=>item.id));
+const families = new Set();
+const retailers = new Map();
+for(const item of pending.products){
+  assert.equal(item.status,'review-only');
+  assert.equal(item.imagePermission,'pending');
+  assert.equal(item.currency,'MYR');
+  assert(Number.isSafeInteger(item.sen)&&item.sen>0);
+  assert.equal(item.verified,'2027-01-02');
+  for(const value of ['name','brand','category','priceEvidence','family','retailer']) assert(item[value]?.trim(),value);
+  for(const key of ['url','imageSource']) assert.equal(new URL(item[key]).protocol,'https:');
+  const name=normalize(item.name), url=canonical(item.url);
+  assert(!names.has(name),'Duplicate name: '+item.name);names.add(name);
+  assert(!urls.has(url),'Duplicate source URL: '+item.url);urls.add(url);
+  assert(!ids.has(item.id),'Duplicate ID: '+item.id);ids.add(item.id);
+  assert(!families.has(item.family),'Duplicate family: '+item.family);families.add(item.family);
+  assert(!item.image,'No downloadable or gameplay image asset may be referenced before approval.');
+  retailers.set(item.retailer,(retailers.get(item.retailer)||0)+1);
+}
+assert.equal(retailers.get('Sports Direct Malaysia')+retailers.get('Nike Malaysia'),150);
+assert.equal(pending.products.filter(item=>item.category==='Running Shoes').length,55);
+assert.equal(new Set(pending.products.map(item=>item.retailer)).size,5);
+console.log('PASS:',pending.products.length,'unique review-only candidates,',retailers.size,'retailers; live bank:',live.length);
+console.log('No gameplay images or pending product IDs activated. Photo rights are NOT validated by this check.');
