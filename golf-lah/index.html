@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark"><meta name="robots" content="noindex">
-  <title>Golf Lah! (Beta)</title><link rel="stylesheet" href="../shared/chat.css?v=2027010208"><link rel="stylesheet" href="../shared/audio.css?v=2027010208"><link rel="stylesheet" href="../shared/styles/typography.css?v=2027010208"><link rel="stylesheet" href="./style.css?v=2027010208"><link rel="stylesheet" href="../shared/rooms-ui.css?v=2027010208"><link rel="stylesheet" href="../shared/styles/theme.css?v=2027010208"><link rel="stylesheet" href="../shared/styles/components.css?v=2027010208"><link rel="stylesheet" href="./lobby.css?v=2027010208">
+  <title>Golf Lah! (Beta)</title><link rel="stylesheet" href="../shared/chat.css?v=2027010209"><link rel="stylesheet" href="../shared/audio.css?v=2027010209"><link rel="stylesheet" href="../shared/styles/typography.css?v=2027010209"><link rel="stylesheet" href="./style.css?v=2027010209"><link rel="stylesheet" href="../shared/rooms-ui.css?v=2027010209"><link rel="stylesheet" href="../shared/styles/theme.css?v=2027010209"><link rel="stylesheet" href="../shared/styles/components.css?v=2027010209"><link rel="stylesheet" href="./lobby.css?v=2027010209">
 </head>
 <body>
 <main class="shell ll-design golf-shell">
@@ -32,7 +32,7 @@
   <section id="game" class="game" hidden>
     <div class="match-head"><div><p id="themeName" class="eyebrow"></p><h2 id="holeName"></h2></div><div class="hole-meta"><strong id="holeCount"></strong><span id="par"></span></div></div>
     <div id="players" class="players" aria-label="Player scores"></div>
-    <div class="board"><canvas id="course" width="480" height="720" aria-label="Drag backwards to aim."></canvas>
+    <div class="board"><canvas id="course" tabindex="0" role="application" width="480" height="720" aria-label="Drag backwards to aim."></canvas>
       <div id="boardPower" style="position:absolute;top:12px;left:12px;width:170px;padding:10px 12px;border-radius:10px;background:#132b23e8;color:#fff;line-height:1.2;pointer-events:none;z-index:10;font-size:16px;box-shadow:0 2px 8px #0003"><div style="display:flex;justify-content:space-between;gap:8px"><span>Power</span><strong id="boardPowerText">0%</strong></div><div style="height:10px;margin-top:8px;background:#ffffff30;border-radius:4px;overflow:hidden"><div id="boardPowerFill" style="height:100%;width:0;background:#ffca54;border-radius:4px"></div></div></div>
       <div id="aimAnchor" class="aim-anchor" hidden aria-hidden="true"><span>Cancel</span></div>
       <div id="boardToast" class="board-toast" hidden role="status"></div>
@@ -55,9 +55,9 @@
       <p id="hint" class="sub"></p>
     </div>
   </section>
-  <section id="summary" class="summary" hidden><div class="summary-sheet"><p id="summaryKicker" class="eyebrow"></p><h2 id="summaryTitle"></h2><p id="summaryNote" class="sub"></p><div id="standingRows" class="ll-results"></div><p id="continueText" class="sub"></p><button id="playAgain" type="button" class="primary" hidden>Play again</button><button id="closeScores" type="button" hidden>Back to course</button><button id="backHome" type="button" hidden>Clubhouse</button></div></section>
+  <section id="summary" class="summary" role="dialog" aria-modal="true" aria-labelledby="summaryTitle" hidden><div class="summary-sheet" tabindex="-1"><p id="summaryKicker" class="eyebrow"></p><h2 id="summaryTitle"></h2><p id="summaryNote" class="sub"></p><div id="standingRows" class="ll-results"></div><p id="continueText" class="sub"></p><button id="playAgain" type="button" class="primary" hidden>Play again</button><button id="closeScores" type="button" hidden>Back to course</button><button id="backHome" type="button" hidden>Clubhouse</button></div></section>
 </main>
-<script type="module" src="./prototype.mjs?v=2027010208"></script>
+<script type="module" src="./prototype.mjs?v=2027010209"></script>
 </body>
 </html>
 

@@ -1,4 +1,4 @@
-import {sound} from './audio.mjs?v=2027010208'
+import {sound} from './audio.mjs?v=2027010209'
 // Only the host orders messages and looks up names. Never serialize player objects.
 export const QUICK=['Aiyo!','GG weh','Sabar lah','Nasib je tu','😂','😭','😡','👏','GG','Awal lah!'];
 export const cleanChat=x=>typeof x==='string'?x.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]+/g,' ').trim().slice(0,140):'';

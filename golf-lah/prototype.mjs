@@ -1,23 +1,23 @@
-import {bindHeader} from '../shared/components/header.mjs?v=2027010208';
-import {mountProfile,avatarMarkup,validPicture} from '../shared/components/profile.mjs?v=2027010208';
-import {roomHeader,installRoomUI,ROOM_TEXT,seatBadge} from '../shared/rooms-ui.mjs?v=2027010208';
-import {me as playerProfile,store as profileStore} from '../shared/platform.mjs?v=2027010208';
-import { COURSES, WIDTH, HEIGHT, COURSE_REVISION } from './courses.mjs?v=2027010208';
-import { DT, createBall, clearVisualLie } from './physics.mjs?v=2027010208';
-import { bindAimStick } from './aim-stick.mjs?v=2027010208';
-import { bindCamera } from './camera.mjs?v=2027010208';
-import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=2027010208';
-import { drawGolfer } from './pov.mjs?v=2027010208';
-import { terrainSummary } from './terrain-view.mjs?v=2027010208';
-import { drawCourse } from './renderer.mjs?v=2027010208';
-import { createMatch, settings, takeShot, acceptRoomShot, predictShot, predictIdle, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=2027010208';
-import { botShot } from './bots.mjs?v=2027010208';
-import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2027010208';
-import { readRecords, recordResult, unlocked } from './records.mjs?v=2027010208';
-import { roomChat } from '../shared/chat.mjs?v=2027010208';
-import { sound, beep, flick } from '../shared/audio.mjs?v=2027010208';
+import {bindHeader} from '../shared/components/header.mjs?v=2027010209';
+import {mountProfile,avatarMarkup,validPicture} from '../shared/components/profile.mjs?v=2027010209';
+import {roomHeader,installRoomUI,ROOM_TEXT,seatBadge} from '../shared/rooms-ui.mjs?v=2027010209';
+import {me as playerProfile,store as profileStore} from '../shared/platform.mjs?v=2027010209';
+import { COURSES, WIDTH, HEIGHT, COURSE_REVISION } from './courses.mjs?v=2027010209';
+import { DT, createBall, clearVisualLie } from './physics.mjs?v=2027010209';
+import { bindAimStick } from './aim-stick.mjs?v=2027010209';
+import { bindCamera } from './camera.mjs?v=2027010209';
+import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=2027010209';
+import { drawGolfer } from './pov.mjs?v=2027010209';
+import { terrainSummary } from './terrain-view.mjs?v=2027010209';
+import { drawCourse } from './renderer.mjs?v=2027010209';
+import { createMatch, settings, takeShot, acceptRoomShot, predictShot, predictIdle, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=2027010209';
+import { botShot } from './bots.mjs?v=2027010209';
+import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2027010209';
+import { readRecords, recordResult, unlocked } from './records.mjs?v=2027010209';
+import { roomChat } from '../shared/chat.mjs?v=2027010209';
+import { sound, beep, flick } from '../shared/audio.mjs?v=2027010209';
 
-import { createClock, localTime, retryState, smoothPosition, shotAgeBudget } from './latency.mjs?v=2027010208';
+import { createClock, localTime, retryState, smoothPosition, shotAgeBudget } from './latency.mjs?v=2027010209';
 
 const clockSync=createClock(),clockRequests=new Map(),visuals=new Map(),idleViews=new Map(),peerTiming=new Map();
 let lastClockPing=0,ownIdleBlocked=false,hostTimed=true;
@@ -70,7 +70,7 @@ function showRecords(){
 $('skin').onchange=()=>{skin=$('skin').value;setStored('golf-skin',skin);};
 function showScreen(){
   const m=match();$('setup').hidden=!!room;$('lobby').hidden=!room||!!m;$('game').hidden=!m;
-  $('summary').hidden=!m||(!scoreOpen&&m.phase==='play');
+  if(!m||(!scoreOpen&&m.phase==='play'))hideSummary();
   $('resume').hidden=!savedSeat()||opening;
   if(m){chat?.mount($('chatMount'));resize();showMatch(true);}else if(room)showLobby();else{showRecords();setupFields();}
 }
@@ -250,6 +250,7 @@ function leave(notify=true){
 }
 $('leaveLobby').onclick=()=>leave();$('exit').onclick=()=>{if(confirm('Leave this game?'))leave();};$('backHome').onclick=()=>leave();
 let aimMode=stored('golf-aim-mode-v2',stored('golf-aim-mode','classic')),direction=null,dragging=false;
+const KEY_HELP='Keyboard: left and right arrows aim, up and down change power, Enter putts.';
 let pov=false,povHeading=0,povPitch=.23,povAnchor=null,povSwing=0;
 let slopes=stored('golf-terrain-markers','on')!=='off';
 if(!['precision','aim-controller','classic'].includes(aimMode))aimMode='classic';
@@ -260,7 +261,7 @@ const distanceLabel=m=>m<1?Math.round(m*100)+' cm':m.toFixed(1)+' m';
 function powerPercent(){return +$('powerSlider').value;}
 function setPower(s){const n=s?Math.round(Math.hypot(s.x,s.y)*100):0;$('power').value=n;setText('powerText',n+'%');}
 function updateAimUI(){
-  $('classicPower').hidden=isPrecision();$('precisionPower').hidden=!isPrecision();$('aimStick').hidden=!isController();$('cameraStick').hidden=isController();$('lookCamera').hidden=isController()||pov;$('povCamera').setAttribute('aria-pressed',String(pov));setText('povCamera',pov?'Wide view':'Golfer POV');setText('viewStickLabel',pov?'AIM':'VIEW');canvas.setAttribute('aria-label',pov?'Drag to aim the golfer view.':isController()?'Drag course to rotate camera.':'Drag backwards to aim.');
+  $('classicPower').hidden=isPrecision();$('precisionPower').hidden=!isPrecision();$('aimStick').hidden=!isController();$('cameraStick').hidden=isController();$('lookCamera').hidden=isController()||pov;$('povCamera').setAttribute('aria-pressed',String(pov));setText('povCamera',pov?'Wide view':'Golfer POV');setText('viewStickLabel',pov?'AIM':'VIEW');canvas.setAttribute('aria-label',(pov?'Drag to aim the golfer view. ':isController()?'Drag course to rotate camera. ':'Drag backwards to aim. ')+KEY_HELP);
   $('terrainToggle').setAttribute('aria-pressed',String(slopes));
   const enabled=ready()&&!scoreOpen&&!camera.blocked();
   const hud=$('boardPower'),n=isPrecision()?powerPercent():Number($('power').value);hud.hidden=false;setText('boardPowerText',n+'%');$('boardPowerFill').style.width=n+'%';
@@ -317,6 +318,17 @@ $('powerSlider').oninput=changePower;
 $('powerDown').onclick=()=>{$('powerSlider').stepDown();changePower();};
 $('powerUp').onclick=()=>{$('powerSlider').stepUp();changePower();};
 $('putt').onclick=()=>{if(direction&&!dragging){const s=precisionShot(direction,powerPercent());if(s)commitShot(s);}};
+// Keyboard putting works in every control mode: left/right turn, up/down power, Enter putts.
+canvas.addEventListener('keydown',e=>{
+  if(!ready()||scoreOpen||camera.blocked()||dragging||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();if(direction&&!e.repeat){const s=precisionShot(direction,powerPercent());if(s)commitShot(s);}return;}
+  const turn={ArrowLeft:-1,ArrowRight:1}[e.key],push={ArrowUp:1,ArrowDown:-1}[e.key];if(!turn&&!push)return;
+  e.preventDefault();
+  if(!direction){const b=me().ball,c=currentCourse(match()).cup;direction={x:c.x-b.x,y:c.y-b.y};}
+  else if(turn){const a=Math.atan2(direction.y,direction.x)+turn*(e.shiftKey?.5:2)*Math.PI/180;direction={x:Math.cos(a),y:Math.sin(a)};if(pov)povHeading=a;}
+  if(push)$('powerSlider').value=powerPercent()+push*(e.shiftKey?5:1);
+  aim=precisionShot(direction,powerPercent());setPower(aim);updateAimUI();queue();
+},true);
 window.addEventListener('blur',cancelPointer);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelPointer();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cancelPointer();});
@@ -352,7 +364,7 @@ function showMatch(force=false){
     setText('status',status);
     $('replay').disabled=!(p.done&&lastFlights.has(watchId||seat));
     if(m.phase==='summary'||m.phase==='finished'||scoreOpen)showSummary();
-    else $('summary').hidden=true;
+    else hideSummary();
   }
   if(m.phase==='summary')setText('continueText','Next hole in '+Math.max(0,Math.ceil((m.nextAt-hostNow())/1000))+'s');
   const active=turnBased(m)?m.players[m.turn]:p;
@@ -364,7 +376,18 @@ function showMatch(force=false){
   for(const q of m.players)if(q.flight)lastFlights.set(q.id,q.flight);
   queue();
 }
+// The score sheet behaves as a dialog: focus moves in, stays in, and returns when it closes.
+const sheet=$('summary').querySelector('.summary-sheet');let sheetReturn=null;
+function hideSummary(){if($('summary').hidden)return;$('summary').hidden=true;const back=sheetReturn;sheetReturn=null;(back?.isConnected&&back.checkVisibility()?back:canvas).focus({preventScroll:true});}
+function closeScores(){scoreOpen=false;const m=match();if(!m||m.phase==='play')hideSummary();}
+$('summary').addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('closeScores').hidden){e.preventDefault();closeScores();}
+  if(e.key!=='Tab')return;
+  const stops=[...sheet.querySelectorAll('button')].filter(b=>!b.hidden),last=stops.at(-1),now=document.activeElement;
+  if(!stops.length||(e.shiftKey?now===stops[0]||now===sheet:now===last)){e.preventDefault();(stops.length?(e.shiftKey?last:stops[0]):sheet).focus();}
+});
 function showSummary(){
+  const opening=$('summary').hidden;
   const m=match(),p=me(),rows=standings(m),finished=m.phase==='finished',summary=m.phase==='summary';
   $('summary').hidden=false;
   setText('summaryKicker',finished?'FINAL STANDINGS':summary?'HOLE '+(m.index+1)+' COMPLETE':'LIVE SCORECARD');
@@ -375,8 +398,9 @@ function showSummary(){
   $('closeScores').hidden=summary||finished;$('playAgain').hidden=!finished||!isHost;$('backHome').hidden=!finished;
   if(finished)setText('continueText',isHost?'Ready for another round?': 'Waiting for host or return to clubhouse.');
   else if(!summary)setText('continueText','Game still running.');
+  if(!document.querySelector('dialog[open]')&&(opening||$('summary').contains(document.activeElement)&&document.activeElement.hidden)){if(opening)sheetReturn=document.activeElement;sheet.focus({preventScroll:true});}
 }
-$('scorecard').onclick=()=>{cancelPointer();scoreOpen=true;showSummary();};$('closeScores').onclick=()=>{scoreOpen=false;$('summary').hidden=true;};
+$('scorecard').onclick=()=>{cancelPointer();scoreOpen=true;showSummary();};$('closeScores').onclick=closeScores;
 $('replay').onclick=()=>{const f=lastFlights.get(watchId||seat);if(f&&me()?.done){replay={f,at:hostNow(),id:watchId||seat};queue();}};
 for(const [i,r] of REACTIONS.entries())$('reactions').append(button(r,'',()=>{
   const m=match();if(!m)return;

@@ -7,7 +7,7 @@ dialog.ll-audio{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,
 .ll-audio input[type=range]{display:block;width:100%;accent-color:#087e7e}
 .ll-audio button{background:#ffda55;color:#251d41;min-height:38px;padding:6px 12px}
 .ll-audio-button{white-space:nowrap}
-@media(max-width:400px){#lepak nav .ll-audio-button,.gamebar .ll-audio-button{padding-inline:6px;font-size:12px}}
+@media(max-width:400px){#lepak nav .ll-audio-button,.gamebar .ll-audio-button{padding-inline:6px;font-size:14px}}
 .ll-muted .ll-audio-button{text-decoration:line-through}
 .ll-muted [data-audio-state]{position:relative}
 .ll-muted [data-audio-state]::after{content:"";position:absolute;width:24px;height:2px;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-45deg);background:currentColor;pointer-events:none}

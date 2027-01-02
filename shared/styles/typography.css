@@ -8,7 +8,7 @@
  transform:rotate(-3deg);text-transform:uppercase
 }
 #lepak h1.ll-wordmark:not(.ll-game-title){font-size:clamp(45px,10vw,84px);margin:32px auto 10px}
-.ll-game-title.ll-wordmark{font-size:clamp(36px,8.5vw,64px);margin:0;overflow-wrap:normal}
+.ll-game-title.ll-wordmark{font-size:clamp(36px,8.5vw,64px);margin:0;max-width:100%;overflow-wrap:break-word}
 .ll-brand.ll-wordmark{font-size:clamp(16px,4.5vw,23px);-webkit-text-stroke:0.7px #231932;text-shadow:0 2px #241735}
 
 #lepak .ll-game-title.ll-wordmark{font:400 clamp(35px,8.5vw,64px)/1.1 var(--ll-display);letter-spacing:-.025em;margin:12px auto 8px}

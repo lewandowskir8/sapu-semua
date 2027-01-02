@@ -1,4 +1,4 @@
-#piecePreview{display:flex;align-items:center;justify-content:center;gap:12px;--player:#119061;font-size:12px;color:var(--ll-secondary)}
+#piecePreview{display:flex;align-items:center;justify-content:center;gap:12px;--player:#119061;font-size:14px;color:var(--ll-secondary)}
 #piecePreview b{display:block;font-size:16px;color:var(--ll-text)}
 #piecePreview .figurine{width:49px}
 .piece{position:relative;pointer-events:none;z-index:3;min-width:0;min-height:0}
