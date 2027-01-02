@@ -59,7 +59,7 @@ if(susMode){
 if(hargaMode){
  document.title='Harga Berapa? | Lepak Lah!';
  $('llHome').hidden=false;$('llTag').hidden=true;$('desk').textContent='Loading prices…';
- window.hargaHub={roomsUI,sound,timers,relay,wait,roomCode,hostRoom,roomChat,limiter,esc,ava,build:BUILD,roomBuild:2026122606,me,profileMarkup,bindLobbyProfile,saveProfile:()=>store.set('me',me)};
+ window.hargaHub={roomsUI,sound,timers,relay,wait,roomCode,hostRoom,roomChat,limiter,esc,ava,build:BUILD,roomBuild:2027010202,me,profileMarkup,bindLobbyProfile,saveProfile:()=>store.set('me',me)};
  const style=document.createElement('link');style.rel='stylesheet';style.href='harga/style.css?v='+BUILD;document.head.append(style);
  import('../harga/game.mjs?v='+BUILD).catch(e=>{console.error(e);$('desk').textContent='Could not load prices. Refresh to retry.'});
 }else if(betulMode){

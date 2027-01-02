@@ -1,7 +1,7 @@
 {
-  "status": "review-only",
+  "status": "activated-with-unverified-reuse",
   "date": "2027-01-02",
-  "note": "Not a gameplay catalogue; do not load until price and image permission review is complete. Image source URLs are references, not reuse authorizations.",
+  "note": "Activated by owner request; retailer photos are official source assets, reuse permission unverified. Retains original price evidence and source references.",
   "products": [
     {
       "name": "Hoka Arahi 9 Wide Womens Running Shoes",
@@ -14,10 +14,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21117405_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "hoka arahi 9 wide running shoes",
-      "id": "candidate-4e7dfcc2323f"
+      "id": "candidate-4e7dfcc2323f",
+      "activatedId": "item-4e7dfcc2323f"
     },
     {
       "name": "Nike Pegasus 42 Men's Road Running Shoes (Wide)",
@@ -30,10 +31,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/0706f326-8ad8-436c-99b1-876f377b4965/AIR+ZOOM+PEGASUS+42+WIDE.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike pegasus 42 road running shoes (wide)",
-      "id": "candidate-e4615effd561"
+      "id": "candidate-e4615effd561",
+      "activatedId": "item-e4615effd561"
     },
     {
       "name": "adidas Hyperboost Womens Running Shoes",
@@ -46,10 +48,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21122103_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "adidas hyperboost running shoes",
-      "id": "candidate-5141c041adf6"
+      "id": "candidate-5141c041adf6",
+      "activatedId": "item-5141c041adf6"
     },
     {
       "name": "New Balance Dynasoft Nitrel v6 Gore Tex Mens Shoes",
@@ -62,10 +65,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21357402_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "new balance dynasoft nitrel v6 gore tex shoes",
-      "id": "candidate-37140e0adcad"
+      "id": "candidate-37140e0adcad",
+      "activatedId": "item-37140e0adcad"
     },
     {
       "name": "Saucony Ride 17 Womens Running Shoes",
@@ -78,10 +82,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21554570_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "saucony ride 17 running shoes",
-      "id": "candidate-97e4da61a3f4"
+      "id": "candidate-97e4da61a3f4",
+      "activatedId": "item-97e4da61a3f4"
     },
     {
       "name": "Karrimor Duma 6 Running Shoes Child Boys",
@@ -94,10 +99,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/02711325_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "karrimor duma 6 running shoes child",
-      "id": "candidate-0f98aa5a8299"
+      "id": "candidate-0f98aa5a8299",
+      "activatedId": "item-0f98aa5a8299"
     },
     {
       "name": "Puma Velocity NITRO™ 5 Mens Running Shoes",
@@ -110,10 +116,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21078603_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "puma velocity nitro™ 5 running shoes",
-      "id": "candidate-a81dd2412d96"
+      "id": "candidate-a81dd2412d96",
+      "activatedId": "item-a81dd2412d96"
     },
     {
       "name": "Under Armour Infinite Pro Etched In Stone Womens Running Shoes",
@@ -126,10 +133,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21112169_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "under armour infinite pro etched in stone running shoes",
-      "id": "candidate-8c3f8e750394"
+      "id": "candidate-8c3f8e750394",
+      "activatedId": "item-8c3f8e750394"
     },
     {
       "name": "Asics GEL-Contend 10 Mens Running Shoes",
@@ -142,10 +150,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21307440_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "asics gel-contend 10 running shoes",
-      "id": "candidate-4d973c3896c5"
+      "id": "candidate-4d973c3896c5",
+      "activatedId": "item-4d973c3896c5"
     },
     {
       "name": "Hoka Mach 7 Mens Running Shoes",
@@ -158,10 +167,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21132603_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "hoka mach 7 running shoes",
-      "id": "candidate-5e9e8d1765b0"
+      "id": "candidate-5e9e8d1765b0",
+      "activatedId": "item-5e9e8d1765b0"
     },
     {
       "name": "Nike Pegasus Plus 2 Men's Road Running Shoes",
@@ -174,10 +184,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/8499a2f0-db5b-4d51-8313-fa1af85e9cd3/NIKE+PEGASUS+PLUS+2.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike pegasus plus 2 road running shoes",
-      "id": "candidate-12c6b41da34b"
+      "id": "candidate-12c6b41da34b",
+      "activatedId": "item-12c6b41da34b"
     },
     {
       "name": "adidas Hyperboost Edge M Fade Womens Shoes",
@@ -190,10 +201,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21123899_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "adidas hyperboost edge m fade shoes",
-      "id": "candidate-9a8d07efca58"
+      "id": "candidate-9a8d07efca58",
+      "activatedId": "item-9a8d07efca58"
     },
     {
       "name": "New Balance 430 v4 Mens Running Shoes",
@@ -206,10 +218,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21163403_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "new balance 430 v4 running shoes",
-      "id": "candidate-049da0d8bbb3"
+      "id": "candidate-049da0d8bbb3",
+      "activatedId": "item-049da0d8bbb3"
     },
     {
       "name": "Saucony Ride 16 Mens Running Shoes",
@@ -222,10 +235,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21126901_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "saucony ride 16 running shoes",
-      "id": "candidate-64a9c58ca170"
+      "id": "candidate-64a9c58ca170",
+      "activatedId": "item-64a9c58ca170"
     },
     {
       "name": "Karrimor Men's Rossa Runners",
@@ -238,10 +252,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/12114403_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "karrimor rossa runners",
-      "id": "candidate-5d20f21e3d2f"
+      "id": "candidate-5d20f21e3d2f",
+      "activatedId": "item-5d20f21e3d2f"
     },
     {
       "name": "Puma Deviate Pure Nitro Womens Running Shoes",
@@ -254,10 +269,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21088727_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "puma deviate pure nitro running shoes",
-      "id": "candidate-0df59aec6f9d"
+      "id": "candidate-0df59aec6f9d",
+      "activatedId": "item-0df59aec6f9d"
     },
     {
       "name": "Under Armour Street Mirage Mens Shoes",
@@ -270,10 +286,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/12232099_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "under armour street mirage shoes",
-      "id": "candidate-1feea4b621f5"
+      "id": "candidate-1feea4b621f5",
+      "activatedId": "item-1feea4b621f5"
     },
     {
       "name": "Asics asics Hyper LD 6 Adults Track Running Shoes",
@@ -286,10 +303,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21815212_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "asics asics hyper ld 6 track running shoes",
-      "id": "candidate-ac39b9f1c3b7"
+      "id": "candidate-ac39b9f1c3b7",
+      "activatedId": "item-ac39b9f1c3b7"
     },
     {
       "name": "Hoka Clifton 11 Mens Running Shoes",
@@ -302,10 +320,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21135827_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "hoka clifton 11 running shoes",
-      "id": "candidate-471091330588"
+      "id": "candidate-471091330588",
+      "activatedId": "item-471091330588"
     },
     {
       "name": "Nike ACG Pegasus Trail Men's Trail-Running Shoes",
@@ -318,10 +337,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/2014af83-eedc-4619-a58f-d9a091a2735a/NIKE+ACG+PEGASUS+TRAIL.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike acg pegasus trail trail-running shoes",
-      "id": "candidate-c8538de1d135"
+      "id": "candidate-c8538de1d135",
+      "activatedId": "item-c8538de1d135"
     },
     {
       "name": "adidas Adios 9 Mens Running Shoes",
@@ -334,10 +354,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21292869_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "adidas adios 9 running shoes",
-      "id": "candidate-87f12a4d2c80"
+      "id": "candidate-87f12a4d2c80",
+      "activatedId": "item-87f12a4d2c80"
     },
     {
       "name": "New Balance Infinion 1080v15 Mens Running Shoes",
@@ -350,10 +371,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21340401_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "new balance infinion 1080v15 running shoes",
-      "id": "candidate-4190f49541d3"
+      "id": "candidate-4190f49541d3",
+      "activatedId": "item-4190f49541d3"
     },
     {
       "name": "Karrimor Men's Duma 6 Runners",
@@ -366,10 +388,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/12343140_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "karrimor duma 6 runners",
-      "id": "candidate-a09c15736f52"
+      "id": "candidate-a09c15736f52",
+      "activatedId": "item-a09c15736f52"
     },
     {
       "name": "Under Armour HOVR Sonic 6 Mens Running Shoes",
@@ -382,10 +405,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21126170_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "under armour hovr sonic 6 running shoes",
-      "id": "candidate-2439f6482395"
+      "id": "candidate-2439f6482395",
+      "activatedId": "item-2439f6482395"
     },
     {
       "name": "Asics Sonicblast Womens Running Shoes",
@@ -398,10 +422,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21052902_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "asics sonicblast running shoes",
-      "id": "candidate-3ef4a84bad82"
+      "id": "candidate-3ef4a84bad82",
+      "activatedId": "item-3ef4a84bad82"
     },
     {
       "name": "Nike Alphafly 4 Men's Road-Racing Shoes",
@@ -414,10 +439,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/7abad782-87f0-479a-91d3-ee01e94e5682/AIR+ZOOM+ALPHAFLY+NEXT%25+4.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike alphafly 4 road-racing shoes",
-      "id": "candidate-4381dde05fba"
+      "id": "candidate-4381dde05fba",
+      "activatedId": "item-4381dde05fba"
     },
     {
       "name": "adidas Adizero SL2 Womens Running Shoes",
@@ -430,10 +456,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21252803_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "adidas adizero sl2 running shoes",
-      "id": "candidate-fd4b9e7e081e"
+      "id": "candidate-fd4b9e7e081e",
+      "activatedId": "item-fd4b9e7e081e"
     },
     {
       "name": "New Balance FuelCell SuperComp Elite v5 Mens Running Shoes",
@@ -446,10 +473,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21317908_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "new balance fuelcell supercomp elite v5 running shoes",
-      "id": "candidate-a6a232d76fbe"
+      "id": "candidate-a6a232d76fbe",
+      "activatedId": "item-a6a232d76fbe"
     },
     {
       "name": "Karrimor Run Spike 6 Mens",
@@ -462,10 +490,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21116940_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "karrimor run spike 6",
-      "id": "candidate-9f96ec91f5a2"
+      "id": "candidate-9f96ec91f5a2",
+      "activatedId": "item-9f96ec91f5a2"
     },
     {
       "name": "Under Armour Infinite Mens Running Shoes",
@@ -478,10 +507,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21127003_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "under armour infinite running shoes",
-      "id": "candidate-f04336dae5c3"
+      "id": "candidate-f04336dae5c3",
+      "activatedId": "item-f04336dae5c3"
     },
     {
       "name": "Asics GEL Excite Trail 2 Mens Shoes",
@@ -494,10 +524,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21305316_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "asics gel excite trail 2 shoes",
-      "id": "candidate-c8a89ba2a175"
+      "id": "candidate-c8a89ba2a175",
+      "activatedId": "item-c8a89ba2a175"
     },
     {
       "name": "Nike Zoom Fly 6 Women's Road Racing Shoes",
@@ -510,10 +541,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/6ea2e76e-373c-46dd-bfee-003769e81078/W+ZOOM+FLY+6.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike zoom fly 6 road racing shoes",
-      "id": "candidate-24adc87d1dcf"
+      "id": "candidate-24adc87d1dcf",
+      "activatedId": "item-24adc87d1dcf"
     },
     {
       "name": "adidas Adizero Boston 13 Mens Running Shoes",
@@ -526,10 +558,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21154899_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "adidas adizero boston 13 running shoes",
-      "id": "candidate-15aef6f098cd"
+      "id": "candidate-15aef6f098cd",
+      "activatedId": "item-15aef6f098cd"
     },
     {
       "name": "New Balance 460 V4 Mens Running Shoes",
@@ -542,10 +575,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21115440_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "new balance 460 v4 running shoes",
-      "id": "candidate-c7a6eb18bbfa"
+      "id": "candidate-c7a6eb18bbfa",
+      "activatedId": "item-c7a6eb18bbfa"
     },
     {
       "name": "Under Armour HOVR Turbulence 2 Womens Running Shoes",
@@ -558,10 +592,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21405706_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "under armour hovr turbulence 2 running shoes",
-      "id": "candidate-c3e5e0afdf95"
+      "id": "candidate-c3e5e0afdf95",
+      "activatedId": "item-c3e5e0afdf95"
     },
     {
       "name": "Asics GEL-Cumulus 28 Mens Running Shoes",
@@ -574,10 +609,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21233618_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "asics gel-cumulus 28 running shoes",
-      "id": "candidate-22fd07a746f8"
+      "id": "candidate-22fd07a746f8",
+      "activatedId": "item-22fd07a746f8"
     },
     {
       "name": "Nike Winflo 12 Women's Road Running Shoes",
@@ -590,10 +626,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/950cfe57-08ea-4180-a0e3-c4659ebaf346/W+NIKE+AIR+WINFLO+12.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike winflo 12 road running shoes",
-      "id": "candidate-ed365ea73f36"
+      "id": "candidate-ed365ea73f36",
+      "activatedId": "item-ed365ea73f36"
     },
     {
       "name": "adidas Adizero EVO SL Mens Shoes",
@@ -606,10 +643,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21154427_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "adidas adizero evo sl shoes",
-      "id": "candidate-3426098774fb"
+      "id": "candidate-3426098774fb",
+      "activatedId": "item-3426098774fb"
     },
     {
       "name": "New Balance FuelCell SuperComp v3 Womens Running Shoes",
@@ -622,10 +660,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21301499_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "new balance fuelcell supercomp v3 running shoes",
-      "id": "candidate-2d5b238b8642"
+      "id": "candidate-2d5b238b8642",
+      "activatedId": "item-2d5b238b8642"
     },
     {
       "name": "Asics GEL-Pulse 17 Mens Running Shoes",
@@ -638,10 +677,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21304618_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "asics gel-pulse 17 running shoes",
-      "id": "candidate-99cf19cdb108"
+      "id": "candidate-99cf19cdb108",
+      "activatedId": "item-99cf19cdb108"
     },
     {
       "name": "Nike Pegasus Premium Mens Running Shoes",
@@ -654,10 +694,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21058603_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike pegasus premium running shoes",
-      "id": "candidate-1d0aca33cd8c"
+      "id": "candidate-1d0aca33cd8c",
+      "activatedId": "item-1d0aca33cd8c"
     },
     {
       "name": "New Balance Fresh Foam X 1080 v14 Mens Running Shoes",
@@ -670,10 +711,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21329999_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "new balance fresh foam x 1080 v14 running shoes",
-      "id": "candidate-4a83800b1ffc"
+      "id": "candidate-4a83800b1ffc",
+      "activatedId": "item-4a83800b1ffc"
     },
     {
       "name": "Asics GEL-Kayano 32 Mens Running Shoes",
@@ -686,10 +728,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21299718_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "asics gel-kayano 32 running shoes",
-      "id": "candidate-a550a8e543fc"
+      "id": "candidate-a550a8e543fc",
+      "activatedId": "item-a550a8e543fc"
     },
     {
       "name": "Nike Vomero Premium Men's Road Running Shoes",
@@ -702,10 +745,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/545f8347-9a15-47eb-900d-3a1eaa68b092/NIKE+VOMERO+PREMIUM.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike vomero premium road running shoes",
-      "id": "candidate-9d2f00629603"
+      "id": "candidate-9d2f00629603",
+      "activatedId": "item-9d2f00629603"
     },
     {
       "name": "New Balance 520 v9 Womens Running Shoes",
@@ -718,10 +762,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21272401_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "new balance 520 v9 running shoes",
-      "id": "candidate-9a509ed909cf"
+      "id": "candidate-9a509ed909cf",
+      "activatedId": "item-9a509ed909cf"
     },
     {
       "name": "Asics Novablast 6 Mens Running Shoes",
@@ -734,10 +779,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21288340_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "asics novablast 6 running shoes",
-      "id": "candidate-319990aaae08"
+      "id": "candidate-319990aaae08",
+      "activatedId": "item-319990aaae08"
     },
     {
       "name": "Nike Pegasus Premium Men's Road Running Shoes",
@@ -750,10 +796,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/1d8fafba-b35a-4115-9e81-0b795e91ddc8/NIKE+PEGASUS+PREMIUM.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike pegasus premium road running shoes",
-      "id": "candidate-3d0f49d192e2"
+      "id": "candidate-3d0f49d192e2",
+      "activatedId": "item-3d0f49d192e2"
     },
     {
       "name": "New Balance Fresh Foam X 880v14 Mens Running Shoes",
@@ -766,10 +813,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21129103_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "new balance fresh foam x 880v14 running shoes",
-      "id": "candidate-00db18d9dab3"
+      "id": "candidate-00db18d9dab3",
+      "activatedId": "item-00db18d9dab3"
     },
     {
       "name": "Asics GEL-Phoenix 12 Mens Running Shoes",
@@ -782,10 +830,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21117818_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "asics gel-phoenix 12 running shoes",
-      "id": "candidate-60b76261f8cc"
+      "id": "candidate-60b76261f8cc",
+      "activatedId": "item-60b76261f8cc"
     },
     {
       "name": "Nike Alphafly 4 Women's Road Racing Shoes",
@@ -798,10 +847,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/46a89db3-abc1-4e56-b479-02583039e5a1/W+AIR+ZOOM+ALPHAFLY+NEXT%25+4.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike alphafly 4 road racing shoes",
-      "id": "candidate-6ff8ed646db4"
+      "id": "candidate-6ff8ed646db4",
+      "activatedId": "item-6ff8ed646db4"
     },
     {
       "name": "New Balance FuelCell Rebel V5 Mens Running Shoes",
@@ -814,10 +864,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21341503_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "new balance fuelcell rebel v5 running shoes",
-      "id": "candidate-077812ec6481"
+      "id": "candidate-077812ec6481",
+      "activatedId": "item-077812ec6481"
     },
     {
       "name": "Asics GEL-Kayano 33 Womens Running Shoes",
@@ -830,10 +881,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21301218_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "asics gel-kayano 33 running shoes",
-      "id": "candidate-675c4de571c9"
+      "id": "candidate-675c4de571c9",
+      "activatedId": "item-675c4de571c9"
     },
     {
       "name": "Nike Vomero Plus Womens Running Shoes",
@@ -846,10 +898,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21137299_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike vomero plus running shoes",
-      "id": "candidate-b306bab76797"
+      "id": "candidate-b306bab76797",
+      "activatedId": "item-b306bab76797"
     },
     {
       "name": "Asics Dynablast 6 Mens Running Shoes",
@@ -862,10 +915,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21307918_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "asics dynablast 6 running shoes",
-      "id": "candidate-8d6fc07ee4b2"
+      "id": "candidate-8d6fc07ee4b2",
+      "activatedId": "item-8d6fc07ee4b2"
     },
     {
       "name": "Nike Vomero Plus Women's Road Running Shoes",
@@ -878,10 +932,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/928e8d59-9440-4f5c-aaaf-03ebc365dbbe/W+NIKE+VOMERO+PLUS.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike vomero plus road running shoes",
-      "id": "candidate-aac06c94b649"
+      "id": "candidate-aac06c94b649",
+      "activatedId": "item-aac06c94b649"
     },
     {
       "name": "New Era Men's Border T LA T-Shirt",
@@ -894,10 +949,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/59727718_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "new era border t la t-shirt",
-      "id": "candidate-e2e998f7914e"
+      "id": "candidate-e2e998f7914e",
+      "activatedId": "item-e2e998f7914e"
     },
     {
       "name": "Pinnacle Mens Waterproof Cycling Jacket",
@@ -910,10 +966,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/63633113_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "pinnacle waterproof cycling jacket",
-      "id": "candidate-d9092ec35572"
+      "id": "candidate-d9092ec35572",
+      "activatedId": "item-d9092ec35572"
     },
     {
       "name": "adidas Men's Performance Polo Shirt",
@@ -926,10 +983,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/37022203_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "adidas performance polo shirt",
-      "id": "candidate-06d9635c964e"
+      "id": "candidate-06d9635c964e",
+      "activatedId": "item-06d9635c964e"
     },
     {
       "name": "2XU Men's Performance Running Jacket",
@@ -942,10 +1000,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/45217502_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "2xu performance running jacket",
-      "id": "candidate-ac0b1a8f59ea"
+      "id": "candidate-ac0b1a8f59ea",
+      "activatedId": "item-ac0b1a8f59ea"
     },
     {
       "name": "Lonsdale 2 Stripe OH Woven Bottom Mens",
@@ -958,10 +1017,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/49210203_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "lonsdale 2 stripe oh woven bottom",
-      "id": "candidate-0ac4a168685e"
+      "id": "candidate-0ac4a168685e",
+      "activatedId": "item-0ac4a168685e"
     },
     {
       "name": "Asics Padel Court 7 Inch Mens Short",
@@ -974,10 +1034,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/32374815_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "asics padel court 7 inch short",
-      "id": "candidate-7749a9775937"
+      "id": "candidate-7749a9775937",
+      "activatedId": "item-7749a9775937"
     },
     {
       "name": "KooGa KooGa Vintage Short-Sleeve Rugby T-Shirt",
@@ -990,10 +1051,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/36435603_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "kooga kooga vintage short-sleeve rugby t-shirt",
-      "id": "candidate-7174276ed306"
+      "id": "candidate-7174276ed306",
+      "activatedId": "item-7174276ed306"
     },
     {
       "name": "Jordan Brooklyn Men's Graphic T-Shirt",
@@ -1006,10 +1068,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_126ab356-44d8-4a06-89b4-fcdcc8df0245,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/88f55b18-f621-4ebe-aed5-c6f8e7f006cb/M+J+BRK+NC+CARDS+GFX+SS+CRW.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "jordan brooklyn graphic t-shirt",
-      "id": "candidate-dc77bc55d89c"
+      "id": "candidate-dc77bc55d89c",
+      "activatedId": "item-dc77bc55d89c"
     },
     {
       "name": "Karrimor Micro Fleece Mens",
@@ -1022,10 +1085,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/44355422_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "karrimor micro fleece",
-      "id": "candidate-b9d4d8c8691d"
+      "id": "candidate-b9d4d8c8691d",
+      "activatedId": "item-b9d4d8c8691d"
     },
     {
       "name": "Dunlop On Site Work Trousers Mens",
@@ -1038,10 +1102,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/63400441_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "dunlop on site work trousers",
-      "id": "candidate-f384b64f9d49"
+      "id": "candidate-f384b64f9d49",
+      "activatedId": "item-f384b64f9d49"
     },
     {
       "name": "Lacoste Classic Fit L.12.12 Original Mens Polo Shirt",
@@ -1054,10 +1119,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/55840305_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "lacoste classic fit l.12.12 original polo shirt",
-      "id": "candidate-3e1e3b740ce8"
+      "id": "candidate-3e1e3b740ce8",
+      "activatedId": "item-3e1e3b740ce8"
     },
     {
       "name": "Under Armour Velocity 2.0 Short Sleeve Tee",
@@ -1070,10 +1136,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/34311299_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "under armour velocity 2.0 short sleeve tee",
-      "id": "candidate-6f3e8accec24"
+      "id": "candidate-6f3e8accec24",
+      "activatedId": "item-6f3e8accec24"
     },
     {
       "name": "Puma McLAREN MASTERCARD F1 TEAM Replica Norris Mens Tee",
@@ -1086,10 +1153,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/32613899_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "puma mclaren mastercard f1 team replica norris tee",
-      "id": "candidate-3b3cca5129c1"
+      "id": "candidate-3b3cca5129c1",
+      "activatedId": "item-3b3cca5129c1"
     },
     {
       "name": "Slazenger Men's  Water Resistant Windproof Funnel Neck Long Sleeve Performance Golf Jacket",
@@ -1102,10 +1170,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/36503703_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "slazenger water resistant windproof funnel neck long sleeve performance golf jacket",
-      "id": "candidate-bdd0dd15f9cc"
+      "id": "candidate-bdd0dd15f9cc",
+      "activatedId": "item-bdd0dd15f9cc"
     },
     {
       "name": "Victor Men's 3/4 Length Trousers",
@@ -1118,10 +1187,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/33616802_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "victor 3/4 length trousers",
-      "id": "candidate-dd7f628e2eda"
+      "id": "candidate-dd7f628e2eda",
+      "activatedId": "item-dd7f628e2eda"
     },
     {
       "name": "Canterbury Cantebury CCC Logo T-Shirt Mens",
@@ -1134,10 +1204,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/40546918_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "canterbury cantebury ccc logo t-shirt",
-      "id": "candidate-a1096f156a3d"
+      "id": "candidate-a1096f156a3d",
+      "activatedId": "item-a1096f156a3d"
     },
     {
       "name": "adidas Liverpool 2026 2027 Home Shirt Mens",
@@ -1150,10 +1221,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/37745008_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "adidas liverpool 2026 2027 home shirt",
-      "id": "candidate-e479b542dae2"
+      "id": "candidate-e479b542dae2",
+      "activatedId": "item-e479b542dae2"
     },
     {
       "name": "Lonsdale Mens Cotton Crew-Neck Short-Sleeve T-Shirt",
@@ -1166,10 +1238,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/59044618_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "lonsdale cotton crew-neck short-sleeve t-shirt",
-      "id": "candidate-ed5d2aa890e1"
+      "id": "candidate-ed5d2aa890e1",
+      "activatedId": "item-ed5d2aa890e1"
     },
     {
       "name": "Jordan Flight Space Jam Men's Vault 1996 Crew-Neck T-Shirt",
@@ -1182,10 +1255,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_126ab356-44d8-4a06-89b4-fcdcc8df0245,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/f469ec8a-bb91-4567-b072-00302e26cf7e/M+J+FLT+SJ+VLT+96+SS+CRW.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "jordan flight space jam vault 1996 crew-neck t-shirt",
-      "id": "candidate-44c2e00de165"
+      "id": "candidate-44c2e00de165",
+      "activatedId": "item-44c2e00de165"
     },
     {
       "name": "Karrimor 2 in 1 Running Shorts Mens",
@@ -1198,10 +1272,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/45259619_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "karrimor 2 in 1 running shorts",
-      "id": "candidate-738a9526453b"
+      "id": "candidate-738a9526453b",
+      "activatedId": "item-738a9526453b"
     },
     {
       "name": "Under Armour Mens UA Tech™ ½ Zip Long Sleeve",
@@ -1214,10 +1289,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/34977269_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "under armour ua tech™ ½ zip long sleeve",
-      "id": "candidate-f94831ed6631"
+      "id": "candidate-f94831ed6631",
+      "activatedId": "item-f94831ed6631"
     },
     {
       "name": "Puma Puma Champ Boxy Tee Sn71",
@@ -1230,10 +1306,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/59053003_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "puma puma champ boxy tee sn71",
-      "id": "candidate-2a5d85e430eb"
+      "id": "candidate-2a5d85e430eb",
+      "activatedId": "item-2a5d85e430eb"
     },
     {
       "name": "Slazenger Plain Polo Shirt Mens",
@@ -1246,10 +1323,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/54203322_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "slazenger plain polo shirt",
-      "id": "candidate-a3661e0b30b1"
+      "id": "candidate-a3661e0b30b1",
+      "activatedId": "item-a3661e0b30b1"
     },
     {
       "name": "adidas Arsenal 2026 2027 Home Shirt Mens",
@@ -1262,10 +1340,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/37725608_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "adidas arsenal 2026 2027 home shirt",
-      "id": "candidate-ce839423103f"
+      "id": "candidate-ce839423103f",
+      "activatedId": "item-ce839423103f"
     },
     {
       "name": "Jordan Brooklyn Men's T-Shirt",
@@ -1278,10 +1357,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_126ab356-44d8-4a06-89b4-fcdcc8df0245,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/759bf992-0fc4-4fc6-9438-e2f7022c7b4a/M+J+BRK+NC+MANEKI+85+SS+CRW.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "jordan brooklyn t-shirt",
-      "id": "candidate-b828a68a45df"
+      "id": "candidate-b828a68a45df",
+      "activatedId": "item-b828a68a45df"
     },
     {
       "name": "Karrimor Basecamp Fleece Mens",
@@ -1294,10 +1374,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/44306503_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "karrimor basecamp fleece",
-      "id": "candidate-56496341ed1b"
+      "id": "candidate-56496341ed1b",
+      "activatedId": "item-56496341ed1b"
     },
     {
       "name": "Under Armour Men's T-Shirt",
@@ -1310,10 +1391,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/59396015_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "under armour t-shirt",
-      "id": "candidate-66b8078a4190"
+      "id": "candidate-66b8078a4190",
+      "activatedId": "item-66b8078a4190"
     },
     {
       "name": "Puma Scuderia Ferrari HP Replica Mens Tee",
@@ -1326,10 +1408,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/32625508_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "puma scuderia ferrari hp replica tee",
-      "id": "candidate-1b5d8e9874c4"
+      "id": "candidate-1b5d8e9874c4",
+      "activatedId": "item-1b5d8e9874c4"
     },
     {
       "name": "Sondico Blaze Junior Astro Turf Trainers",
@@ -1342,10 +1425,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/08606503_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "sondico blaze astro turf trainers",
-      "id": "candidate-b3e33140556a"
+      "id": "candidate-b3e33140556a",
+      "activatedId": "item-b3e33140556a"
     },
     {
       "name": "Nike Jr. Mercurial Vapor 17 Academy 'Vini Jr' Older Kids' Indoor Court Low-Top Football Shoes",
@@ -1358,10 +1442,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/1a49d243-9c1e-4660-baf3-aca74ddfe869/JR+VAPOR+17+ACADEMY+IC+VJR.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike jr. mercurial vapor 17 academy 'vini jr' older ' indoor court low-top football shoes",
-      "id": "candidate-71288171cf4e"
+      "id": "candidate-71288171cf4e",
+      "activatedId": "item-71288171cf4e"
     },
     {
       "name": "Kronos Costa 7 Firm Ground Boots",
@@ -1374,10 +1459,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/20000548_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "kronos costa 7 firm ground boots",
-      "id": "candidate-9f2c5bc4c1d0"
+      "id": "candidate-9f2c5bc4c1d0",
+      "activatedId": "item-9f2c5bc4c1d0"
     },
     {
       "name": "Puma Ultra 5 Play Juniors  Firm Ground Football Shoes",
@@ -1390,10 +1476,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/08447203_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "puma ultra 5 play firm ground football shoes",
-      "id": "candidate-d2036a0c0dd6"
+      "id": "candidate-d2036a0c0dd6",
+      "activatedId": "item-d2036a0c0dd6"
     },
     {
       "name": "Asics DS Light Pro Firm Ground Boots",
@@ -1406,10 +1493,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/20801015_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "asics ds light pro firm ground boots",
-      "id": "candidate-6fb056386c99"
+      "id": "candidate-6fb056386c99",
+      "activatedId": "item-6fb056386c99"
     },
     {
       "name": "adidas F50 League Firm Ground Football Boots",
@@ -1422,10 +1510,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/20362419_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "adidas f50 league firm ground football boots",
-      "id": "candidate-84271d0e38a2"
+      "id": "candidate-84271d0e38a2",
+      "activatedId": "item-84271d0e38a2"
     },
     {
       "name": "Joma Toledo Junior Indoor Football Boots",
@@ -1438,10 +1527,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/08503040_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "joma toledo indoor football boots",
-      "id": "candidate-e0adc1b58146"
+      "id": "candidate-e0adc1b58146",
+      "activatedId": "item-e0adc1b58146"
     },
     {
       "name": "Sondico Blaze Childrens FG Football Boots",
@@ -1454,10 +1544,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/08007261_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "sondico blaze childrens fg football boots",
-      "id": "candidate-77213f743fad"
+      "id": "candidate-77213f743fad",
+      "activatedId": "item-77213f743fad"
     },
     {
       "name": "Nike Mercurial Vapor 17 Elite Artificial-Grass Low-Top Football Boots",
@@ -1470,10 +1561,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/9459cde9-6ba4-441f-afd8-4b8d50519783/VAPOR+17+ELITE+AG-PRO.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike mercurial vapor 17 elite artificial-grass low-top football boots",
-      "id": "candidate-eab3070f083c"
+      "id": "candidate-eab3070f083c",
+      "activatedId": "item-eab3070f083c"
     },
     {
       "name": "Kronos IGABE 2 Firm Ground Football Boots",
@@ -1486,10 +1578,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/20000162_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "kronos igabe 2 firm ground football boots",
-      "id": "candidate-f28266e97ec6"
+      "id": "candidate-f28266e97ec6",
+      "activatedId": "item-f28266e97ec6"
     },
     {
       "name": "Puma Future 9 Play Junior Indoor Football Boots",
@@ -1502,10 +1595,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/08500508_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "puma future 9 play indoor football boots",
-      "id": "candidate-4372fbc858a7"
+      "id": "candidate-4372fbc858a7",
+      "activatedId": "item-4372fbc858a7"
     },
     {
       "name": "adidas F50 Club Juniors Indoor Football Boots",
@@ -1518,10 +1612,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/08504899_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "adidas f50 club indoor football boots",
-      "id": "candidate-a1940a22a1f4"
+      "id": "candidate-a1940a22a1f4",
+      "activatedId": "item-a1940a22a1f4"
     },
     {
       "name": "Nike Mercurial Vapor 17 Academy Multi-Ground Low-Top Football Boots",
@@ -1534,10 +1629,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/9847cf2a-fc14-43ff-a7a5-20550d6fa164/VAPOR+17+ACADEMY+FG%2FMG.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike mercurial vapor 17 academy multi-ground low-top football boots",
-      "id": "candidate-2d26056e768d"
+      "id": "candidate-2d26056e768d",
+      "activatedId": "item-2d26056e768d"
     },
     {
       "name": "adidas Predator Club Firm Ground Junior Football Boots",
@@ -1550,10 +1646,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/08405240_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "adidas predator club firm ground football boots",
-      "id": "candidate-a3900306b52d"
+      "id": "candidate-a3900306b52d",
+      "activatedId": "item-a3900306b52d"
     },
     {
       "name": "Nike Phantom 6 Low Elite Artificial-Grass Football Boot",
@@ -1566,10 +1663,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/fcaea4c4-5ac5-4957-9e37-7b2bdb45f608/PHANTOM+6+LOW+ELITE+AG-PRO.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike phantom 6 low elite artificial-grass football boot",
-      "id": "candidate-0ae899c24c8f"
+      "id": "candidate-0ae899c24c8f",
+      "activatedId": "item-0ae899c24c8f"
     },
     {
       "name": "adidas Goletto IX Club Firm Ground Boots",
@@ -1582,10 +1680,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/20304140_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "adidas goletto ix club firm ground boots",
-      "id": "candidate-0acda8e41aea"
+      "id": "candidate-0acda8e41aea",
+      "activatedId": "item-0acda8e41aea"
     },
     {
       "name": "Nike Tiempo Maestro Elite x Kids Of Immigrants Firm-Ground Low-Top Football Boot",
@@ -1598,10 +1697,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/ad1ccdbe-9ba5-4482-97a7-d99a67f232be/TIEMPO+MAESTRO+ELITE+FG+SE.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike tiempo maestro elite x of immigrants firm-ground low-top football boot",
-      "id": "candidate-b254563f061c"
+      "id": "candidate-b254563f061c",
+      "activatedId": "item-b254563f061c"
     },
     {
       "name": "Nike United Tiempo Maestro Academy Multi-Ground Low-Top Football Boots",
@@ -1614,10 +1714,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/cfeabce4-15cf-4cc0-b5b1-179b3df978cf/TIEMPO+MAESTRO+ACAD+FG%2FMG+NU4.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike united tiempo maestro academy multi-ground low-top football boots",
-      "id": "candidate-d90efb69e483"
+      "id": "candidate-d90efb69e483",
+      "activatedId": "item-d90efb69e483"
     },
     {
       "name": "Nike United Mercurial Superfly 11 Elite Firm-Ground Low-Top Football Boot",
@@ -1630,10 +1731,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/3473ef5f-ae91-498b-b77c-d9023186e8e9/ZM+SUPERFLY+11+ELITE+FG+NU4.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike united mercurial superfly 11 elite firm-ground low-top football boot",
-      "id": "candidate-d259a5664853"
+      "id": "candidate-d259a5664853",
+      "activatedId": "item-d259a5664853"
     },
     {
       "name": "Nike Premier 3 Academy Firm Ground Football Boots",
@@ -1646,10 +1748,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/20105003_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike premier 3 academy firm ground football boots",
-      "id": "candidate-7d77a1140b78"
+      "id": "candidate-7d77a1140b78",
+      "activatedId": "item-7d77a1140b78"
     },
     {
       "name": "Nike United Mercurial Superfly 11 Academy Multi-Ground High-Top Football Boot",
@@ -1662,10 +1765,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/ae2f17ee-1505-48e0-bf6c-2ebfba7ed2ba/SUPERFLY+11+ACADEMY+FG%2FMG+NU4.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike united mercurial superfly 11 academy multi-ground high-top football boot",
-      "id": "candidate-fc714d792c9a"
+      "id": "candidate-fc714d792c9a",
+      "activatedId": "item-fc714d792c9a"
     },
     {
       "name": "Nike United Phantom 6 High Elite Firm-Ground Football Boot",
@@ -1678,10 +1782,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/aa86e497-4f29-4a8c-9b4b-0dc892de33be/PHANTOM+6+HIGH+ELITE+FG+NU4.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike united phantom 6 high elite firm-ground football boot",
-      "id": "candidate-43d9799e8dbb"
+      "id": "candidate-43d9799e8dbb",
+      "activatedId": "item-43d9799e8dbb"
     },
     {
       "name": "Air Jordan Kids' 4 RM Leather Basketball Trainers",
@@ -1694,10 +1799,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/09614131_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "air jordan ' 4 rm leather basketball trainers",
-      "id": "candidate-1a475f36bf0f"
+      "id": "candidate-1a475f36bf0f",
+      "activatedId": "item-1a475f36bf0f"
     },
     {
       "name": "adidas Men's Bos Basketball Shorts",
@@ -1710,10 +1816,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/63704940_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "adidas bos basketball shorts",
-      "id": "candidate-95ef8a6edc4c"
+      "id": "candidate-95ef8a6edc4c",
+      "activatedId": "item-95ef8a6edc4c"
     },
     {
       "name": "Under Armour Curry Splash 25 AP Basketball Shoes",
@@ -1726,10 +1833,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/15003099_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "under armour curry splash 25 ap basketball shoes",
-      "id": "candidate-8feae45329e5"
+      "id": "candidate-8feae45329e5",
+      "activatedId": "item-8feae45329e5"
     },
     {
       "name": "Molten BG2010 Basketballs",
@@ -1742,10 +1850,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/80357812_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "molten bg2010 basketballs",
-      "id": "candidate-e26f999456bc"
+      "id": "candidate-e26f999456bc",
+      "activatedId": "item-e26f999456bc"
     },
     {
       "name": "Kobe 9 Protro Basketball Shoes",
@@ -1758,10 +1867,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/a442583a-545c-41cb-bc9a-c1a37e4e909b/KOBE+IX+EM+PROTRO.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "kobe 9 protro basketball shoes",
-      "id": "candidate-ba23c46f0fe2"
+      "id": "candidate-ba23c46f0fe2",
+      "activatedId": "item-ba23c46f0fe2"
     },
     {
       "name": "Air Jordan Luka 77 Mens Basketball Shoes",
@@ -1774,10 +1884,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/15132501_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "air jordan luka 77 basketball shoes",
-      "id": "candidate-c15df948b03e"
+      "id": "candidate-c15df948b03e",
+      "activatedId": "item-c15df948b03e"
     },
     {
       "name": "adidas Dame X Mens Shoes",
@@ -1790,10 +1901,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/15103415_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "adidas dame x shoes",
-      "id": "candidate-4f749bbc4fcf"
+      "id": "candidate-4f749bbc4fcf",
+      "activatedId": "item-4f749bbc4fcf"
     },
     {
       "name": "Under Armour Lockdown 7 Mens  Basketball Shoes",
@@ -1806,10 +1918,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/15134618_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "under armour lockdown 7 basketball shoes",
-      "id": "candidate-1f8d5523e63c"
+      "id": "candidate-1f8d5523e63c",
+      "activatedId": "item-1f8d5523e63c"
     },
     {
       "name": "Molten BG 4550 Basketball FIBA",
@@ -1822,10 +1935,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/80108512_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "molten bg 4550 basketball fiba",
-      "id": "candidate-8f6602118e92"
+      "id": "candidate-8f6602118e92",
+      "activatedId": "item-8f6602118e92"
     },
     {
       "name": "Ja 4 'Heat Check' EP Basketball Shoes",
@@ -1838,10 +1952,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/bfe3caf6-07e5-4606-af13-ab430cf14175/JA+4+RADAR+EP.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "ja 4 'heat check' ep basketball shoes",
-      "id": "candidate-d23a29e78c4e"
+      "id": "candidate-d23a29e78c4e",
+      "activatedId": "item-d23a29e78c4e"
     },
     {
       "name": "Air Jordan Kids' Stay Loyal 3 Basketball Trainers",
@@ -1854,10 +1969,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/09609527_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "air jordan ' stay loyal 3 basketball trainers",
-      "id": "candidate-f0faa2cf50cf"
+      "id": "candidate-f0faa2cf50cf",
+      "activatedId": "item-f0faa2cf50cf"
     },
     {
       "name": "Twelve Time EP Men's Basketball Shoes",
@@ -1870,10 +1986,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/4e1026eb-5d5a-4537-856f-80407066662f/TWELVE+TIME+EP.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "twelve time ep basketball shoes",
-      "id": "candidate-18a70e3e9eee"
+      "id": "candidate-18a70e3e9eee",
+      "activatedId": "item-18a70e3e9eee"
     },
     {
       "name": "Ja 4 EP 'Nightmare' Basketball Shoes",
@@ -1886,10 +2003,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/6610e84a-c535-4b9b-8145-9c5b69e2747e/JA+4+EP.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "ja 4 ep 'nightmare' basketball shoes",
-      "id": "candidate-cd8668d1c476"
+      "id": "candidate-cd8668d1c476",
+      "activatedId": "item-cd8668d1c476"
     },
     {
       "name": "Nike Precision 8 MID Mens Basketball Shoes",
@@ -1902,10 +2020,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/15103902_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike precision 8 mid basketball shoes",
-      "id": "candidate-36f3565401e3"
+      "id": "candidate-36f3565401e3",
+      "activatedId": "item-36f3565401e3"
     },
     {
       "name": "Nike Court Lite 4 Womens Tennis Shoes",
@@ -1918,10 +2037,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/14609005_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike court lite 4 tennis shoes",
-      "id": "candidate-5861bc119f10"
+      "id": "candidate-5861bc119f10",
+      "activatedId": "item-5861bc119f10"
     },
     {
       "name": "New Balance Fresh Foam X 1007 Mens Court Shoes",
@@ -1934,10 +2054,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/14500301_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "new balance fresh foam x 1007 court shoes",
-      "id": "candidate-177fbb6009fc"
+      "id": "candidate-177fbb6009fc",
+      "activatedId": "item-177fbb6009fc"
     },
     {
       "name": "Dunlop TS Pro100 L Trainer Tennis Racket",
@@ -1950,10 +2071,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/74100218_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "dunlop ts pro100 l trainer tennis racket",
-      "id": "candidate-18f0adfb37db"
+      "id": "candidate-18f0adfb37db",
+      "activatedId": "item-18f0adfb37db"
     },
     {
       "name": "Asics GEL-Resolution X Mens Tennis Shoes",
@@ -1966,10 +2088,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/14512801_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "asics gel-resolution x tennis shoes",
-      "id": "candidate-93d512a570b9"
+      "id": "candidate-93d512a570b9",
+      "activatedId": "item-93d512a570b9"
     },
     {
       "name": "adidas Club Pleated Skirt",
@@ -1982,10 +2105,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/63095101_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "adidas club pleated skirt",
-      "id": "candidate-72c08dc593c9"
+      "id": "candidate-72c08dc593c9",
+      "activatedId": "item-72c08dc593c9"
     },
     {
       "name": "Yonex Malaysia Master 2026 Womens Skort",
@@ -1998,10 +2122,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/63248018_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "yonex malaysia master 2026 skort",
-      "id": "candidate-78d1c8a4d25b"
+      "id": "candidate-78d1c8a4d25b",
+      "activatedId": "item-78d1c8a4d25b"
     },
     {
       "name": "Hundred Women's Performance Skort",
@@ -2014,10 +2139,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/63250203_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "hundred performance skort",
-      "id": "candidate-82d1430ca6b4"
+      "id": "candidate-82d1430ca6b4",
+      "activatedId": "item-82d1430ca6b4"
     },
     {
       "name": "Slazenger Pleat Dress",
@@ -2030,10 +2156,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/69001115_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "slazenger pleat dress",
-      "id": "candidate-416215ff0ca9"
+      "id": "candidate-416215ff0ca9",
+      "activatedId": "item-416215ff0ca9"
     },
     {
       "name": "Victor Women's Cool Skrt Performance Skort",
@@ -2046,10 +2173,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/63104018_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "victor cool skrt performance skort",
-      "id": "candidate-ff1ded84962b"
+      "id": "candidate-ff1ded84962b",
+      "activatedId": "item-ff1ded84962b"
     },
     {
       "name": "Nike Vapor Lite 3 Mens Hard Court Tennis Shoes",
@@ -2062,10 +2190,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/14511401_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike vapor lite 3 hard court tennis shoes",
-      "id": "candidate-151807e977ea"
+      "id": "candidate-151807e977ea",
+      "activatedId": "item-151807e977ea"
     },
     {
       "name": "Puma PUMA Essentials Logo Mens Polo Jersey",
@@ -2078,10 +2207,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/54700099_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "puma puma essentials logo polo jersey",
-      "id": "candidate-c8be4f9d0382"
+      "id": "candidate-c8be4f9d0382",
+      "activatedId": "item-c8be4f9d0382"
     },
     {
       "name": "SoulCal Chino Short Mens",
@@ -2094,10 +2224,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/47885140_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "soulcal chino short",
-      "id": "candidate-cd09082f6f20"
+      "id": "candidate-cd09082f6f20",
+      "activatedId": "item-cd09082f6f20"
     },
     {
       "name": "Slazenger Casual Golf Shoes Mens",
@@ -2110,10 +2241,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/28806601_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "slazenger casual golf shoes",
-      "id": "candidate-8b29dfda509b"
+      "id": "candidate-8b29dfda509b",
+      "activatedId": "item-8b29dfda509b"
     },
     {
       "name": "Jack Wills Slim Chino Shorts Mens",
@@ -2126,10 +2258,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/47055304_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "jack wills slim chino shorts",
-      "id": "candidate-bd2f452c4f03"
+      "id": "candidate-bd2f452c4f03",
+      "activatedId": "item-bd2f452c4f03"
     },
     {
       "name": "Nike Nike SS Polo Sn99",
@@ -2142,10 +2275,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/36101201_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike nike ss polo sn99",
-      "id": "candidate-059f7926106f"
+      "id": "candidate-059f7926106f",
+      "activatedId": "item-059f7926106f"
     },
     {
       "name": "Levis Chino Taper Fit Mens Shorts",
@@ -2158,10 +2292,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/47846822_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "levis chino taper fit shorts",
-      "id": "candidate-d4e4e830390a"
+      "id": "candidate-d4e4e830390a",
+      "activatedId": "item-d4e4e830390a"
     },
     {
       "name": "Nike Multiplier Running Mens Ankle Socks 2 Pack",
@@ -2174,10 +2309,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/41371030_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike multiplier running ankle socks 2 pack",
-      "id": "candidate-2e31b6858982"
+      "id": "candidate-2e31b6858982",
+      "activatedId": "item-2e31b6858982"
     },
     {
       "name": "Karrimor 2 Pack Running Socks Ladies",
@@ -2190,10 +2326,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/41523307_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "karrimor 2 pack running socks",
-      "id": "candidate-98220e928655"
+      "id": "candidate-98220e928655",
+      "activatedId": "item-98220e928655"
     },
     {
       "name": "2XU Light Speed Compression Calf Guards",
@@ -2206,10 +2343,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/76402703_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "2xu light speed compression calf guards",
-      "id": "candidate-87c105c96cb7"
+      "id": "candidate-87c105c96cb7",
+      "activatedId": "item-87c105c96cb7"
     },
     {
       "name": "New Balance Pro Run Quarter Socks",
@@ -2222,10 +2360,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/70999801_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "new balance pro run quarter socks",
-      "id": "candidate-9b8d7bc5c6f9"
+      "id": "candidate-9b8d7bc5c6f9",
+      "activatedId": "item-9b8d7bc5c6f9"
     },
     {
       "name": "adidas Adidas Run Essen Cap 00",
@@ -2238,10 +2377,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/76515711_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "adidas adidas run essen cap 00",
-      "id": "candidate-0abeb8151425"
+      "id": "candidate-0abeb8151425",
+      "activatedId": "item-0abeb8151425"
     },
     {
       "name": "Nike Running Arm Sleeves",
@@ -2254,10 +2394,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/71917401_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike running arm sleeves",
-      "id": "candidate-a74be290d2ea"
+      "id": "candidate-a74be290d2ea",
+      "activatedId": "item-a74be290d2ea"
     },
     {
       "name": "Nike Free Metcon 7 Men's Training Shoes",
@@ -2270,10 +2411,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/9873a3ea-3bce-4473-b15d-2125006708b9/NIKE+FREE+METCON+7+TRN.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike free metcon 7 training shoes",
-      "id": "candidate-2935b76c51ad"
+      "id": "candidate-2935b76c51ad",
+      "activatedId": "item-2935b76c51ad"
     },
     {
       "name": "Nike MC Trainer 3 Men's Workout Shoes",
@@ -2286,10 +2428,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/ceb61493-e03f-4b8f-9756-89e9a6d864a1/M+NIKE+MC+TRAINER+3.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike mc trainer 3 workout shoes",
-      "id": "candidate-7c733896a0cf"
+      "id": "candidate-7c733896a0cf",
+      "activatedId": "item-7c733896a0cf"
     },
     {
       "name": "Nike Metcon 10 Women's Training Shoes",
@@ -2302,10 +2445,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/63c7e22b-1b54-416c-a097-dc2ecbdb13c2/W+NIKE+METCON+10.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike metcon 10 training shoes",
-      "id": "candidate-991ace01afc2"
+      "id": "candidate-991ace01afc2",
+      "activatedId": "item-991ace01afc2"
     },
     {
       "name": "Nike Hybrid RN Women's Training Shoes",
@@ -2318,10 +2462,11 @@
       "imageSource": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/a2c91747-233c-45b3-baa7-2a5d9660714e/W+NIKE+HYBRID+RN.png",
       "verified": "2027-01-02",
       "priceEvidence": "Initial retail price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "nike hybrid rn training shoes",
-      "id": "candidate-4d4cbae0bed4"
+      "id": "candidate-4d4cbae0bed4",
+      "activatedId": "item-4d4cbae0bed4"
     },
     {
       "name": "Lonsdale Men's 2 Pack Cotton Trunks",
@@ -2334,10 +2479,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/42201115_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Listed regular price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "lonsdale 2 pack cotton trunks",
-      "id": "candidate-adc72d9cc10f"
+      "id": "candidate-adc72d9cc10f",
+      "activatedId": "item-adc72d9cc10f"
     },
     {
       "name": "Firetrap 2 Pack Trunks Mens",
@@ -2350,10 +2496,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/42217790_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "firetrap 2 pack trunks",
-      "id": "candidate-f8efe9f7adcf"
+      "id": "candidate-f8efe9f7adcf",
+      "activatedId": "item-f8efe9f7adcf"
     },
     {
       "name": "Everlast Open Knee Support",
@@ -2366,10 +2513,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/76125703_o?fmt=auto&upscale=false&w=345&h=345&v=20240417082012&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "everlast open knee support",
-      "id": "candidate-d4e20e9e9346"
+      "id": "candidate-d4e20e9e9346",
+      "activatedId": "item-d4e20e9e9346"
     },
     {
       "name": "Puma PUMA x HYROX Velocity Nitro 5 Mens Training Shoes",
@@ -2382,10 +2530,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/21075299_o?fmt=auto&upscale=false&w=345&h=345&v=20260325103327&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "puma puma x hyrox velocity nitro 5 training shoes",
-      "id": "candidate-3d8a86b4c2c7"
+      "id": "candidate-3d8a86b4c2c7",
+      "activatedId": "item-3d8a86b4c2c7"
     },
     {
       "name": "Reebok Cardi B One Shoulder Womens Crop Tank Top",
@@ -2398,10 +2547,11 @@
       "imageSource": "https://cdn.media.amplience.net/i/frasersdev/67614269_o?fmt=auto&upscale=false&w=345&h=345&v=1&sm=c&$h-ttl$",
       "verified": "2027-01-02",
       "priceEvidence": "Original ticket price shown",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "reebok cardi b one shoulder crop tank top",
-      "id": "candidate-cca47cce4030"
+      "id": "candidate-cca47cce4030",
+      "activatedId": "item-cca47cce4030"
     },
     {
       "name": "MR.DIY Automatic Fold Umbrella (58.5 cm) (Black)",
@@ -2414,11 +2564,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/8901250-4.jpg?v=1793870029",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-automatic-fold-umbrella-58-5-cm",
       "retailerProductType": "Umbrella",
-      "id": "candidate-a0b9b99e8881"
+      "id": "candidate-a0b9b99e8881",
+      "activatedId": "item-a0b9b99e8881"
     },
     {
       "name": "MR.DIY Switch Night LED GL-W122 6500K",
@@ -2431,11 +2582,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9024026-5.jpg?v=1794558003",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-switch-night-led-gl-w122-6500k",
       "retailerProductType": "Lighting",
-      "id": "candidate-c9e762ae6524"
+      "id": "candidate-c9e762ae6524",
+      "activatedId": "item-c9e762ae6524"
     },
     {
       "name": "JOMOO 3-in-1 Bath Accessories Set 9301750-LE-1",
@@ -2448,11 +2600,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9079536-3.jpg?v=1793151520",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/jomoo-3-in-1-bath-accessories-set-9301750-le-1",
       "retailerProductType": "Living & Bath",
-      "id": "candidate-9377ee0e5418"
+      "id": "candidate-9377ee0e5418",
+      "activatedId": "item-9377ee0e5418"
     },
     {
       "name": "ZURU Fuggler Alley Cats Blind Box Keyring (13cm)",
@@ -2465,11 +2618,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9768438-1.jpg?v=1796001759",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/zuru-fuggler-alley-cats-blind-box-keyring-13cm",
       "retailerProductType": "Kids Toys",
-      "id": "candidate-09e9ee88f6eb"
+      "id": "candidate-09e9ee88f6eb",
+      "activatedId": "item-09e9ee88f6eb"
     },
     {
       "name": "MR.DIY Detachable Cookware Set (5pcs) (Green)",
@@ -2482,11 +2636,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/8980795-PWP_copy.jpg?v=1797492141",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-detachable-cookware-set-5pcs",
       "retailerProductType": "Cookware",
-      "id": "candidate-bdc5898f9e6c"
+      "id": "candidate-bdc5898f9e6c",
+      "activatedId": "item-bdc5898f9e6c"
     },
     {
       "name": "KPOP DEMON HUNTERS Huntr/X Handheld Mirror (14.3cm)",
@@ -2499,11 +2654,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240569-1.jpg?v=1789949424",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/kpop-demon-hunters-huntr-x-handheld-mirror-14-3cm",
       "retailerProductType": "Personal Beauty & Care",
-      "id": "candidate-2ea6371fae6c"
+      "id": "candidate-2ea6371fae6c",
+      "activatedId": "item-2ea6371fae6c"
     },
     {
       "name": "[BUNDLE 4X] KPOP DEMON HUNTERS Stationery",
@@ -2516,11 +2672,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/BDL062-001001.jpg?v=1792719228",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/bundle-4x-kpdh-stationery",
       "retailerProductType": "Stationery Tools",
-      "id": "candidate-88cefd5d8107"
+      "id": "candidate-88cefd5d8107",
+      "activatedId": "item-88cefd5d8107"
     },
     {
       "name": "VANISH Power Gel 200ML",
@@ -2533,11 +2690,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9769075-3N.jpg?v=1793779063",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/vanish-power-gel-200ml",
       "retailerProductType": "Home Care",
-      "id": "candidate-7b79b9b92d5e"
+      "id": "candidate-7b79b9b92d5e",
+      "activatedId": "item-7b79b9b92d5e"
     },
     {
       "name": "JOMOO Pull-Down Kitchen Mixer 33138-123/1B-Z",
@@ -2550,11 +2708,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/2911648-3.jpg?v=1795677235",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/jomoo-pull-down-kitchen-mixer-33138-123-1b-z",
       "retailerProductType": "Water Taps",
-      "id": "candidate-e970a2c860cf"
+      "id": "candidate-e970a2c860cf",
+      "activatedId": "item-e970a2c860cf"
     },
     {
       "name": "MR.DIY Rice Cooker 1.2L MRC-4SM",
@@ -2567,11 +2726,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9025252-A.jpg?v=1794367671",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-rice-cooker-1-2l-mrc-4sm",
       "retailerProductType": "Electrical Appliances",
-      "id": "candidate-d5b8b46b5578"
+      "id": "candidate-d5b8b46b5578",
+      "activatedId": "item-d5b8b46b5578"
     },
     {
       "name": "MR.DIY Pet Grooming Brush (11 x 20cm) (Grey)",
@@ -2584,11 +2744,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/Grey_Pet_Comb_Retail_Packaging.png?v=1791769191",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-pet-grooming-brush-11-x-20cm",
       "retailerProductType": "Pet Groomings",
-      "id": "candidate-40007eb2fbd8"
+      "id": "candidate-40007eb2fbd8",
+      "activatedId": "item-40007eb2fbd8"
     },
     {
       "name": "FUGGLER Monster Enamel Pin Set 6-in-1",
@@ -2601,11 +2762,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240619-1.jpg?v=1793764211",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/fuggler-monster-enamel-pin-set-6-in-1",
       "retailerProductType": "Apparel",
-      "id": "candidate-4e7364a49761"
+      "id": "candidate-4e7364a49761",
+      "activatedId": "item-4e7364a49761"
     },
     {
       "name": "MR.DIY Sensor Night Light A56 (White)",
@@ -2618,11 +2780,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9023068-5.jpg?v=1794558344",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-sensor-night-light-a56",
       "retailerProductType": "Lighting",
-      "id": "candidate-8d301e8a82e8"
+      "id": "candidate-8d301e8a82e8",
+      "activatedId": "item-8d301e8a82e8"
     },
     {
       "name": "JOMOO 4 Function Hand Shower S178014-2B02-I012",
@@ -2635,11 +2798,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/my-11134207-820l4-mrvbmihicveqa6.jpg?v=1788503778",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/jomoo-4-function-hand-shower-s178014-2b02-i012-2911546",
       "retailerProductType": "Shower Heads",
-      "id": "candidate-e328e9ee2ae1"
+      "id": "candidate-e328e9ee2ae1",
+      "activatedId": "item-e328e9ee2ae1"
     },
     {
       "name": "FUGGLER Blue Pillow (34cm)",
@@ -2652,11 +2816,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240620-1.jpg?v=1793866725",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/fuggler-blue-pillow-34cm",
       "retailerProductType": "Kids Toys",
-      "id": "candidate-e759777fd058"
+      "id": "candidate-e759777fd058",
+      "activatedId": "item-e759777fd058"
     },
     {
       "name": "KPOP DEMON HUNTERS Derpy Cutlery Set",
@@ -2669,11 +2834,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240608-1.jpg?v=1789956555",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/kpop-demon-hunters-derpy-cutlery-set",
       "retailerProductType": "Kitchen & Dining",
-      "id": "candidate-df7fc4814973"
+      "id": "candidate-df7fc4814973",
+      "activatedId": "item-df7fc4814973"
     },
     {
       "name": "KPOP DEMON HUNTERS Huntr/X Hair Brush",
@@ -2686,11 +2852,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240570-1.jpg?v=1789949658",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/kpop-demon-hunters-huntr-x-hair-brush",
       "retailerProductType": "Personal Beauty & Care",
-      "id": "candidate-331425aa79d5"
+      "id": "candidate-331425aa79d5",
+      "activatedId": "item-331425aa79d5"
     },
     {
       "name": "PANDAi Plush Card Holder (14cm)",
@@ -2703,11 +2870,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240699-A.webp?v=1796695606",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/pandai-plush-card-holder-14cm",
       "retailerProductType": "Stationery Organisers",
-      "id": "candidate-81ee320838b3"
+      "id": "candidate-81ee320838b3",
+      "activatedId": "item-81ee320838b3"
     },
     {
       "name": "OKS Graceful Scouring Sponge (5pcs)",
@@ -2720,11 +2888,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/8973360-2.jpg?v=1792122238",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/oks-graceful-scouring-sponge-5pcs",
       "retailerProductType": "Cleaning Tools",
-      "id": "candidate-544362a0d06c"
+      "id": "candidate-544362a0d06c",
+      "activatedId": "item-544362a0d06c"
     },
     {
       "name": "JOMOO Up Turn Hand Drail P939086-00-1",
@@ -2737,11 +2906,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/2911314-1.jpg?v=1795765471",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/jomoo-up-turn-hand-drail-p939086-00-1",
       "retailerProductType": "Water Taps",
-      "id": "candidate-b6c71daa3227"
+      "id": "candidate-b6c71daa3227",
+      "activatedId": "item-b6c71daa3227"
     },
     {
       "name": "MR.DIY USB Handheld Fan 3\" KN-L2663",
@@ -2754,11 +2924,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9024781-3.jpg?v=1791862536",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-usb-handheld-fan-3-kn-l2663",
       "retailerProductType": "Home Appliances",
-      "id": "candidate-4762a32b0dce"
+      "id": "candidate-4762a32b0dce",
+      "activatedId": "item-4762a32b0dce"
     },
     {
       "name": "MR.DIY Foldable Umbrella (50cm) (Cyan)",
@@ -2771,11 +2942,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/8901251-BLU.jpg?v=1793931085",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-foldable-umbrella-50cm",
       "retailerProductType": "Umbrellas",
-      "id": "candidate-6528d0d70dfb"
+      "id": "candidate-6528d0d70dfb",
+      "activatedId": "item-6528d0d70dfb"
     },
     {
       "name": "(MR.DIY) LED T5 Tube Daylight (18W) (120cm) (20)",
@@ -2788,11 +2960,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9023397-4.jpg?v=1743677733",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-led-t5-tube-daylight-18w-120cm-9023397-001001c",
       "retailerProductType": "Lighting",
-      "id": "candidate-d481eb0b84e6"
+      "id": "candidate-d481eb0b84e6",
+      "activatedId": "item-d481eb0b84e6"
     },
     {
       "name": "PANDAi Hooded Neck Pillow with Adjustable Strap (32cm)",
@@ -2805,11 +2978,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240741-A.jpg?v=1796603449",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/pandai-hooded-neck-pillow-with-adjustable-strap-32cm",
       "retailerProductType": "Living & Bath",
-      "id": "candidate-cbdefdd06b72"
+      "id": "candidate-cbdefdd06b72",
+      "activatedId": "item-cbdefdd06b72"
     },
     {
       "name": "DIY STEM Kit Build-Your-Own Mini Machines Set (4-in-1)",
@@ -2822,11 +2996,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/BDL068_f3461487-c650-4974-8128-05ae5ce969a6.jpg?v=1797404166",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/diy-stem-kit-build-your-own-desk-decor-set-4in1",
       "retailerProductType": "Educational Toys",
-      "id": "candidate-c8f7680910dc"
+      "id": "candidate-c8f7680910dc",
+      "activatedId": "item-c8f7680910dc"
     },
     {
       "name": "MR.DIY Toaster TA01102-GS#",
@@ -2839,11 +3014,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9022737-A.jpg?v=1794535242",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-toaster-ta01102-gs",
       "retailerProductType": "Cookware",
-      "id": "candidate-01fe790934b4"
+      "id": "candidate-01fe790934b4",
+      "activatedId": "item-01fe790934b4"
     },
     {
       "name": "MR.DIY Electric Shaver Z-312 (Gold)",
@@ -2856,11 +3032,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9023378-2.jpg?v=1791859721",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-electric-shaver-z-312",
       "retailerProductType": "Personal Care",
-      "id": "candidate-5baf13f9a385"
+      "id": "candidate-5baf13f9a385",
+      "activatedId": "item-5baf13f9a385"
     },
     {
       "name": "KPOP DEMON HUNTERS Derpy Pencil Sharperner",
@@ -2873,11 +3050,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240574-Ai_ab68295f-36f4-4435-84bd-fb4654658bfe.jpg?v=1790761779",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/kpop-demon-hunters-derpy-pencil-sharperner",
       "retailerProductType": "Stationery Tools",
-      "id": "candidate-f02d4d7102ca"
+      "id": "candidate-f02d4d7102ca",
+      "activatedId": "item-f02d4d7102ca"
     },
     {
       "name": "DOINN Stainless Steel Brush",
@@ -2890,11 +3068,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/8972691-A.jpg?v=1792032264",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/doinn-stainless-steel-brush",
       "retailerProductType": "Home Care",
-      "id": "candidate-4c3b4e328786"
+      "id": "candidate-4c3b4e328786",
+      "activatedId": "item-4c3b4e328786"
     },
     {
       "name": "JOMOO Pull-Down Kitchen Mixer 33138-123/HBS-Z",
@@ -2907,11 +3086,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/2911087-3.jpg?v=1793151170",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/jomoo-pull-down-kitchen-mixer-33138-123-hbs-z",
       "retailerProductType": "Water Taps",
-      "id": "candidate-145ec1bcf062"
+      "id": "candidate-145ec1bcf062",
+      "activatedId": "item-145ec1bcf062"
     },
     {
       "name": "MR.DIY Slow Cooker 3.5L NSC-350W",
@@ -2924,11 +3104,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9025251-A.jpg?v=1794367430",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-slow-cooker-3-5l-nsc-350w",
       "retailerProductType": "Electrical Appliances",
-      "id": "candidate-c789ef5e8472"
+      "id": "candidate-c789ef5e8472",
+      "activatedId": "item-c789ef5e8472"
     },
     {
       "name": "FUGGLER Black Canvas Bag (33cm)",
@@ -2941,11 +3122,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240634-1.jpg?v=1793606538",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/fuggler-black-canvas-bag-33cm",
       "retailerProductType": "Apparel",
-      "id": "candidate-33cbb2047f74"
+      "id": "candidate-33cbb2047f74",
+      "activatedId": "item-33cbb2047f74"
     },
     {
       "name": "(MR.DIY) LED T5 Tube Complete Set Daylight (10W) (60cm) (20)",
@@ -2958,11 +3140,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9023395-4.jpg?v=1743677742",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-led-t5-tube-daylight-10w-60cm-9023395-001001c",
       "retailerProductType": "Lighting",
-      "id": "candidate-2f9d6d38f38e"
+      "id": "candidate-2f9d6d38f38e",
+      "activatedId": "item-2f9d6d38f38e"
     },
     {
       "name": "PANDAi Plush Waist Support Pillow (50cm)",
@@ -2975,11 +3158,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240743-Ai.jpg?v=1796110661",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/pandai-plush-waist-support-pillow-50cm",
       "retailerProductType": "Living & Bath",
-      "id": "candidate-e97d242bf250"
+      "id": "candidate-e97d242bf250",
+      "activatedId": "item-e97d242bf250"
     },
     {
       "name": "STEM Handmade Science Tinkering Kids Toys Camera",
@@ -2992,11 +3176,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/99421U-1.jpg?v=1761877681",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/stem-handmade-science-tinkering-kids-toys-catapult-copy",
       "retailerProductType": "Educational Toys",
-      "id": "candidate-64ea75fc02bd"
+      "id": "candidate-64ea75fc02bd",
+      "activatedId": "item-64ea75fc02bd"
     },
     {
       "name": "FUGGLER Black Lunchbox (1200ml)",
@@ -3009,11 +3194,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240639-1.jpg?v=1793763638",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/fuggler-black-lunchbox-1200ml",
       "retailerProductType": "Kitchen & Dining",
-      "id": "candidate-23a6a9c4f473"
+      "id": "candidate-23a6a9c4f473",
+      "activatedId": "item-23a6a9c4f473"
     },
     {
       "name": "KPOP DEMON HUNTERS Huntr/X Venti Comb",
@@ -3026,11 +3212,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240571-1A.jpg?v=1790221911",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/kpop-demon-hunters-huntr-x-venti-comb",
       "retailerProductType": "Personal Beauty & Care",
-      "id": "candidate-e470b1638143"
+      "id": "candidate-e470b1638143",
+      "activatedId": "item-e470b1638143"
     },
     {
       "name": "PANDAi PU Card Holder (10cm)",
@@ -3043,11 +3230,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240700-A.webp?v=1796695427",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/pandai-pu-card-holder-10cm",
       "retailerProductType": "Stationery Organisers",
-      "id": "candidate-05a2a3e685ad"
+      "id": "candidate-05a2a3e685ad",
+      "activatedId": "item-05a2a3e685ad"
     },
     {
       "name": "MR.DIY Singlet Garbage Bag S Size (30pcs)",
@@ -3060,11 +3248,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/8977444-3.jpg?v=1791944613",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-singlet-garbage-bag-s-size-30pcs",
       "retailerProductType": "Bins & Plastic Bags",
-      "id": "candidate-a663a4186b4c"
+      "id": "candidate-a663a4186b4c",
+      "activatedId": "item-a663a4186b4c"
     },
     {
       "name": "AVENGERS Doomsday Adult Camping Chair",
@@ -3077,11 +3266,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9201151-1.jpg?v=1793689954",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/marvel-doctor-doom-adult-campaing-chair",
       "retailerProductType": "Outdoor",
-      "id": "candidate-128dce614a41"
+      "id": "candidate-128dce614a41",
+      "activatedId": "item-128dce614a41"
     },
     {
       "name": "MR.DIY Stand Fan 16 Inch FS-40-502",
@@ -3094,11 +3284,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9024297-A.jpg?v=1794364488",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-stand-fan-16-inch-fs-40-502",
       "retailerProductType": "Electrical Appliances",
-      "id": "candidate-b93420cad206"
+      "id": "candidate-b93420cad206",
+      "activatedId": "item-b93420cad206"
     },
     {
       "name": "KPOP DEMON HUNTERS Huntr/X Backpack (47cm)",
@@ -3111,11 +3302,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240660-1A.jpg?v=1790838588",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/kpop-demon-hunters-huntr-x-backpack-47cm",
       "retailerProductType": "Bags",
-      "id": "candidate-c3e7870677e4"
+      "id": "candidate-c3e7870677e4",
+      "activatedId": "item-c3e7870677e4"
     },
     {
       "name": "MR.DIY LED T5 Tube Daylight 6500K (10W / 60cm (Tube Only))",
@@ -3128,11 +3320,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9023395-4_4_d7bdba79-87f1-4d0d-b5c6-8abb198412fd.jpg?v=1790066362",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-led-t5-tube-daylight",
       "retailerProductType": "Lighting",
-      "id": "candidate-f77322ffdbde"
+      "id": "candidate-f77322ffdbde",
+      "activatedId": "item-f77322ffdbde"
     },
     {
       "name": "JOMOO Adjustable Handheld Shower Wall Bracket Q19-2B01-4",
@@ -3145,11 +3338,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/2911523.jpg?v=1773371864",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/jomoo-shower-slide-bar-wall-mounted-rotatable-shower-bar-adjustable-sliding-rail-set-lifting-rod-shower-sliding-rod-600mm-shower-rail-t1411-2911547",
       "retailerProductType": "Shower Heads",
-      "id": "candidate-d3033720956b"
+      "id": "candidate-d3033720956b",
+      "activatedId": "item-d3033720956b"
     },
     {
       "name": "ZURU Fuggler Care Bears Blind Box Plush Keyring",
@@ -3162,11 +3356,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9768440-1.jpg?v=1797818587",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/zuru-fuggler-care-bears-blind-box-plush-keyring",
       "retailerProductType": "Stuffed Toys",
-      "id": "candidate-f9dd1c680b1a"
+      "id": "candidate-f9dd1c680b1a",
+      "activatedId": "item-f9dd1c680b1a"
     },
     {
       "name": "FUGGLER Black Monster Water Bottle 1000ml (1L)",
@@ -3179,11 +3374,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240657-1.jpg?v=1793763379",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/fuggler-black-monster-water-bottle-1000ml-1l",
       "retailerProductType": "Bottles",
-      "id": "candidate-063a3786a506"
+      "id": "candidate-063a3786a506",
+      "activatedId": "item-063a3786a506"
     },
     {
       "name": "PANDAi Massage Hammer (33cm) (White)",
@@ -3196,11 +3392,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240738-Ai.jpg?v=1796603650",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/pandai-massage-hammer-33cm",
       "retailerProductType": "Personal Beauty & Care",
-      "id": "candidate-15c76c7e0c13"
+      "id": "candidate-15c76c7e0c13",
+      "activatedId": "item-15c76c7e0c13"
     },
     {
       "name": "KPOP DEMON HUNTERS Huntr/X Light Stick Shape Pen",
@@ -3213,11 +3410,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240583-1.jpg?v=1789952445",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/kpop-demon-hunters-huntr-x-light-stick-shape-pen",
       "retailerProductType": "Writing Instruments",
-      "id": "candidate-88afcf433142"
+      "id": "candidate-88afcf433142",
+      "activatedId": "item-88afcf433142"
     },
     {
       "name": "FUGGLER Yellow Monster Rubber Luggage Tag (13cm)",
@@ -3230,11 +3428,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240630-1.jpg?v=1793764516",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/fuggler-yellow-monster-rubber-luggage-tag",
       "retailerProductType": "Outdoor",
-      "id": "candidate-bf2afd9e2643"
+      "id": "candidate-bf2afd9e2643",
+      "activatedId": "item-bf2afd9e2643"
     },
     {
       "name": "MR.DIY USB Fan MZL-22 (pink)",
@@ -3247,11 +3446,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9023808-2.jpg?v=1793070418",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-usb-fan-mzl-22",
       "retailerProductType": "Home Appliances",
-      "id": "candidate-dd8138384f94"
+      "id": "candidate-dd8138384f94",
+      "activatedId": "item-dd8138384f94"
     },
     {
       "name": "KPOP DEMON HUNTERS Huntr/X Kids Socks 16-18cm (3pcs)",
@@ -3264,11 +3464,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240594-1.jpg?v=1789955607",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/kpop-demon-hunters-huntr-x-kids-socks-16-18cm-3pcs",
       "retailerProductType": "Apparel",
-      "id": "candidate-0596934ec9a4"
+      "id": "candidate-0596934ec9a4",
+      "activatedId": "item-0596934ec9a4"
     },
     {
       "name": "(MR.DIY) LED T8 Tube Complete Set Daylight (9W) (60cm) (20)",
@@ -3281,11 +3482,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9023393-4_5_copy.jpg?v=1760323939",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-led-t8-tube-daylight-9w-60cm-9023393-001001c",
       "retailerProductType": "Lighting",
-      "id": "candidate-26c0eda11f39"
+      "id": "candidate-26c0eda11f39",
+      "activatedId": "item-26c0eda11f39"
     },
     {
       "name": "[Limited Edition] CLAIRE ORGANICS Essential Oil (10ml) (Harmony)",
@@ -3298,11 +3500,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/51fd72d6cc5b49959b74c3545be45393_tplv-aphluv4xwc-origin-jpeg_b39b67a2-0216-4811-9c9e-5a029e1e1f7e.jpg?v=1745226207",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/claire-organics-essential-oil-10ml",
       "retailerProductType": "Living & Bath",
-      "id": "candidate-bb368370e06e"
+      "id": "candidate-bb368370e06e",
+      "activatedId": "item-bb368370e06e"
     },
     {
       "name": "STEM Handmade Science Tinkering Kids Toys Hovercraft",
@@ -3315,11 +3518,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/99421E-1.jpg?v=1761723659",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/stem-handmade-science-tinkering-kids-toys-hovercraft",
       "retailerProductType": "Educational Toys",
-      "id": "candidate-6b533afb13d1"
+      "id": "candidate-6b533afb13d1",
+      "activatedId": "item-6b533afb13d1"
     },
     {
       "name": "MR.DIY Silicone Kitchen Utensil Set with Holder (5pcs) (Green)",
@@ -3332,11 +3536,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/8980800-1_f02d584a-ee85-4deb-916f-7614383c933a.jpg?v=1797492380",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-5-piece-silicone-kitchen-utensil-set-with-holder",
       "retailerProductType": "Kitchen Utensils",
-      "id": "candidate-3f656ec7c53f"
+      "id": "candidate-3f656ec7c53f",
+      "activatedId": "item-3f656ec7c53f"
     },
     {
       "name": "KPOP DEMON HUNTERS Saja Boys Pencil Sharperner",
@@ -3349,11 +3554,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240576-1A_d332100c-b268-4c95-8b38-090c6c9033b8.jpg?v=1790761615",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/kpop-demon-hunters-saja-boys-pencil-sharperner",
       "retailerProductType": "Stationery Tools",
-      "id": "candidate-8bbf4ca71185"
+      "id": "candidate-8bbf4ca71185",
+      "activatedId": "item-8bbf4ca71185"
     },
     {
       "name": "PANDAi Tote Bag (44cm x 40cm) (Blue)",
@@ -3366,11 +3572,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240710-B.jpg?v=1797586339",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/pandai-tote-bag-44cm-x-40cm",
       "retailerProductType": "Home Improvement",
-      "id": "candidate-22b0c7f0fd3c"
+      "id": "candidate-22b0c7f0fd3c",
+      "activatedId": "item-22b0c7f0fd3c"
     },
     {
       "name": "MR.DIY USB Desktop Bear Mini Fan YS-2303",
@@ -3383,11 +3590,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9048967-1.jpg?v=1792477146",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-usb-desktop-bear-mini-fan-ys-2303",
       "retailerProductType": "Home Appliances",
-      "id": "candidate-d237e5ae950e"
+      "id": "candidate-d237e5ae950e",
+      "activatedId": "item-d237e5ae950e"
     },
     {
       "name": "FUGGLER Beige Canvas Bag (33cm)",
@@ -3400,11 +3608,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240635-1.jpg?v=1793763472",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/fuggler-beige-canvas-bag-33cm",
       "retailerProductType": "Apparel",
-      "id": "candidate-078e120863ce"
+      "id": "candidate-078e120863ce",
+      "activatedId": "item-078e120863ce"
     },
     {
       "name": "(MR.DIY) LED T8 Tube Complete Set Daylight (18W) (120cm) (20)",
@@ -3417,11 +3626,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9023394-4_copy.jpg?v=1760328376",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-led-t8-tube-daylight-18w-120cm-9023394-001001c",
       "retailerProductType": "Lighting",
-      "id": "candidate-107ef6dc75eb"
+      "id": "candidate-107ef6dc75eb",
+      "activatedId": "item-107ef6dc75eb"
     },
     {
       "name": "FUGGLER Blue Monster Plush Hand Towel (24cm)",
@@ -3434,11 +3644,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240624-1.jpg?v=1793606494",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/fuggler-blue-monster-plush-hand-towel",
       "retailerProductType": "Living & Bath",
-      "id": "candidate-2de5bb65524f"
+      "id": "candidate-2de5bb65524f",
+      "activatedId": "item-2de5bb65524f"
     },
     {
       "name": "STEM Handmade Science Tinkering Kids Toys Catapult",
@@ -3451,11 +3662,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/99421T-1.jpg?v=1761554302",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/stem-handmade-science-tinkering-kids-toys-hand-cranked-windmill-copy",
       "retailerProductType": "Educational Toys",
-      "id": "candidate-c9dc7cd63fd4"
+      "id": "candidate-c9dc7cd63fd4",
+      "activatedId": "item-c9dc7cd63fd4"
     },
     {
       "name": "FUGGLER Beige Lunchbox (1200ml)",
@@ -3468,11 +3680,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9240640-1.jpg?v=1793763744",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/fuggler-beige-lunchbox-1200ml",
       "retailerProductType": "Kitchen & Dining",
-      "id": "candidate-716213f0c167"
+      "id": "candidate-716213f0c167",
+      "activatedId": "item-716213f0c167"
     },
     {
       "name": "MR.DIY Dessert Erasers (5pcs)",
@@ -3485,11 +3698,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/8954530-1.jpg?v=1791789459",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-dessert-erasers-5pcs",
       "retailerProductType": "Writing Instruments",
-      "id": "candidate-39345f802ee2"
+      "id": "candidate-39345f802ee2",
+      "activatedId": "item-39345f802ee2"
     },
     {
       "name": "(MR.DIY) Butane Imported Gas Cartridge (230g)",
@@ -3502,11 +3716,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0667/2885/3680/files/9078354-A.jpg?v=1787122913",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.mrdiy.com.my/mr-diy-butane-gas-cartridge-230g",
       "retailerProductType": "Outdoor",
-      "id": "candidate-a0ad572efa23"
+      "id": "candidate-a0ad572efa23",
+      "activatedId": "item-a0ad572efa23"
     },
     {
       "name": "Ezviz SD7 Smart Screen 7 inch IPS Touch Display 2-Way Talk Real-Time Camera Monitor",
@@ -3519,11 +3734,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/SD7.png?v=1773304428",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/ezviz-sd7-smart-screen-7-inch-ips-touch-display-2-way-talk-real-time-camera-monitor",
       "retailerProductType": "NETCA",
-      "id": "candidate-3398200ca701"
+      "id": "candidate-3398200ca701",
+      "activatedId": "item-3398200ca701"
     },
     {
       "name": "Seagate External Hard Drive USB 3.0 Expansion Portable HDD for Desktop PC & Laptop (1TB) (1TB)",
@@ -3536,11 +3752,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/20260505021202b6d6c86f2bfe78295a8abc440e595abe.jpg?v=1777947174",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/seagate-external-hard-drive-usb-3-0-expansion-portable-hdd-for-desktop-pc-laptop-1tb",
       "retailerProductType": "HDDEXT2.5",
-      "id": "candidate-61071cdaf2da"
+      "id": "candidate-61071cdaf2da",
+      "activatedId": "item-61071cdaf2da"
     },
     {
       "name": "Wanbo T2 Ultra Smart Projector Native 1080P Full HD 500 ANSI Lumens Android TV 11 120° Rotatable Stand Home Cinema",
@@ -3553,11 +3770,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/T2Ultra.png?v=1796359881",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/wanbo-t2-ultra-smart-projector-native-1080p-full-hd-500-ansi-lumens-android-tv-11-auto-focus-120-rotatable-stand-home-cinema",
       "retailerProductType": "PROJE",
-      "id": "candidate-7efac8da8ce6"
+      "id": "candidate-7efac8da8ce6",
+      "activatedId": "item-7efac8da8ce6"
     },
     {
       "name": "XPPen Deco Mini 7 V2 Student & Designer Drawing Tablet | Resolution 5080LPI | Pressure Level 16K | 220RPS",
@@ -3570,11 +3788,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/Deco-mini7-V2.jpg?v=1792740669",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/xp-pen-deco-mini-7-v2-drawing-tablet-student-designer-drawing-tablet-1",
       "retailerProductType": "TABLT",
-      "id": "candidate-422fdfb71804"
+      "id": "candidate-422fdfb71804",
+      "activatedId": "item-422fdfb71804"
     },
     {
       "name": "MSI Gaming Laptop Cyborg 15 C13WFO-435MYNN i5-13420H/16GB DDR4/512GB SSD/15.6\"FHD 144Hz/RTX5060 (Platinum Gray)",
@@ -3587,11 +3806,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/sg-11134201-825am-mx1z2nbwqkuxdb.jpg?v=1797994406",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/msi-gaming-laptop-cyborg-15-c13wfo-435mynn-i5-13420h-16gb-ddr4-512gb-ssd-15-6fhd-144hz-rtx5060",
       "retailerProductType": "NOTEB",
-      "id": "candidate-6fd5b223a8f1"
+      "id": "candidate-6fd5b223a8f1",
+      "activatedId": "item-6fd5b223a8f1"
     },
     {
       "name": "Philips Evnia 27M2N3500PF 27\" QHD 260Hz Fast IPS Gaming Monitor | 0.3ms | Adaptive Sync | Display HDR400 (27M2N3500PF (260Hz))",
@@ -3604,11 +3824,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/20260910065824661d4f8fbc06eb7e28731b3a133ebf12.jpg?v=1789023531",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/philips-evnia-27m2n3500pf-27-qhd-260hz-fast-ips-gaming-monitor-0-3ms-adaptive-sync-display-hdr400",
       "retailerProductType": "LCD",
-      "id": "candidate-cc5d244cfdf8"
+      "id": "candidate-cc5d244cfdf8",
+      "activatedId": "item-cc5d244cfdf8"
     },
     {
       "name": "Philips Mouse Silent Ergo 5000 Silent Click / Ergonomic Design / Wireless (Black)",
@@ -3621,11 +3842,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/20261201083626eb2f09e6ed5b8feaa235cc28f9f27341.jpg?v=1796114204",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/philips-mouse-silent-ergo-5000-silent-click-ergonomic-design-wireless",
       "retailerProductType": "MOUSE",
-      "id": "candidate-0983bde4f1f9"
+      "id": "candidate-0983bde4f1f9",
+      "activatedId": "item-0983bde4f1f9"
     },
     {
       "name": "AUKEY Wall Charger 67W GaN PD Comet Mix 3 PA-C3 for Laptops & Phones 2 USB-C 1 USB-A PPS (PA-C3)",
@@ -3638,11 +3860,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/sg-11134201-825aq-mxaijpr0d8g254.jpg?v=1798534622",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/aukey-wall-charger-67w-gan-pd-comet-mix-3-pa-c3-for-laptops-phones-2-usb-c-1-usb-a-pps",
       "retailerProductType": "CHARG",
-      "id": "candidate-13df0797595d"
+      "id": "candidate-13df0797595d",
+      "activatedId": "item-13df0797595d"
     },
     {
       "name": "AUKEY Universal Travel Adapter 35W GaN PD Fast Charging PA-TA07/TA07A for Worldwide Travel 2 USB-A 3 USB-C Ports (PA-TA07A)",
@@ -3655,11 +3878,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/sg-11134201-8257t-mxauv7275st1dc.jpg?v=1798534331",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/aukey-universal-travel-adapter-35w-gan-pd-fast-charging-pa-ta07-ta07a-for-worldwide-travel-2-usb-a-3-usb-c-ports",
       "retailerProductType": "ADAPT",
-      "id": "candidate-f05611bebc13"
+      "id": "candidate-f05611bebc13",
+      "activatedId": "item-f05611bebc13"
     },
     {
       "name": "Anker Soundcore AeroClip 2 Open-Ear Clip Earbuds Bluetooth 6.0 32H Battery LDAC IP57 (Midnight Black)",
@@ -3672,11 +3896,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/sg-11134201-82594-muudaewa5fk519.jpg?v=1794900368",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/anker-soundcore-aeroclip-2-open-ear-clip-earbuds-bluetooth-6-0-32h-battery-ldac-ip57",
       "retailerProductType": "EARPH",
-      "id": "candidate-6fe8df5b2a90"
+      "id": "candidate-6fe8df5b2a90",
+      "activatedId": "item-6fe8df5b2a90"
     },
     {
       "name": "Brother DCP-L2640DW 3-in-1 Wireless Mono Laser Printer | Auto 2-sided Print | 50 Sheets ADF | Print,Scan,Copy | Replacement by DCP-L2550DW (DCP-L2640DW)",
@@ -3689,11 +3914,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/DCP-L2640DW_free_tng_5_years_warranty.png?v=1796003618",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/brother-dcp-l2550dw-3-in-1-wireless-mono-laser-printer-auto-2-sided-print-50-sheets-adf-scan-copy",
       "retailerProductType": "PRINT",
-      "id": "candidate-d58f5c092e81"
+      "id": "candidate-d58f5c092e81",
+      "activatedId": "item-d58f5c092e81"
     },
     {
       "name": "Fujifilm Instax Pal 2 Digital Camera for Photography and Creative Shooting Modes (White)",
@@ -3706,11 +3932,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/sg-11134201-825af-mvzo4qo0pbsz5a.jpg?v=1795675852",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/fujifilm-instax-pal-2-digital-camera-for-photography-and-creative-shooting-modes",
       "retailerProductType": "CAMER",
-      "id": "candidate-242dc213c9a1"
+      "id": "candidate-242dc213c9a1",
+      "activatedId": "item-242dc213c9a1"
     },
     {
       "name": "GIGABYTE GeForce RTX 3060 WINDFORCE OC 12G GDDR6 Graphics Card | GV-N3060WF2OC-12GD (Wind Force OC)",
@@ -3723,11 +3950,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/20261125093543635529d3e9ec35e549a031e4af6c8470.jpg?v=1795600049",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/gigabyte-geforce-rtx-3060-windforce-oc-12g-gddr6-graphics-card-gv-n3",
       "retailerProductType": "VGA",
-      "id": "candidate-7a81c5707210"
+      "id": "candidate-7a81c5707210",
+      "activatedId": "item-7a81c5707210"
     },
     {
       "name": "EZVIZ H9c 2K 3MP / H9c 3K 5MP Dual Lens WiFi Pan Tilt Outdoor CCTV Camera AI Tracking Color Night Vision Two Way Audio (H9c 3K 5MP)",
@@ -3740,11 +3968,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/H9c_Dual_3K.png?v=1779247434",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/ezviz-h9c-2k-3mp-h9c-3k-5mp-dual-lens-wifi-pan-tilt-outdoor-cctv-camera-ai-tracking-color-night-vision-two-way-audio",
       "retailerProductType": "NETCA",
-      "id": "candidate-169e1c97234c"
+      "id": "candidate-169e1c97234c",
+      "activatedId": "item-169e1c97234c"
     },
     {
       "name": "SanDisk USB-C Flash Drive 300MB/s FIFA World Cup 2026 for Mobile & Computers 128GB (Black - 128GB)",
@@ -3757,11 +3986,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/FIFA_World_Cup_2026.jpg?v=1780976673",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/sandisk-usb-c-flash-drive-300mb-s-fifa-world-cup-2026-gold-edition-for-mobile-computers-128gb",
       "retailerProductType": "FLADR",
-      "id": "candidate-4e1b842ed68d"
+      "id": "candidate-4e1b842ed68d",
+      "activatedId": "item-4e1b842ed68d"
     },
     {
       "name": "Yaber L1 Pro Smart Projector Native 1080P Full HD 330° Rotation Auto Focus Wi-Fi 6 Bluetooth 5.2 Portable Home Cinema (L1 Pro)",
@@ -3774,11 +4004,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/20261203042351f5136277f8db35e59ae32d3d29b839ed.png?v=1796271900",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/yaber-l1-pro-smart-projector-native-1080p-full-hd-330-rotation-auto-focus-wi-fi-6-bluetooth-5-2-portable-home-cinema",
       "retailerProductType": "PROJE",
-      "id": "candidate-df6c62f769a4"
+      "id": "candidate-df6c62f769a4",
+      "activatedId": "item-df6c62f769a4"
     },
     {
       "name": "XPPen Magic Note Pad 10.95\" X-Paper Android 14 Tablet with X3 Pro Pencil, 16384 Pressure Levels & 6GB RAM (Silver White)",
@@ -3791,11 +4022,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/2026102302253458bad6a691336f7e0e9d1b1d811a9b3e.jpg?v=1792722343",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/xppen-magic-note-pad-10-95-x-paper-android-14-tablet-with-x3-pro-pencil-16384-pressure-levels-6gb-ram",
       "retailerProductType": "TABLT",
-      "id": "candidate-64adf9379677"
+      "id": "candidate-64adf9379677",
+      "activatedId": "item-64adf9379677"
     },
     {
       "name": "ASUS Vivobook A1504V-ABQ169WSP/A1504V-ABQ170WSP Laptop C5-120U/8GB DDR5/512GB SSD/15.6\" FHD/W11 (Cool Silver)",
@@ -3808,11 +4040,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/my-11134207-820l6-mq31f4lcmiocd3.jpg?v=1795659858",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/asus-vivobook-a1504v-abq169wsp-a1504v-abq170wsp-laptop-c5-120u-8gb-ddr5-512gb-ssd-15-6-fhd-w11",
       "retailerProductType": "NOTEB",
-      "id": "candidate-aea9d364e27b"
+      "id": "candidate-aea9d364e27b",
+      "activatedId": "item-aea9d364e27b"
     },
     {
       "name": "SAMSUNG Odyssey G5 G50SF QHD QD-OLED 180Hz Gaming Monitor | 0.03ms | AMD FreeSync Premium | Glare Free | LS27FG502SEXXS (27-Inch)",
@@ -3825,11 +4058,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/LS27FG502SEXXS_c426538c-3342-482b-ab90-1bf6ffaa18e5.jpg?v=1783049688",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/samsung-odyssey-g5-g50sf-qhd-qd-oled-180hz-gaming-monitor-0-03ms-amd-freesync-premium-glare-free-ls27fg502sexxs",
       "retailerProductType": "LCD",
-      "id": "candidate-b05068bcfd86"
+      "id": "candidate-b05068bcfd86",
+      "activatedId": "item-b05068bcfd86"
     },
     {
       "name": "MCHOSE A7 V2 Ultra/Ultra Plus Gaming Mouse. 8K Polling Rate/Tri-mode Connectivity/ 42,000 DPI sensitivity (Ultra Black)",
@@ -3842,11 +4076,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/my-11134207-820l9-mo3owejouqyu0c.jpg?v=1778484472",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/mchose-a7-v2-ultra-ultra-plus-gaming-mouse-8k-polling-rate-tri-mode-connectivity-42-000-dpi-sensitivity",
       "retailerProductType": "MOUSE",
-      "id": "candidate-7e144db6ca62"
+      "id": "candidate-7e144db6ca62",
+      "activatedId": "item-7e144db6ca62"
     },
     {
       "name": "Anker 3-Port GaN Wall Charger Smart Display B121B for Laptop & Mobile 100W USB-C PD (Black)",
@@ -3859,11 +4094,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/sg-11134201-825a1-mvmjuxmq5ngo03.jpg?v=1795420245",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/anker-3-port-gan-wall-charger-smart-display-b121b-for-laptop-mobile-100w-usb-c-pd",
       "retailerProductType": "CHARG",
-      "id": "candidate-87c877bf051b"
+      "id": "candidate-87c877bf051b",
+      "activatedId": "item-87c877bf051b"
     },
     {
       "name": "NB North Bayou F160 17 - 27 Inch Gas Strut Dual Arm Monitor Desk Mount",
@@ -3876,11 +4112,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/ALL_IT_Online_PDP_Template_Shopify_Website_f160.jpg?v=1798619654",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/nb-north-bayou-f160-17-27-inch-gas-strut-dual-arm-monitor-desk-mount",
       "retailerProductType": "BRACK",
-      "id": "candidate-179b415d9b14"
+      "id": "candidate-179b415d9b14",
+      "activatedId": "item-179b415d9b14"
     },
     {
       "name": "JBL Soundgear Frames Audio Glasses (Round Amber)",
@@ -3893,11 +4130,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/Round_amber.png?v=1756214990",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/jbl-soundgear-frames-audio-glasses",
       "retailerProductType": "HEADS",
-      "id": "candidate-98fa19f8d651"
+      "id": "candidate-98fa19f8d651",
+      "activatedId": "item-98fa19f8d651"
     },
     {
       "name": "Epson EcoTank L5390 A4 Wi-Fi All-in-One Ink Tank Printer Print Scan Copy Fax ADF Ethernet High Yield",
@@ -3910,11 +4148,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/L5390.png?v=1796799934",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/epson-ecotank-l5390-a4-wi-fi-all-in-one-ink-tank-printer-print-scan-copy-fax-adf-ethernet-high-yield",
       "retailerProductType": "PRINT",
-      "id": "candidate-48fd81784933"
+      "id": "candidate-48fd81784933",
+      "activatedId": "item-48fd81784933"
     },
     {
       "name": "Fujifilm Instax Mini LiPlay Hybrid Instant Camera & Smartphone Printer with LCD Screen, Bluetooth & Audio QR Feature (Matcha Green)",
@@ -3927,11 +4166,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/my-11134207-7rash-mauxh3hk4e8bbb.jpg?v=1756214413",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/fujifilm-instax-mini-liplay-instant-camera-ins-trendy-camera",
       "retailerProductType": "CAMER",
-      "id": "candidate-82f1a8c72735"
+      "id": "candidate-82f1a8c72735",
+      "activatedId": "item-82f1a8c72735"
     },
     {
       "name": "ASUS B650M-AYW WIFI Micro ATX (mATX) AMD Gaming Motherboard | AMD AM5 Socket",
@@ -3944,11 +4184,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/B650M-AYWWiFi_edc7658c-83e4-46ed-a90e-9bfcd825a840.jpg?v=1780475284",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/asus-b650m-ayw-wifi-micro-atx-matx-amd-gaming-motherboard-amd-am5-socket",
       "retailerProductType": "MOTHE",
-      "id": "candidate-ff437b7646e3"
+      "id": "candidate-ff437b7646e3",
+      "activatedId": "item-ff437b7646e3"
     },
     {
       "name": "Ezviz HB90 Dual Kit 4MP Dual Pan/Tilt WiFi Outdoor Battery Powered Camera with Solar Panel",
@@ -3961,11 +4202,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/HB90DualKit.png?v=1773800223",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/ezviz-hb90-dual-kit-4mp-dual-pan-tilt-wifi-outdoor-battery-powered-camera-with-solar-panel",
       "retailerProductType": "NETCA",
-      "id": "candidate-5e8817b49412"
+      "id": "candidate-5e8817b49412",
+      "activatedId": "item-5e8817b49412"
     },
     {
       "name": "XPPen Star 03V2 Drawing Tablet Pen Tablet Digital Graphic Tablet Pen Pad | Resolution 5080LPI | 266RPS",
@@ -3978,11 +4220,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/Star-03-V2.jpg?v=1792720481",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/xp-pen-star-03v2-drawing-tablet-student-designer-drawing-tablet",
       "retailerProductType": "TABLT",
-      "id": "candidate-27913795dbb7"
+      "id": "candidate-27913795dbb7",
+      "activatedId": "item-27913795dbb7"
     },
     {
       "name": "HP Laptop 15-fd1573TU / fd1574TU / fd1576TU C3-100U/8GB DDR4/512GB SSD/15.6\"FHD (Warm Gold)",
@@ -3995,11 +4238,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/my-11134207-820l6-mwqveav871n1a9.jpg?v=1797321342",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/hp-laptop-15-fd1573tu-fd1574tu-fd1576tu-c3-100u-8gb-ddr4-512gb-ssd-15-6fhd",
       "retailerProductType": "NOTEB",
-      "id": "candidate-a728565b7dd5"
+      "id": "candidate-a728565b7dd5",
+      "activatedId": "item-a728565b7dd5"
     },
     {
       "name": "AOC 24B36XE 23.8\" Full HD IPS 144Hz Office & Home Monitor | 0.5ms | Adaptive Sync | HDR10 (24B36XE (24\") 144Hz)",
@@ -4012,11 +4256,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/202604300131578c6c646e10f9a61e44e0c54669dfd71b.jpg?v=1777512910",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/aoc-24b36xe-23-8-full-hd-ips-144hz-office-home-monitor-0-5ms-ad",
       "retailerProductType": "LCD",
-      "id": "candidate-adbf2b1761dc"
+      "id": "candidate-adbf2b1761dc",
+      "activatedId": "item-adbf2b1761dc"
     },
     {
       "name": "Logitech Joystick Gaming For PC/PS4/PS5 Racing Wheel RS50",
@@ -4029,11 +4274,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/RS50.jpg?v=1784615374",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/logitech-joystick-gaming-for-pc-ps4-ps5-racing-wheel-rs50",
       "retailerProductType": "JOYST",
-      "id": "candidate-26c5849dc343"
+      "id": "candidate-26c5849dc343",
+      "activatedId": "item-26c5849dc343"
     },
     {
       "name": "Yoobao Power Bank 22.5W Fast Charging LR10 for Phones & Tablets 10000mAh Dual Built-in Cables 3C Certified (Black)",
@@ -4046,11 +4292,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/sg-11134201-8258l-mxaldvffoyl09c.jpg?v=1798535620",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/yoobao-power-bank-22-5w-fast-charging-lr10-for-phones-tablets-10000mah-dual-built-in-cables-3c-certified",
       "retailerProductType": "POWEB",
-      "id": "candidate-10a11fd95142"
+      "id": "candidate-10a11fd95142",
+      "activatedId": "item-10a11fd95142"
     },
     {
       "name": "TECHGO LDT71-C012N Single Monitor Pipe-Shaped Counterbalance Spring-Assisted Monitor Arm",
@@ -4063,11 +4310,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/ALL_IT_Online_PDP_Template_Shopify_Website_LDT71-C012N.jpg?v=1798079882",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/techgo-ldt71-c012n-single-monitor-pipe-shaped-counterbalance-spring-assisted-monitor-arm",
       "retailerProductType": "BRACK",
-      "id": "candidate-092498521df7"
+      "id": "candidate-092498521df7",
+      "activatedId": "item-092498521df7"
     },
     {
       "name": "Marshall Stanmore III Bluetooth Black (Black)",
@@ -4080,11 +4328,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/com__7.jpg?v=1764234906",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/marshall-stanmore-iii-bluetooth-black",
       "retailerProductType": "SPEAK",
-      "id": "candidate-79e922a8b6bf"
+      "id": "candidate-79e922a8b6bf",
+      "activatedId": "item-79e922a8b6bf"
     },
     {
       "name": "Canon LBP6030 Laser Printer Monochrome Compact USB Fast Print for Home Office A4",
@@ -4097,11 +4346,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/LBP6030_298cff63-a2a2-4159-86af-ba14c429f948.png?v=1789460284",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/canon-imageclass-lbp6030-laser-shot-printer",
       "retailerProductType": "PRINT",
-      "id": "candidate-a8ad176ebd84"
+      "id": "candidate-a8ad176ebd84",
+      "activatedId": "item-a8ad176ebd84"
     },
     {
       "name": "TicNote AI Voice Recorder Smart Recorder with AI Transcription, Noise Reduction & Long Battery for Meetings, Notes (Grey)",
@@ -4114,11 +4364,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/my-11134207-820l8-mn16q3s46tq94d.jpg?v=1781769190",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/ticnote-ai-voice-recorder-smart-recorder-with-ai-transcription-noise-reduction-long-battery-for-meetings-notes",
       "retailerProductType": "RECOR",
-      "id": "candidate-956e6a5aaf20"
+      "id": "candidate-956e6a5aaf20",
+      "activatedId": "item-956e6a5aaf20"
     },
     {
       "name": "ZOTAC GeForce GT 1030 HDMI/VGA Low Profile 2GB GDDR5 Graphics Card | ZT-P10300E-10L (2GB)",
@@ -4131,11 +4382,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/2026120708583268b8a2eb90c67241472d496831a01d18.jpg?v=1796634118",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/zotac-geforce-gt-1030-hdmi-vga-low-profile-2gb-gddr5-graphics-card-z",
       "retailerProductType": "VGA",
-      "id": "candidate-436c5cba3d9a"
+      "id": "candidate-436c5cba3d9a",
+      "activatedId": "item-436c5cba3d9a"
     },
     {
       "name": "Rakuten Kobo Clara BW eReader 6-Inch Glare-Free Reading Tablet | Waterproof/ Audiobooks/ Wi-Fi/ 16GB Storage",
@@ -4148,11 +4400,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/KOBOClaraBW_cf3bfb2a-6953-45cb-9177-ed9c91b0ea1e.jpg?v=1756215325",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/rakuten-kobo-clara-bw-ereader-6-inch-glare-free-reading-tablet-waterproof-audiobooks-wi-fi-16gb-storage",
       "retailerProductType": "TABLT",
-      "id": "candidate-872f5e2ce4c3"
+      "id": "candidate-872f5e2ce4c3",
+      "activatedId": "item-872f5e2ce4c3"
     },
     {
       "name": "ASUS VivobookGo Laptop (E1504F-ABQ051WSP/E1504F-ABQ050WSP/E1504F-ABQ052WSP) Ryzen5 40/16GB DDR5/512GB SSD/15.6\"FHD (Mixed Black)",
@@ -4165,11 +4418,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/my-11134207-820lh-mqh2m5u1k6pu36_e149e410-7f1b-4b29-b96f-4a0e6ebace41.jpg?v=1796870176",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/asus-vivobookgo-laptop-e1504f-abq051wsp-e1504f-abq050wsp-e1504f-abq052wsp-ryzen5-40-16gb-ddr5-512gb-ssd-15-6fhd",
       "retailerProductType": "NOTEB",
-      "id": "candidate-31303029b416"
+      "id": "candidate-31303029b416",
+      "activatedId": "item-31303029b416"
     },
     {
       "name": "ViewSonic VA24G1-H (23.8\") Full HD IPS Frameless Monitor | 144Hz | 1ms | 1080p (23.8 Inches)",
@@ -4182,11 +4436,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/1974/9033/files/VA24G1-H.jpg?v=1783043392",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.allithypermarket.com.my/viewsonic-va24g1-h-24-full-hd-ips-frameless-monitor-144hz-1ms",
       "retailerProductType": "LCD",
-      "id": "candidate-73de8228f6a9"
+      "id": "candidate-73de8228f6a9",
+      "activatedId": "item-73de8228f6a9"
     },
     {
       "name": "Diamond Ring in 375/9K White Gold 274540126 (14)",
@@ -4199,11 +4454,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0806/5086/2832/files/274540126-01.jpg?v=1776416584",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.habibjewels.com/diamond-ring-in-375-9k-white-gold-274540126",
       "retailerProductType": "Diamond Jewellery",
-      "id": "candidate-ee303f429e8f"
+      "id": "candidate-ee303f429e8f",
+      "activatedId": "item-ee303f429e8f"
     },
     {
       "name": "916/22K Yellow Gold Charm 6800211Y (0.20G)",
@@ -4216,11 +4472,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0806/5086/2832/files/vBJCNxjw6b07cb4fc189c_1795672911.jpg?v=1795672917",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.habibjewels.com/916-22k-yellow-gold-charm-6800211y",
       "retailerProductType": "Gold Jewellery",
-      "id": "candidate-a7493f5d2c69"
+      "id": "candidate-a7493f5d2c69",
+      "activatedId": "item-a7493f5d2c69"
     },
     {
       "name": "Diamond Men's Ring in 925 Silver Palladium 275900726(PLD) (15)",
@@ -4233,11 +4490,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0806/5086/2832/files/UFwXryWF6b2b936b10117_1798017899.jpg?v=1798017905",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.habibjewels.com/diamond-mens-ring-in-925-silver-palladium-275900726pld",
       "retailerProductType": "Diamond Jewellery",
-      "id": "candidate-3c895debb58a"
+      "id": "candidate-3c895debb58a",
+      "activatedId": "item-3c895debb58a"
     },
     {
       "name": "916/22K Yellow Gold Charm 6800157Y (0.20G)",
@@ -4250,11 +4508,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0806/5086/2832/files/zObzezs36b1fa044eb3b5_1797234756.jpg?v=1797234762",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.habibjewels.com/916-22k-yellow-gold-charm-6800157y",
       "retailerProductType": "Gold Jewellery",
-      "id": "candidate-a534b139ffbb"
+      "id": "candidate-a534b139ffbb",
+      "activatedId": "item-a534b139ffbb"
     },
     {
       "name": "Emerald Amethyst and Diamond Ring in 375/9K Yellow Gold 274580226 (13)",
@@ -4267,11 +4526,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0806/5086/2832/files/274580226-02.jpg?v=1779245523",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.habibjewels.com/emerald-amethyst-and-diamond-ring-in-375-9k-yellow-gold-274580226",
       "retailerProductType": "Diamond Jewellery",
-      "id": "candidate-fe362b1be167"
+      "id": "candidate-fe362b1be167",
+      "activatedId": "item-fe362b1be167"
     },
     {
       "name": "916/22K Yellow Gold Charm 6800375Y (0.30G)",
@@ -4284,11 +4544,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0806/5086/2832/files/WR78u6dX6b2229a911327_1797401001.jpg?v=1797401006",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.habibjewels.com/916-22k-yellow-gold-charm-6800375y",
       "retailerProductType": "Gold Jewellery",
-      "id": "candidate-8d8fee524a02"
+      "id": "candidate-8d8fee524a02",
+      "activatedId": "item-8d8fee524a02"
     },
     {
       "name": "Diamond Necklace in 375/9K Gold 25783(N) (White / 45CM)",
@@ -4301,11 +4562,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0806/5086/2832/files/25783_E_-01.jpg?v=1798106542",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.habibjewels.com/diamond-necklace-in-375-9k-gold-25783n",
       "retailerProductType": "Diamond Jewellery",
-      "id": "candidate-2ece892f72cc"
+      "id": "candidate-2ece892f72cc",
+      "activatedId": "item-2ece892f72cc"
     },
     {
       "name": "Merdeka 118 Collection | Gold Wafer (0.10g)",
@@ -4318,11 +4580,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0806/5086/2832/files/yYBaGD3d6ae1645e9057e_1793156190.jpg?v=1793156197",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.habibjewels.com/merdeka-118-collection-gold-wafer-0-10g",
       "retailerProductType": "Gold Jewellery",
-      "id": "candidate-c369d032f524"
+      "id": "candidate-c369d032f524",
+      "activatedId": "item-c369d032f524"
     },
     {
       "name": "Amethsyt and Fresh Water Pearl Earrings in 375/9K White Gold 458781026 (One Size)",
@@ -4335,11 +4598,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0806/5086/2832/files/MsSwkrzM6b24f26029069_1797583456.jpg?v=1797583462",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.habibjewels.com/amethsyt-and-fresh-water-pearl-earrings-in-375-9k-white-gold-458781026",
       "retailerProductType": "Diamond Jewellery",
-      "id": "candidate-8480a720102b"
+      "id": "candidate-8480a720102b",
+      "activatedId": "item-8480a720102b"
     },
     {
       "name": "916/22K Yellow Gold Charm (Pickleball) 6800043Y (0.20G)",
@@ -4352,11 +4616,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0806/5086/2832/files/6800043Y-01.jpg?v=1797298030",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.habibjewels.com/916-22k-yellow-gold-charm-pickleball-6800043y",
       "retailerProductType": "Gold Jewellery",
-      "id": "candidate-11a8867c87d7"
+      "id": "candidate-11a8867c87d7",
+      "activatedId": "item-11a8867c87d7"
     },
     {
       "name": "H | Diamond Men's Ring in 925 Silver Palladium 275280626(PLD) (15)",
@@ -4369,11 +4634,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0806/5086/2832/files/tRnZanlu6b093a1eb2c7e_1795766814.jpg?v=1795766820",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.habibjewels.com/h-diamond-mens-ring-in-925-silver-palladium-275280626pld",
       "retailerProductType": "Diamond Jewellery",
-      "id": "candidate-7ad69b43e87d"
+      "id": "candidate-7ad69b43e87d",
+      "activatedId": "item-7ad69b43e87d"
     },
     {
       "name": "999/24K Yellow Gold Pendant 9400014Y (1.60G)",
@@ -4386,11 +4652,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0806/5086/2832/files/s4zPliNZ6b1250aa3c7b5_1796362410.jpg?v=1796362416",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.habibjewels.com/999-24k-yellow-gold-pendant-9400014y",
       "retailerProductType": "Gold Jewellery",
-      "id": "candidate-438cf73a6532"
+      "id": "candidate-438cf73a6532",
+      "activatedId": "item-438cf73a6532"
     },
     {
       "name": "Diamond Necklace in 375/9K White Gold 558141220(N) (45CM)",
@@ -4403,11 +4670,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0806/5086/2832/files/558141220_N_-01_e74c7564-6a58-444a-a06a-1f1f9ed7f6ba.jpg?v=1795753691",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.habibjewels.com/diamond-necklace-in-375-9k-white-gold-558141220n",
       "retailerProductType": "Diamond Jewellery",
-      "id": "candidate-e4905b25c3bf"
+      "id": "candidate-e4905b25c3bf",
+      "activatedId": "item-e4905b25c3bf"
     },
     {
       "name": "375/9K Yellow Gold Necklace 030 FOD 0504 Y (42CM (+3CM))",
@@ -4420,11 +4688,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0806/5086/2832/files/ftsT7uZI6b1251139134c_1796362515.jpg?v=1796362521",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer compare-at price",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.habibjewels.com/375-9k-yellow-gold-necklace-030-fod-0504-y",
       "retailerProductType": "Gold Jewellery",
-      "id": "candidate-2077fa9ebd27"
+      "id": "candidate-2077fa9ebd27",
+      "activatedId": "item-2077fa9ebd27"
     },
     {
       "name": "Oval Tiger's Eye and Diamond Men's Ring in 925 Silver Palladium 119740424(PLD)-TIGE (16)",
@@ -4437,11 +4706,12 @@
       "imageSource": "https://cdn.shopify.com/s/files/1/0806/5086/2832/files/69b8ce6b7a50d_1773719147.jpg?v=1773799918",
       "verified": "2027-01-02",
       "priceEvidence": "Retailer listed price (no higher compare-at price shown)",
-      "imagePermission": "pending",
-      "status": "review-only",
+      "imagePermission": "unverified",
+      "status": "activated",
       "family": "www.habibjewels.com/oval-tigers-eye-and-diamond-mens-ring-in-925-silver-palladium-119740424pld-tige",
       "retailerProductType": "Diamond Jewellery",
-      "id": "candidate-ee944f1a2f80"
+      "id": "candidate-ee944f1a2f80",
+      "activatedId": "item-ee944f1a2f80"
     }
   ]
 }

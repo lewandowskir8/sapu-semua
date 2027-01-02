@@ -1,8 +1,8 @@
-# Harga Berapa? catalogue expansion, photo rights review
+# Harga Berapa? expanded catalogue provenance
 
-**Review only.** The active catalogue is unchanged at 730 items. The 270 additional products in `candidates-20270102.json` bring the prospective total to 1,000 after activation. No new photos have been downloaded into the repo or incorporated into gameplay, and no loader references this review file.
+Activated per owner instruction on 2 January 2027. The catalogue now has 1,000 items: the original 730 plus 270 additional products. All 270 have locally packed WebP versions of official retailer photographs, preserving their source URLs and marking reuse permission **unverified**. Permission to reuse the photographs has not been established; this is not a claim of license or endorsement.
 
-| Retailer | New candidates |
+| Retailer | New products |
 |---|---:|
 | Sports Direct Malaysia | 120 |
 | Nike Malaysia | 30 |
@@ -11,15 +11,8 @@
 | HABIB Malaysia | 15 |
 | Total | 270 |
 
-150 sports candidates include 55 running shoes and 29 sportswear items. Nike, adidas, ASICS, New Balance, Puma, Hoka, Under Armour and other brands are represented. One Reebok apparel item has a clear original ticket price; further Reebok running shoes require an unambiguous Malaysian regular-price source. Categories across the shortlist include football, basketball, tennis, golf, training, swimming, home appliances, toys, stationery, PC components and jewellery.
+150 sports products include 55 running shoes and 29 sportswear items. Nike, adidas, Reebok apparel, ASICS, New Balance, Puma, Hoka and Under Armour are represented. Additional Reebok running shoes still need a clear Malaysian regular-price listing. The sports quick theme is available in solo play. Product names and original IDs remain stable, and new IDs are distinct. The catalogue generation identifies new rooms to prevent cached old clients from receiving unknown item IDs; saved legacy rooms can resume using their original pool and version.
 
-Each candidate records the exact retailer product page, source photo URL, price in Malaysian sen, date of capture, and price evidence. Nike and Sports Direct use displayed initial/original ticket or regular listing prices. MR.DIY, ALL IT and HABIB use the retailer's public product listing data (higher compare-at price if shown; otherwise the listed price); a particular variant is selected where applicable. Listed prices without a compare-at value still need rechecking for any promotional conditions before activation. Jewellery prices can change quickly. No voucher or shipping charge is included. Prices are a dated snapshot, not a live feed.
+The manifest retains each retailer product page, photo source, price in Malaysian sen, date of capture, and listed/regular-price evidence. Nike and Sports Direct use displayed initial/original ticket or regular listing prices. MR.DIY, ALL IT and HABIB use public retailer product listing data (higher compare-at price when shown; otherwise the listed price) with particular variants where applicable. Prices are a dated snapshot and may change; listed prices without a higher compare-at value may be promotional. No shipping or voucher adjustment is included.
 
-## Activation gate
-
-- Read each product page again; confirm the Malaysian regular retail price, exact pictured model and variant, availability, and category.
-- Confirm reuse permission for each official retailer or brand photograph. Source URLs are citations, not reuse authorizations. Do not hotlink or copy protected photos without authorization. Use licensed or original alternatives only with approval.
-- The existing bank audit found 719 retailer photos marked unverified for reuse, and 11 original illustrations. Resolve existing rights as well; do not infer permission from prior inclusion.
-- Only then convert approved candidates to the active schema with stable IDs, group similar models into families, check the image, and run `node harga/test.mjs` and `node harga/audit.mjs`. Do not change the room protocol. Release only when explicitly approved.
-
-Run `node harga/review/audit.mjs` to check candidate records and duplicate IDs, names, source pages and families. This structural check is not image licensing clearance or a second independent check of individual prices.
+Run `node harga/review/audit.mjs`, `node harga/test.mjs` and `node harga/audit.mjs` to validate the activated records, local photo slices and game engine, not licensing clearance or independent price verification.
