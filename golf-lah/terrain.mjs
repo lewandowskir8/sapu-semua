@@ -24,7 +24,9 @@ export function wallSections(c,r){
     return out;
   };
   const xs=[Math.min(...corners.map(p=>p.x)),Math.max(...corners.map(p=>p.x))],ys=[Math.min(...corners.map(p=>p.y)),Math.max(...corners.map(p=>p.y))];
-  const cuts=(limits,axis,size)=>[...new Set([ ...limits,...(c.terrain||[]).flatMap(t=>[t[axis],t[axis]+t[size]]).filter(v=>v>limits[0]&&v<limits[1])])].sort((a,b)=>a-b);
+  // Only ground under this wall matters; a distant ramp must not split it.
+  const under=(c.terrain||[]).filter(t=>t.x<xs[1]&&t.x+t.w>xs[0]&&t.y<ys[1]&&t.y+t.h>ys[0]);
+  const cuts=(limits,axis,size)=>[...new Set([ ...limits,...under.flatMap(t=>[t[axis],t[axis]+t[size]]).filter(v=>v>limits[0]&&v<limits[1])])].sort((a,b)=>a-b);
   const xx=cuts(xs,'x','w'),yy=cuts(ys,'y','h'),sections=[];
   for(let i=0;i<xx.length-1;i++)for(let j=0;j<yy.length-1;j++){
     let pts=corners;

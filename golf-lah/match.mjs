@@ -1,7 +1,7 @@
-import { COURSES } from './courses.mjs?v=2027010206';
-import { createBall, simulate, validShot, DT, stepIdle, step, moverMayReach, MAX_TICKS, safeSettle, clearVisualLie } from './physics.mjs?v=2027010206';
-import { releaseTime, MAX_SHOT_AGE } from './latency.mjs?v=2027010206';
-import { simulateChaos } from './chaos.mjs?v=2027010206';
+import { COURSES } from './courses.mjs?v=2027010207';
+import { createBall, simulate, validShot, DT, stepIdle, step, moverMayReach, MAX_TICKS, safeSettle, clearVisualLie } from './physics.mjs?v=2027010207';
+import { releaseTime, MAX_SHOT_AGE } from './latency.mjs?v=2027010207';
+import { simulateChaos } from './chaos.mjs?v=2027010207';
 
 export const COLORS=['#ffca54','#ff8279','#74c9ff','#bd9dff','#f9faf1','#ffac65','#59e3a6','#e78ad9'];
 export const MODES={quick:3,classic:9,full:18,race:3,office:3,chaos:3,daily:3,practice:1,sudden:3};

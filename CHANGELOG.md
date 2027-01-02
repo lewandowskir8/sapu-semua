@@ -1,3 +1,8 @@
+## Golf Lah! Risky pipe shortcuts (2027010207)
+- Nine courses get a gold-flag ramp and pipe in a formerly empty corner. Too soft rolls back, too hard lands in the water behind it. Seven drop the ball in the cup; the two par 5s leave a tap-in.
+- Mouth size and entry speed are tuned so a decent attempt gets through about 1 in 3. Outcome depends only on aim and power, never a random roll.
+- Distant ramps no longer draw cracks across walls. Course revision 5.
+
 ## Golf Lah! More obstacles (2027010206)
 - Add guards, posts, side walls and blocks to 14 of 18 courses so no hole is only a straight line and gate timing. Paddy Putt is now par 3 and Rooftop Rush par 4. Course revision 4: older rooms and personal bests stay separate.
 - Regression check: aiming straight at the cup never aces any hole at any sampled power or gate timing.

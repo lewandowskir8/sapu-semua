@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {COURSES, RADIUS, COURSE_REVISION} from './courses.mjs';
-import {clearVisualLie,createBall,simulate,obstacleAt} from './physics.mjs';
+import {clearVisualLie,createBall,simulate,obstacleAt,startShot,step,PIPE_Z} from './physics.mjs';
+import {aimGuide} from './guide.mjs';
 import {heightAt,archSections} from './terrain.mjs';
 const inside=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
 test('18 distinct original layouts have clear tees, cups and a navigable dry route',()=>{
- assert.equal(COURSE_REVISION,4);assert.equal(COURSES.length,18);
+ assert.equal(COURSE_REVISION,5);assert.equal(COURSES.length,18);
  for(const source of COURSES){
    const c={...source,movers:[]},b=c.bounds,g=8;
    const legal=p=>clearVisualLie({...p,z:heightAt(c,p)},c,0)&&![...c.water,...c.voids].some(r=>inside(p,r));
@@ -96,4 +97,31 @@ test('no hole can be aced by aiming straight at the cup, whatever the power or g
   for(let p=.3;p<1;p+=.04)for(let t=0;t<(c.movers.length?6:1);t++)
    assert.notEqual(simulate({...createBall(c),tick:Math.round(per*t/6)},{x:Math.cos(a)*p,y:Math.sin(a)*p},c,{sampleEvery:9999}).state.status,'holed',c.id+' at '+p);
  }
+});
+
+// A decent human attempt: about 1 degree of aim and 2.5% of power error.
+function pipeChance(c){
+ const rad=Math.PI/180,a0=Math.atan2(c.pipe.y-c.tee.y,c.pipe.x-c.tee.x),da=.3*rad,dp=.01,b=createBall(c),hit=[],wet=[];
+ for(let i=0;i<=36;i++){hit.push([]);wet.push([]);for(let j=0;j<=44;j++){
+  const a=a0+(i-18)*da,p=.45+j*dp,r=simulate(b,{x:Math.cos(a)*p,y:Math.sin(a)*p},{...c,movers:[]},{sampleEvery:9999});
+  const through=r.events.some(e=>e.type==='pipe');hit[i].push(through?1:0);wet[i].push(!through&&r.state.status==='water'?1:0);
+  if(through)assert.ok(c.pipe.tapIn?r.state.status==='ready'&&Math.hypot(r.state.x-c.cup.x,r.state.y-c.cup.y)<34:r.state.status==='holed',c.id+' pipe must pay off');
+ }}
+ let best=[0,0];for(let i=0;i<37;i++)for(let j=0;j<45;j++){let n=0,h=0,w=0;for(let u=-8;u<=8;u++)for(let v=-6;v<=6;v++){
+  const k=Math.exp(-.5*((u*.3)**2+(v*dp/.025)**2));n+=k;h+=k*(hit[i+u]?.[j+v]||0);w+=k*(wet[i+u]?.[j+v]||0);}if(h/n>best[0])best=[h/n,w/n];}
+ return best;
+}
+test('nine risky pipes: about one in three attempts get through, misses can find water, success pays off',()=>{
+ const pipes=COURSES.filter(c=>c.pipe);assert.equal(pipes.length,9);
+ for(const c of pipes){const [chance,water]=pipeChance(c);
+  assert.ok(chance>=.24&&chance<=.43,c.id+' chance '+chance);assert.ok(water>=.1,c.id+' has no real risk: '+water);}
+});
+test('pipe travel hides the ball, keeps prediction and live play identical, and the guide never reveals it',()=>{
+ const c=COURSES.find(c=>c.id==='padi-bank'),a=Math.atan2(c.pipe.y-c.tee.y,c.pipe.x-c.tee.x);let shot;
+ for(let p=.45;p<.65&&!shot;p+=.005)for(let d=-.05;d<=.05;d+=.01){const s={x:Math.cos(a+d)*p,y:Math.sin(a+d)*p};if(simulate(createBall(c),s,c).state.status==='holed'){shot=s;break;}}
+ assert.ok(shot);const r=simulate(createBall(c),shot,c),live=startShot(createBall(c),shot);
+ while(live.status==='rolling')step(live,c);
+ assert.deepEqual(live,r.state);assert.equal(live.pipe,undefined);
+ assert.ok(r.points.some(p=>p.z===PIPE_Z));assert.deepEqual(r.events.filter(e=>e.type.startsWith('pipe')).map(e=>e.type),['pipe','pipe-out']);
+ assert.ok(aimGuide(createBall(c),shot,c).points.every(p=>p.z>=0&&p.y>c.pipe.y-c.pipe.r-1));
 });
