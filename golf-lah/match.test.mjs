@@ -62,7 +62,8 @@ test('host rejects unknown seat, malformed shot, replay, and ended game',()=>{
  assert.ok(takeShot(m,'h',STRAIGHT,0,1,1000));
  assert.equal(takeShot(m,'h',STRAIGHT,0,1,1100),false);
 });
-test('chaos transfers momentum to another ball and advances once all flights stop',()=>{
+test('chaos transfers momentum to another ball and advances once all flights stop',t=>{
+ t.mock.method(Math,'random',()=>0);
  const m=createMatch(seats,{mode:'chaos',timer:30},1000);
  const a=m.players[0],b=m.players[1];a.ball.x=b.ball.x=180;a.ball.y=405;b.ball.y=374;
  assert.equal(canShoot(m,'g',1000),false);

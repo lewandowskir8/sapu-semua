@@ -1,3 +1,7 @@
+## Unreleased: Golf Lah course redesign
+- Rebuild all 18 original courses around distinct shot routes and mini-golf mechanisms, including shaped fairways, banks, slalom, water crossings, raised greens, a supported covered passage and a ramp shortcut. Remove intersecting and redundant obstacles; match shadows to the shaped board.
+- Preserve short-putt calibration, physics, scoring and multiplayer. Course revision 3 separates new geometry from older rooms and bests. Add rotated footprint, moving sweep, dry-route and passage regression checks.
+
 ## Lepak Lah catalogue and course refresh (2027010202)
 - HARGA BERAPA?: 1,000 products, including 270 additional Malaysian retailer listings and local official retailer photos, 150 sports items and 55 running shoes. Add sports quick theme. Photo reuse permission remains unverified at owner direction. Keep price evidence and photo source links; legacy saved rooms use the original pool.
 - BETUL KE?: 2,000 questions across 18 categories, 250 Sports questions, and 105 legacy distractor/difficulty/clarity reviews. Add new source-linked packs and family-diverse rotation while retaining stable IDs.

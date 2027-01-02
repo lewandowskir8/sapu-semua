@@ -16,7 +16,7 @@ const at=(c,p)=>({...createBall(c),...p,z:heightAt(c,p),checkpoint:{...p,z:heigh
 test('all 18: stationary wall and corner lies, low power contact and max power impacts',()=>{
  for(const c of COURSES){
   const b=c.bounds,cases=[];
-  for(const x of [b.x+RADIUS,b.x+b.w-RADIUS])for(const y of [b.y+RADIUS,b.y+b.h-RADIUS,b.y+b.h/2])cases.push([{x,y},{x:x<b.x+b.w/2?-1:1,y:0}]);
+  for(const x of [b.x+RADIUS,b.x+b.w-RADIUS])for(const y of [b.y+RADIUS,b.y+b.h-RADIUS,b.y+b.h/4,b.y+b.h/2,b.y+b.h*3/4])cases.push([{x,y},{x:x<b.x+b.w/2?-1:1,y:0}]);
   for(const w of c.walls){
    const cs=Math.cos(w.angle||0),sn=Math.sin(w.angle||0),cx=w.x+w.w/2,cy=w.y+w.h/2;
    const face=(x,y,nx,ny)=>cases.push([{x:cx+x*cs-y*sn,y:cy+x*sn+y*cs},{x:nx*cs-ny*sn,y:nx*sn+ny*cs}]);
@@ -31,7 +31,7 @@ test('all 18: stationary wall and corner lies, low power contact and max power i
    checked++;
    const ball=at(c,p);assert.deepEqual(step(ball,c),[]);near(ball.z,heightAt(c,ball));
    const soft=simulate(ball,{x:d.x*.02,y:d.y*.02},c);
-   assert.notEqual(soft.state.status,'recovered',c.id);
+   assert.notEqual(soft.state.status,'recovered',c.id+' '+JSON.stringify({p,d,events:soft.events}));
    if(soft.state.status==='ready'){
     near(soft.state.z,heightAt(c,soft.state));assert.ok(legal(soft.state,c),c.id);
     assert.ok(startShot(soft.state,{x:-d.x*.1,y:-d.y*.1}),c.id);

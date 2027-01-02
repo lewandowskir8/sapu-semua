@@ -38,3 +38,12 @@ export function wallSections(c,r){
   }
   return sections;
 }
+
+// Horizontal lintel above the flat passage. The two side piers are real
+// collision walls; the roof stays above the diameter of a rolling ball.
+export function archSections(c,r){
+  return wallSections(c,{...r,height:r.thickness}).map(({base,top})=>({
+    base:base.map(p=>({...p,z:p.z+r.clearance})),
+    top:top.map(p=>({...p,z:p.z+r.clearance}))
+  }));
+}

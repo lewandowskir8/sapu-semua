@@ -1,5 +1,5 @@
 import { WIDTH, HEIGHT, RADIUS } from './courses.mjs?v=2027010202';
-import { heightAt, wallSections } from './terrain.mjs?v=2027010202';
+import { heightAt, wallSections, archSections } from './terrain.mjs?v=2027010202';
 import { obstacleAt, validShot } from './physics.mjs?v=2027010202';
 import { terrainGeometry } from './terrain-view.mjs?v=2027010202';
 import { aimGuide } from './guide.mjs?v=2027010202';
@@ -120,7 +120,7 @@ export function drawGolfer(ctx,c,anchor,heading,pitch,balls,shot,ball,options={}
     }
     add(pts,surf[cell.surface]||colors[1+cell.stripe],.04);
   }
-  const wall=(r,height=24)=>{
+  const wall=(r,height=r.height||24)=>{
     for(const {base,top} of wallSections(c,{...r,height})){
       if(foregroundWall(base,anchor,camera))continue;
       for(let i=0;i<base.length;i++){const j=(i+1)%base.length;add([base[i],base[j],top[j],top[i]],i%2?colors[4]:'#52665a');}
@@ -128,6 +128,11 @@ export function drawGolfer(ctx,c,anchor,heading,pitch,balls,shot,ball,options={}
     }
   };
   for(const r of c.walls)wall(r);
+  for(const a of c.arches||[])for(const {base,top} of archSections(c,a)){
+    if(foregroundWall(base,anchor,camera))continue;
+    for(let i=0;i<base.length;i++){const j=(i+1)%base.length;add([base[i],base[j],top[j],top[i]],colors[4]);}
+    add(top,'#d9a277',-.05);
+  }
   for(const m of c.movers)wall(obstacleAt(m,options.tick??ball.tick));
   for(const {a,b,dx,dy} of terrainGeometry(c).rails){
     const n=Math.hypot(dx,dy),offset=p=>({...p,x:p.x+dy/n*5,y:p.y-dx/n*5}),high=p=>({...p,z:p.z+14});

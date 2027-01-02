@@ -5,7 +5,7 @@ import { createBall, startShot, step, simulate, MAX_SPEED, MAX_TICKS, validShot,
 import { shotFromDrag, powerFromPull } from './input.mjs';
 
 const base = { ...COURSES[0], bounds: { x: 0, y: 0, w: 360, h: 540 },
-  walls:[],surfaces:[],water:[],movers:[],terrain:[], tee: { x: 180, y: 400 }, cup: { x: 320, y: 30, r: 11 } };
+  walls:[],surfaces:[],water:[],voids:[],arches:[],movers:[],terrain:[], tee: { x: 180, y: 400 }, cup: { x: 320, y: 30, r: 11 } };
 const roll = (c, shot, b = createBall(c)) => simulate(b, shot, c);
 function close(a, b, tolerance = 0.001) { assert.ok(Math.abs(a - b) <= tolerance, `${a} != ${b}`); }
 

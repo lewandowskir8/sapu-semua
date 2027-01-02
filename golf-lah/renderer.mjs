@@ -1,7 +1,7 @@
 import { HEIGHT, WIDTH, RADIUS } from './courses.mjs?v=2027010202';
 import { VIEW, orbitView, lift as projectLift, viewPoint, worldPoint } from './projection.mjs?v=2027010202';
 import { obstacleAt, validShot } from './physics.mjs?v=2027010202';
-import { heightAt, wallSections } from './terrain.mjs?v=2027010202';
+import { heightAt, wallSections, archSections } from './terrain.mjs?v=2027010202';
 import { aimGuide } from './guide.mjs?v=2027010202';
 import { screenDirectionMarker, paintDirectionArrow } from './aim-marker.mjs?v=2027010202';
 import { terrainGeometry, downhill, cameraDepth } from './terrain-view.mjs?v=2027010202';
@@ -61,6 +61,7 @@ function occlusionFaces(c,tick){
   for(const r of [...c.walls,...c.movers.map(m=>obstacleAt(m,tick))]){
     for(const {base,top} of wallSections(c,r))faces.push(...wallFaces(base,top));
   }
+  for(const a of c.arches||[])for(const {base,top} of archSections(c,a))faces.push(...wallFaces(base,top));
   for(const {a,b,dx,dy} of terrainGeometry(c).rails){
     const n=Math.hypot(dx,dy),x=dy/n*5,y=-dx/n*5;
     const base=[a,b,{...b,x:b.x+x,y:b.y+y},{...a,x:a.x+x,y:a.y+y}];
@@ -189,6 +190,10 @@ function terrain3d(ctx,c,p,options){
   queue.sort((a,b)=>a.d-b.d);for(const item of queue)item.draw();
   for(const shadow of shadows)shadow();
   solids.sort((a,b)=>a.d-b.d);for(const item of solids)item.draw();
+  // Supported lintels are drawn after their piers, never as intersecting
+  // ground-level walls. The occlusion pass still shows the ball locator.
+  for(const a of c.arches||[])for(const {base,top} of archSections(c,a))
+    wall3d(ctx,{footprint:base,base:base.map(q=>lift(q,q.z)),top:top.map(q=>lift(q,q.z))},{rail:'#d9a277',side:p.side});
 }
 function palm(ctx, x, y, scale = 1) {
   ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
@@ -328,8 +333,11 @@ export function drawCourse(ctx, c, ball, shot = null, trail = [], options = {}) 
   ctx.save();ctx.transform(view.a,view.b,view.c,view.d,view.e,view.f);
   ctx.save();ctx.scale(4/3,4/3);scenery(ctx,p,c,options.time||0);ctx.restore();
   if(c.theme!=='Genting Adventure'){
-    const shadow=corners(b).map(q=>xy(offset(lift(q,-22),7,10)));
-    poly(ctx,shadow,'#1d312b25');
+    // One compound silhouette follows the actual fairway, not its bounding box.
+    ctx.beginPath();for(const tile of terrainGeometry(c).tops){
+      const pts=tile.points.map(q=>offset(lift(q,-22),7,10));
+      ctx.moveTo(pts[0].x,pts[0].y);for(const q of pts.slice(1))ctx.lineTo(q.x,q.y);ctx.closePath();
+    }ctx.fillStyle='#1d312b25';ctx.fill();
   }
   ctx.restore();
   drawTerrainLayer(ctx,c,p,{...options,tick:options.tick??ball.tick});
