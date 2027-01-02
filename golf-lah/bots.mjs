@@ -1,12 +1,12 @@
-import { RADIUS } from './courses.mjs?v=2027010201';
-import { simulate, DT } from './physics.mjs?v=2027010201';
+import { RADIUS } from './courses.mjs?v=2027010202';
+import { simulate, DT, launchSpeed } from './physics.mjs?v=2027010202';
 // Navigation field is geometry-only, cached per authored hole. It helps bots
 // choose a route around walls instead of repeatedly aiming at a blocked cup.
 const fields=new Map(),G=18;
 function field(c){
   if(fields.has(c.id))return fields.get(c.id);
   const b=c.bounds,blocked=(x,y)=>x<b.x+RADIUS||x>b.x+b.w-RADIUS||y<b.y+RADIUS||y>b.y+b.h-RADIUS||
-    c.walls.some(r=>Math.hypot(x-Math.max(r.x,Math.min(r.x+r.w,x)),y-Math.max(r.y,Math.min(r.y+r.h,y)))<RADIUS+1)||
+    c.walls.some(r=>{const cx=r.x+r.w/2,cy=r.y+r.h/2,cs=Math.cos(r.angle||0),sn=Math.sin(r.angle||0),dx=x-cx,dy=y-cy;const u=dx*cs+dy*sn,v=-dx*sn+dy*cs;return Math.hypot(Math.max(0,Math.abs(u)-r.w/2),Math.max(0,Math.abs(v)-r.h/2))<RADIUS+1;})||
     [...c.water,...(c.voids||[])].some(r=>x>=r.x-2&&x<=r.x+r.w+2&&y>=r.y-2&&y<=r.y+r.h+2);
   const nodes=new Map();
   for(let x=b.x+RADIUS+2,i=0;x<=b.x+b.w-RADIUS;x+=G,i++)for(let y=b.y+RADIUS+2,j=0;y<=b.y+b.h-RADIUS;y+=G,j++)if(!blocked(x,y))nodes.set(i+','+j,{x,y,i,j,d:Infinity});
@@ -32,7 +32,8 @@ export function botShot(p,c,elapsed,difficulty='normal'){
   let best={shot:{x:Math.cos(a)*.5,y:Math.sin(a)*.5},value:Infinity};
   const dist=Math.hypot(c.cup.x-b.x,c.cup.y-b.y),node=nav.lookup(b).node;
   const heading=node&&Math.hypot(node.x-b.x,node.y-b.y)>2?Math.atan2(node.y-b.y,node.x-b.x):a;
-  const powers=[...levels.p,Math.min(.999,Math.max(.04,Math.sqrt(630*dist)/620))];
+  const powerForDistance=d=>{let lo=.015,hi=.999;const v=Math.sqrt(630*Math.max(0,d)+25);for(let i=0;i<18;i++){const mid=(lo+hi)/2;if(launchSpeed(mid)<v)lo=mid;else hi=mid;}return (lo+hi)/2;};
+  const powers=[...levels.p,powerForDistance(dist),...(difficulty==='easy'||!node?[]:[powerForDistance(Math.hypot(node.x-b.x,node.y-b.y)),powerForDistance(Math.hypot(node.x-b.x,node.y-b.y)+18)])];
   const angles=new Set();
   for(const base of difficulty==='easy'?[a]:[a,heading])for(let i=-levels.n;i<=levels.n;i++)angles.add(Math.round((base+i*levels.step)*1000)/1000);
   if(difficulty==='hard'&&p.seq>=2)for(let i=0;i<12;i++)angles.add(i*Math.PI/6);

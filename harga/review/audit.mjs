@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url),'utf8'));
+const live = read('../products.json').products;
+const pending = read('./candidates-20270102.json');
+assert.equal(pending.status,'activated-with-unverified-reuse');
+assert.equal(pending.products.length,270);
+assert.equal(live.length,1000);
+const active=new Map(live.map(p=>[p.id,p]));
+const ids=new Set();
+const photos=new Set();
+const retailers=new Map();
+for(const item of pending.products){
+  assert.equal(item.status,'activated');
+  assert.equal(item.imagePermission,'unverified');
+  assert.equal(item.currency,'MYR');
+  assert(Number.isSafeInteger(item.sen)&&item.sen>0);
+  assert.equal(item.verified,'2027-01-02');
+  for(const key of ['url','imageSource']) assert.equal(new URL(item[key]).protocol,'https:');
+  assert(!ids.has(item.activatedId),'Duplicate activated ID');ids.add(item.activatedId);
+  const p=active.get(item.activatedId);
+  assert(p,'Candidate missing from active catalogue: '+item.id);
+  for(const key of ['sen','currency','url','imageSource','retailer','verified','family'])assert.equal(p[key],item[key],key);
+  assert.match(p.rights,/reuse permission unverified/);
+  assert(p.image.endsWith('.bin')&&p.imageLength>0);
+  const blob=readFileSync(new URL('../'+p.image,import.meta.url)).subarray(p.imageOffset,p.imageOffset+p.imageLength);
+  assert.equal(blob.length,p.imageLength);
+  assert.equal(blob.toString('ascii',0,4),'RIFF');assert.equal(blob.toString('ascii',8,12),'WEBP');
+  const ref=p.image+':'+p.imageOffset;assert(!photos.has(ref),'Duplicate photo slot');photos.add(ref);
+  retailers.set(item.retailer,(retailers.get(item.retailer)||0)+1);
+}
+assert.equal(retailers.get('Sports Direct Malaysia')+retailers.get('Nike Malaysia'),150);
+assert.equal(pending.products.filter(item=>item.category==='Running Shoes').length,55);
+assert.equal(retailers.size,5);
+console.log('PASS: 270 activated candidates, 270 valid local photo slices, 5 retailers; live bank:',live.length);
+console.log('Reuse permission is unverified, not confirmed by this check.');

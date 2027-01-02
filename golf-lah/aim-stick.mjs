@@ -1,5 +1,5 @@
-import { worldPoint } from './projection.mjs?v=2027010201';
-import { WIDTH, HEIGHT } from './courses.mjs?v=2027010201';
+import { worldPoint } from './projection.mjs?v=2027010202';
+import { WIDTH, HEIGHT } from './courses.mjs?v=2027010202';
 
 // Stick points where the ball will travel, independent of shot power.
 // Transform screen direction into the fixed world coordinates used by host physics.

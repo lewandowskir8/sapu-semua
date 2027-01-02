@@ -1,4 +1,4 @@
-/* 560-question release bank: stable starter IDs plus curated category packs. */
+/* Original bank plus isolated content packs; legacy IDs stay stable. */
 (function(root){
 const bank=[];
 const add=(id,category,difficulty,malaysia,source,text,correct,wrong,explanation)=>{
@@ -803,5 +803,14 @@ const extra=[
 ["Money & Finance","M+","Four friends split a RM76 mamak bill equally. One paid RM40 upfront. How much should that person get back?","RM21","RM19","RM24","RM36","Each share is RM19. The person paid RM21 extra.","Calculation / deduction: Each share is RM19. The person paid RM21 extra."]
 ];
 extra.forEach(([category,l,q,a,b,c,d,e,source],i)=>add('p3-'+(i+1),category,levels[l[0]],l.includes('+'),source,q,a,[b,c,d],e));
-if(typeof module==='object')module.exports=bank;else root.BetulQuestions=bank;
+const node=typeof module==='object';
+const review=node?require('./review.js'):root.BetulReview;
+const extraPacks=node?['sports','world','facts','mixed'].flatMap(name=>require('./packs/'+name+'.js')):root.BetulPacks;
+if(typeof review!=='function'||!Array.isArray(extraPacks))throw Error('Incomplete Betul Ke question packs');
+const merged=[...review(bank),...extraPacks].map(q=>{
+ // Families group repeated factual formats without changing the transmitted question shape.
+ const family=/^(sports4-(?:pl|ucl|f1|wc|olympic|winter)|world4-(?:capital|currency|border|element)|facts4-(?:place|malaysia_films|film_director|film_animation|gaming|album_artist|band_country|company_country|brand_founder|food_origin|tech|nature)|mixed4-(?:idiom|proverb))-/.exec(q.id)?.[1];
+ return family?{...q,family}:q;
+});
+if(node)module.exports=merged;else root.BetulQuestions=merged;
 })(globalThis);
