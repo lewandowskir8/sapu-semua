@@ -1,15 +1,15 @@
-import {bindHeader,headerMarkup} from '../shared/components/header.mjs?v=2027010213'
-import {mountProfile} from '../shared/components/profile.mjs?v=2027010213'
-import {roomHeader,ROOM_TEXT,seatBadge} from '../shared/rooms-ui.mjs?v=2027010213'
-import {motionEnabled,setMotion,flightFrames,fitFlight} from '../shared/card-motion.mjs?v=2027010213'
-import {timerChoices,createClock,warnClock} from '../shared/timers.mjs?v=2027010213'
-import {sound,beep,flick,riffle,coins} from '../shared/audio.mjs?v=2027010213'
-import {chatPanel,cleanChat,limiter} from '../shared/chat.mjs?v=2027010213'
-import {ACT, DUO, EVENT, LAST, LIMIT, PLACE, P_, REG, TOLL, act, activeCount, anchored, assets, bot, canRepair, cardName, cur, feeOf, full, gain, insertPlace, laid, legal, mainSet, newGame, okRule, playableWildRegs, previewBoard, pullReg, room, ruleTxt, score, stake, stars, sum, timeUp, tollCount, tollRegs, undo, viewFor, whereReg, wildLast} from './engine.mjs?v=2027010213'
-import {ART, CASH, PHOTO, artURL, nameSize, paint, pic, tile} from './artwork.mjs?v=2027010213'
-import {AVC, AVN, DEFS, ava} from '../shared/illustrations.mjs?v=2027010213'
-import {$, esc, store, INAPP, me, BUILD} from '../shared/platform.mjs?v=2027010213'
-import {relay, rid, wait, roomCode, hostRoom} from '../shared/network.mjs?v=2027010213'
+import {bindHeader,headerMarkup} from '../shared/components/header.mjs?v=2027010214'
+import {mountProfile} from '../shared/components/profile.mjs?v=2027010214'
+import {roomHeader,ROOM_TEXT,ROOM_TIMES,seatBadge} from '../shared/rooms-ui.mjs?v=2027010214'
+import {motionEnabled,setMotion,flightFrames,fitFlight} from '../shared/card-motion.mjs?v=2027010214'
+import {timerChoices,createClock,warnClock} from '../shared/timers.mjs?v=2027010214'
+import {sound,beep,flick,riffle,coins} from '../shared/audio.mjs?v=2027010214'
+import {chatPanel,cleanChat,limiter} from '../shared/chat.mjs?v=2027010214'
+import {ACT, DUO, EVENT, LAST, LIMIT, PLACE, P_, REG, TOLL, act, activeCount, anchored, assets, bot, canRepair, cardName, cur, feeOf, dueOf, full, gain, insertPlace, laid, legal, mainSet, newGame, okRule, playableWildRegs, previewBoard, pullReg, room, ruleTxt, score, stake, stars, sum, timeUp, tollCount, tollRegs, undo, viewFor, whereReg, wildLast} from './engine.mjs?v=2027010214'
+import {ART, CASH, PHOTO, artURL, nameSize, paint, pic, tile} from './artwork.mjs?v=2027010214'
+import {AVC, AVN, DEFS, ava} from '../shared/illustrations.mjs?v=2027010214'
+import {$, esc, store, INAPP, me, BUILD} from '../shared/platform.mjs?v=2027010214'
+import {relay, rid, wait, roomCode, hostRoom} from '../shared/network.mjs?v=2027010214'
 
 // Sapu Semua screens, host state and event wiring. Rules live in engine.mjs.
 let V=null,seen=0,had=new Set(),sel=null,picks=new Set(),info=null,shownWin=false;
@@ -76,15 +76,15 @@ function moveCards(was,old,lead=0){
 const tag=c=>c.t=='place'?[REG[c.r].n,REG[c.r].c]:c.t=='wild'?['Any region','#0b7f80']:c.t=='cash'?['Money',CASH[c.v]]:c.k=='taknak'?['Defence','#d92f4b']:c.k=='tone'?['One player','#a3425f']:['Action','#6d4a86'];
 const frac=t=>`<span class="fr">${t.replace(/(\d+)\/(\d+)/g,'<b>$1</b><i>/$2</i>')}</span>`; // 1/2 with a light second half
 // one short line on each card; the full rule shows when it is tapped
-const SHORT={toll:'Every rival pays you a toll.',tone:'One rival pays your best toll.',saman:'Fine one rival RM5.',sapu:"Take a rival's finished region.",teh:'Draw 2 cards.',rempit:'Steal one place. Not from finished regions.',bawang:"See a rival's hand. Take one card.",swap:'Swap one place with a rival.',monyet:"Take the biggest card in a rival's bank.",gajah:"Break a rival's finished region.",pasar:'+RM3 toll on a finished region.',taknak:'Cancel an action against you.',wild:'Counts as any region.',...Object.fromEntries(Object.keys(DUO).map(k=>[k,'Counts as either region.']))};
+const SHORT={toll:'Every rival pays you a toll.',tone:'One rival pays your best toll.',saman:'Fine one rival RM5.',sapu:"Take a rival's finished region.",teh:'Draw 2 cards.',rempit:'Steal one place. Not from finished regions.',bawang:"See a rival's hand. Take one card.",swap:'Swap one place with a rival.',monyet:"Take the biggest card in a rival's bank.",gajah:"Break a rival's finished region.",pasar:'+RM3 toll on a finished region.',raya:'Every rival gives you RM2.',mall:'+RM4 toll on top of a Pasar Malam.',ganda:'Double your next toll this turn.',taknak:'Cancel an action, or a rival\u2019s Tak Nak!',wild:'Counts as any region.',...Object.fromEntries(Object.keys(DUO).map(k=>[k,'Counts as either region.']))};
 const card=(c,at='',cls='',own)=>{const[t,k]=tag(c);
  const n0=cardName(c),name=`<span class="nm"><span style="font-size:${nameSize(n0,c.t=='place'?14.2:12.6,c.t=='place'?2.25:c.t=='cash'?2.9:1.75)}em">${n0}</span>${c.t=='place'||c.t=='cash'?'':`<small>${SHORT[c.k]||SHORT.toll}</small>`}</span>`;
- if(c.t!='place')return`<button class="card tx ${cls}" ${at} style="--rc:${c.t=='cash'?'#14713f':k}">${c.t=='cash'?'':`<span class="v"><small>RM</small>${c.v}</span>`}${name}${DUO[c.k]||TOLL[c.k]?`<span class="two">${(DUO[c.k]||TOLL[c.k]).map(r=>`<span style="background:${REG[r].c}">${REG[r].n}</span>`).join('')}</span>`:`<span class="tag">${t}</span>`}</button>`;
+ if(c.t!='place')return`<button class="card tx ${c.t=='cash'?'note ':''}${cls}" ${at} style="--rc:${k}">${c.t=='cash'?'':`<span class="v"><small>RM</small>${c.v}</span>`}${name}${DUO[c.k]||TOLL[c.k]?`<span class="two">${(DUO[c.k]||TOLL[c.k]).map(r=>`<span style="background:${REG[r].c}">${REG[r].n}</span>`).join('')}</span>`:`<span class="tag">${t}</span>`}</button>`;
  // place cards look like a plain bus ticket: name, tear line, coloured stub with the tolls
  const h=own||V&&V.players.find(p=>whereReg(p,c.id)),z=REG[c.r].size,n=h?activeCount(h,c.r):0;
  return`<button class="card tk ${cls}" ${at} style="--rc:${k}"><span class="v"><small>RM</small>${c.v}</span>${name}<span class="stub"><span class="rg"><span>${REG[c.r].sh&&own?REG[c.r].sh:t}</span>${own?frac(`${n}/${z}`):''}</span><span class="tl">${REG[c.r].fee.map((f,i)=>`<span class="${i+1==n?'on':''}">${f}</span>`).join('')}</span></span></button>`};
 // what a region charges with 1, 2, 3 or 4 places, the price right now lit up. Includes a Pasar Malam and the round's event
-const ladder=(p,r)=>{const z=REG[r].size,n=tollCount(p,r),x=V.event=='cuti'?2:0;return`<span class="ld" style="--rc:${REG[r].c}" aria-label="Toll now RM${feeOf(V,p,r)}"><small>Toll RM</small>${REG[r].fee.map((f,i)=>`<i class="${i+1==n?'on':''}"><small>${i+1==z?'Set':i+1}</small>${f+x+(p.mkt[r]&&i+1==z?3:0)}</i>`).join('')}</span>${p.mkt[r]?' Pasar Malam +RM3':''}`};
+const ladder=(p,r)=>{const z=REG[r].size,n=tollCount(p,r),x=V.event=='cuti'?2:0;return`<span class="ld" style="--rc:${REG[r].c}" aria-label="Toll now RM${feeOf(V,p,r)}"><small>Toll RM</small>${REG[r].fee.map((f,i)=>`<i class="${i+1==n?'on':''}"><small>${i+1==z?'Set':i+1}</small>${f+x+(i+1==z?(p.mkt[r]?3:0)+(p.mkt[r+'+']?4:0):0)}</i>`).join('')}</span>${p.mkt[r+'+']?' Pasar Malam + Mall +RM7':p.mkt[r]?' Pasar Malam +RM3':''}`};
 const spareLabel=(p,r)=>{const n=p.reg[r].filter(c=>c.sp).length;return n?' + '+n+' spare'+(n>1?'s':''):''};
 // collected cards sit in a stack with every name showing, like tickets tucked behind each other
 const strip=(c,r)=>`<button class="strip" data-see="${c.id}" aria-label="${c.sp?'Spare ':''}${cardName(c)}" style="--rc:${REG[r].c}"><span>${cardName(c)}</span>${DUO[c.k]?`<i>${DUO[c.k].map(x=>`<b style="background:${REG[x].c}"></b>`).join('')}</i>`:''}</button>`;
@@ -220,9 +220,10 @@ const ACTICON=()=>pic({k:EVART[V.event]});
 
 function targets(c){ // what the player may choose for an action card: [html, move]
  const p=my(),o=V.players.filter(x=>x!==p),k=c.k,base={t:'play',id:c.id},who=(x,extra)=>`<span class="av">${head(x)}</span><span>${esc(x.name)}<br><span class="sm">${extra}</span></span>`;
- if(k=='tone'){const r=tollRegs(V,p,k)[0];return o.map(x=>[who(x,`RM${feeOf(V,p,r)} for ${REG[r].n}`),{...base,to:x.id}])}
- if(k in TOLL)return tollRegs(V,p,k).map(r=>[`${REG[r].n}: RM${feeOf(V,p,r)}`,{...base,r}]);
+ if(k=='tone'){const r=tollRegs(V,p,k)[0];return o.map(x=>[who(x,`RM${dueOf(V,p,r)} for ${REG[r].n}`),{...base,to:x.id}])}
+ if(k in TOLL)return tollRegs(V,p,k).map(r=>[`${REG[r].n}: RM${dueOf(V,p,r)}`,{...base,r}]);
  if(k=='pasar')return Object.keys(REG).filter(r=>full(p,r)&&!p.mkt[r]).map(r=>[REG[r].n,{...base,r}]);
+ if(k=='mall')return Object.keys(REG).filter(r=>full(p,r)&&p.mkt[r]&&!p.mkt[r+'+']).map(r=>[REG[r].n,{...base,r}]);
  if(k=='saman')return o.map(x=>[who(x,'Bank RM'+sum(x.bank)),{...base,to:x.id}]);
  if(k=='sapu')return o.flatMap(x=>Object.keys(REG).filter(r=>full(x,r)&&!full(p,r)).map(r=>[who(x,`${REG[r].n}, ★ ${REG[r].size}`),{...base,to:x.id,card:x.reg[r][0].id}]));
  if(k=='bawang')return o.filter(x=>x.hc).map(x=>[who(x,x.hc+' card'+(x.hc===1?'':'s')+' in hand'),{...base,to:x.id}]);
@@ -274,10 +275,10 @@ function lesson(rule){
  const regions=rule.k==='regions',goal=rule.n+' '+(regions?'regions':'stars');
  const steps=[
  ['Get '+goal+' to win!', 'Collect places and fill every slot in a region. Only finished regions count.',regions?'All 3 Sabah cards count as 1 finished region.':rule.n===8?'Sabah gives 3 stars, Sarawak gives 2 and Penang gives 3. That’s 8 stars!':'Finish Sabah for 3 stars. Extra cards in Sabah give no extra stars.',[['kinabalu','Sabah','#36549b'],['mulu','Sarawak','#733e95'],['bridge','Penang','#b34811']]],
- ['Remember 2, 3, 7','Everyone starts with 5 cards. Draw 2 each turn. In 1v1 only, whoever goes first skips their first draw. Make up to 3 moves, then tap End turn. Keep up to 7 cards in your hand.','Empty hand? You draw 5 instead.'+(rule.ev?' Round events can change the rules.':''),[[2,'Draw'],[3,'Moves'],[7,'Keep']]],
+ ['Remember 2, 3, 7','Everyone starts with 5 cards. Draw 2 each turn. Whoever goes first draws 1 on that turn, or none in 1v1. Make up to 3 moves, then tap End turn. Keep up to 7 cards in your hand.','Empty hand? You draw 5 instead.'+(rule.ev?' Round events can change the rules.':''),[[2,'Draw'],[3,'Moves'],[7,'Keep']]],
  ['Match the colours','Play a place on your table. Put places with the same region name together. Play a matching Wildcard anytime and collect its toll. Add a real place to score stars.','Got Kinabalu and Sipadan? Add Sepilok to finish Sabah!',[['kinabalu','Kinabalu','#36549b'],['sipadan','Sipadan','#36549b'],['sepilok','Sepilok','#36549b']]],
  ['Save money. Charge tolls.','Each move lets you play a place, use an action or bank a money or action card. Play Tol! to collect money from your friends.','Owe RM3? Pay from your bank or give up places. Pay RM5 and you get no change!',[[3,'RM'],['toll','Tol!'],[5,'RM']]],
- ['Kacau your friends!','Rompak steals one place from an unfinished region. Sapu Semua! takes a whole finished region.','Someone coming for your cards? Play Tak Nak! to stop the attack.',[['rempit','Rompak'],['sapu','Sapu Semua!'],['taknak','Tak Nak!']]]
+ ['Kacau your friends!','Rompak steals one place from an unfinished region. Sapu Semua! takes a whole finished region.','Someone coming for your cards? Play Tak Nak! to stop the attack. They can Tak Nak! you back.',[['rempit','Rompak'],['sapu','Sapu Semua!'],['taknak','Tak Nak!']]]
  ];
  const [title,body,tip,cards]=steps[lessonIndex];
  return `<section class="lesson" aria-label="How to play"><div class="learnTop"><b>HOW TO PLAY　${lessonIndex+1} / 5</b><button class="plain" data-do="close">Close</button></div>
@@ -309,7 +310,7 @@ function sheet(){
   if(info=='menu')h=`<h2>Menu</h2><button class="b2" data-motion="1">Card motion: ${motionEnabled()?'On':'Off'}</button><h3>Speed</h3><div class="pace">${Object.keys(PACES).map(k=>`<button class="b2" data-pace="${k}" aria-pressed="${k==pace}">${PACES[k][0]}</button>`).join('')}</div>${NET.host?'<p class="sm">You are the host, so this also sets how fast bots play.</p>':''}<button class="teal" data-do="rules">How to play</button>${FB.all().length?`<button class="b2" data-do="fblist">Feedback (${FB.all().length})</button>`:''}<button data-do="quit">Leave game</button>${close}${VTXT}`;
   if(info=='win'){const a=[...V.players].sort((a,b)=>(b.id==V.win)-(a.id==V.win)||score(V,b)-score(V,a));h=`<h2>${V.win==V.you?'🏆 Sapu habis! You win!':esc(a[0].name)+' wins! 🏆'}</h2>${a.map(x=>{const won=x.id==V.win,none=!won&&!Object.values(x.reg).flat().length;return`<div class="seat ll-result-row${won?' king':none?' lose':''}"><span class="avw">${won?CROWN:''}<span class="av">${head(x)}</span></span><b>${esc(x.name)}</b><span class="st">${badge(x)}</span></div>`}).join('')}${NET.host?'<button data-do="again">Play again</button>':''}${matchNotes(V)}${RW.can()?'<button class="link" data-do="rewind" >\u23EA Replay the finish</button>':''}${NET.host?setBox():'<p>The host can start another game.</p>'}<button class="b2" data-do="fb">Leave feedback</button><button class="b2" data-do="quit">Leave</button>`}
   if(info.opp){const o=P_(V,info.opp),own=o===p,pl=Object.values(o.reg).flat();h=`<div class="row"><span class="av">${head(o)}</span><h2 style="flex:1">${own?'Your table':esc(o.name)}</h2><span class="st">${badge(o)}</span></div>${own?'':`<div class="row">${backs(o.hc)}<span>${o.hc} card${o.hc==1?'':'s'} in hand, face down</span></div>`}${o.bank.length?`<div class="pgs">${group('',`RM${sum(o.bank)}`,'',[...o.bank].sort((a,b)=>b.v-a.v).map(c=>card(c,`data-see="${c.id}"`)).join(''))}</div>`:'<p>Bank is empty.</p>'}${pl.length?byReg(o,pl,c=>card(c,`data-see="${c.id}"`)):'<p>No places yet.</p>'}${NET.host&&!o.bot&&!own?`<button class="b2" data-do="sub">${o.off?'Give the seat back':'Let a bot play for them'}</button>`:''}${close}`}
-  if(info.see){const c=V.players.flatMap(assets).find(c=>c.id==info.see);if(!c){info=null;return sheet()}const own=whereReg(p,c.id);h=`<div class="big">${card(c)}<div><h2>${cardName(c)}</h2><p>${desc(c)}</p></div></div>${own&&c.sp?(cur(V)===p&&!V.pend&&V.left>0&&canRepair(p,own,c)?`<button data-act='${JSON.stringify({t:'repair',id:c.id})}'>Use spare in ${REG[own].n} (1 move)</button>`:'<p>Spare. Tap on your turn to fill a gap for 1 move. Wildcards need a real place to count towards a set.</p>'):''}${own&&c.t=='wild'&&mine&&room(p,c).some(r=>r!=own)?`<h3>Move to matching region (1 move)</h3><div class="opts">${room(p,c).filter(r=>r!=own).map(r=>`<button class="teal" data-act='${JSON.stringify({t:'move',id:c.id,r})}'>${REG[r].n} (${count(p,r)})</button>`).join('')}</div>`:''}${close}`}
+  if(info.see){const c=V.players.flatMap(assets).find(c=>c.id==info.see);if(!c){info=null;return sheet()}const own=whereReg(p,c.id);h=`<div class="big">${card(c)}<div><h2>${cardName(c)}</h2><p>${desc(c)}</p></div></div>${own&&c.sp?(cur(V)===p&&!V.pend&&V.left>0&&canRepair(p,own,c)?`<button data-act='${JSON.stringify({t:'repair',id:c.id})}'>Use spare in ${REG[own].n} (1 move)</button>`:'<p>Spare. Tap on your turn to fill a gap for 1 move. Wildcards need a real place to count towards a set.</p>'):''}${own&&c.t=='wild'&&cur(V)===p&&!V.pend&&!V.win&&room(p,c).some(r=>r!=own)?`<h3>Move to matching region (free)</h3><div class="opts">${room(p,c).filter(r=>r!=own).map(r=>`<button class="teal" data-act='${JSON.stringify({t:'move',id:c.id,r})}'>${REG[r].n} (${count(p,r)})</button>`).join('')}</div>`:''}${close}`}
  }else if(sel.k=='w'){
   const w=V.pend.w[V.you],src=P_(V,V.pend.src),no=p.hand.some(c=>c.k=='taknak'),nope=no&&w.need!='pick'&&w.need!='discard'?'<button class="teal" data-do="nope">Tak Nak!</button>':'',head=V.pend.k!='discard'?`<div class="big">${card({t:'act',k:V.pend.k,v:ACT[V.pend.k][1]})}<div>`:'';
   if(w.need=='pay'){const all=assets(p),got=sum(all.filter(c=>picks.has(c.id))),ok=got>=w.due||picks.size==all.length,{sim,win,key}=paymentPreview(p,src),confirmed=sel.confirm===key;
@@ -317,6 +318,7 @@ function sheet(){
  ${sel.review?reviewBoard(src,sim)+V.players.filter(q=>q!==src&&q!==p).map(q=>reviewBoard(q,q)).join(''):''}
  ${payGroups(p,src,sim)}<button data-do="pay" ${ok?'':'disabled'}>${win&&confirmed?'Confirm winning payment':all.length?`Pay RM${got}`:'I have nothing'}</button>${nope}`}
   if(w.need=='ok')h=attack(p,src,no);
+  if(w.need=='counter')h=`<h2>${esc(P_(V,w.from).name)} says Tak Nak!</h2><p>Your ${ACT[V.pend.k][0]} is cancelled for them. Play your own Tak Nak! to cancel theirs.</p><div class="ask"><button class="teal" data-do="nope" ${no?'':'disabled'}>${no?'Tak Nak! back':'No Tak Nak! card'}</button><button data-do="ok">Accept</button></div>`;
   if(w.need=='pick')h=`<h2>${esc(P_(V,w.from).name)}'s secrets</h2><div class="grid">${P_(V,w.from).hand.map(c=>card(c,`data-take="${c.id}"`)).join('')}</div>`;
   if(w.need=='discard')h=`<h2>Discard ${w.n}</h2><div class="grid">${p.hand.map(c=>card(c,`data-pick="${c.id}" aria-pressed="${picks.has(c.id)}"`,picks.has(c.id)?'pick':'')).join('')}</div><button data-do="discard" ${picks.size==w.n?'':'disabled'}>Throw away ${picks.size}/${w.n}</button>`;
  }else{
@@ -390,7 +392,7 @@ function reviewBoard(to, sim) {
            r,
          )
            .map((c) => `${picks.has(c.id) ? '+ ' : ''}${esc(cardName(c))}${c.sp ? ' (spare)' : ''}`)
-           .join(', ')}${sim.mkt[r] ? ' + Pasar Malam' : ''}</div>`,
+           .join(', ')}${sim.mkt[r] ? ' + Pasar Malam' + (sim.mkt[r + '+'] ? ' + Mall' : '') : ''}</div>`,
      )
      .join('') || '<p>No places yet.</p>'
  }</div>`;
@@ -450,9 +452,9 @@ function payGroups(p, to, sim) {
   return `<div class="pgs">${out.join('')}</div>`;
 }
 const whyNot=c=>c.k in TOLL?(V.event=='banjir'?'Toll roads closed this round.':TOLL[c.k]?`You have no places in ${TOLL[c.k].map(r=>REG[r].n).join(' or ')}.`:'You have no places yet.'):({rempit:V.event=='jem'?'Blocked by the jam this round.':'Nothing to steal.',swap:V.event=='jem'?'Blocked by the jam this round.':'You both need a place in an unfinished region.',
- bawang:'All rival hands are empty.',monyet:'All rival banks are empty.',gajah:'No rival has a finished region.',sapu:'No finished region to take.',pasar:'No finished region.'})[c.k]||'No target.';
-const desc=c=>c.t=='place'?`${REG[c.r].n}. ${REG[c.r].size} places, ${REG[c.r].size} stars. Toll: ${REG[c.r].fee.map(f=>'RM'+f).join(', ')}.`:c.t=='wild'?(DUO[c.k]?`Counts for ${DUO[c.k].map(r=>REG[r].n).join(' or ')}.`:'Counts for any region.')+' Worth RM'+c.v+' for payments. Play anytime and collect tolls; needs a real place to earn stars. Move to another matching active region for 1 move.':c.t=='cash'?'Money.':ACT[c.k][3];
-const RULES=rule=>`<h2>How to play</h2><p><b>Goal:</b> first to ${ruleTxt(rule)}. The host can change this before the game. A finished region gives one star per place it needs. Extra places can go down as spares: no star, no extra toll, but you can pay with them. Pasar Malam raises a toll but gives no stars.</p><ul><li>Everyone is dealt 5 cards. Draw 2 each turn, or 5 if your hand is empty. In 1v1 only, the starting player skips the opening draw and still gets 3 moves.</li><li>Use up to 3 moves per turn: place a card, play an action, move a Wildcard, or bank money/action cards.</li><li>Places and Wildcards go on the table, never in the bank.</li><li>Two-region Wildcards count for either region shown. The other Wildcards count for any region. Play Wildcards even without a matching place; each is worth RM2 for payments. Wildcards alone can collect tolls, but a matching real place is needed to earn stars. Move an existing Wildcard to a matching region with space. Moving it costs one move. After Gajah, tap a spare on your turn to repair the main set for one move. Only one set per colour scores.</li><li>Pay with bank money or places. No change; if pokai, pay what you have.</li><li>Places and Wildcards that change hands go straight onto the new owner's table. A received Wildcard without a matching real place still earns tolls and can be used for payments. Add a real place to score stars.</li><li>End your turn with at most 7 cards.</li><li>When the draw pile runs out, the used pile is shuffled and becomes the new draw pile.</li><li>The host can set a timer, or turn it off. If time runs out, you lose one move and the clock starts again. If you were asked something, the game answers for you, and it never spends your Tak Nak! card.</li><li>When you run out of moves, your turn ends by itself after 3 seconds. Opening a card pauses the countdown.</li>${rule.ev?`<li>Every round after the first brings new conditions, such as a flood that closes the toll roads. Each one comes up once before any repeats.</li>`:''}<li>If nobody reaches the target by the end of round ${LAST}, whoever is closest wins.</li></ul><h3>Action cards</h3><ul><li><b>Tol! x8</b> Every rival pays the toll for one region. Each card names the two regions it works for.</li>${Object.entries(ACT).filter(([k,a])=>a[2]&&(!(k in TOLL)||k==='tone')).map(([,a])=>`<li><b>${a[0]} x${a[2]}</b> ${a[3]}</li>`).join('')}</ul>`;
+ bawang:'All rival hands are empty.',monyet:'All rival banks are empty.',gajah:'No rival has a finished region.',sapu:'No finished region to take.',pasar:'No finished region.',mall:'You need a finished region with a Pasar Malam.',raya:'No rival has anything to give.',ganda:V.event=='banjir'?'Toll roads closed this round.':'You need a toll card you can play, and 2 moves left.'})[c.k]||'No target.';
+const desc=c=>c.t=='place'?`${REG[c.r].n}. ${REG[c.r].size} places, ${REG[c.r].size} stars. Toll: ${REG[c.r].fee.map(f=>'RM'+f).join(', ')}.`:c.t=='wild'?(DUO[c.k]?`Counts for ${DUO[c.k].map(r=>REG[r].n).join(' or ')}.`:'Counts for any region.')+' Worth RM'+c.v+' for payments. Play anytime and collect tolls; needs a real place to earn stars. Move it to another matching region free on your turn.':c.t=='cash'?'Money.':ACT[c.k][3];
+const RULES=rule=>`<h2>How to play</h2><p><b>Goal:</b> first to ${ruleTxt(rule)}. The host can change this before the game. A finished region gives one star per place it needs. Extra places can go down as spares: no star, no extra toll, but you can pay with them. Pasar Malam raises a toll but gives no stars.</p><ul><li>Everyone is dealt 5 cards. Draw 2 each turn, or 5 if your hand is empty. The starting player draws only 1 on the first turn, or none in 1v1, and still gets 3 moves.</li><li>Use up to 3 moves per turn: place a card, play an action, or bank money/action cards.</li><li>Places and Wildcards go on the table, never in the bank.</li><li>Two-region Wildcards count for either region shown. The other Wildcards count for any region. Play Wildcards even without a matching place; each is worth RM2 for payments. Wildcards alone can collect tolls, but a matching real place is needed to earn stars. On your turn, move your Wildcards between matching regions with space as often as you like. It is free. After Gajah, tap a spare on your turn to repair the main set for one move. Only one set per colour scores.</li><li>Pay with bank money or places. No change; if pokai, pay what you have.</li><li>Places and Wildcards that change hands go straight onto the new owner's table. A received Wildcard without a matching real place still earns tolls and can be used for payments. Add a real place to score stars.</li><li>End your turn with at most 7 cards.</li><li>When the draw pile runs out, the used pile is shuffled and becomes the new draw pile.</li><li>The host can set a timer, or turn it off. If time runs out, you lose one move and the clock starts again. If you were asked something, the game answers for you, and it never spends your Tak Nak! card.</li><li>When you run out of moves, your turn ends by itself after 3 seconds. Opening a card pauses the countdown.</li>${rule.ev?`<li>Every round after the first brings new conditions, such as a flood that closes the toll roads. Each one comes up once before any repeats.</li>`:''}<li>If nobody reaches the target by the end of round ${LAST}, whoever is closest wins.</li></ul><h3>Action cards</h3><ul><li><b>Tol! x8</b> Every rival pays the toll for one region. Each card names the two regions it works for.</li>${Object.entries(ACT).filter(([k,a])=>a[2]&&(!(k in TOLL)||k==='tone')).map(([,a])=>`<li><b>${a[0]} x${a[2]}</b> ${a[3]}</li>`).join('')}</ul>`;
 
 function reSet(q){ // redraw the settings wherever they are showing
  $('ruleHome').innerHTML=setBox();const at=info=='win'?'sheet':$('lobby').hidden?'ruleHome':'lobby';if(at=='sheet')sheet();else if(at=='lobby'&&NET.host)NET.lobby();const f=document.querySelector(`#${at} ${q}`);if(f)f.focus()}
@@ -501,9 +503,9 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(!document.querySelector('dialog.ll-audio[open]')&&e.key=='Escape'&&(!sel||sel.k!='w')&&info!='win'){sel=info=null;if(V)sheet();else $('veil').hidden=true}});
 
-const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=45000;
+const NORELAY='Cannot reach the game servers. Check your internet, turn off any VPN or ad blocker, or try mobile data.',AWAY=ROOM_TIMES.away;
 // Only bump VER for incompatible multiplayer changes.
-const VER=7,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
+const VER=8,OLDME='You have an old version of the game. Refresh the page, then join again.',OLDHOST='The host has an old version of the game. Ask them to refresh and open a new room, then try again.',VTXT=`<p class="ver">Version ${VER}</p>`;
 const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store.get('clock'):30),due:0,clk:0,host:false,code:'',seats:[],rule:okRule(store.get('rule')),G:null,link:null,conns:{},timer:0,beat:0,ver:0,
  save(){if(this.G&&!this.G.win)store.set('save',{code:this.code,seats:this.seats,limit:this.limit,talk:this.talk,talkN:this.talkN,G:this.G,hold:this.hold,due:this.due,moveId:this.moveId,ver:this.ver});else store.del('save')},
  talk:[],talkN:0,allowChat:limiter(),
@@ -537,9 +539,9 @@ const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store
    this.conns[s.id]={cid,seen:Date.now()};this.faces();this.away(s.id,false);this.G?this.push():this.lobby();this.talkTo(s.id);
   },this.code);
   this.code=this.link.code;
-  await wait(this.link.ready,20000,NORELAY).catch(e=>{if(this.G)return;this.link.close();throw e});
+  await wait(this.link.ready,ROOM_TIMES.connect,NORELAY).catch(e=>{if(this.G)return;this.link.close();throw e});
   if(!this.G)this.lobby();let tick=Date.now();clearInterval(this.beat);
-  this.beat=setInterval(()=>{const now=Date.now(),slept=now-tick>12000;tick=now;for(const id in this.conns){const c=this.conns[id];if(slept)c.seen=now;if(now-c.seen>AWAY){delete this.conns[id];this.gone(id)}else this.to(id,{t:'hb',n:this.ver,c:this.talkN})}},4000);
+  this.beat=setInterval(()=>{const now=Date.now(),slept=now-tick>12000;tick=now;for(const id in this.conns){const c=this.conns[id];if(slept)c.seen=now;if(now-c.seen>AWAY){delete this.conns[id];this.gone(id)}else this.to(id,{t:'hb',n:this.ver,c:this.talkN})}},ROOM_TIMES.beat);
  },
  faces(){PICS=Object.fromEntries(this.seats.filter(s=>s.pic).map(s=>[s.id,s.pic]));for(const id in this.conns)this.to(id,{t:'pics',p:PICS})}, // sent once per change, not with every move
  gone(id){if(this.G)this.away(id,true,1);else{this.seats=this.seats.filter(s=>s.id!=id);this.faces();this.lobby()}},
@@ -551,7 +553,7 @@ const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store
   let e;const was=this.G.deck.length,pend=this.G.pend,waiting=pend?Object.fromEntries(Object.entries(pend.w).map(([i,w])=>[i,w.need])):null;
   try{e=act(this.G,id,a)}catch(x){e='That move did not work';console.error(x)}
   if(!e){const same=pend&&this.G.pend===pend&&Object.entries(pend.w).every(([i,w])=>waiting[i]===w.need);
-   if(!same){const more=this.G.deck.length>was&&!calm.matches&&!window.JK_FAST?S_(4600):0;this.nextClock(more+(window.JK_FAST?0:1500))}
+   if(!same&&a.t!='move'){const more=this.G.deck.length>was&&!calm.matches&&!window.JK_FAST?S_(4600):0;this.nextClock(more+(window.JK_FAST?0:1500))}
    this.push()
   }else if(id=='p0')render();else this.give(id)},
  push(){const G=this.G;this.bump();this.save();for(const id in this.conns)this.give(id);V=JSON.parse(JSON.stringify(this.view('p0')));this.tick();render();
@@ -573,10 +575,10 @@ const NET={limit:window.JK_CLOCK||1000*(TIMES.includes(store.get('clock'))?store
    if(m.t=='lobby'){store.set('seat',code);this.L=m;lobbyView(m,false)}
    else{store.set('seat',code);if(V&&V.win&&!m.v.win){seen=0;had.clear();shownWin=false;sel=info=null}V=m.v;render()}
   });
-  try{await wait(this.link.ready,20000,NORELAY);$('netmsg').textContent=ROOM_TEXT.joining;hello();const k=setInterval(hello,3000);
-   await wait(first,20000,'No answer from room '+code+'. Check the code, and ask the host to keep the game open on screen. Everyone should refresh to get the newest version.').finally(()=>clearInterval(k))}
+  try{await wait(this.link.ready,ROOM_TIMES.connect,NORELAY);$('netmsg').textContent=ROOM_TEXT.joining;hello();const k=setInterval(hello,ROOM_TIMES.beat);
+   await wait(first,ROOM_TIMES.join,'No answer from room '+code+'. Check the code, and ask the host to keep the game open on screen. Everyone should refresh to get the newest version.').finally(()=>clearInterval(k))}
   catch(e){this.close();throw e}
-  clearInterval(this.beat);this.beat=setInterval(()=>{this.link.send('h',{t:'hb'});if(V&&Date.now()-last>15000)$('news').innerHTML='<span>Line buat hal. The host has gone quiet. Waiting for them to come back...</span>'},4000);
+  clearInterval(this.beat);this.beat=setInterval(()=>{this.link.send('h',{t:'hb'});if(V&&Date.now()-last>ROOM_TIMES.quiet)$('news').innerHTML='<span>Line buat hal. The host has gone quiet. Waiting for them to come back...</span>'},ROOM_TIMES.beat);
  },
  send(m){this.link.send('h',m)},close(){clearInterval(this.beat);clearTimeout(this.clk);clearTimeout(this.timer);this.botKey='';displayClock.reset();if(this.link){const l=this.link;if(!this.host)l.send('h',{t:'bye'});setTimeout(()=>l.close(),250)}}
 };

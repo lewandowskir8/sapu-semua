@@ -1,4 +1,5 @@
 import {relay,hostRoom,wait,roomCode} from '../shared/network.mjs'
+import {ROOM_TIMES,ROOM_TEXT,presence} from '../shared/rooms-ui.mjs'
 import {roomChat} from '../shared/chat.mjs'
 import {AVN} from '../shared/illustrations.mjs'
 import {start,apply} from './engine.mjs'
@@ -21,7 +22,7 @@ function fill(roster,count){
   return roster.concat(bots.slice(0,count).map((name,i)=>({name,bot:true,id:'bot'+i,ava:i})))
 }
 export function session(draw,notice){
-  let link,chat,data,id,token,host,solo,code,profile,last=0,serial=0,keys={},seen={},busy=false
+  let link,chat,data,id,token,host,solo,code,profile,last=0,serial=0,keys={},here=presence(),joined=0,busy=false
   let pending,stamp=0
   const guests=()=>data.roster.filter(p=>p.id!=='host')
   function save(){
@@ -71,11 +72,11 @@ export function session(draw,notice){
       const name=String(m.hello.name||'Guest').trim().slice(0,14)||'Guest',ava=m.hello.ava
       data.roster.push({id:from,name,ava:Number.isInteger(ava)&&ava>=4&&ava<AVN.length?ava:4})
       keys[from]=m.token
-      seen[from]=Date.now()
+      here.seen(from)
       publish()
     }
     if(m.token!==keys[from])return
-    seen[from]=Date.now()
+    here.seen(from)
     if(chat?.receive(from,m))return
     if(m.leave&&!data.game){
       data.roster=data.roster.filter(p=>p.id!==from)
@@ -102,7 +103,7 @@ export function session(draw,notice){
     token=resume?.token||crypto.randomUUID()
     profile=resume?.profile||{name:person.name,ava:person.ava}
     keys=resume?.keys||{}
-    seen={}
+    here=presence();joined=Date.now()
     data=resume?.data||{...options,seq:host?0:-1,roster:host?[{...profile,id}]:[],game:null}
     last=Date.now()
     try{
@@ -110,7 +111,7 @@ export function session(draw,notice){
       const pipe=host?await hostRoom(prefix,id,receive,code,transport):await transport(prefix+code,id,receive)
       if(generation!==serial){pipe.close();return}
       link=pipe
-      await wait(pipe.ready,15000,'Relay unavailable. Try solo or reconnect.')
+      await wait(pipe.ready,ROOM_TIMES.connect,'Relay unavailable. Try solo or reconnect.')
       if(generation!==serial)return
       if(host)code=link.code
       chat=roomChat({game:'jutawan',code,host,self:id,resume:!!resume,players:()=>data.roster,
@@ -159,13 +160,19 @@ export function session(draw,notice){
   setInterval(()=>{
     if(!link||busy)return
     if(host){
-      const away=guests().filter(p=>Date.now()-(seen[p.id]??(seen[p.id]=Date.now()))>8500).map(p=>p.id)
+      const ids=guests().map(p=>p.id),away=here.silent(ids,ROOM_TIMES.quiet),gone=data.game?[]:here.silent(ids)
+      if(gone.length){ // lobby only: in a match the turn timer and AFK rule look after them
+        data.roster=data.roster.filter(p=>!gone.includes(p.id))
+        gone.forEach(i=>delete keys[i])
+        data.away=away.filter(i=>!gone.includes(i));publish();return
+      }
       if(String(data.away||[])!==String(away)){data.away=away;publish()}
     }else{
       hello()
-      if(Date.now()-last>8500)notice('Reconnecting… Keep the host tab open.')
+      if(data.seq<0&&Date.now()-joined>ROOM_TIMES.join)notice(ROOM_TEXT.timeout)
+      else if(Date.now()-last>ROOM_TIMES.quiet)notice(ROOM_TEXT.quiet)
     }
-  },2500)
+  },ROOM_TIMES.beat)
   return {connect,begin,act,leave,addBot(){
     if(host&&!data.game&&data.roster.length+data.bots<data.seats){data.bots++;publish()}
   },removeBot(){

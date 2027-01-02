@@ -1,5 +1,5 @@
-import {R, C, E, D, L, G, face, cloud, palm, sky, S} from '../shared/illustrations.mjs?v=2027010213'
-import {DUO,PLACE,REG,TOLL,cardName} from './engine.mjs?v=2027010213'
+import {R, C, E, D, L, G, face, cloud, palm, sky, S} from '../shared/illustrations.mjs?v=2027010214'
+import {DUO,PLACE,REG,TOLL,cardName} from './engine.mjs?v=2027010214'
 const trees=(y,c)=>[0,14,30,47,62,80,97,113].map((x,i)=>C(x,y+(i%3)*2,10,c)).join('')+R(0,y+4,120,60,c);
 const sea=(y,c='#2cb5cf',d='#1a97b6')=>R(0,y,120,90-y,c)+L(`M4 ${y+8}q5-4 10 0t10 0M84 ${y+6}q5-4 10 0t10 0M40 ${y+15}q5-4 10 0t10 0`,d,1.4);
 const ART={
@@ -39,17 +39,21 @@ const ART={
  pasar:()=>sky('n',0)+R(0,72,120,18,'#5b4a80')+[[4,'#e8344e'],[43,'#1fa9a0'],[82,'#f29a2e']].map(([x,c],i)=>R(x+2,44,2,30,'#fff')+R(x+30,44,2,30,'#fff')+R(x,56,34,18,'#fff1dc',2)+R(x,58,34,3,c)+[0,1,2,3].map(j=>D(`M${x-1+j*9} 34H${x+8+j*9}V46Q${x+3.5+j*9} 52 ${x-1+j*9} 46Z`,j%2?'#fff':c)).join('')+face(x+17,66,.95)+C(x+17,31,3,'#ffe28a')).join('')+L('M0 26Q30 36 60 26T120 26','#ffe28a',.8)+[8,24,40,60,80,98,114].map((x,i)=>C(x,29+(i%2)*2,2,'#ffe28a')).join(''),
  taknak:()=>R(0,0,120,90,'#ff7f92')+[...Array(12)].map((_,i)=>`<path d="M60 46L${60+110*Math.cos(i*.5236)} ${46+110*Math.sin(i*.5236)}L${60+110*Math.cos(i*.5236+.26)} ${46+110*Math.sin(i*.5236+.26)}Z" fill="#ff98a7"/>`).join('')+S.cat(60,56,1.7)+L('M44 72Q30 62 32 44M76 72Q90 62 88 44','#fff',7)+C(32,42,7,'#fff')+C(88,42,7,'#fff')+C(32,43,3,'#ff9fb0')+C(88,43,3,'#ff9fb0')+L('M50 32L56 36M70 32L64 36','#3a2333',2.4)
 };
-const CASH={1:'#5b9bd8',2:'#a77bd0',3:'#3fae8c',5:'#4aa86a',10:'#e2574c'};
+ART.raya=()=>sky('x')+`<g transform="rotate(-8 60 46)">`+R(38,8,44,74,'#1f9a5b',5)+D('M38 13Q60 42 82 13V8H38Z','#15784a')+C(60,30,7,'#ffcf3f')+face(60,54,1.5)+'</g>'+C(98,66,9,'#ffcf3f')+C(98,66,6,'#ffe28a')+C(20,70,8,'#ffcf3f')+C(20,70,5,'#ffe28a');
+ART.mall=()=>sky('x')+R(0,76,120,14,'#6d6677')+R(16,34,88,42,'#fff1dc',3)+R(36,16,48,60,'#ffb52e',3)+[0,1,2].map(i=>R(21,42+i*10,11,6,'#7fdcf0',1)+R(88,42+i*10,11,6,'#7fdcf0',1)).join('')+R(52,58,16,18,'#3a2333',2)+face(60,38,1.7);
+ART.ganda=c=>ART.toll(c)+C(60,48,25,'#e8344e')+`<text x="60" y="59" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="31" fill="#fff">x2</text>`;
+// Money takes the colour of the matching Malaysian banknote. RM2 is the retired purple note. There is no RM3 note, so it borrows the RM20 orange.
+const CASH={1:'#2467b3',2:'#8163b4',3:'#c9600f',5:'#21834b',10:'#c62f3f'};
 ART.cash=c=>R(0,0,120,90,CASH[c.v])+C(60,46,60,'#ffffff18')+C(60,46,44,'#ffffff22')+[[14,16],[106,16],[14,76],[106,76]].map(([x,y])=>[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${y-5}" rx="3.200" ry="5" fill="#ffffff66" transform="rotate(${a} ${x} ${y})"/>`).join('')).join('')+C(60,46,29,'#fff')+`<text x="60" y="53" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="34" fill="${CASH[c.v]}">${c.v}</text>`+face(60,63,1);
 // photos live in img/<card>.webp; if one is missing, the drawn version is shown instead
 for(const k in TOLL)ART[k]=ART.toll;
 const PHOTO=new Set('sapu toll saman teh rempit bawang swap monyet gajah pasar taknak wild'.split(' '));
 // Places are text only: the name in its region colour. Two-region wilds show just the two colours.
 const nameSize=(n,wide,max)=>Math.min(max,wide/Math.max(...n.split(' ').map(w=>w.length)));
-const textTile=(n,color)=>{const w=n.split(' '),size=nameSize(n,172,34),mid=45-(w.length-1)*size*.5;
- return`<svg class="pt" viewBox="0 0 120 90" aria-hidden="true">${w.map((x,i)=>`<text x="60" y="${mid+i*size}" dy=".35em" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="${size}" fill="${color}">${x}</text>`).join('')}</svg>`};
+const textTile=(n,color,bg)=>{const w=n.split(' '),size=nameSize(n,172,34),mid=45-(w.length-1)*size*.5;
+ return`<svg class="pt"${bg?` style="background:${bg}"`:''} viewBox="0 0 120 90" aria-hidden="true">${w.map((x,i)=>`<text x="60" y="${mid+i*size}" dy=".35em" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="${size}" fill="${color}">${x}</text>`).join('')}</svg>`};
 // The small used-pile card: text for every kind of card.
-const tile=c=>DUO[c.k]||PLACE[c.k]?pic(c):textTile(cardName(c),c.t=='cash'?'#14713f':'#6d4a86');
+const tile=c=>DUO[c.k]||PLACE[c.k]?pic(c):c.t=='cash'?textTile(cardName(c),'#fff',CASH[c.v]):textTile(cardName(c),'#6d4a86');
 const artURL=k=>`img/${k}.webp`;
 const pic=c=>c.k!='toll'&&c.k in TOLL?pic({t:'act',k:'toll'}):DUO[c.k]?`<span class="duo">${DUO[c.k].map(r=>`<i style="background:${REG[r].c}"></i>`).join('')}</span>`:PLACE[c.k]?textTile(PLACE[c.k][1],REG[PLACE[c.k][0]].c):PHOTO.has(c.k)?`<img src="${artURL(c.k)}" data-k="${c.k}" alt="" decoding="sync" draggable="false">`:paint(c);
 const paint=c=>`<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[c.k](c)}</svg>`;

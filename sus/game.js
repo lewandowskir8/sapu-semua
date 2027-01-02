@@ -141,13 +141,21 @@ function advance(g,i,m,expired=false){
   g.chat.push({i,text,id:m.id,at:Date.now()});
   if(g.chat.length>40)g.chat.shift();
  }else if(['vote','runoff'].includes(g.phase)&&m.kind==='vote'){
-  const runoff=g.phase==='runoff', targets=runoff?g.tied:g.order;
-  if(!targets.includes(m.to)||m.to===i||i in g.votes)return false;
+  const targets=g.phase==='runoff'?g.tied:g.order;
+  if(!targets.includes(m.to)||m.to===i||g.votes[i]>=0)return false;
   g.votes[i]=m.to;
-  if(Object.keys(g.votes).length===g.order.length){
+  tally(g);
+ }else return false;
+ return true;
+}
+// -1 is a seat the host chose to continue without
+function tally(g){
+  const runoff=g.phase==='runoff',targets=runoff?g.tied:g.order;
+  if(Object.keys(g.votes).length===g.order.length&&Object.values(g.votes).some(x=>x>=0)){
    const totals=g.players.map(()=>0);
-   for(const id of Object.values(g.votes))totals[id]++;
+   for(const id of Object.values(g.votes))if(id>=0)totals[id]++;
    for(const [voter,target] of Object.entries(g.votes)){
+    if(target<0)continue;
     if(!g.spies.includes(+voter)&&g.spies.includes(target))g.caseStats[voter].correct++;
     if(!g.spies.includes(target))g.caseStats[target].fitnah++;
    }
@@ -157,9 +165,15 @@ function advance(g,i,m,expired=false){
    phase(g,'revealVote');
    g.until=Date.now()+1800+Math.min(3000,totals.filter(Boolean).length*380);
   }
- }else return false;
+}
+const stuck=g=>(g.gone||[]).filter(i=>g.players[i]&&(g.phase==='cards'?!g.ready.includes(i):['vote','runoff'].includes(g.phase)&&g.order.includes(i)&&!(i in g.votes)));
+function goOn(g){ // the host stops waiting for players who have gone silent
+ const ids=stuck(g);if(!ids.length)return false;
+ if(g.phase==='cards'){g.ready.push(...ids);if(g.ready.length===g.players.length)phase(g,'clues')}
+ else{for(const i of ids)g.votes[i]=-1;tally(g)}
  return true;
 }
+const without=()=>{const ids=host?stuck(state):[];return ids.length?btn('without','Continue without '+esc(ids.map(i=>state.players[i].name).join(', ')),'wide'):''};
 function finishVote(g){
  if(g.phase!=='revealVote')return false;
  if(g.tied.length>1&&!g.runoffReveal)phase(g,'defence');
@@ -180,7 +194,7 @@ function view(g,i){
  reactions:Object.fromEntries(Object.entries(g.reactions||{}).map(([id,entry])=>[id,{mine:entry[i],counts:reactions.map(e=>Object.values(entry).filter(x=>x===e).length)}])),
  ...(['end','lobby'].includes(phase)?{stats:players.map(p=>g.stats?.[p.seat]||{played:0,wins:0,spyWins:0,correct:0,fitnah:0})}:{}),
  afterDiscussion:g.afterDiscussion,cluePass:g.cluePass,passes:passes||2,chat:g.chat,players:players.map(publicSeat),online,confuse,seconds,count,me:i,
- voted:i in votes,total:Object.keys(votes).length,
+ voted:votes[i]>=0,total:Object.keys(votes).length,
  impostor:!!g.spies?.includes(i),card:g.spies?.includes(i)?confuse?g.decoy:null:g.word};
 }
 const $=id=>document.getElementById(id),desk=$('desk'),me=profile.me;
@@ -292,7 +306,7 @@ function render(next){
  let body='';
  if(p==='cards'){
   body=`<h2>Check your card</h2>${secret}
-  ${v.ready.includes(i)?'<p>Waiting for everyone…</p>':btn('ready','Ready','wide red')}<p class="sus-progress">${v.ready.length}/${players.length} ready</p>`;
+  ${v.ready.includes(i)?'<p>Waiting for everyone…</p>':btn('ready','Ready','wide red')}<p class="sus-progress">${v.ready.length}/${players.length} ready</p>${without()}`;
  }else if(p==='end'){
   const r=v.result;
   desk.innerHTML=`<section class="sus-finale ${r.win?'spywin':'detwin'}" role="dialog" aria-modal="true" aria-label="Game result">
@@ -315,7 +329,7 @@ function render(next){
  }else if(p==='vote'||p==='runoff'){
   body=`<h2>${p==='vote'?'Siapa sus?':'Tie-break vote'}</h2><p>Pick one suspect.</p>
   ${out.includes(i)?'Spectating':v.voted?'Vote locked in':`<div class="grid">${targets.filter(j=>j!==i).map(j=>btn('vote'+j,person(j,v))).join('')}</div>`}
-  <p>${v.total}/${order.length} votes</p>`;
+  <p>${v.total}/${order.length} votes</p>${without()}`;
  }else{
   const typing=v.online;
   body=`<div class="llrow sus-turn"><h2>${p==='defence'?'Defence':mine?'Your turn':esc(players[turn].name)+"’s turn"}</h2><span id="susClock" class="clock ll-timer"></span></div>
@@ -369,7 +383,7 @@ function publish(){
  state.rev++;save();notice('');
  state.players.forEach((_,i)=>sync(i));
 }
-const blocked=new Set();
+const blocked=new Set(),here=roomsUI.presence();
 function receive(from,msg){
  if(!msg||typeof msg!=='object'||chat?.receive(from,msg))return;
  if(from==='host'){
@@ -390,6 +404,8 @@ function receive(from,msg){
  const reject=error=>link.send(from,{error});
  if(msg.version!==5)return reject('Update needed. Refresh before joining.');
  let i=state.players.findIndex(p=>p.seat===from);
+ if(msg.leave){if(i>0&&state.phase==='lobby'){state.players.splice(i,1);publish()}return}
+ here.seen(from);
  if(i<0){
   if(blocked.has(from))return reject('The host removed you.');
   if(state.phase!=='lobby')return reject('A case is in progress. Join when the host returns to the lobby.');
@@ -437,7 +453,7 @@ async function connect(asHost,resume){
  try{
   link=host?await hostRoom('sus1-','host',receive,code):await relay('sus1-'+code,seat,receive);
   if(host)code=link.code;
-  await wait(link.ready,15000,'No connection. Check your internet and try again.');
+  await wait(link.ready,roomsUI.ROOM_TIMES.connect,'No connection. Check your internet and try again.');
  }catch(e){link?.close();link=null;connecting=false;notice(e.message);return}
  chat=roomChat({game:'sus',code,host,self:host?'host':seat,players:()=>state.players,link,resume,
   enabled:()=>['lobby','end'].includes(state.phase)});
@@ -471,6 +487,7 @@ desk.onclick=async e=>{
  if(!host)return;
  if(a==='all'||a==='none'){for(const c of desk.querySelectorAll('[name=pack]'))c.checked=a==='all'&&+c.value<categories.length;return}
  if(a==='deal')return start();
+ if(a==='without'){if(goOn(state))publish();return}
  if(a==='reset')return reset();
  if(a.startsWith('kick')&&state.phase==='lobby'&&confirm('Remove this player?')){
   const [p]=state.players.splice(+a.slice(4),1);blocked.add(p.seat);link.send(p.seat,{error:'The host removed you.',removed:true});publish();
@@ -482,11 +499,18 @@ function skip(expired=false){
  if(advance(g,i,{step:g.step,kind:'clue',skip:true},expired))publish();
 }
 setInterval(()=>{
+ if(host&&link&&state?.phase==='lobby'){ // a guest who vanished frees the seat; checking in again takes it back
+  const gone=here.silent(state.players.slice(1).map(p=>p.seat));
+  if(gone.length){state.players=state.players.filter(p=>!gone.includes(p.seat));publish()}
+ }else if(host&&link&&state&&state.phase!=='end'){
+  const gone=here.silent(state.players.slice(1).map(p=>p.seat)),ids=state.players.flatMap((p,i)=>gone.includes(p.seat)?[i]:[]),before=String(stuck(state));
+  state.gone=ids;if(String(stuck(state))!==before)publish();
+ }
  if(!link||!last||host)return;
- if(!v&&Date.now()-last>20000)return cancelJoin(roomsUI.ROOM_TEXT.timeout);
- if(v&&Date.now()-last>14000)notice('Host connection lost. Keep this tab open while they reconnect.');
+ if(!v&&Date.now()-last>roomsUI.ROOM_TIMES.join)return cancelJoin(roomsUI.ROOM_TEXT.timeout);
+ if(v&&Date.now()-last>roomsUI.ROOM_TIMES.quiet)notice(roomsUI.ROOM_TEXT.quiet);
  ping();
-},4500);
+},roomsUI.ROOM_TIMES.beat);
 const warnSound=sound.countdown(),displayClock=timers.createClock();
 setInterval(()=>{
  if(!v)return;
@@ -496,7 +520,7 @@ setInterval(()=>{
  if(host&&state.until&&Date.now()>=state.until){if(state.phase==='revealVote'){if(finishVote(state))publish()}else if(['clues','defence'].includes(state.phase))skip(true)}
 },250);
 $('llHome').textContent="‹ All games";
-$('llHome').onclick=()=>{if(!v||confirm(host?'Leave this room? Other players will lose the connection.':'Leave this room? Keep the invite to return.'))location.assign(location.pathname)};
+$('llHome').onclick=()=>{if(!v||confirm(host?'Leave this room? Other players will lose the connection.':'Leave this room? Keep the invite to return.')){if(!host&&link&&v)link.send('host',{version:5,leave:true});setTimeout(()=>location.assign(location.pathname),host?0:200)}};
 entry();
 if(invite){
  code=invite;

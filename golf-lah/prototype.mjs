@@ -1,23 +1,23 @@
-import {bindHeader} from '../shared/components/header.mjs?v=2027010213';
-import {mountProfile,avatarMarkup,validPicture} from '../shared/components/profile.mjs?v=2027010213';
-import {roomHeader,installRoomUI,ROOM_TEXT,seatBadge} from '../shared/rooms-ui.mjs?v=2027010213';
-import {me as playerProfile,store as profileStore} from '../shared/platform.mjs?v=2027010213';
-import { COURSES, WIDTH, HEIGHT, COURSE_REVISION } from './courses.mjs?v=2027010213';
-import { DT, createBall, clearVisualLie } from './physics.mjs?v=2027010213';
-import { bindAimStick } from './aim-stick.mjs?v=2027010213';
-import { bindCamera } from './camera.mjs?v=2027010213';
-import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=2027010213';
-import { drawGolfer } from './pov.mjs?v=2027010213';
-import { terrainSummary } from './terrain-view.mjs?v=2027010213';
-import { drawCourse } from './renderer.mjs?v=2027010213';
-import { createMatch, settings, takeShot, acceptRoomShot, predictShot, predictIdle, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=2027010213';
-import { botShot } from './bots.mjs?v=2027010213';
-import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2027010213';
-import { readRecords, recordResult, unlocked } from './records.mjs?v=2027010213';
-import { roomChat } from '../shared/chat.mjs?v=2027010213';
-import { sound, beep, flick } from '../shared/audio.mjs?v=2027010213';
+import {bindHeader} from '../shared/components/header.mjs?v=2027010214';
+import {mountProfile,avatarMarkup,validPicture} from '../shared/components/profile.mjs?v=2027010214';
+import {roomHeader,installRoomUI,ROOM_TEXT,ROOM_TIMES,presence,seatBadge} from '../shared/rooms-ui.mjs?v=2027010214';
+import {me as playerProfile,store as profileStore} from '../shared/platform.mjs?v=2027010214';
+import { COURSES, WIDTH, HEIGHT, COURSE_REVISION } from './courses.mjs?v=2027010214';
+import { DT, createBall, clearVisualLie } from './physics.mjs?v=2027010214';
+import { bindAimStick } from './aim-stick.mjs?v=2027010214';
+import { bindCamera } from './camera.mjs?v=2027010214';
+import { bindAim, flatRoll, precisionShot, UNITS_PER_METRE } from './input.mjs?v=2027010214';
+import { drawGolfer } from './pov.mjs?v=2027010214';
+import { terrainSummary } from './terrain-view.mjs?v=2027010214';
+import { drawCourse } from './renderer.mjs?v=2027010214';
+import { createMatch, settings, takeShot, acceptRoomShot, predictShot, predictIdle, updateMatch, canShoot, standings, abandon, addReaction, sampleFlight, currentCourse, REACTIONS, turnBased, COLORS } from './match.mjs?v=2027010214';
+import { botShot } from './bots.mjs?v=2027010214';
+import { openRoom, parseCode, makeId, persistSeat, savedSeat, clearSeat } from './rooms.mjs?v=2027010214';
+import { readRecords, recordResult, unlocked } from './records.mjs?v=2027010214';
+import { roomChat } from '../shared/chat.mjs?v=2027010214';
+import { sound, beep, flick } from '../shared/audio.mjs?v=2027010214';
 
-import { createClock, localTime, retryState, smoothPosition, shotAgeBudget } from './latency.mjs?v=2027010213';
+import { createClock, localTime, retryState, smoothPosition, shotAgeBudget } from './latency.mjs?v=2027010214';
 
 const clockSync=createClock(),clockRequests=new Map(),visuals=new Map(),idleViews=new Map(),peerTiming=new Map();
 let lastClockPing=0,ownIdleBlocked=false,hostTimed=true;
@@ -29,6 +29,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const localRelay=['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('localRelay')==='1';
 const stored=(key,fallback)=>{try{return localStorage.getItem(key)||fallback;}catch{return fallback;}};
 const setStored=(key,value)=>{try{localStorage.setItem(key,value);}catch{}};
+const here=presence();
 let chat=null,room=null,pipe=null,seat='local',isHost=false,isOnline=false,opening=false,lastHost=0,pending=null;
 let aim=null,frame=0,ambientTimer=0,lastUi='',lastHole='',lastPhase='',watchId=null,replay=null,lastFlights=new Map(),heard=new Set(),records=readRecords();
 let scoreOpen=false,toastUntil=0,botAt=new Map(),lobbyStatus='',lastHeartbeat=0,joinGeneration=0,joinDeadline=0;
@@ -36,7 +37,7 @@ let skin=stored('golf-skin','classic');
 const match=()=>room?.match;
 const me=()=>match()?.players.find(p=>p.id===seat);
 const hostNow=()=>isOnline&&!isHost?clockSync.now(localTime()):Date.now();
-const ready=()=>!!match()&&(!isOnline||isHost||((!hostTimed||clockSync.synced)&&Date.now()-lastHost<10000))&&!pending&&!ownIdleBlocked&&canShoot(match(),seat,hostNow());
+const ready=()=>!!match()&&(!isOnline||isHost||((!hostTimed||clockSync.synced)&&Date.now()-lastHost<ROOM_TIMES.quiet))&&!pending&&!ownIdleBlocked&&canShoot(match(),seat,hostNow());
 const setText=(id,v)=>{$(id).textContent=v;};
 function button(label,cls,action){const b=document.createElement('button');b.type='button';b.textContent=label;if(cls)b.className=cls; b.onclick=action;return b;}
 bindHeader(document.querySelector('.ll-header'),sound);
@@ -143,12 +144,12 @@ function onHostPacket(from,msg){
       p=member(String(msg.name||'Golfer').slice(0,18),from,null,avatarChoice(msg.ava));room.members.push(p);chat?.receive(from,msg);publish();return;
     }
     if(p.left){pipe.send(from,{type:'error',text:'This seat has left the room.'});return;}
-    p.seen=Date.now();chat?.receive(from,msg);
+    p.seen=Date.now();here.seen(from);chat?.receive(from,msg);
     if(msg.version!==room.version)snapshot(from);else pipe.send(from,{type:'alive',at:Date.now()});
     return;
   }
   if(!p||p.left||p.bot)return;
-  p.seen=received;if(chat?.receive(from,msg))return;
+  p.seen=received;here.seen(from);if(chat?.receive(from,msg))return;
   if(msg.type==='clock'&&typeof msg.id==='string'&&msg.id.length<=80){
     const peer=peerTiming.get(from)||{sent:new Map(),samples:[]};
     const sent=Date.now();
@@ -227,7 +228,7 @@ async function connect(asHost,code='',resume=null){
     if(generation!==joinGeneration){t.close();return;}
     pipe=t;
     if(asHost){room.code=t.code;initChat(resume);for(const p of room.members)p.seen=Date.now();saveRoom();setOpening(false);showScreen();publish();}
-    else{room=makeRoom(cfg,[],code);room.version=-1;initChat(resume);lastHost=Date.now();joinDeadline=Date.now()+20000;hello();setOpening(false);showScreen();lobbyStatus=ROOM_TEXT.joining;showLobby();}
+    else{room=makeRoom(cfg,[],code);room.version=-1;initChat(resume);lastHost=Date.now();joinDeadline=Date.now()+ROOM_TIMES.join;hello();setOpening(false);showScreen();lobbyStatus=ROOM_TEXT.joining;showLobby();}
   }catch(e){if(generation!==joinGeneration)return;room=null;pipe=null;isOnline=false;setOpening(false,String(e.message||'Relay unavailable.'));showScreen();}
 }
 $('host').onclick=()=>connect(true);
@@ -357,11 +358,11 @@ function showMatch(force=false){
   const c=currentCourse(m),key=m.id+':'+m.index;
   if(key!==lastHole){pov=false;povAnchor=null;povSwing=0;lastHole=key;lastPhase='';scoreOpen=false;watchId=null;replay=null;lastFlights.clear();heard.clear();visuals.clear();idleViews.clear();ownIdleBlocked=false;cancelPointer();camera.reset();$('boardToast').hidden=true;}
   if(m.phase!==lastPhase){if(m.phase==='summary')sfx('finish');if(m.phase==='finished'){sfx('finish');recordResult(records,m,seat,COURSES.map(q=>q.id));}lastPhase=m.phase;}
-  const k=[m.id,m.revision,watchId,pending?.packet.seq,ownIdleBlocked,isOnline&&!isHost&&Date.now()-lastHost>10000].join(':');
+  const k=[m.id,m.revision,watchId,pending?.packet.seq,ownIdleBlocked,isOnline&&!isHost&&Date.now()-lastHost>ROOM_TIMES.quiet].join(':');
   if(force||lastUi!==k){
     lastUi=k;setText('themeName',c.theme);setText('holeName',c.name);setText('holeCount','Hole '+(m.index+1)+' / '+m.holes.length);setText('par','Par '+c.par);setText('hint',c.hint);
     $('players').replaceChildren(...m.players.filter(q=>q.active).map(playerChip));
-    const status=isOnline&&!isHost&&Date.now()-lastHost>10000?'Host reconnecting…':isOnline&&!isHost&&hostTimed&&!clockSync.synced?'Syncing game…':pending?'Rolling…':m.phase!=='play'?'Round complete':p.done?(p.finish!==null?'Holed! Watch your geng.':'Out of strokes.'):p.flight?.ambient?'Barrier pushed your ball!':p.flight?'Rolling…':ownIdleBlocked?'Barrier moving your ball…':!ready()?('Waiting for '+(m.players[m.turn]?.name||'turn')):p.outcome==='water'?'Water penalty. Try again.':p.outcome==='recovered'?'Out of bounds. Try again.':p.outcome==='close'?'Almost! Your next putt.':pov?'Aim, set power, then PUTT.':isController()?'Swipe to look. Arrow shows aim, dots show roll.':isPrecision()?'Arrow shows aim, dots show roll.':'Drag to aim. Pull further for more power.';
+    const status=isOnline&&!isHost&&Date.now()-lastHost>ROOM_TIMES.quiet?'Host reconnecting…':isOnline&&!isHost&&hostTimed&&!clockSync.synced?'Syncing game…':pending?'Rolling…':m.phase!=='play'?'Round complete':p.done?(p.finish!==null?'Holed! Watch your geng.':'Out of strokes.'):p.flight?.ambient?'Barrier pushed your ball!':p.flight?'Rolling…':ownIdleBlocked?'Barrier moving your ball…':!ready()?('Waiting for '+(m.players[m.turn]?.name||'turn')):p.outcome==='water'?'Water penalty. Try again.':p.outcome==='recovered'?'Out of bounds. Try again.':p.outcome==='close'?'Almost! Your next putt.':pov?'Aim, set power, then PUTT.':isController()?'Swipe to look. Arrow shows aim, dots show roll.':isPrecision()?'Arrow shows aim, dots show roll.':'Drag to aim. Pull further for more power.';
     setText('status',status);
     $('replay').disabled=!(p.done&&lastFlights.has(watchId||seat));
     if(m.phase==='summary'||m.phase==='finished'||scoreOpen)showSummary();
@@ -489,7 +490,7 @@ setInterval(()=>{
   if(!room)return;
   const now=Date.now(),m=match();
   if(isOnline&&!isHost){
-    if(now-lastHeartbeat>3000){lastHeartbeat=now;hello();}
+    if(now-lastHeartbeat>ROOM_TIMES.beat){lastHeartbeat=now;hello();}
     if(joinDeadline&&now>joinDeadline){leave(false);setText('setupStatus','No answer from host. Check the code.');return;}
     if(localTime()-lastClockPing>(clockSync.synced?1500:250))pingClock();
     const retry=retryState(pending,localTime());
@@ -498,14 +499,15 @@ setInterval(()=>{
     else if(retry==='sync'){pending.sent=localTime();hello();}
   }
   if(isHost&&isOnline&&!m){
-    const before=room.members.length;room.members=room.members.filter(q=>q.id==='host'||q.bot||now-q.seen<=90000);if(room.members.length!==before)publish();
+    const before=room.members.length,gone=here.silent(room.members.filter(q=>q.id!=='host'&&!q.bot).map(q=>q.id));room.members=room.members.filter(q=>!gone.includes(q.id));if(room.members.length!==before)publish();
   }
   if(isHost&&m){
     const before=me()?.flight,previousIndex=m.index;
     let changed=updateMatch(m,now,{network:isOnline});
     if(before&&!me()?.flight&&previousIndex===m.index)finishCue(me());
+    const dropped=isOnline?here.silent(room.members.filter(q=>q.id!=='host'&&!q.bot&&!q.left).map(q=>q.id),ROOM_TIMES.drop):[];
     if(isOnline&&m.phase==='play')for(const member of room.members){
-      if(member.id!=='host'&&!member.bot&&!member.left&&now-member.seen>90000){member.left=true;changed=abandon(m,member.id,now,{network:true})||changed;}
+      if(dropped.includes(member.id)){member.left=true;changed=abandon(m,member.id,now,{network:true})||changed;}
     }
     if(m.phase==='play')for(const q of m.players){
       if(!q.bot||!canShoot(m,q.id,now)){botAt.delete(q.id);continue;}

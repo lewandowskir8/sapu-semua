@@ -1,3 +1,14 @@
+## Sapu Semua: closer rules, note colours, one connection rule set (2027010214)
+- Money cards take the colour of the matching banknote: RM1 blue, RM2 purple, RM5 green, RM10 red. RM3 has no real note and uses the RM20 orange.
+- New cards: Duit Raya x3 (every rival gives RM2), Mall Besar x2 (+RM4 on top of a Pasar Malam), Tol Berganda x2 (doubles the next toll this turn). Teh Tarik 6 to 10, Tak Nak! 5 to 4. Deck is now 107 cards.
+- Tak Nak! can cancel a Tak Nak!. Moving a Wildcard on your own turn is free and never resets the clock.
+- With 3 to 5 players the starting player draws 1 card on the first turn, not 2. This removes most of the edge of going first.
+- Sapu Semua room version is 8. Old and new versions cannot share a room.
+- All seven room games now share one set of connection timings (`ROOM_TIMES` in `shared/rooms-ui.mjs`).
+- Tai Ti!: a player who drops out is played for after 45 seconds, or at once if they leave. Before, a game without a timer could wait forever.
+- Siapa Sus?: the host can continue without a player who has gone silent at the card check or the vote.
+- Siapa Sus? and Betul Ke?: leaving a lobby frees the seat straight away.
+
 ## Sapu Semua: text cards (2027010213)
 - Place cards show just the name in its region colour, with the toll numbers centred. Action cards show the name and one short line explaining them. Money and Wildcards match.
 - Collected cards stack like tucked tickets, so every place name shows. The header counts how many of the region you have, and the toll row shows what 1, 2 or a full set earns. Rivals' tables show each region's name and count.

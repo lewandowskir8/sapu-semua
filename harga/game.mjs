@@ -11,6 +11,7 @@ const displayName=s=>s.replace(/\s*[\u2013\u2014]\s*/g,' - ').replace(/\bUSB - C
 const products=new Map(pool.map(p=>[p.id,p])),legacyPool=pool.filter(p=>!p.id.startsWith('item-')),categories=[...new Set(pool.filter(p=>!p.retired).map(p=>p.category))]
 const root=document.querySelector('#desk')
 root.className='hb'
+const here=roomsUI.presence()
 const $=id=>root.querySelector('#hb'+id),uid=()=>crypto.randomUUID().replaceAll('-','')
 const read=(key,d=null)=>{try{return JSON.parse(localStorage.getItem('harga.'+key))??d}catch{return d}}
 const save=(key,v)=>{try{localStorage.setItem('harga.'+key,JSON.stringify(v));return true}catch{return false}}
@@ -186,9 +187,9 @@ function message(from,m){
  if(s.phase!=='lobby'||s.players.length>=12)return reject('Room full or match in progress.')
  if(typeof m.name!=='string'||!m.name.trim())return
  s.players.push({...player(from,m.name.trim().slice(0,18)),ava:Number.isInteger(m.ava)?m.ava:4})
- chat.receive(from,m);online[from]=Date.now();return sync()
+ chat.receive(from,m);online[from]=Date.now();here.seen(from);return sync()
  }
- online[from]=Date.now()
+ online[from]=Date.now();here.seen(from)
  if(m.type==='leave'){
   delete online[from]
   if(s.phase==='lobby'){s.players=s.players.filter(x=>x.id!==from);sync()}
@@ -242,7 +243,7 @@ async function connect(create=false){
    init(1);sync()
   }
   opening=pipe
-  await wait(pipe.ready,15000,'Relay unavailable. Check connection and try again.')
+  await wait(pipe.ready,roomsUI.ROOM_TIMES.connect,'Relay unavailable. Check connection and try again.')
   if(token!==session)return pipe.close()
   opening=null
   link=pipe
@@ -250,7 +251,7 @@ async function connect(create=false){
   if(s)chat.mount(root.querySelector('.ll-room-chat')||document.querySelector('#lepak nav .ll-header-chat'))
   if($('warn'))$('warn').textContent=''
   if(!host){
-   if(!s)joinDeadline=Date.now()+20000
+   if(!s)joinDeadline=Date.now()+roomsUI.ROOM_TIMES.join
    hello()
   }
  }catch(error){
@@ -511,9 +512,9 @@ setInterval(()=>{
  tickClock()
  let t=Date.now()
  if(joinDeadline&&t>=joinDeadline)return joinFailed(roomsUI.ROOM_TEXT.timeout)
- if($('warn')&&code&&(!host||warning))$('warn').textContent=warning||((t-last)>10000?'Reconnecting… Check code and host connection.':'')
+ if($('warn')&&code&&(!host||warning))$('warn').textContent=warning||((t-last)>roomsUI.ROOM_TIMES.quiet?roomsUI.ROOM_TEXT.quiet:'')
  if(host&&code&&s?.phase==='lobby'){
- let active=s.players.filter(p=>p.id===id||t-(online[p.id]||last)<30000)
+ const gone=here.silent(s.players.filter(p=>p.id!==id).map(p=>p.id)),active=s.players.filter(p=>!gone.includes(p.id))
  if(active.length!==s.players.length){s.players=active;sync()}
  }
  if(!host||s?.phase!=='play')return
@@ -525,9 +526,9 @@ setInterval(()=>{
  }
  if(changed)check()
  }
- if(code&&!s.until&&mine().guess!=null&&s.players.every(p=>p.guess!=null||t-(online[p.id]||last)>30000))reveal()
+ if(code&&!s.until&&mine().guess!=null&&s.players.every(p=>p.guess!=null||t-(online[p.id]||last)>roomsUI.ROOM_TIMES.away))reveal()
 },200)
-setInterval(()=>{if(!host&&link)hello()},1800)
+setInterval(()=>{if(!host&&link)hello()},roomsUI.ROOM_TIMES.beat)
 window.addEventListener('online',()=>{if(!host&&link)hello()})
 let saved=read('resume')
 if(invite&&saved?.code===invite&&compatibleResume(saved.build)){

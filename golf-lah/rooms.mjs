@@ -1,4 +1,5 @@
-import { relay, hostRoom, wait, rid, roomCode } from '../shared/network.mjs?v=2027010213';
+import { ROOM_TIMES } from '../shared/rooms-ui.mjs?v=2027010214';
+import { relay, hostRoom, wait, rid, roomCode } from '../shared/network.mjs?v=2027010214';
 const PREFIX='golf-lah-v3/';
 const KEY='golf-lah-seat-v3';
 const now=()=>Date.now();
@@ -18,7 +19,7 @@ export async function openRoom(asHost,code,id,receive,local=false){
   let pipe;
   try{
     pipe=asHost?await hostRoom(PREFIX,'host',receive,code,open):await open(PREFIX+code,id,receive);
-    await wait(pipe.ready,15000,'Could not reach the room relay.');
+    await wait(pipe.ready,ROOM_TIMES.connect,'Could not reach the room relay.');
     return pipe;
   }catch(e){pipe?.close();throw e;}
 }

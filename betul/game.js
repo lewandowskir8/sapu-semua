@@ -101,12 +101,12 @@ function render(data){
  if(v.phase===P.LOBBY)lobby();else if(v.phase===P.GAME_OVER)end();else question();
  if(!solo)chat?.mount(desk.querySelector('.ll-room-chat')||document.querySelector('#lepak nav .ll-header-chat'));}
 function save(){if(room)put(key(room),host?{host:true,seat,g,at:Date.now()}:{host:false,seat,at:Date.now()})}
-function online(){return Object.fromEntries(g.players.map(p=>[p.id,p.id===seat||Date.now()-(presence[p.id]||0)<16000]))}
+function online(){return Object.fromEntries(g.players.map(p=>[p.id,p.id===seat||Date.now()-(presence[p.id]||0)<roomsUI.ROOM_TIMES.quiet]))}
 function sendView(to){
  const packet={version:1,type:'state',rev:g.rev,now:Date.now(),data:E.view(g,to,online())};
  if(to===seat)accept(packet);else link?.send(to,packet);
 }
-let tracked=null,trackedMatch=-1;
+let tracked=null,trackedMatch=-1;const here=roomsUI.presence();
 function publish(){
  if(g.phase===P.QUESTION&&g.match!==trackedMatch){trackedMatch=g.match;tracked={};window.lepakAnalytics?.start('betul',tracked,g.solo?'solo':'classic',g.players.length)}
  if(g.phase===P.GAME_OVER&&tracked)window.lepakAnalytics?.finish('betul',tracked,g.solo?'solo':'classic',g.players.length);
@@ -129,14 +129,15 @@ function receive(from,m){
   if(m.type==='error'){notice(m.text);link?.close();link=null;connecting=false;v=null;try{sessionStorage.removeItem(key(room))}catch{}entry();return}
   accept(m);
  }return}
+ if(seatOK(from)&&m.type==='leave'){if(g.phase===P.LOBBY&&g.players.some(p=>p.id===from)){g.players=g.players.filter(p=>p.id!==from);publish()}return}
  if(!seatOK(from)||m.type!=='hello')return;
  const reject=text=>link.send(from,{version:1,type:'error',text});
  let p=g.players.find(p=>p.id===from);
  if(!p){
   if(!E.join(g,from,m.name,m.ava))return reject(g.blocked.includes(from)?'Host removed you.':g.phase!==P.LOBBY?'Match in progress. Try again in the lobby.':'Room full or nickname taken.');
-  chat.receive(from,m);presence[from]=Date.now();return publish();
+  chat.receive(from,m);presence[from]=Date.now();here.seen(from);return publish();
  }
- const wasAway=Date.now()-(presence[from]||0)>=16000;presence[from]=Date.now();
+ const wasAway=Date.now()-(presence[from]||0)>=roomsUI.ROOM_TIMES.quiet;here.seen(from);presence[from]=Date.now();
  const move=m.move;
  if(move?.kind==='ready'&&g.phase===P.LOBBY&&typeof move.ready==='boolean'&&p.ready!==move.ready){p.ready=move.ready;return publish()}
  if(move?.kind==='answer'&&E.answer(g,from,move,Date.now()))return publish();
@@ -162,7 +163,7 @@ async function connect(asHost,resume=null){
   try{const url=new URL(location.pathname,location.origin);url.searchParams.set('release',Date.now());const res=await fetch(url,{cache:'no-store',signal:ctl.signal});const page=await res.text();const release=Number(page.match(/const BUILD=(\d+);/)?.[1]);if(release>build){connecting=false;return notice('A newer release is available. Refresh before opening a room.')}}catch{}finally{clearTimeout(timeout)}
  }
  let transport=null;
- try{transport=host?await hostRoom('betul1-',seat,receive,room):await relay('betul1-'+room,seat,receive);if(host)room=transport.code;await wait(transport.ready,15000,'Could not connect. Check internet and try again.');link=transport}
+ try{transport=host?await hostRoom('betul1-',seat,receive,room):await relay('betul1-'+room,seat,receive);if(host)room=transport.code;await wait(transport.ready,roomsUI.ROOM_TIMES.connect,'Could not connect. Check internet and try again.');link=transport}
  catch(e){transport?.close();link=null;connecting=false;notice(e.message);return}
  chat=roomChat({game:'betul',code:room,host,self:seat,players:()=>g.players,link,resume});
  history.replaceState(null,'','#'+room);save();
@@ -190,7 +191,8 @@ function submit(option){
 function leave(){
  if(host&&!solo&&v&&!confirm('Close this host tab? Players will lose the host connection.'))return;
  if(room)try{sessionStorage.removeItem(key(room))}catch{}
- link?.close();location.assign(location.pathname);
+ if(!host&&link&&v)link.send('host',{version:1,type:'leave'});
+ const pipe=link;setTimeout(()=>{pipe?.close();location.assign(location.pathname)},!host&&pipe?200:0);
 }
 async function share(text){
  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);notice('Copied!')}}catch{notice(text)}
@@ -214,10 +216,10 @@ desk.addEventListener('click',e=>{
 });
 let lastPresence='';
 setInterval(()=>{
- if(host&&g&&!connecting&&(solo||link)){if(E.advance(g,Date.now()))publish();else if(link&&g.phase===P.LOBBY){const stamp=JSON.stringify(online());if(stamp!==lastPresence){lastPresence=stamp;publish()}}}
- if(!host&&link&&!connecting&&joinStarted>0&&Date.now()-lastPing>2500){lastPing=Date.now();ping();
-  if(v&&Date.now()-seenHost>14000)notice('Host connection lost. Keep this tab open while they reconnect.');
-  else if(!v&&Date.now()-joinStarted>18000){notice(roomsUI.ROOM_TEXT.timeout);link.close();link=null;joinStarted=0;try{sessionStorage.removeItem(key(room))}catch{}entry()}
+ if(host&&g&&!connecting&&(solo||link)){if(E.advance(g,Date.now()))publish();else if(link&&g.phase===P.LOBBY){const gone=here.silent(g.players.filter(p=>p.id!==seat).map(p=>p.id));if(gone.length)g.players=g.players.filter(p=>!gone.includes(p.id));const stamp=JSON.stringify(online());if(stamp!==lastPresence){lastPresence=stamp;publish()}}}
+ if(!host&&link&&!connecting&&joinStarted>0&&Date.now()-lastPing>roomsUI.ROOM_TIMES.beat){lastPing=Date.now();ping();
+  if(v&&Date.now()-seenHost>roomsUI.ROOM_TIMES.quiet)notice(roomsUI.ROOM_TEXT.quiet);
+  else if(!v&&Date.now()-joinStarted>roomsUI.ROOM_TIMES.join){notice(roomsUI.ROOM_TEXT.timeout);link.close();link=null;joinStarted=0;try{sessionStorage.removeItem(key(room))}catch{}entry()}
  }
  clock();
 },200);

@@ -8,7 +8,29 @@ export const ROOM_GAMES=Object.freeze({
  jutawan:{title:'JUTAWAN!',min:2,max:4,route:'jutawan/'},
  golf:{title:'Golf Lah!',min:2,max:8,route:'golf-lah/'}
 });
+// One set of connection rules for every game with rooms, in milliseconds. Change them here, never inside a game.
+export const ROOM_TIMES=Object.freeze({
+ connect:20000, // reach a message server
+ join:20000,    // hear back from the host
+ beat:2500,     // how often both sides check in
+ quiet:15000,   // no word for this long: show that the other side is reconnecting
+ away:45000,    // give up waiting: leave the lobby, or the match goes on without them
+ drop:90000     // Golf Lah only: out of the match for good
+});
+// Host side: who has gone silent. If the host's own phone was asleep, everyone gets a fresh start.
+export function presence(clock=Date.now){
+ const at=new Map();let tick=clock();
+ return{
+  seen(id){at.set(id,clock())},
+  forget(id){at.delete(id)},
+  silent(ids,limit=ROOM_TIMES.away){
+   const now=clock();if(now-tick>12000)for(const id of ids)at.set(id,now);tick=now;
+   return ids.filter(id=>{if(!at.has(id))at.set(id,now);return now-at.get(id)>limit});
+  }
+ };
+}
 export const ROOM_TEXT=Object.freeze({
+ quiet:'Host connection lost. Keep this tab open while they reconnect.',
  connecting:'Connecting…',joining:'Looking for the host. Keep both devices online.',
  timeout:'No answer from the host. Check the code and ask the host to keep the game open.',
  invalid:'Enter a 4-letter room code.'

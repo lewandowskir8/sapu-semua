@@ -25,7 +25,7 @@ const flush=()=>new Promise(r=>setImmediate(r));
  assert.match(elements.desk.innerHTML,/ABCDEF/);
  assert.equal(sends.length,1,'Send first hello after readiness');
  time+=2600;tick();assert.equal(sends.length,2,'Retry hello while waiting');
- time+=16000;tick();assert.equal(closed,1,'Close only after real join timeout');
+ time+=18000;tick();assert.equal(closed,1,'Close only after real join timeout');
  assert.match(elements.notice.textContent,/No answer from the host/);
  assert.match(elements.desk.innerHTML,/value="ABCDEF"/,'Keep code for retry');
  assert.equal(sessions.size,0,'Remove stale guest resume');

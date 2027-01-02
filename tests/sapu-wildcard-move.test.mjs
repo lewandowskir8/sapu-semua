@@ -23,20 +23,18 @@ for(const key of ['wild','pgpk']){
  assert.deepEqual(s,before);
  if(key==='pgpk'){assert.equal(act(s,p.id,{...move,r:'sb'}),'Not one of its regions');assert.deepEqual(s,before)}
  assert.equal(act(s,p.id,move),undefined);
- assert.equal(s.left,2);assert.equal(whereReg(p,wild.id),'pk');
+ assert.equal(s.left,3);assert.equal(whereReg(p,wild.id),'pk');
  assert.equal(s.log.at(-1).txt,'moves a Wildcard to Perak');
  assert.equal(s.un.at(-1).l.filter(x=>x[1].includes('moves a Wildcard')).length,1);
  const prev=undo({...structuredClone(s),deck:s.deck.length},s.un.at(-1));
  assert.equal(prev.left,3);assert.equal(whereReg(prev.players.find(q=>q.id===p.id),wild.id),'pg');
- s.left=1;
+ s.left=0; // free, so it still works with no moves left
  assert.equal(act(s,p.id,{...move,r:'pg'}),undefined);
  assert.equal(s.left,0);assert.equal(whereReg(p,wild.id),'pg');
- const exhausted=structuredClone(s);
- assert.equal(act(s,p.id,move),'No moves left');assert.deepEqual(s,exhausted);
  assert.deepEqual(ids(s),makeDeck().map(c=>c.id).sort());
 }
 const {s,p,wild,move}=fixture('pgpk',true);
 assert.deepEqual(bot(s,p.id),move);
-assert.equal(act(s,p.id,bot(s,p.id)),undefined);assert.equal(s.left,2);assert.equal(whereReg(p,wild.id),'pk');
+assert.equal(act(s,p.id,bot(s,p.id)),undefined);assert.equal(s.left,3);assert.equal(whereReg(p,wild.id),'pk');
 s.left=0;assert.deepEqual(bot(s,p.id),{t:'end'});
 console.log('PASS universal and dual wildcards, bot relocation, zero moves, invalid targets, turn validation, replay, history and card conservation');

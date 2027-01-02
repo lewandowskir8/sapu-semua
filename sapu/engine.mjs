@@ -1,4 +1,4 @@
-import {shuffle} from '../shared/random.mjs?v=2027010213'
+import {shuffle} from '../shared/random.mjs?v=2027010214'
 // ===== Rules engine. The host runs it; everyone else only sends moves. =====
 const REG={
  kl:{n:'Kuala Lumpur',sh:'KL',c:'#d92f4b',size:4,fee:[1,2,4,7]},
@@ -29,14 +29,17 @@ const ACT={
  tone:['Tol Kau!',2,3,'Pick one rival. They pay the toll for your best region.'],
  saman:['Saman',3,3,'Fine one rival RM5.'],
  sapu:['Sapu Semua!',5,2,'Take a whole finished region from a rival.'],
- teh:['Teh Tarik',1,6,'Draw 2 cards.'],
+ teh:['Teh Tarik',1,10,'Draw 2 cards.'],
  rempit:['Rompak',3,4,'Steal one place. Finished regions are safe.'],
  bawang:['Makcik Bawang',3,3,"See a rival's hand. Take one card."],
  swap:['Kelentong',3,3,'Make a rival trade: you take one of their places and give them one of yours. Finished regions are safe.'],
  monyet:['Monyet',2,3,"Take the biggest card in a rival's bank."],
  gajah:['Gajah',4,3,"Break a rival's finished region. Remove one main card. Spares stay separate. Any Pasar Malam closes."],
  pasar:['Pasar Malam',3,3,'+RM3 toll on a finished region.'],
- taknak:['Tak Nak!',4,5,'Cancel an action against you.']
+ raya:['Duit Raya',2,3,'Every rival gives you RM2.'],
+ mall:['Mall Besar',4,2,'+RM4 toll on a finished region that has a Pasar Malam.'],
+ ganda:['Tol Berganda',1,2,'Double your next toll this turn. Play it before the toll card.'],
+ taknak:['Tak Nak!',4,4,'Cancel an action against you, or cancel a Tak Nak!']
 };
 // two-region Wildcards: each counts for either of its regions
 const DUO={pgpk:['pg','pk'],sbsw:['sb','sw'],klhl:['kl','hl'],knis:['kn','is']};
@@ -84,7 +87,8 @@ const okRule=r=>{const k=r&&Object.hasOwn(LIMIT,r.k)?r.k:RULE.k,n=r&&Number.isIn
 const ruleTxt=r=>r.n+(r.k=='stars'?' stars':' finished regions');
 const score=(s,p)=>(s.rule||RULE).k=='regions'?Object.keys(REG).filter(r=>full(p,r)).length:stars(p);
 const sum=a=>a.reduce((s,c)=>s+c.v,0);
-const feeOf=(s,p,r)=>{const n=tollCount(p,r);return n?REG[r].fee[n-1]+(p.mkt[r]&&full(p,r)?3:0)+(s.event=='cuti'?2:0):0};
+const feeOf=(s,p,r)=>{const n=tollCount(p,r);return n?REG[r].fee[n-1]+(full(p,r)?(p.mkt[r]?3:0)+(p.mkt[r+'+']?4:0):0)+(s.event=='cuti'?2:0):0};
+const dueOf=(s,p,r)=>feeOf(s,p,r)*(s.dbl||1); // what the next toll card charges, after any Tol Berganda
 const assets=p=>[...p.bank,...Object.values(p.reg).flat()];
 const P_=(s,id)=>s.players.find(p=>p.id==id);
 const cur=s=>s.players[s.turn];
@@ -94,7 +98,7 @@ function newGame(list,rule){
  s.deck=makeDeck();s.first=s.turn;for(const p of s.players)draw(s,p,5); // everyone gets the same opening hand
  s.summary=Object.fromEntries(s.players.map(p=>[p.id,{got:0,paid:0,tolls:0,stolen:0,lost:0,blocked:0,sets:0,tea:0,broken:0,rivals:{}}]));
  s.series={};s.un=[];s.tn=0;s.us=0;
- if(s.players.length===2)s.left=MOVES;else startTurn(s);
+ s.left=MOVES;if(s.players.length>2)draw(s,cur(s),1); // going first is an edge: no draw in 1v1, one card instead of two in a bigger game
  return s;
 }
 function refill(s){ // the draw pile is empty: shuffle the whole used pile back in
@@ -110,7 +114,7 @@ function nextEvent(s){ // conditions are a small shuffled deck too: each comes u
  return s.evd.pop();
 }
 function nextTurn(s){
- s.tn=(s.tn|0)+1;
+ s.tn=(s.tn|0)+1;s.dbl=1;
  s.turn=(s.turn+1)%s.players.length;
  if(s.turn==s.first){
   s.round++;
@@ -122,14 +126,14 @@ function nextTurn(s){
 }
 function tidy(s){
  if(!s.win)refill(s);
- for(const p of s.players)for(const r in p.mkt)if(!full(p,r)){s.disc.push(p.mkt[r]);delete p.mkt[r];say(s,p,'loses the Pasar Malam in '+REG[r].n)}
+ for(const p of s.players)for(const r in p.mkt){const q=r.replace('+','');if(!full(p,q)){s.disc.push(p.mkt[r]);delete p.mkt[r];say(s,p,'loses the '+(q==r?'Pasar Malam':'Mall Besar')+' in '+REG[q].n)}} // a Mall Besar is kept under its region key with a +
  if(!s.win)for(const p of [cur(s),...s.players])if(score(s,p)>=(s.rule||RULE).n){s.win=p.id;s.pend=null;say(s,p,'wins with '+ruleTxt({k:(s.rule||RULE).k,n:score(s,p)}));break}
  if(s.pend&&!Object.keys(s.pend.w).length)s.pend=null;
 }
 const pull=(a,id)=>{const i=a.findIndex(c=>c.id==id);return i<0?null:a.splice(i,1)[0]};
 const pullReg=(p,id)=>{for(const r in p.reg){const c=pull(p.reg[r],id);if(c)return c}return null};
 const whereReg=(p,id)=>Object.keys(p.reg).find(r=>p.reg[r].some(c=>c.id==id));
-// where a place or Wildcard lands on a new owner's table. A Wildcard goes to the region closest to finished; moving it later costs one move
+// where a place or Wildcard lands on a new owner's table. A Wildcard goes to the region closest to finished; moving it later is free on the owner's turn
 const wildLast=l=>[...l].sort((a,b)=>(a.t=="wild")-(b.t=="wild"));
 const landReg=(p,c)=>c.t=='place'?c.r:[...wildFor(p,c)].sort((a,b)=>(REG[a].size-activeCount(p,a))-(REG[b].size-activeCount(p,b))||REG[b].size-REG[a].size)[0]||fits(c).find(r=>p.reg[r].length)||fits(c)[0];
 const gain=(p,c)=>c.t=='place'||c.t=='wild'?insertPlace(p,landReg(p,c),c):p.bank.push(c);
@@ -145,21 +149,25 @@ function legal(s,me,c){ // can this action card be played at all right now?
   case'bawang':return o.some(p=>p.hand?p.hand.length:p.hc);case'monyet':return o.some(p=>p.bank.length);
   case'gajah':return o.some(p=>Object.keys(REG).some(r=>full(p,r)));
   case'sapu':return o.some(p=>Object.keys(REG).some(r=>full(p,r)&&!full(me,r)));
-  case'pasar':return Object.keys(REG).some(r=>full(me,r)&&!me.mkt[r]);case'taknak':return false}
+  case'pasar':return Object.keys(REG).some(r=>full(me,r)&&!me.mkt[r]);case'mall':return Object.keys(REG).some(r=>full(me,r)&&me.mkt[r]&&!me.mkt[r+'+']);
+  case'raya':return o.some(p=>assets(p).length);
+  case'ganda':return s.event!='banjir'&&s.left>1&&!!me.hand&&me.hand.some(x=>x.k in TOLL&&tollRegs(s,me,x.k).length>0);
+  case'taknak':return false}
  return true;
 }
 // rewind: every move is written down as the cards that moved, from where to where, so the last lap of turns can be undone one by one
 const where=s=>{const m=new Map(),put=(l,a,r)=>l.forEach(c=>m.set(c.id,[c,a,r]));put(s.deck,'d');put(s.disc,'u');
  for(const p of s.players){put(p.hand,'h'+p.id);put(p.bank,'b'+p.id);for(const r in p.reg)put(p.reg[r],'r'+p.id,r);for(const r in p.mkt)put([p.mkt[r]],'m'+p.id,r)}return m};
 function act(s,pid,a){
- const A=where(s),{turn,left,round,event}=s,tn=s.tn|0,pending=s.pend,need=pending?.w[pid]?.need,er=act1(s,pid,a);if(er)return er;
+ const A=where(s),{turn,left,round,event}=s,tn=s.tn|0,pending=s.pend,need=pending?.w[pid]?.need,from=pending?.w[pid]?.from,er=act1(s,pid,a);if(er)return er;
  // Update the host ledger only after a move has been accepted.
  if(s.summary){
   const r=s.summary[pid];
   if(a.t=='play'&&A.get(a.id)?.[0].k=='teh')r.tea++;
   if(a.t=='reply'&&need){
    const target=s.summary[pending.src],k=pending.k;
-   if(a.nope)r.blocked++;
+   if(need=='counter'){if(a.nope)s.summary[from].blocked--}
+   else if(a.nope)r.blocked++;
    else if(need=='pay'){
     const amount=sum(assets(P_(s,pending.src)).filter(c=>A.get(c.id)?.[1]?.slice(1)==pid));
     r.paid+=amount;target.got+=amount;if(k in TOLL)target.tolls+=amount
@@ -207,12 +215,11 @@ function act1(s,pid,a){ // returns an error string, or nothing when the move is 
   insertPlace(p,r,pullReg(p,c.id));s.left--;say(s,p,'uses a spare in '+REG[r].n);tidy(s);return
  }
  if(a.t=='move'){
-  if(s.left<1)return'No moves left';
   const from=whereReg(p,a.id);if(!from||!REG[a.r]||from==a.r)return'Cannot move that';
   if(p.reg[from].find(c=>c.id==a.id).t!='wild')return'Only wildcards move';
   if(!fits(p.reg[from].find(c=>c.id==a.id)).includes(a.r))return'Not one of its regions';
   if(!anchored(p,a.r)||full(p,a.r))return'Choose a matching real place with space';
-  const c=pull(p.reg[from],a.id);insertPlace(p,a.r,c);s.left--;say(s,p,'moves a Wildcard to '+REG[a.r].n,c.k);tidy(s);return;
+  const c=pull(p.reg[from],a.id);insertPlace(p,a.r,c);say(s,p,'moves a Wildcard to '+REG[a.r].n,c.k);tidy(s);return;
  }
  if(s.left<1)return'No moves left';
  const c=p.hand.find(c=>c.id==a.id);if(!c)return'Card not found';
@@ -226,8 +233,8 @@ function act1(s,pid,a){ // returns an error string, or nothing when the move is 
  if(!legal(s,p,c))return'No valid target';
  const to=P_(s,a.to),others=s.players.filter(o=>o!==p),k=c.k;let w={},d={};
  if(['tone','saman','rempit','swap','bawang','monyet','gajah','sapu'].includes(k)&&(!to||to===p))return'Pick a rival';
- if(k=='tone'){const r=tollRegs(s,p,k)[0],f=feeOf(s,p,r);w[to.id]={need:'pay',due:f};d.txt='makes '+to.name+' pay RM'+f+' Tol! for '+REG[r].n}
- else if(k in TOLL){if(!tollRegs(s,p,k).includes(a.r))return'Pick a region';const f=feeOf(s,p,a.r);others.forEach(o=>w[o.id]={need:'pay',due:f});d.txt='collects RM'+f+' Tol! for '+REG[a.r].n}
+ if(k=='tone'){const r=tollRegs(s,p,k)[0],f=dueOf(s,p,r);w[to.id]={need:'pay',due:f};d.txt='makes '+to.name+' pay RM'+f+' Tol! for '+REG[r].n}
+ else if(k in TOLL){if(!tollRegs(s,p,k).includes(a.r))return'Pick a region';const f=dueOf(s,p,a.r);others.forEach(o=>w[o.id]={need:'pay',due:f});d.txt='collects RM'+f+' Tol! for '+REG[a.r].n}
  const xtra=s.event=='gaji'?2:0;
  if(k=='saman'){w[to.id]={need:'pay',due:5+xtra};d.txt='gives '+to.name+' a saman of RM'+(5+xtra)}
  if(k=='rempit'||k=='swap'||k=='gajah'){
@@ -242,8 +249,12 @@ function act1(s,pid,a){ // returns an error string, or nothing when the move is 
  if(k=='monyet'){if(!to.bank.length)return'Their bank is empty';d.txt='sends Monyet to '+to.name}
  if(['rempit','swap','bawang','monyet','gajah','sapu'].includes(k))w[to.id]={need:'ok'};
  if(k=='pasar'){if(!Object.hasOwn(REG,a.r)||!full(p,a.r)||p.mkt[a.r])return'Pick a finished region';d.txt='opens a Pasar Malam in '+REG[a.r].n}
+ if(k=='mall'){if(!Object.hasOwn(REG,a.r)||!full(p,a.r)||!p.mkt[a.r]||p.mkt[a.r+'+'])return'Pick a region with a Pasar Malam';d.txt='builds a Mall Besar in '+REG[a.r].n}
+ if(k=='raya'){others.filter(o=>assets(o).length).forEach(o=>w[o.id]={need:'pay',due:2});d.txt='asks everyone for RM2 Duit Raya'}
+ if(k=='ganda'){s.dbl=(s.dbl||1)*2;d.txt='doubles the next toll'}
+ if(k in TOLL)s.dbl=1;
  if(k=='teh')d.txt='orders teh tarik and draws 2';
- pull(p.hand,c.id);s.left--;if(k=='pasar')p.mkt[a.r]=c;else s.disc.push(c);
+ pull(p.hand,c.id);s.left--;if(k=='pasar')p.mkt[a.r]=c;else if(k=='mall')p.mkt[a.r+'+']=c;else s.disc.push(c);
  say(s,p,d.txt,k);if(k=='teh')draw(s,p,2);
  if(Object.keys(w).length){
   s.pend={src:pid,k,d,w}; // everyone hit is asked, with or without a Tak Nak!, so a pause never gives the card away
@@ -318,17 +329,25 @@ function settle(s,o){ // the target did not cancel
  if(k=='swap'){const x=pullReg(o,d.card),y=pullReg(p,d.mine);gain(p,x);gain(o,y);say(s,p,'gets '+cardName(x)+' and '+o.name+' gets '+cardName(y))}
  if(k=='gajah'){const x=pullReg(o,d.card);s.disc.push(x);say(s,o,'loses '+cardName(x))}
  if(k=='sapu'){ // the region and its night market move over
-  sweep(o,p,d.r);if(o.mkt[d.r]){p.mkt[d.r]=o.mkt[d.r];delete o.mkt[d.r]}
+  sweep(o,p,d.r);for(const r of [d.r,d.r+'+'])if(o.mkt[r]){p.mkt[r]=o.mkt[r];delete o.mkt[r]}
   say(s,p,'takes the completed set of '+REG[d.r].n+' from '+o.name)}
  if(k=='monyet'){const b=[...o.bank].sort((a,b)=>b.v-a.v)[0];p.bank.push(pull(o.bank,b.id));say(s,p,'gets RM'+b.v+' from '+o.name,'cash')}
  if(k=='bawang')w[src]={need:'pick',from:o.id};
 }
+// someone said Tak Nak!: the attacker may cancel that with their own, one answer at a time. They are always asked, so a pause gives nothing away
+function askBack(s){const{src,q,w}=s.pend;if(q&&q.length&&!w[src])w[src]={need:'counter',from:q[0].t}}
 function reply(s,p,a){
  const w=s.pend&&s.pend.w[p.id];if(!w)return'Nothing to answer';
- if(a.nope){
+ if(w.need=='counter'){
+  const c=a.nope&&p.hand.find(c=>c.k=='taknak');if(a.nope&&!c)return'No Tak Nak! card';
+  const x=s.pend.q.shift();delete s.pend.w[p.id];
+  if(c){s.disc.push(pull(p.hand,c.id));s.pend.w[x.t]=x.w;say(s,p,'says Tak Nak! right back to '+P_(s,x.t).name,'taknak')}
+  askBack(s);
+ }else if(a.nope){
   if(!['pay','ok'].includes(w.need))return'Cannot cancel that';
   const c=p.hand.find(c=>c.k=='taknak');if(!c)return'No Tak Nak! card';
   s.disc.push(pull(p.hand,c.id));delete s.pend.w[p.id];say(s,p,'says Tak Nak!','taknak');
+  (s.pend.q=s.pend.q||[]).push({t:p.id,w});askBack(s);
  }else if(w.need=='pay'){
   const ids=[...new Set(Array.isArray(a.pay)?a.pay:[])],all=assets(p),pay=all.filter(c=>ids.includes(c.id));
   if(sum(pay)<w.due&&pay.length<all.length)return'Not enough yet';
@@ -344,7 +363,7 @@ function reply(s,p,a){
 }
 function viewFor(s,pid){ // hides what this player must not see
  const w=s.pend&&s.pend.w[pid],peek=w&&w.need=='pick'?w.from:0;
- return{you:pid,...(s.win&&s.summary?{summary:s.summary,series:s.series,sunset:!!s.sunset}:{}),rule:okRule(s.rule),turn:s.turn,round:s.round,event:s.event,left:s.left,log:s.log,win:s.win,deck:s.deck.length,disc:s.win?s.disc:s.disc.map(({t,k,r,v})=>({t,k,r,v})),un:s.win?s.un:0,pend:s.pend,
+ return{you:pid,...(s.win&&s.summary?{summary:s.summary,series:s.series,sunset:!!s.sunset}:{}),rule:okRule(s.rule),turn:s.turn,round:s.round,event:s.event,left:s.left,dbl:s.dbl||1,log:s.log,win:s.win,deck:s.deck.length,disc:s.win?s.disc:s.disc.map(({t,k,r,v})=>({t,k,r,v})),un:s.win?s.un:0,pend:s.pend,
   players:s.players.map(p=>({...p,hc:p.hand.length,hand:p.id==pid||p.id==peek||s.win?p.hand:null}))};
 }
 function suggestPay(p,due){ // cheapest sensible payment: bank first, then spares, then loose places
@@ -355,7 +374,7 @@ function suggestPay(p,due){ // cheapest sensible payment: bank first, then spare
 }
 function timeUp(s,ids){ // the clock ran out: play the default answer, or lose one move. The turn only ends when no moves are left
  for(const id of ids){const p=P_(s,id),w=s.pend&&s.pend.w[id];
-  if(w){const n=w.need;say(s,p,'ran out of time');act(s,id,n=='pay'?{t:'reply',pay:suggestPay(p,w.due)}:n=='ok'?{t:'reply',ok:1}:bot(s,id))}
+  if(w){const n=w.need;say(s,p,'ran out of time');act(s,id,n=='pay'?{t:'reply',pay:suggestPay(p,w.due)}:n=='ok'||n=='counter'?{t:'reply',ok:1}:bot(s,id))}
   else if(!s.pend&&!s.win&&cur(s)===p){if(s.left>0){s.left--;say(s,p,'ran out of time and loses a move')}if(s.left>0)continue;act(s,id,{t:'end'});if(s.pend&&s.pend.w[id])act(s,id,bot(s,id))}}
 }
 function bot(s,pid){ // one move for a computer player
@@ -363,6 +382,7 @@ function bot(s,pid){ // one move for a computer player
  if(w){
   const no=p.hand.some(c=>c.k=='taknak');
   if(w.need=='pay')return no&&(w.due>=4||sum(p.bank)<w.due)?{...R,nope:1}:{...R,pay:suggestPay(p,w.due)};
+  if(w.need=='counter'){const k=s.pend.k,x=s.pend.q[0].w;return no&&(['sapu','rempit','swap','gajah'].includes(k)||x.due>=5)?{...R,nope:1}:{...R,ok:1}}
   if(w.need=='ok')return no?{...R,nope:1}:{...R,ok:1};
   const worth=c=>c.t=='wild'?(c.k=='wild'?9:room(p,c).length?7:1):c.t=='place'?(need(c.r)<1?0:5+4/need(c.r)):c.k=='taknak'?8:c.v;
   if(w.need=='pick')return{...R,pick:[...P_(s,w.from).hand].sort((a,b)=>worth(b)-worth(a))[0].id};
@@ -384,6 +404,7 @@ function bot(s,pid){ // one move for a computer player
   if(target)return{t:'place',id:c.id,r:target}
  }
  if(c=f('pasar'))return{t:'play',id:c.id,r:Object.keys(REG).find(r=>full(p,r)&&!p.mkt[r])};
+ if(c=f('mall'))return{t:'play',id:c.id,r:Object.keys(REG).find(r=>full(p,r)&&p.mkt[r]&&!p.mkt[r+'+'])};
  if(c=f('sapu')){const L=[];for(const x of o)for(const r in REG)if(full(x,r)&&!full(p,r))L.push([x,r,REG[r].size]);L.sort((a,b)=>b[2]-a[2]);return{t:'play',id:c.id,to:L[0][0].id,card:L[0][0].reg[L[0][1]][0].id}}
  if(c=f('gajah')){const t=o.find(x=>stars(x)>1),r=Object.keys(REG).find(r=>full(t,r));return{t:'play',id:c.id,to:t.id,card:mainSet(t,r)[0].id}}
  if((c=f('teh'))&&h.length<8)return{t:'play',id:c.id};
@@ -396,8 +417,10 @@ function bot(s,pid){ // one move for a computer player
  }
  if(c=f('bawang'))return{t:'play',id:c.id,to:o.find(x=>x.hand.length).id};
  if(c=f('monyet'))return{t:'play',id:c.id,to:[...o].sort((a,b)=>Math.max(0,...b.bank.map(q=>q.v))-Math.max(0,...a.bank.map(q=>q.v)))[0].id};
- const tolls=h.filter(c=>c.k in TOLL&&legal(s,p,c)).map(c=>{const r=tollRegs(s,p,c.k)[0],fee=feeOf(s,p,r),got=x=>Math.min(fee,sum(assets(x))),to=[...o].sort((a,b)=>got(b)-got(a))[0];return{c,r,fee,to,n:c.k=='tone'?got(to):o.reduce((t,x)=>t+got(x),0)}}).filter(t=>t.fee>1).sort((a,b)=>b.n-a.n);
+ const tolls=h.filter(c=>c.k in TOLL&&legal(s,p,c)).map(c=>{const r=tollRegs(s,p,c.k)[0],fee=dueOf(s,p,r),got=x=>Math.min(fee,sum(assets(x))),to=[...o].sort((a,b)=>got(b)-got(a))[0];return{c,r,fee,to,n:c.k=='tone'?got(to):o.reduce((t,x)=>t+got(x),0)}}).filter(t=>t.fee>1).sort((a,b)=>b.n-a.n);
+ if(tolls[0]&&tolls[0].fee>2&&(c=f('ganda')))return{t:'play',id:c.id};
  if(tolls[0]){const t=tolls[0];return t.c.k=='tone'?{t:'play',id:t.c.id,to:t.to.id}:{t:'play',id:t.c.id,r:t.r}}
+ if(c=f('raya'))return{t:'play',id:c.id};
  if(c=f('saman'))return{t:'play',id:c.id,to:o[0].id};
  if(c=h.find(c=>c.t=='cash')||(sum(p.bank)<6||h.length>5)&&h.find(c=>c.t=='act'&&c.k!='taknak'))return{t:'bank',id:c.id};
  if(c=h.find(c=>c.t=='place'))return{t:'place',id:c.id}; // only spares are left by now
@@ -405,4 +428,4 @@ function bot(s,pid){ // one move for a computer player
  return{t:'end'};
 }
 
-export {REG, PLACE, ACT, DUO, TOLL, EVENT, LAST, LIMIT, makeDeck, cardName, tollRegs, mainSet, anchored, tollCount, activeCount, full, laid, room, playableWildRegs, insertPlace, canRepair, stars, okRule, ruleTxt, score, sum, feeOf, assets, P_, cur, newGame, pullReg, whereReg, wildLast, gain, legal, act, undo, previewBoard, stake, viewFor, suggestPay, timeUp, bot}
+export {REG, PLACE, ACT, DUO, TOLL, EVENT, LAST, LIMIT, makeDeck, cardName, tollRegs, mainSet, anchored, tollCount, activeCount, full, laid, room, playableWildRegs, insertPlace, canRepair, stars, okRule, ruleTxt, score, sum, feeOf, dueOf, assets, P_, cur, newGame, pullReg, whereReg, wildLast, gain, legal, act, undo, previewBoard, stake, viewFor, suggestPay, timeUp, bot}

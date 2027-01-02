@@ -1,17 +1,17 @@
-import {bindHeader,headerMarkup,toggleTheme} from '../shared/components/header.mjs?v=2027010213';
-import {profileMarkup,bindLobbyProfile} from '../shared/components/profile.mjs?v=2027010213';
-import {roomEntry,roomHeader,waitingRoom,sendInvite,installRoomUI,ROOM_TEXT,seatBadge} from '../shared/rooms-ui.mjs?v=2027010213';
+import {bindHeader,headerMarkup,toggleTheme} from '../shared/components/header.mjs?v=2027010214';
+import {profileMarkup,bindLobbyProfile} from '../shared/components/profile.mjs?v=2027010214';
+import {roomEntry,roomHeader,waitingRoom,sendInvite,installRoomUI,ROOM_TEXT,ROOM_TIMES,presence,seatBadge} from '../shared/rooms-ui.mjs?v=2027010214';
 import {acceptsAction,snapshotStatus,nextRoundNoFinishTwos} from './session-guards.mjs?v=2';
-import {motionEnabled,setMotion} from '../shared/card-motion.mjs?v=2027010213';
+import {motionEnabled,setMotion} from '../shared/card-motion.mjs?v=2027010214';
 import {animateTable,cancelTableMotion,botDelay,dealArrivals,dealLength} from './card-motion.mjs?v=4';
-import {timerChoices,DEFAULT_SECONDS,createClock,secondsLeft,warnClock} from '../shared/timers.mjs?v=2027010213';
+import {timerChoices,DEFAULT_SECONDS,createClock,secondsLeft,warnClock} from '../shared/timers.mjs?v=2027010214';
 import {ensureTurnClock,expireTurn} from './turn-clock.mjs?v=4';
-import {sound} from '../shared/audio.mjs?v=2027010213';
-import {roomChat} from '../shared/chat.mjs?v=2027010213';
+import {sound} from '../shared/audio.mjs?v=2027010214';
+import {roomChat} from '../shared/chat.mjs?v=2027010214';
 import {seatLayout,avatarIndex,avatarHTML,handColumns,fanPosition,avatarMotion} from './tabletop.mjs?v=3';
-import {me,store} from '../shared/platform.mjs?v=2027010213';
+import {me,store} from '../shared/platform.mjs?v=2027010214';
 import {ranks,suits,label,classify,beats,deal,ready,act,botMove,view,displayPlay,sortHand,groupHand,forbiddenFinish,strandsTwos} from './engine.mjs?v=7';
-import {relay,wait,roomCode,hostRoom} from '../shared/network.mjs?v=2027010213';
+import {relay,wait,roomCode,hostRoom} from '../shared/network.mjs?v=2027010214';
 installRoomUI(roomCode);
 const app=document.querySelector('#app'), params=new URLSearchParams(location.search);
 const local=params.get('local')==='1';
@@ -185,9 +185,11 @@ function receive(v){
  if(drag&&(prior?.round!==v.round||v.phase==='end'||(!drag.group&&!v.hand?.includes(drag.card))))cancelDrag();
  snapshot=v;pending=false;error='';if(v.hand)syncOrder();persist();show();
 }
+const here=presence(),stepped=new Set();
 function hostMessage(from,m){
  if(!room||!m||typeof from!=='string'||from==='host')return;
  let player=room.players.find(p=>p.id===from&&!p.bot);
+ here.seen(from);if(player&&m.type!=='leave')stepped.delete(from);
  if(m.type==='hello'){
   if(!player){
    if(state||room.players.length>=4){transport.send(from,{type:'error',message:'Room is full or already playing.'});return}
@@ -202,6 +204,7 @@ function hostMessage(from,m){
   const message=m.type==='ready'?(ready(state,from)?'':'Already ready.') : act(state,from,m.cards);
   if(message)transport.send(from,{type:'error',message});publish();
  }
+ if(m.type==='leave'&&state&&from!==id){stepped.add(from);publish();return}
  if(m.type==='leave'&&!state&&from!==id){room.players=room.players.filter(p=>p.id!==from);room.version++;publish()}
 }
 function sendAction(type,cards){
@@ -211,7 +214,9 @@ function sendAction(type,cards){
  else {const request={round:packet.round,version:packet.version};pending=request;transport.send('host',packet);show();setTimeout(()=>{if(pending===request){pending=false;error='No confirmation yet. Try again after reconnecting.';show()}},4000)}
 }
 function scheduleBot(){
- if(!state||state.phase!=='play'||!state.players.find(p=>p.id===state.turn)?.bot){clearTimeout(botTimer);botKey='';return}
+ // Seats whose player dropped out are readied and played for, so nobody is stuck waiting. Checking in takes the seat back.
+ if(state?.phase==='arrange'){let did=false;for(const p of stepped)did=ready(state,p)||did;if(did)return publish()}
+ if(!state||state.phase!=='play'||!(state.players.find(p=>p.id===state.turn)?.bot||stepped.has(state.turn))){clearTimeout(botTimer);botKey='';return}
  const version=state.version,round=room.round,next=round+':'+version;
  if(botKey===next)return;clearTimeout(botTimer);botKey=next;
  botTimer=setTimeout(()=>{if(state?.version!==version||room?.round!==round)return;
@@ -238,16 +243,16 @@ async function connect(asHost,resume=false){
   const t=asHost?await hostRoom('tai-ti-v2/','host',receivePacket,code,open):await open('tai-ti-v2/'+code,id,receivePacket);
   if(attempt!==epoch){t.close();return}transport=t;
   if(asHost)code=t.code;
-  await wait(t.ready,18000,'Relay unavailable. Try again.');
+  await wait(t.ready,ROOM_TIMES.connect,'Relay unavailable. Try again.');
   if(attempt!==epoch){t.close();return}
   chat=roomChat({game:'tai',code,host,self:id,players:()=>room.players,link:t,resume});
   if(host){room=resume?session.room:{players:[{id,name,ava:me.ava,bot:false}],triples:false,noFinishTwos:true,moveSeconds:DEFAULT_SECONDS,round:uid(),version:0};state=resume?session.state:null;online=true;publish()}
-  else {t.send('host',{type:'hello',name,ava:me.ava,chatSince:chat.cursor()});joinTimer=setTimeout(()=>{if(!snapshot){stop(false);error=ROOM_TEXT.timeout;show()}},20000)}
+  else {t.send('host',{type:'hello',name,ava:me.ava,chatSince:chat.cursor()});joinTimer=setTimeout(()=>{if(!snapshot){stop(false);error=ROOM_TEXT.timeout;show()}},ROOM_TIMES.join)}
  }catch(e){if(attempt!==epoch)return;stop(false);error=e.message;show()}
 }
 function stop(clear=true){
  chat?.destroy();chat=null;cancelTableMotion();clearTimeout(dealTimer);dealStarted=0;dealRound=null;
- epoch++;botKey='';retiredRounds.clear();displayClock.reset();clearTimeout(botTimer);clearTimeout(joinTimer);transport?.close();transport=null;connecting=false;pending=false;online=false;snapshot=null;room=null;state=null;selected.clear();order=[];sortMode='manual';manualOrder=[];previousArrangement=null;if(clear){save(key,null);save(orderKey,null)}show();
+ epoch++;botKey='';retiredRounds.clear();stepped.clear();displayClock.reset();clearTimeout(botTimer);clearTimeout(joinTimer);transport?.close();transport=null;connecting=false;pending=false;online=false;snapshot=null;room=null;state=null;selected.clear();order=[];sortMode='manual';manualOrder=[];previousArrangement=null;if(clear){save(key,null);save(orderKey,null)}show();
 }
 function start(){
  if(!host||!room||state&&state.phase!=='end'||(!room.solo&&room.players.filter(p=>!p.bot).length<2))return;
@@ -337,7 +342,11 @@ app.addEventListener('keydown',e=>{
 });
 setInterval(()=>{
  if(!transport)return;
- if(!host){transport.send('host',{type:'hello',name,ava:me.ava,chatSince:chat.cursor()});if(snapshot&&Date.now()-lastHost>9000&&online){online=false;show()}}
-},3000);
+ if(!host){transport.send('host',{type:'hello',name,ava:me.ava,chatSince:chat.cursor()});if(snapshot&&Date.now()-lastHost>ROOM_TIMES.quiet&&online){online=false;show()}return}
+ if(!room||room.solo)return;
+ const gone=here.silent(room.players.filter(p=>!p.bot&&p.id!==id).map(p=>p.id)).filter(p=>!stepped.has(p));if(!gone.length)return;
+ if(state)gone.forEach(p=>stepped.add(p));else room.players=room.players.filter(p=>!gone.includes(p.id));
+ room.version++;publish();
+},ROOM_TIMES.beat);
 try{document.documentElement.classList.toggle('night',(localStorage.getItem('ssTheme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark')}catch{}
 if(session&&(!params.has('room')||!session.room?.solo&&code===session.code)){({code,name}=session);if(session.room?.solo)soloStart(true);else connect(session.host,true)}else show();
