@@ -1,5 +1,6 @@
 ## Sapu Semua: text cards (2027010213)
 - Place cards show just the name in its region colour, with the toll numbers centred. Action cards show the name and one short line explaining them. Money and Wildcards match.
+- Collected cards stack like tucked tickets, so every place name shows. The header counts how many of the region you have, and the toll row shows what 1, 2 or a full set earns. Rivals' tables show each region's name and count.
 - Place pictures no longer load, so the game opens faster. Rules and deck are unchanged.
 
 ## Golf Lah! Fairer courses (2027010212)
