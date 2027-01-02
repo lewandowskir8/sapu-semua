@@ -1,5 +1,5 @@
 import {$} from '../shared/platform.mjs'
-import {coins,sound} from '../shared/audio.mjs?v=2027010202'
+import {coins,sound} from '../shared/audio.mjs?v=2027010203'
 import {groups,tiles,rules,rent,publicProperty} from './economy.mjs'
 import {reduced} from './pieces.mjs'
 
